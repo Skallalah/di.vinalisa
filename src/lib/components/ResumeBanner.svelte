@@ -1,14 +1,12 @@
 <script lang="ts">
-	import { computeRobeAppearance } from '#lib/domain/robe.ts';
-	import type { TastingNoteDraft } from '#lib/domain/tasting-note.ts';
-
-	let { draft }: { draft: TastingNoteDraft } = $props();
+	/** Rappelle ce qui est en cours, pour y revenir d'un geste. */
+	let { href, label, color }: { href: string; label: string; color: string } = $props();
 </script>
 
-	<a href="/deguster/robe">
-		<i style:background={computeRobeAppearance(draft.robe).colorHex}></i>
-		<span>Reprendre ma fiche de vin {draft.color === 'red' ? 'rouge' : 'blanc'}</span>
-	</a>
+<a {href}>
+	<i style:background={color}></i>
+	<span>{label}</span>
+</a>
 
 <style>
 	a {

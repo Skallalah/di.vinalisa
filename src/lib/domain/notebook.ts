@@ -27,7 +27,7 @@ export const splitGrapes = (text: string) =>
 		.filter(Boolean);
 
 /** La bouteille que raconte une fiche, pour la ranger dans la collection. */
-export function noteToWine({ id, color, identity }: TastingNote): Wine {
+export function noteToWine({ id, color, identity }: Pick<TastingNote, 'id' | 'color' | 'identity'>): Wine {
 	const known = (text: string) => text.trim() || undefined;
 	const appellation = known(identity.appellation);
 	const estate = known(identity.estate);

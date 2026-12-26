@@ -21,14 +21,14 @@
 			<strong>Noter un vin</strong>
 			<span>Robe, bouche, arômes : ta fiche en quelques gestes.</span>
 		</a>
-		<button class="choice" disabled>
+		<a href="/soiree/rejoindre" class="choice">
 			<strong>Rejoindre une soirée</strong>
-			<span>Déguster à l’aveugle avec un code. À venir.</span>
-		</button>
-		<button class="choice" disabled>
+			<span>Un code, des vins à l’aveugle, tes paris contre la table.</span>
+		</a>
+		<a href="/soiree/organiser" class="choice">
 			<strong>Organiser une soirée</strong>
-			<span>Choisir les vins et mener la dégustation. À venir.</span>
-		</button>
+			<span>Choisis les vins et mène la dégustation.</span>
+		</a>
 	</div>
 </dialog>
 
@@ -86,10 +86,6 @@
 	.choice span {
 		font-size: 15px;
 		opacity: 0.85;
-	}
-	.choice:disabled {
-		cursor: default;
-		color: #b9b1ac;
 	}
 	.primary {
 		padding-block: 34px 36px;

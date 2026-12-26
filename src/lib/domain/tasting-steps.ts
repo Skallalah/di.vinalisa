@@ -1,7 +1,19 @@
-export const tastingSteps = [
-	{ path: '/deguster/robe', label: 'La robe' },
-	{ path: '/deguster/bouche', label: 'La bouche' },
-	{ path: '/deguster/longueur', label: 'La longueur' },
-	{ path: '/deguster/aromes', label: 'Les arômes' },
-	{ path: '/deguster/vin', label: 'Le vin' }
-] as const;
+export interface TastingStep {
+	path: string;
+	label: string;
+}
+
+const impressions = [
+	{ path: 'robe', label: 'La robe' },
+	{ path: 'bouche', label: 'La bouche' },
+	{ path: 'longueur', label: 'La longueur' },
+	{ path: 'aromes', label: 'Les arômes' }
+];
+const under = (root: string, last: TastingStep): readonly TastingStep[] =>
+	[...impressions, last].map(({ path, label }) => ({ path: `${root}/${path}`, label }));
+
+export const tastingSteps = under('/deguster', { path: 'vin', label: 'Le vin' });
+/** À l'aveugle, on ne remplit pas l'étiquette : on la devine. */
+export const eveningSteps = under('/soiree', { path: 'paris', label: 'Mes paris' });
+
+export const stepsAt = (pathname: string) => (pathname.startsWith('/soiree') ? eveningSteps : tastingSteps);
