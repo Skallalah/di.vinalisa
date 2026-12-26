@@ -1,3 +1,4 @@
+import type { Aroma } from '../domain/aromas.ts';
 import type { WineColor, WineType } from '../domain/wine.ts';
 import { colors } from './tokens.ts';
 
@@ -45,3 +46,12 @@ export const choiceMoods: Record<WineColor, WineMood> = {
 	red: { ...robeMoods.red, palette: ['#E4BFB7', '#D9A59C', '#EAD0C6', '#D8B3A6', '#F0DAD2'] },
 	white: { ...robeMoods.white, palette: ['#F1E8CF', '#E8D59A', '#EFE4CC', '#E3D6B8', '#F7F0DC'] }
 };
+
+/** Chaque arôme choisi remplace une tache du fond, assez éclairci pour que le texte noir reste lisible. */
+export function aromaPalette(base: WineMood, aromas: readonly Aroma[]): readonly string[] {
+	const [ground, ...spots] = base.palette;
+	const tints = aromas.slice(-4).map(({ colorHex }) => `color-mix(in oklab, ${colorHex} 58%, #fbf7f2)`);
+	// Peu d'arômes : leurs couleurs occupent quand même la moitié du fond.
+	if (tints.length === 1) return [ground, tints[0], spots[1], tints[0], spots[3]];
+	return [ground, ...spots.map((spot, index) => tints[index] ?? (tints.length ? tints[index % tints.length] : spot))];
+}

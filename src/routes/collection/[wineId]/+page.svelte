@@ -2,31 +2,23 @@
 	import { page } from '$app/state';
 	import BottleStage from '#lib/components/BottleStage.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import NoteSheet from '#lib/components/NoteSheet.svelte';
+	import WineFacts from '#lib/components/WineFacts.svelte';
 	import LivingGradient from '#lib/components/LivingGradient.svelte';
 	import { wineMoods } from '#lib/design/palettes.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
-	import { describeWine, formatGrapes, formatPrice } from '#lib/domain/format.ts';
+	import { describeWine } from '#lib/domain/format.ts';
 
 	const wine = $derived(notebookState.findWine(page.params.wineId ?? ''));
 	const mood = $derived(wine && wineMoods[wine.type]);
-	const facts = $derived(
-		wine
-			? ([
-					['Région', wine.region],
-					['Appellation', wine.appellation],
-					[wine.grapes.length > 1 ? 'Cépages' : 'Cépage', formatGrapes(wine.grapes)],
-					['Millésime', wine.vintage?.toString()],
-					['Domaine', wine.estate],
-					['Vigneron', wine.winemaker],
-					['Prix', wine.priceEuros === undefined ? undefined : formatPrice(wine.priceEuros)]
-				].filter(([, value]) => value) as [string, string][])
-			: []
-	);
+	const note = $derived(notebookState.findNote(page.params.wineId ?? ''));
 </script>
 
 <svelte:head><title>{wine?.title ?? 'Bouteille introuvable'} | Di.Vinalisa</title></svelte:head>
 
-{#if wine && mood}
+{#if note}
+	<NoteSheet {note} />
+{:else if wine && mood}
 	<article style:color={mood.textColor}>
 		<div class="scene">
 			<div class="stage">
@@ -37,14 +29,7 @@
 					<p>{describeWine(wine)}</p>
 				</header>
 				<div class="bottle"><BottleStage {wine} /></div>
-				<dl>
-					{#each facts as [label, value], index (label)}
-						<div style:--index={index}>
-							<dt>{label}</dt>
-							<dd>{value}</dd>
-						</div>
-					{/each}
-				</dl>
+				<div class="facts"><WineFacts {wine} /></div>
 			</div>
 		</div>
 		<section>
@@ -101,21 +86,9 @@
 		height: 56svh;
 		margin-block: 30px 46px;
 	}
-	dl {
+	.facts {
 		position: relative;
-		display: grid;
-		gap: 14px;
 		width: 100%;
-	}
-	dt {
-		font-size: 14px;
-		font-weight: 600;
-		opacity: 0.85;
-	}
-	dd {
-		font: 400 25px/1.08 var(--font-display);
-		letter-spacing: -0.015em;
-		text-wrap: balance;
 	}
 	section {
 		position: relative;
@@ -186,17 +159,20 @@
 				animation-timeline: --bottle-light;
 				animation-range: contain 4% contain 62%;
 			}
-			dl {
+			.facts {
 				position: absolute;
 				top: calc(64px + env(safe-area-inset-top));
 				bottom: calc(var(--bottom-height) + 40px);
 				left: 48%;
 				right: 14px;
 				width: auto;
+			}
+			.facts > :global(dl) {
+				height: 100%;
 				gap: 0;
 				align-content: space-evenly;
 			}
-			dl > div {
+			.facts :global(dl > div) {
 				animation: reveal linear both;
 				animation-timeline: --bottle-light;
 				animation-range: contain calc(30% + var(--index) * 7%) contain calc(39% + var(--index) * 7%);

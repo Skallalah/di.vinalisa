@@ -13,6 +13,7 @@
 		robe,
 		mood,
 		framing,
+		fill,
 		pourOnStart = false,
 		isInteractive = true,
 		isLive = $bindable(true)
@@ -20,6 +21,8 @@
 		robe: Robe;
 		mood: WineMood;
 		framing: GlassFraming;
+		/** De 0 à 1 ; servi normalement si absent. */
+		fill?: number;
 		pourOnStart?: boolean;
 		isInteractive?: boolean;
 		/** Faux quand une photo remplace le verre animé. */
@@ -40,6 +43,7 @@
 			const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 			scene = createGlassScene(canvas, { reducedMotion, onUnavailable: showPhoto });
 			// Taille connue dès maintenant : la première image s'affiche sans clignoter.
+			if (fill !== undefined) scene.setFill(fill);
 			scene.resize(canvas.clientWidth, canvas.clientHeight);
 			if (pourOnStart) scene.pour();
 		} catch (error) {
@@ -55,6 +59,9 @@
 		isLive = renderer === 'webgl';
 	});
 	$effect(() => scene?.setFraming(framing));
+	$effect(() => {
+		if (fill !== undefined) scene?.setFill(fill);
+	});
 	$effect(() => {
 		if (box.width) scene?.resize(box.width, box.height);
 	});

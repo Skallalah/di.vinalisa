@@ -5,7 +5,9 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			saveOutcome?: import('#lib/storage/notebook-storage.ts').SaveOutcome;
+		}
 		// interface Platform {}
 	}
 }

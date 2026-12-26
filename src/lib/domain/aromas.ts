@@ -51,3 +51,5 @@ export const aromaFamilies: readonly AromaFamily[] = [
 const aromasById = new Map(aromaFamilies.flatMap((family) => family.aromas).map((aroma) => [aroma.id, aroma]));
 
 export const findAroma = (id: string) => aromasById.get(id);
+
+export const findAromas = (ids: readonly string[]) => ids.flatMap((id) => findAroma(id) ?? []);

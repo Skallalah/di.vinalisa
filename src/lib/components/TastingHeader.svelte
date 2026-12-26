@@ -1,11 +1,12 @@
 <script lang="ts">
 	import BrandTitle from './BrandTitle.svelte';
+	import Icon from './Icon.svelte';
 
 	let { main, sub }: { main: string; sub: string } = $props();
 </script>
 
 <BrandTitle {main} {sub} />
-<a href="/collection">Finir plus tard</a>
+<a href="/collection" aria-label="Finir plus tard"><Icon name="close" /></a>
 
 <style>
 	a {
@@ -14,11 +15,9 @@
 		right: 14px;
 		display: grid;
 		place-items: center;
-		min-height: 44px;
-		padding-inline: 14px;
-		border-radius: 999px;
-		font-size: 14px;
-		font-weight: 700;
+		width: 44px;
+		height: 44px;
+		border-radius: 50%;
 		background: rgb(0 0 0 / 0.07);
 		pointer-events: auto;
 	}
