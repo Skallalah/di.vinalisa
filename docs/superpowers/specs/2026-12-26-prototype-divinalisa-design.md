@@ -70,13 +70,25 @@ Chaque réglage reste utilisable au toucher simple et au clavier. Les données g
 **[proposition, présentée à Lenny, sans objection]**
 
 1. **Rejoindre** par code ou QR (factice), puis salle d'attente avec les participants qui arrivent.
-2. **Vin suivant** : l'hôte lance le vin n°1, bouteille masquée. **[Lenny]** L'hôte joue aussi. **[proposition]** Chacun, hôte compris, peut inscrire les bouteilles qu'il apporte ; on ne parie pas sur les siennes, mais on remplit quand même sa fiche.
+2. **Vin suivant** : l'hôte lance le vin n°1, bouteille masquée.
 3. **Dégustation à l'aveugle** : même fiche que le solo, avec des paris sur la région, le cépage et le millésime.
 4. **Révélation** : la bouteille se dévoile en même temps pour tous. C'est le moment fort de l'app.
-5. **Scores** : points sur la justesse des paris, puis vin suivant. Le classement se fait sur la moyenne de points par vin parié, pour ne pas pénaliser ceux qui ont apporté des bouteilles. Qui n'a parié sur aucun vin apparaît hors classement.
+5. **Scores** : points sur la justesse des paris, puis vin suivant. Le classement se fait au total des points.
 6. **Bilan** : podium des participants, bouteille préférée de la table, carte des régions dégustées. Les fiches rejoignent la collection et les badges se débloquent.
 
-Dans le prototype, les autres participants et l'hôte sont simulés sur un seul téléphone ; un contrôle discret permet de jouer l'hôte. « Organiser une soirée » montre la création (nom, date, bouteilles que j'apporte) et mène à la même simulation, où des participants fictifs apportent les autres vins. Le déroulé est une suite d'états explicite, séparée de l'interface, pour y brancher un vrai temps réel plus tard.
+### Côté hôte
+
+**[Lenny]** L'hôte ne joue pas : il gère la soirée. Il ne parie pas, n'a pas de score et ne figure pas au podium. **[proposition]** Il ne remplit pas non plus de fiche pendant la soirée.
+
+**[proposition]** Ses écrans, dans l'ambiance noire de la soirée :
+1. **Préparer** : nom, date, liste ordonnée des vins avec leur identité complète et leur photo. Région, cépage dominant et millésime sont requis pour compter les points ; s'il en manque un, ce pari n'est pas proposé.
+2. **Accueillir** : code et QR à montrer, participants qui arrivent.
+3. **Animer** : vin en cours, qui a terminé, puis trois actions : lancer le vin, révéler, passer au suivant. Il peut révéler sans attendre les retardataires.
+4. **Clore** : bilan de la soirée, visible par tous.
+
+### Simulation
+
+Le prototype montre les deux rôles sur un seul téléphone. « Rejoindre une soirée » : je suis participant, l'hôte et les autres sont simulés. « Organiser une soirée » : je suis l'hôte, les participants sont simulés et jouent les vins que j'ai saisis. Le déroulé est une suite d'états explicite, séparée de l'interface, pour y brancher un vrai temps réel plus tard.
 
 **[proposition]** Les paris se font en touchant une réponse, sans rien taper : quatre régions, quatre cépages et une molette pour le millésime.
 
