@@ -45,6 +45,24 @@ Prises dans des banques libres (`static/actus`). Les mentions CC BY et CC BY-SA 
 | cave-1 | nenadstojkovicart | CC BY 2.0 | flickr.com/photos/202846129@N03/54549992452 |
 | cave-2 | non indiqué | CC0 | rawpixel.com/image/5917326 |
 
+# Photos des vignobles
+
+`static/regions`, prises sur Wikimedia Commons, recadrées et allégées. Le crédit s'affiche sur chaque photo.
+
+| Fichier | Auteur | Licence | Page d'origine (commons.wikimedia.org/wiki/File:…) |
+| --- | --- | --- | --- |
+| alsace | Yzen2023 | CC BY 4.0 | View_on_Riquewihr.jpg |
+| bordelais | Amanda Hinault | CC BY-SA 3.0 | La_Vigne_De_Saint_Émilion_(217687993).jpeg |
+| bourgogne | Pierre André | CC BY-SA 4.0 | Clos_de_Vougeot_Chateau_de_la_Tour_(2).JPG |
+| champagne | Rob & Lisa Meehan | CC BY 2.0 | Champagne_Vineyards.jpg |
+| jura | Jean de l'Auxois | CC BY-SA 4.0 | Vignoble_de_Château-Chalon_(Jura)_04.jpg |
+| languedoc | Christian Ferrer | CC BY-SA 4.0 | Hills_and_vineyards,_Roquebrun.jpg |
+| loire | Cjp24 | CC BY-SA 4.0 | Rallye_des_vignobles_dans_l'AOC_sancerre_(4).jpg |
+| provence | Bastien Sens-Méyé | CC BY-SA 4.0 | Vignoble_de_Bandol_à_La_Cadière_d'Azur.jpg |
+| rhone | Frederick Wildman and Sons, Ltd | CC BY-SA 2.0 | Weinberg_Paul_Jaboulet_Aine.jpg |
+| sud-ouest | Lapastoure Didier | CC BY-SA 2.0 | Cahors_2011_08_007.jpg |
+| raisin | Ursula Brühl, Julius Kühn-Institut (JKI) | CC BY-SA 4.0 | VIVC9279_PINOT_NOIR_Cluster_in_the_field_17200.jpg |
+
 # Icônes des arômes
 
 `static/aromas` : Fluent Emoji 3D de Microsoft, licence MIT (`static/aromas/LICENSE.txt`).

@@ -7,11 +7,14 @@
 		selected,
 		tasted,
 		isDark,
+		hand,
 		onselect
 	}: {
 		selected: readonly string[];
 		tasted: ReadonlySet<string>;
 		isDark: boolean;
+		/** Le déplacement et le zoom faits à la main, par-dessus le cadrage automatique. */
+		hand?: { x: number; y: number; zoom: number; isHeld: boolean };
 		/** Rend les régions touchables. */
 		onselect?: (name: RegionName) => void;
 	} = $props();
@@ -44,7 +47,7 @@
 	bind:clientWidth={box.width}
 	bind:clientHeight={box.height}
 >
-	<svg viewBox="0 0 {mapSize.width} {mapSize.height}" style:width="{view.width}px" style:transform={view.transform}>
+	<svg viewBox="0 0 {mapSize.width} {mapSize.height}" style:width="{view.width}px" class={{ held: hand?.isHeld }} style:transform={hand ? `translate(${hand.x}px, ${hand.y}px) scale(${hand.zoom}) ${view.transform}` : view.transform}>
 		<path class="land" d={landPath} />
 		{#each regionShapes as { name, path } (name)}
 			<path class={['region', { tasted: tasted.has(name), selected: isSelected(name) }]} d={path} />
@@ -74,7 +77,7 @@
 		--line: rgb(255 255 255 / 0.42);
 		--ground: rgb(255 255 255 / 0.09);
 		--vine: rgb(255 255 255 / 0.12);
-		--known: rgb(255 255 255 / 0.32);
+		--known: rgb(255 255 255 / 0.55);
 		--chosen: #fff;
 	}
 	svg {
@@ -82,6 +85,9 @@
 		overflow: visible;
 		transform-origin: 0 0;
 		transition: transform 1000ms cubic-bezier(0.3, 0.9, 0.25, 1);
+	}
+	.held {
+		transition: none;
 	}
 	path {
 		transition: fill var(--motion-slow);
