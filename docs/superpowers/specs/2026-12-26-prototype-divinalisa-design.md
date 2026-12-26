@@ -152,3 +152,46 @@ Tous les contenus existants du V17 sont repris, hors photos et noms de personnes
 ## Laissé au constructeur
 
 Bibliothèque d'animation et technique de rendu du verre, organisation des fichiers, substituts de polices, détails de mise en page et de formulation.
+
+## Mise à jour après l'étape 1 et la V33
+
+Statut : **à valider par Lenny**. En cas de contradiction, cette section l'emporte sur ce qui précède.
+
+**[Lenny]** Le niveau d'affichage de l'étape 1 est validé. Il devient la référence pour tous les écrans suivants.
+
+**[Lenny]** La V33 du prototype HTML fait foi pour les contenus et les parcours de la collection, des actus et des régions. **[proposition]** On en reprend les contenus et les fonctions, pas la mise en page : chaque écran est redessiné au niveau de l'étape 1.
+
+### Navigation
+
+**[proposition, d'après la V33]** Mes actus · Ressources · + · Régions · Collection. L'app s'ouvre sur Mes actus. Le profil devient « Mon compte », ouvert par une icône depuis Mes actus.
+
+### Vins
+
+- Les 17 vins des trois dégustations Di.Vinalisa (6, 7 et 4) remplacent les 4 vins de démonstration.
+- **[proposition]** Comme dans la V33, ils comptent dans la collection, les statistiques et les badges : ce sont de vraies dégustations. Cela remplace la règle « les vins de démonstration ne comptent pas ».
+- Il y a désormais trois types : rouge, blanc et effervescent.
+- Une donnée absente reste absente. Les Gouyats n'ont pas de région : le vin est rangé dans « Région à confirmer ».
+
+### Photos de bouteilles
+
+- **[Lenny]** Elles sont fournies par l'organisateur de la soirée, ou trouvées sur internet.
+- **[proposition]** L'organisateur ajoute la photo de chaque vin quand il prépare sa soirée.
+- **[proposition]** Pour les 13 vins sans photo, on cherche d'abord le visuel officiel du domaine, au bon millésime, et on note l'adresse d'origine. Un visuel d'un autre millésime est signalé et n'est jamais retouché pour paraître exact.
+- Ces images appartiennent à leurs auteurs. Elles conviennent à un prototype privé ; avant toute mise en ligne, il faudra l'accord des domaines ou des photos à nous.
+- Sans photo de qualité suffisante, l'écran est composé autour du nom et de la couleur du vin. Jamais d'image floue ni de bouteille dessinée.
+
+### Collection
+
+Deux vues, par région et par cépage. On passe d'une région ou d'un cépage à l'autre par glissement ; la carte, les repères (cépages ou régions, AOC, bouteilles, part de la collection) et l'étagère changent ensemble. Un assemblage apparaît sous chacun de ses cépages sans être compté deux fois dans le total.
+
+### Mes actus, Ressources, Régions et Gazette
+
+- **Mes actus** : fil d'amis fictifs, signalé comme tel.
+- **Ressources** : Définir, Déguster, Découvrir et La Gazette, avec les fiches de la bibliothèque éditoriale et leurs sources.
+- **Régions** : premier appui pour sélectionner, second pour ouvrir. Dix régions ont un contenu ; Savoie et Corse sont « à venir ».
+- **La Gazette** : les liens SharePoint de la V33 contiennent un nom et une adresse professionnelle, et demandent un droit d'accès. Ils n'entrent pas dans le dépôt. Les numéros sont annoncés « à venir » tant que les PDF ne sont pas fournis.
+- La photo de groupe `people.webp` reste exclue.
+
+### Ordre de construction
+
+Inchangé. L'étape 2 couvre le parcours solo complet, les 17 vins et leurs photos, la collection par région et par cépage, et la nouvelle navigation. Mes actus et Mon compte y ont une première version simple ; leur version aboutie reste à l'étape 4.
