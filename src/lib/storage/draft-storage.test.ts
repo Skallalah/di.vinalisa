@@ -47,3 +47,14 @@ test('écrire null efface le brouillon', () => {
 	expect(writeDraft(storage, null)).toBe(true);
 	expect(storage.entries.has(key)).toBe(false);
 });
+
+test('un brouillon de l’étape 1, limité à la robe, se rouvre complété', () => {
+	const { id, color, robe, startedAt } = { ...draft, robe: { ...draft.robe, hue: 'tuile' } };
+	const restored = readDraft(memoryStorage(JSON.stringify({ id, color, robe, startedAt })));
+	expect(restored).toEqual({ ...draft, robe });
+});
+
+test('un arôme ou un réglage inconnu est écarté sans perdre la fiche', () => {
+	const content = { ...draft, aromas: ['violette', 'licorne'], palate: { ...draft.palate, body: 12 }, rating: 7 };
+	expect(readDraft(memoryStorage(JSON.stringify(content)))).toEqual({ ...draft, aromas: ['violette'] });
+});

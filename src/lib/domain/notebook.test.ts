@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { completeDraft, noteToDraft, noteToWine, parsePrice, parseVintage } from './notebook.ts';
+import { palateAxes } from './palate.ts';
+import { changeColor, createDraft, type TastingNoteDraft } from './tasting-note.ts';
+
+const draft = (patch: Partial<TastingNoteDraft> = {}) => ({ ...createDraft('red', 'n1', '2026-12-26'), ...patch });
+
+describe('enregistrer une fiche', () => {
+	it('exige une note, et rien d’autre', () => {
+		expect(completeDraft(draft(), 'x')).toBeNull();
+		expect(completeDraft(draft({ rating: 4 }), 'x')).toMatchObject({ id: 'n1', rating: 4, savedAt: 'x' });
+	});
+	it('nomme un vin sans identité et le laisse sans région', () => {
+		const wine = noteToWine(completeDraft(draft({ rating: 3 }), 'x')!);
+		expect(wine).toMatchObject({ id: 'n1', title: 'Vin rouge', type: 'red', grapes: [] });
+		expect(wine.region).toBeUndefined();
+	});
+	it('reprend l’identité saisie, nettoyée', () => {
+		const identity = {
+			region: 'Loire', appellation: ' Chinon ', estate: 'La Marinière',
+			grape: 'Cabernet franc, Grolleau', vintage: '2022', price: '8,90', photo: '', comment: ''
+		};
+		expect(noteToWine(completeDraft(draft({ rating: 3, identity }), 'x')!)).toMatchObject({
+			title: 'Chinon', region: 'Loire', appellation: 'Chinon', estate: 'La Marinière', vintage: 2022, priceEuros: 8.9,
+			grapes: [{ name: 'Cabernet franc', isDominant: true }, { name: 'Grolleau', isDominant: false }]
+		});
+	});
+	it('peut se rouvrir pour être modifiée', () => {
+		const original = draft({ rating: 5, aromas: ['violette'] });
+		expect(noteToDraft(completeDraft(original, 'x')!)).toEqual(original);
+	});
+});
+
+describe('saisies libres', () => {
+	it('lit un prix français et refuse le reste', () => {
+		expect(['8,90', '12.5 €', '20'].map(parsePrice)).toEqual([8.9, 12.5, 20]);
+		expect(['', 'gratuit', '-4', '1e9'].map(parsePrice)).toEqual(Array(4).fill(undefined));
+	});
+	it('ne garde que les millésimes plausibles', () => {
+		expect(['2022', ' 1961 '].map(parseVintage)).toEqual([2022, 1961]);
+		expect(['', '22', '3022', '20x2'].map(parseVintage)).toEqual(Array(4).fill(undefined));
+	});
+});
+
+describe('profil en bouche', () => {
+	it('n’a pas de tanins pour un blanc', () => {
+		expect(palateAxes('red').map((axis) => axis.key)).toContain('tannins');
+		expect(palateAxes('white').map((axis) => axis.key)).not.toContain('tannins');
+	});
+	it('garde les saisies quand on change la couleur', () => {
+		const changed = changeColor(draft({ aromas: ['violette'], rating: 4 }), 'white');
+		expect(changed).toMatchObject({ color: 'white', aromas: ['violette'], rating: 4 });
+	});
+});

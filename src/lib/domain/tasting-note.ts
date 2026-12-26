@@ -1,20 +1,52 @@
-import type { Robe, RobeHue } from './robe.ts';
+import { neutralPalate, type Palate } from './palate.ts';
+import type { Robe, RobeHue, Scale } from './robe.ts';
 import type { WineColor } from './wine.ts';
+
+/** Ce que l'on sait du vin, tel que saisi. Tout est facultatif. */
+export interface WineIdentity {
+	region: string;
+	appellation: string;
+	estate: string;
+	grape: string;
+	vintage: string;
+	price: string;
+	/** Photo en data URL, ou vide. */
+	photo: string;
+	comment: string;
+}
 
 export interface TastingNoteDraft {
 	id: string;
 	color: WineColor;
 	robe: Robe;
+	palate: Palate;
+	aromas: string[];
+	identity: WineIdentity;
+	rating: Scale | null;
 	startedAt: string;
 }
 
+/** Une fiche rangée dans le carnet. */
+export interface TastingNote extends TastingNoteDraft {
+	rating: Scale;
+	savedAt: string;
+}
+
 const defaultHue: Record<WineColor, RobeHue> = { red: 'grenat', white: 'jaune-pale' };
+
+export const emptyIdentity: WineIdentity = {
+	region: '', appellation: '', estate: '', grape: '', vintage: '', price: '', photo: '', comment: ''
+};
 
 export function createDraft(color: WineColor, id: string, startedAt: string): TastingNoteDraft {
 	return {
 		id,
 		color,
 		robe: { hue: defaultHue[color], intensity: 3, clarity: 4, viscosity: 3 },
+		palate: { ...neutralPalate },
+		aromas: [],
+		identity: { ...emptyIdentity },
+		rating: null,
 		startedAt
 	};
 }
@@ -26,4 +58,9 @@ export function changeColor(draft: TastingNoteDraft, color: WineColor): TastingN
 
 export function updateRobe(draft: TastingNoteDraft, patch: Partial<Robe>): TastingNoteDraft {
 	return { ...draft, robe: { ...draft.robe, ...patch } };
+}
+
+export function toggleAroma(draft: TastingNoteDraft, aroma: string): TastingNoteDraft {
+	const isChosen = draft.aromas.includes(aroma);
+	return { ...draft, aromas: isChosen ? draft.aromas.filter((id) => id !== aroma) : [...draft.aromas, aroma] };
 }

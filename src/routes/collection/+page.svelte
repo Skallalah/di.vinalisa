@@ -8,11 +8,14 @@
 	import BottleStage from '#lib/components/BottleStage.svelte';
 	import BrandTitle from '#lib/components/BrandTitle.svelte';
 	import LivingGradient from '#lib/components/LivingGradient.svelte';
+	import { describeWine } from '#lib/domain/format.ts';
 	import { wineMoods } from '#lib/design/palettes.ts';
-	import { demoWines } from '#lib/domain/demo-wines.ts';
+	import { tastedWines } from '#lib/domain/tasted-wines.ts';
 
+	/* Provisoire : la tâche 7 montre toute la collection. */
+	const shownWines = tastedWines.filter((wine) => wine.imagePath);
 	let centeredIndex = $state(lastCenteredIndex);
-	const mood = $derived(wineMoods[demoWines[centeredIndex].color]);
+	const mood = $derived(wineMoods[shownWines[centeredIndex].type]);
 
 	let shelf: HTMLUListElement;
 
@@ -38,17 +41,17 @@
 		<BrandTitle main="Ma collection" sub="quatre vins pour essayer" />
 	</header>
 	<ul bind:this={shelf} onscroll={trackCenter} aria-label="Mes bouteilles">
-		{#each demoWines as wine, index (wine.id)}
+		{#each shownWines as wine, index (wine.id)}
 			<li>
 				<a
 					href="/collection/{wine.id}"
 					aria-labelledby="wine-{wine.id}"
-					style:color={wineMoods[wine.color].textColor}
+					style:color={wineMoods[wine.type].textColor}
 				>
 					<div class="bottle"><BottleStage {wine} /></div>
 					<div class={['caption', { centered: index === centeredIndex }]}>
 						<h2 id="wine-{wine.id}">{wine.title}</h2>
-						<p>{wine.estate}, {wine.vintage}</p>
+						<p>{describeWine(wine)}</p>
 					</div>
 				</a>
 			</li>

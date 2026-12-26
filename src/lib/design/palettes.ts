@@ -1,4 +1,4 @@
-import type { WineColor } from '../domain/wine.ts';
+import type { WineColor, WineType } from '../domain/wine.ts';
 import { colors } from './tokens.ts';
 
 export interface WineMood {
@@ -8,7 +8,12 @@ export interface WineMood {
 	isDark: boolean;
 }
 
-export const wineMoods: Record<WineColor, WineMood> = {
+export const wineMoods: Record<WineType, WineMood> = {
+	sparkling: {
+		palette: ['#F2EDE2', '#EBDDB4', '#E3C7B0', '#D6D5D1', '#FBF3DC'],
+		textColor: colors.ink,
+		isDark: false
+	},
 	red: {
 		palette: [colors.wine, colors.terracotta, '#3A0A10', colors.brown, '#8E3436'],
 		textColor: '#FFFFFF',

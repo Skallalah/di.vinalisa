@@ -4,7 +4,7 @@ import { changeColor, createDraft, updateRobe } from './tasting-note.ts';
 const at = '2026-12-26T20:00:00.000Z';
 
 test('un brouillon part d’une robe neutre propre à sa couleur', () => {
-	expect(createDraft('red', 'n1', at)).toEqual({
+	expect(createDraft('red', 'n1', at)).toMatchObject({
 		id: 'n1', color: 'red', startedAt: at,
 		robe: { hue: 'grenat', intensity: 3, clarity: 4, viscosity: 3 }
 	});

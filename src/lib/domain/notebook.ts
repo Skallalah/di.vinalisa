@@ -1,0 +1,49 @@
+import type { TastingNote, TastingNoteDraft } from './tasting-note.ts';
+import type { Wine } from './wine.ts';
+
+/** Renvoie null tant que la note manque : c'est la seule réponse exigée. */
+export function completeDraft(draft: TastingNoteDraft, savedAt: string): TastingNote | null {
+	return draft.rating === null ? null : { ...draft, rating: draft.rating, savedAt };
+}
+
+export function noteToDraft({ savedAt: _, ...draft }: TastingNote): TastingNoteDraft {
+	return draft;
+}
+
+export function parsePrice(text: string): number | undefined {
+	const match = /^(\d{1,5}(?:[.,]\d{1,2})?)\s*€?$/.exec(text.trim());
+	return match ? Number(match[1].replace(',', '.')) : undefined;
+}
+
+export function parseVintage(text: string): number | undefined {
+	const year = /^\d{4}$/.test(text.trim()) ? Number(text) : 0;
+	return year >= 1900 && year <= 2100 ? year : undefined;
+}
+
+/** La bouteille que raconte une fiche, pour la ranger dans la collection. */
+export function noteToWine({ id, color, identity }: TastingNote): Wine {
+	const known = (text: string) => text.trim() || undefined;
+	const appellation = known(identity.appellation);
+	const estate = known(identity.estate);
+	const wine: Wine = {
+		id,
+		title: appellation ?? estate ?? (color === 'red' ? 'Vin rouge' : 'Vin blanc'),
+		type: color,
+		grapes: identity.grape
+			.split(/[,;/]/)
+			.map((name) => name.trim())
+			.filter(Boolean)
+			.map((name, index) => ({ name, isDominant: index === 0 }))
+	};
+	const details: Partial<Wine> = {
+		region: known(identity.region),
+		appellation,
+		estate,
+		vintage: parseVintage(identity.vintage),
+		priceEuros: parsePrice(identity.price),
+		imagePath: known(identity.photo)
+	};
+	for (const [key, value] of Object.entries(details))
+		if (value !== undefined) Object.assign(wine, { [key]: value });
+	return wine;
+}

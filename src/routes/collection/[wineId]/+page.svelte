@@ -4,18 +4,18 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import LivingGradient from '#lib/components/LivingGradient.svelte';
 	import { wineMoods } from '#lib/design/palettes.ts';
-	import { findWine } from '#lib/domain/demo-wines.ts';
-	import { formatGrapes, formatPrice } from '#lib/domain/format.ts';
+	import { notebookState } from '#lib/state/notebook.svelte.ts';
+	import { describeWine, formatGrapes, formatPrice } from '#lib/domain/format.ts';
 
-	const wine = $derived(findWine(page.params.wineId ?? ''));
-	const mood = $derived(wine && wineMoods[wine.color]);
+	const wine = $derived(notebookState.findWine(page.params.wineId ?? ''));
+	const mood = $derived(wine && wineMoods[wine.type]);
 	const facts = $derived(
 		wine
 			? ([
 					['Région', wine.region],
 					['Appellation', wine.appellation],
 					[wine.grapes.length > 1 ? 'Cépages' : 'Cépage', formatGrapes(wine.grapes)],
-					['Millésime', String(wine.vintage)],
+					['Millésime', wine.vintage?.toString()],
 					['Domaine', wine.estate],
 					['Vigneron', wine.winemaker],
 					['Prix', wine.priceEuros === undefined ? undefined : formatPrice(wine.priceEuros)]
@@ -34,7 +34,7 @@
 				<a class="back" href="/collection" aria-label="Retour à la collection"><Icon name="back" /></a>
 				<header>
 					<h1 style:--letters={wine.title.length}>{wine.title}</h1>
-					<p>{wine.estate}, {wine.vintage}</p>
+					<p>{describeWine(wine)}</p>
 				</header>
 				<div class="bottle"><BottleStage {wine} /></div>
 				<dl>

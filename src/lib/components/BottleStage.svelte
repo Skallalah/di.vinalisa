@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { describeWine } from '#lib/domain/format.ts';
 	import type { Wine } from '#lib/domain/wine.ts';
 
 	/**
@@ -13,7 +14,7 @@
 	<div class="ground"></div>
 	<img
 		src={wine.imagePath}
-		alt="Bouteille {wine.title}, {wine.estate}, {wine.vintage}"
+		alt="Bouteille {[wine.title, describeWine(wine)].filter(Boolean).join(', ')}"
 		draggable="false"
 		decoding="sync"
 	/>
