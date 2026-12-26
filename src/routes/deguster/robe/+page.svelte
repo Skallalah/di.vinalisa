@@ -1,28 +1,75 @@
 <script lang="ts">
+	import BrandTitle from '#lib/components/BrandTitle.svelte';
+	import HuePicker from '#lib/components/HuePicker.svelte';
+	import ScaleSlider from '#lib/components/ScaleSlider.svelte';
 	import WineGlass from '#lib/components/WineGlass.svelte';
 	import { robeMoods } from '#lib/design/palettes.ts';
-	import { robeHues } from '#lib/domain/robe.ts';
+	import type { Scale } from '#lib/domain/robe.ts';
 	import { draftState } from '#lib/state/draft.svelte.ts';
 
+	const settings = [
+		{ key: 'intensity', label: 'Intensité', lowLabel: 'Faible', highLabel: 'Forte' },
+		{ key: 'clarity', label: 'Limpidité', lowLabel: 'Trouble', highLabel: 'Limpide' },
+		{ key: 'viscosity', label: 'Viscosité', lowLabel: 'Fluide', highLabel: 'Grasse' }
+	] as const;
+
 	const draft = $derived(draftState.current);
+	let activeKey = $state<(typeof settings)[number]['key']>('intensity');
+	const setting = $derived(settings.find(({ key }) => key === activeKey)!);
+	let glass = $state<WineGlass>();
+	let screen = $state({ width: 390, height: 780 });
+	let controlsHeight = $state(330);
+
+	const headerHeight = 100;
+	/** Le verre prend toute la place entre le titre et les réglages. */
+	const framing = $derived.by(() => {
+		const room = screen.height - headerHeight - controlsHeight;
+		const width = Math.min(room / 1.24, screen.width * 0.78);
+		const top = headerHeight + (room - width * 1.24) / 2;
+		return { x: 0.5, y: (top + width * 0.73) / screen.height, width };
+	});
+
+	function choose(key: typeof activeKey) {
+		activeKey = key;
+		// Les larmes ne se voient que sur une paroi mouillée.
+		if (key === 'viscosity') glass?.swirl();
+	}
+	function change(value: Scale) {
+		draftState.setRobe({ [activeKey]: value });
+		if (activeKey === 'viscosity') glass?.swirl();
+	}
 </script>
 
+<svelte:head><title>La robe | Di.Vinalisa</title></svelte:head>
+
 {#if draft}
-	<div class="screen">
-		<WineGlass robe={draft.robe} mood={robeMoods[draft.color]} framing={{ x: 0.5, y: 0.36, width: 290 }} pourOnStart />
-		<fieldset>
-			<legend>La robe</legend>
-			{#each robeHues[draft.color] as { id, label } (id)}
-				<label>
-					<input
-						type="radio"
-						name="hue"
-						checked={draft.robe.hue === id}
-						onchange={() => draftState.setRobe({ hue: id })}
-					/>{label}
-				</label>
-			{/each}
-		</fieldset>
+	<div class="screen" bind:clientWidth={screen.width} bind:clientHeight={screen.height}>
+		<WineGlass bind:this={glass} robe={draft.robe} mood={robeMoods[draft.color]} {framing} />
+		<header>
+			<BrandTitle main="La robe" sub="incline le verre du doigt" />
+		</header>
+		<div class="controls" bind:clientHeight={controlsHeight}>
+			<HuePicker
+				color={draft.color}
+				value={draft.robe.hue}
+				onchange={(hue) => draftState.setRobe({ hue })}
+			/>
+			<div class="settings">
+				{#each settings as option (option.key)}
+					<button aria-pressed={activeKey === option.key} onclick={() => choose(option.key)}>
+						{option.label}
+					</button>
+				{/each}
+			</div>
+			<ScaleSlider
+				label={setting.label}
+				lowLabel={setting.lowLabel}
+				highLabel={setting.highLabel}
+				value={draft.robe[setting.key]}
+				onchange={change}
+			/>
+			<a href="/collection">Terminer pour l’instant</a>
+		</div>
 	</div>
 {/if}
 
@@ -30,11 +77,58 @@
 	.screen {
 		position: relative;
 		height: calc(100svh - var(--tab-bar-height));
+		overflow: hidden;
 	}
-	fieldset {
+	header {
+		position: relative;
+		padding: calc(18px + env(safe-area-inset-top)) var(--gutter) 0;
+		pointer-events: none;
+	}
+	header :global(.sub) {
+		font-size: 21px;
+	}
+	.controls {
 		position: absolute;
-		bottom: 20px;
-		left: 20px;
-		border: 0;
+		inset: auto 0 0;
+		padding: 14px var(--gutter) 30px;
+		/* La jambe du verre passe entre les teintes, puis s'efface sous les réglages. */
+		background: linear-gradient(transparent 50px, var(--color-paper) 120px);
+	}
+	.settings {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		margin-top: 6px;
+	}
+	button {
+		position: relative;
+		min-height: 44px;
+		font-weight: 600;
+		color: var(--text-soft);
+	}
+	button::after {
+		content: '';
+		position: absolute;
+		inset: auto 22% 6px;
+		height: 3px;
+		background: var(--color-wine);
+		transform: scaleX(0) skewX(-24deg);
+		transition: transform var(--motion-base) var(--motion-ease-out);
+	}
+	button[aria-pressed='true'] {
+		color: var(--color-ink);
+		font-weight: 800;
+	}
+	button[aria-pressed='true']::after {
+		transform: skewX(-24deg);
+	}
+	a {
+		display: grid;
+		place-items: center;
+		min-height: 46px;
+		margin-top: 8px;
+		border-radius: 999px;
+		background: var(--color-wine);
+		color: #fff;
+		font-weight: 700;
 	}
 </style>

@@ -1,7 +1,6 @@
 import { motion } from '../design/tokens.ts';
 import type { RobeAppearance } from '../domain/robe.ts';
-import { buildProfileTextures, profileTextureSize } from './glass-profile.ts';
-import { fragmentShader, vertexShader } from './glass-shader.ts';
+import { getGlassRenderer } from './glass-renderer.ts';
 
 export interface GlassFraming {
 	/** Centre de la paraison, en fraction de la surface (0,0 en haut à gauche). */
@@ -17,6 +16,8 @@ export interface GlassScene {
 	setFraming(framing: GlassFraming): void;
 	setTilt(radians: number): void;
 	pour(): void;
+	/** Fait tourner le vin : la paroi se mouille et les larmes descendent. */
+	swirl(): void;
 	resize(width: number, height: number): void;
 	destroy(): void;
 }
@@ -39,76 +40,15 @@ const toLinear = (hex: string): Rgb => {
 const approach = (from: number, to: number, rate: number, dt: number) =>
 	to + (from - to) * Math.exp(-rate * dt);
 
-function compile(gl: WebGL2RenderingContext): WebGLProgram {
-	const program = gl.createProgram();
-	for (const [type, source] of [
-		[gl.VERTEX_SHADER, vertexShader],
-		[gl.FRAGMENT_SHADER, fragmentShader]
-	] as const) {
-		const shader = gl.createShader(type)!;
-		gl.shaderSource(shader, source);
-		gl.compileShader(shader);
-		gl.attachShader(program, shader);
-	}
-	gl.linkProgram(program);
-	if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-		const logs = gl.getAttachedShaders(program)?.map((shader) => gl.getShaderInfoLog(shader));
-		throw new Error(`Verre : ${gl.getProgramInfoLog(program)} ${logs?.join(' ')}`);
-	}
-	return program;
-}
-
-/** Sans carte graphique, chaque image prendrait des secondes et figerait l'écran. */
-function isSoftwareRendered(gl: WebGL2RenderingContext): boolean {
-	const info = gl.getExtension('WEBGL_debug_renderer_info');
-	const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
-	return /swiftshader|llvmpipe|software|basic render/i.test(name);
-}
-
 /** Lève une erreur si le téléphone ne sait pas dessiner le verre : l'appelant affiche alors une photo. */
 export function createGlassScene(
 	canvas: HTMLCanvasElement,
-	{ reducedMotion, onTooSlow }: { reducedMotion: boolean; onTooSlow?: () => void }
+	{ reducedMotion, onUnavailable }: { reducedMotion: boolean; onUnavailable?: () => void }
 ): GlassScene {
-	const gl = canvas.getContext('webgl2', {
-		antialias: false,
-		alpha: false,
-		powerPreference: 'high-performance',
-		failIfMajorPerformanceCaveat: true
-	});
-	if (!gl) throw new Error('WebGL 2 indisponible');
-	if (isSoftwareRendered(gl)) throw new Error('Pas de carte graphique');
-
-	const program = compile(gl);
-	gl.useProgram(program);
-	const locations = new Map<string, WebGLUniformLocation | null>();
-	const at = (name: string) => {
-		if (!locations.has(name)) locations.set(name, gl.getUniformLocation(program, name));
-		return locations.get(name)!;
-	};
-
-	const triangle = gl.createBuffer();
-	gl.bindBuffer(gl.ARRAY_BUFFER, triangle);
-	gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-	const position = gl.getAttribLocation(program, 'position');
-	gl.enableVertexAttribArray(position);
-	gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-
-	const { distances, normals } = buildProfileTextures();
-	const textures = [distances, normals].map((data, unit) => {
-		const texture = gl.createTexture();
-		gl.activeTexture(gl.TEXTURE0 + unit);
-		gl.bindTexture(gl.TEXTURE_2D, texture);
-		const { width, height } = profileTextureSize;
-		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, width, height, 0, gl.RGBA, gl.FLOAT, data);
-		for (const filter of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
-			gl.texParameteri(gl.TEXTURE_2D, filter, gl.LINEAR);
-		for (const wrap of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
-			gl.texParameteri(gl.TEXTURE_2D, wrap, gl.CLAMP_TO_EDGE);
-		return texture;
-	});
-	gl.uniform1i(at('uDistances'), 0);
-	gl.uniform1i(at('uNormals'), 1);
+	const renderer = getGlassRenderer();
+	const surface = canvas.getContext('2d', { alpha: false });
+	if (!surface) throw new Error('Surface de dessin indisponible');
+	const stopWatching = renderer.onLost(() => onUnavailable?.());
 
 	// Valeurs affichées, qui rejoignent leurs cibles en douceur.
 	let shown: { color: Rgb; opacity: number; haze: number; legs: number } | undefined;
@@ -209,31 +149,31 @@ export function createGlassScene(
 	}
 
 	function draw(samples: number) {
-		if (!gl || !shown || !shownBackground?.length) return;
+		if (!surface || !shown || !shownBackground?.length) return;
 		const { width, height } = canvas;
-		gl.viewport(0, 0, width, height);
-		gl.uniform2f(at('uResolution'), width, height);
-		gl.uniform3f(at('uFraming'), framing.x * width, (1 - framing.y) * height, framing.width * density);
-		gl.uniform1i(at('uSamples'), samples);
-		gl.uniform1f(at('uTime'), clock % 100);
-		gl.uniform1f(at('uTilt'), -tilt);
-		gl.uniform2f(at('uSlosh'), slosh.x, slosh.z);
-		gl.uniform1f(at('uFill'), level);
-		gl.uniform1f(at('uRipple'), ripple);
-		gl.uniform1f(at('uStream'), stream);
 		const strength = 0.5 + 2.7 * shown.opacity ** 2;
 		const absorbed = shown.color.map((value) => -Math.log(Math.max(value, 0.004)));
-		// Retirer la part commune aux trois couleurs évite un vin grisâtre.
+		// Retirer une part de ce qui est commun aux trois couleurs évite un vin grisâtre.
 		const grey = Math.min(...absorbed) * 0.3;
-		gl.uniform3fv(at('uAbsorption'), absorbed.map((value) => (value - grey) * strength));
-		gl.uniform3fv(at('uGlow'), shown.color.map((value) => value * 0.9 + 0.03));
-		gl.uniform1f(at('uHaze'), shown.haze ** 1.3);
-		gl.uniform1f(at('uLegs'), shown.legs);
-		gl.uniform1f(at('uCoat'), coat);
-		gl.uniform1f(at('uCoatAge'), coatAge);
-		gl.uniform3fv(at('uBackground'), shownBackground.flat());
-		gl.uniform1f(at('uDark'), shownDark);
-		gl.drawArrays(gl.TRIANGLES, 0, 3);
+		const image = renderer.render(width, height, samples, {
+			uFraming: [framing.x * width, (1 - framing.y) * height, framing.width * density],
+			uTime: [clock % 100],
+			uTilt: [-tilt],
+			uSlosh: [slosh.x, slosh.z],
+			uFill: [level],
+			uRipple: [ripple],
+			uStream: [stream],
+			uAbsorption: absorbed.map((value) => (value - grey) * strength),
+			uGlow: shown.color.map((value) => value * 0.9 + 0.03),
+			uHaze: [shown.haze ** 1.3],
+			uLegs: [shown.legs],
+			uCoat: [coat],
+			uCoatAge: [coatAge],
+			uBackground: shownBackground.flat(),
+			uDark: [shownDark]
+		});
+		// Le moteur dessine dans le coin bas gauche de son image, plus grande que la nôtre.
+		surface.drawImage(image, 0, image.height - height, width, height, 0, 0, width, height);
 	}
 
 	function tick(now: number) {
@@ -243,14 +183,15 @@ export function createGlassScene(
 		previous = now;
 		const isMoving = step(Math.min(elapsed, 0.05));
 
-		// Un téléphone qui peine passe en définition réduite pendant le mouvement.
+		// Un téléphone qui peine perd de la définition, puis le verre animé.
 		const slowLimit = density > 1 ? 0.024 : 0.05;
 		slowFrames = isMoving && elapsed > slowLimit ? slowFrames + 1 : Math.max(0, slowFrames - 0.25);
 		if (slowFrames > 12) {
 			slowFrames = 0;
-			if (density === 1) return onTooSlow?.();
-			density = Math.max(1, density - 0.35);
-			applySize();
+			if (density > 1) {
+				density = Math.max(1, density - 0.35);
+				applySize();
+			} else return onUnavailable?.();
 		}
 		draw(isMoving ? 1 : 6);
 		if (isMoving) requestFrame();
@@ -297,18 +238,27 @@ export function createGlassScene(
 			level = emptyLevel;
 			requestFrame();
 		},
+		swirl() {
+			coat = 0.3;
+			coatAge = reducedMotion ? 2.5 : 0;
+			if (!reducedMotion) {
+				slosh.xSpeed += 2.6;
+				slosh.zSpeed += 2.1;
+			}
+			requestFrame();
+		},
 		resize(width, height) {
 			size = { width, height };
 			applySize();
+			// Changer la taille efface l'image : on redessine avant que l'écran ne s'affiche.
+			draw(1);
 			requestFrame();
 		},
 		destroy() {
 			isDestroyed = true;
 			cancelAnimationFrame(frame);
 			document.removeEventListener('visibilitychange', onVisibility);
-			textures.forEach((texture) => gl.deleteTexture(texture));
-			gl.deleteBuffer(triangle);
-			gl.deleteProgram(program);
+			stopWatching();
 		}
 	};
 }

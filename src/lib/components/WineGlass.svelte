@@ -13,8 +13,17 @@
 		robe,
 		mood,
 		framing,
-		pourOnStart = false
-	}: { robe: Robe; mood: WineMood; framing: GlassFraming; pourOnStart?: boolean } = $props();
+		pourOnStart = false,
+		isInteractive = true
+	}: {
+		robe: Robe;
+		mood: WineMood;
+		framing: GlassFraming;
+		pourOnStart?: boolean;
+		isInteractive?: boolean;
+	} = $props();
+
+	export const swirl = () => scene?.swirl();
 
 	let canvas = $state<HTMLCanvasElement>();
 	let box = $state({ width: 0, height: 0 });
@@ -26,13 +35,14 @@
 		if (!canvas) return;
 		try {
 			const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-			scene = createGlassScene(canvas, { reducedMotion, onTooSlow: showPhoto });
+			scene = createGlassScene(canvas, { reducedMotion, onUnavailable: showPhoto });
+			// Taille connue dès maintenant : la première image s'affiche sans clignoter.
+			scene.resize(canvas.clientWidth, canvas.clientHeight);
 			if (pourOnStart) scene.pour();
 		} catch (error) {
 			console.warn(error);
 			renderer = 'image';
 		}
-		canvas.addEventListener('webglcontextlost', showPhoto);
 		return () => scene?.destroy();
 	});
 
@@ -44,6 +54,7 @@
 	});
 
 	function startDrag(event: PointerEvent) {
+		if (!isInteractive) return;
 		dragStart = event.clientX;
 		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
 	}
@@ -62,7 +73,8 @@
 </script>
 
 <div
-	class="glass"
+	class={['glass', { interactive: isInteractive }]}
+	style:background={mood.palette[0]}
 	data-renderer={renderer}
 	aria-hidden="true"
 	bind:clientWidth={box.width}
@@ -85,6 +97,8 @@
 		position: absolute;
 		inset: 0;
 		overflow: hidden;
+	}
+	.interactive {
 		touch-action: pan-y;
 		cursor: grab;
 	}

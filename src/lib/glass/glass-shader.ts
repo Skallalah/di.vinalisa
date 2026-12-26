@@ -78,18 +78,22 @@ float stream(vec3 p) {
 	fromAxis -= gWorldUp * dot(fromAxis, gWorldUp);
 	fromAxis.xz += 0.006 * vec2(sin(y * 17.0 + uTime * 24.0), cos(y * 13.0 + uTime * 19.0));
 	float radius = uStream * (0.017 + 0.011 * smoothstep(1.2, 3.2, y) + 0.003 * sin(y * 38.0 + uTime * 40.0));
+	// Le filet naît sous le titre de l'écran.
+	radius *= 1.0 - smoothstep(2.75, 3.2, y);
 	return (length(fromAxis) - radius) * 0.75;
 }
 float wineBody(vec3 p, float inner) {
 	return min(max(inner, liquid(p, inner)), max(stream(p), uFill - 0.05 - p.y));
 }
-vec3 wineNormal(vec3 p) {
-	const vec2 e = vec2(0.0025, 0.0);
-	vec2 d = profileDistance(p);
-	return normalize(vec3(
-		wineBody(p + e.xyy, d.y) - wineBody(p - e.xyy, d.y),
-		wineBody(p + e.yxy, d.y) - wineBody(p - e.yxy, d.y),
-		wineBody(p + e.yyx, d.y) - wineBody(p - e.yyx, d.y)));
+vec3 wineNormal(vec3 p, float inner) {
+	const float e = 0.003;
+	vec3 slope = vec3(0.0);
+	float base = wineBody(p, inner);
+	for (int i = 0; i < 3; i++) {
+		vec3 offset = vec3(i == 0 ? e : 0.0, i == 1 ? e : 0.0, i == 2 ? e : 0.0);
+		slope += offset * (wineBody(p + offset, profileDistance(p + offset).y) - base);
+	}
+	return normalize(slope);
 }
 
 // ---- Décor : le dégradé Di.Vinalisa derrière, un studio photo autour.
@@ -210,10 +214,10 @@ vec3 trace(vec3 p, vec3 d, out bool missed) {
 		for (int i = 0; i < 72; i++) {
 			q = p + d * t;
 			profile = profileDistance(q);
-			wine = wineBody(q, profile.y);
+			wine = medium == GLASS ? 0.0 : wineBody(q, profile.y);
 			float glass = max(profile.x, -profile.y);
 			float free = medium == GLASS ? -glass : medium == WINE ? -wine : min(glass, wine);
-			if (free < 0.0005) { hit = true; break; }
+			if (free < 0.0006) { hit = true; break; }
 			t += free * 0.95;
 			if (medium == AIR && (dot(q.xz, q.xz) > 0.31 || q.y > 3.6 || q.y < -0.1)) break;
 		}
@@ -230,25 +234,29 @@ vec3 trace(vec3 p, vec3 d, out bool missed) {
 
 		float n1 = medium == GLASS ? IOR_GLASS : medium == WINE ? IOR_WINE : 1.0;
 		float glass = max(profile.x, -profile.y);
+		if (medium == GLASS) wine = wineBody(q, profile.y);
 		int next;
 		vec3 n;
+		bool touchesLiquid = false;
+		bool touchesInside = false;
 		vec4 normals = texture(uNormals, profileUv(vec2(length(q.xz), q.y)));
 		if (medium == AIR) {
 			next = glass < wine ? GLASS : WINE;
-			if (next == GLASS) {
-				bool inside = -profile.y > profile.x;
-				n = inside ? revolve(-normals.zw, q) : revolve(normals.xy, q);
-				if (inside) n = addLegs(q, n, through);
-			} else n = wineNormal(q);
+			touchesLiquid = next == WINE;
+			touchesInside = -profile.y > profile.x;
 		} else if (medium == GLASS) {
-			bool outward = profile.x > -profile.y;
-			next = outward ? AIR : (wine < 0.002 ? WINE : AIR);
-			n = outward ? revolve(normals.xy, q) : revolve(normals.zw, q);
-			if (!outward && next == AIR) n = addLegs(q, n, through);
+			touchesInside = -profile.y > profile.x;
+			next = touchesInside && wine < 0.002 ? WINE : AIR;
 		} else {
-			bool atWall = profile.y > -0.0012;
-			next = atWall ? GLASS : AIR;
-			n = atWall ? revolve(normals.zw, q) : wineNormal(q);
+			// Au-dessus du buvant, le filet ne touche plus que l'air.
+			touchesInside = profile.y > -0.0012 && q.y < 2.3;
+			next = touchesInside ? GLASS : AIR;
+			touchesLiquid = !touchesInside;
+		}
+		if (touchesLiquid) n = wineNormal(q, profile.y);
+		else {
+			n = revolve(touchesInside ? normals.zw : normals.xy, q);
+			if (touchesInside && medium != WINE && next != WINE) n = addLegs(q, n, through);
 		}
 		float n2 = next == GLASS ? IOR_GLASS : next == WINE ? IOR_WINE : 1.0;
 		if (dot(n, d) > 0.0) n = -n;
@@ -268,7 +276,9 @@ vec3 trace(vec3 p, vec3 d, out bool missed) {
 		d = normalize(refract(d, n, n1 / n2));
 		p = q - n * 0.0012;
 		medium = next;
-		if (max(through.r, max(through.g, through.b)) < 0.004) return color;
+		if (max(through.r, max(through.g, through.b)) < 0.008) break;
+		// Sorti par l'extérieur en s'éloignant de l'axe : plus rien à rencontrer.
+		if (medium == AIR && !touchesInside && !touchesLiquid && dot(q.xz, d.xz) > 0.0 && q.y > 0.95) break;
 	}
 	return color + through * lightFrom(p, d);
 }

@@ -1,21 +1,132 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import BrandTitle from '#lib/components/BrandTitle.svelte';
+	import WineGlass from '#lib/components/WineGlass.svelte';
+	import { choiceMoods, robeMoods } from '#lib/design/palettes.ts';
+	import { motion } from '#lib/design/tokens.ts';
+	import { createDraft } from '#lib/domain/tasting-note.ts';
 	import type { WineColor } from '#lib/domain/wine.ts';
 	import { draftState } from '#lib/state/draft.svelte.ts';
 
-	function start(color: WineColor) {
+	const choices: { color: WineColor; label: string }[] = [
+		{ color: 'red', label: 'Vin rouge' },
+		{ color: 'white', label: 'Vin blanc' }
+	];
+
+	// Figé à l'ouverture : créer la fiche ne doit pas faire basculer l'écran sous le doigt.
+	let isResuming = $state(draftState.current !== null);
+	let picked = $state<WineColor>();
+
+	const draft = $derived(draftState.current);
+
+	function pick(color: WineColor) {
+		if (picked) return;
+		picked = color;
 		draftState.start(color);
-		goto('/deguster/robe');
+		const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		setTimeout(() => goto('/deguster/robe'), isStill ? 0 : motion.base);
+	}
+	function restart() {
+		draftState.discard();
+		isResuming = false;
 	}
 </script>
 
 <svelte:head><title>Noter un vin | Di.Vinalisa</title></svelte:head>
-<BrandTitle main="Noter un vin" />
-{#if draftState.current}
-	<a href="/deguster/robe">Reprendre ma fiche</a>
-	<button onclick={() => draftState.discard()}>Recommencer</button>
-{:else}
-	<button onclick={() => start('red')}>Vin rouge</button>
-	<button onclick={() => start('white')}>Vin blanc</button>
-{/if}
+
+<div class="screen">
+	{#if isResuming && draft}
+		<WineGlass robe={draft.robe} mood={robeMoods[draft.color]} framing={{ x: 0.5, y: 0.47, width: 290 }} />
+		<header><BrandTitle main="Noter un vin" sub="ta fiche t’attend" /></header>
+		<div class="resume">
+			<a href="/deguster/robe">Reprendre ma fiche</a>
+			<button onclick={restart}>Recommencer</button>
+		</div>
+	{:else}
+		<header class={{ leaving: picked }}><BrandTitle main="Noter un vin" sub="lequel goûtes-tu ?" /></header>
+		<div class="choices">
+			{#each choices as { color, label } (color)}
+				<button
+					class={['choice', { picked: picked === color, dropped: picked && picked !== color }]}
+					onclick={() => pick(color)}
+				>
+					<WineGlass
+						robe={createDraft(color, '', '').robe}
+						mood={picked === color ? robeMoods[color] : choiceMoods[color]}
+						framing={{ x: 0.5, y: 0.52, width: picked === color ? 250 : 166 }}
+						pourOnStart
+						isInteractive={false}
+					/>
+					<span>{label}</span>
+				</button>
+			{/each}
+		</div>
+	{/if}
+</div>
+
+<style>
+	.screen {
+		position: relative;
+		height: calc(100svh - var(--tab-bar-height));
+		overflow: hidden;
+	}
+	header {
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: 1;
+		padding: calc(18px + env(safe-area-inset-top)) var(--gutter) 0;
+		pointer-events: none;
+		transition: opacity var(--motion-fast);
+	}
+	header.leaving {
+		opacity: 0;
+	}
+	.choices {
+		display: flex;
+		height: 100%;
+	}
+	.choice {
+		position: relative;
+		flex: 1 1 0;
+		min-width: 0;
+		overflow: hidden;
+		transition: flex-grow var(--motion-base) var(--motion-ease-out);
+	}
+	.choice.dropped {
+		flex-grow: 0.0001;
+	}
+	.choice:focus-visible {
+		outline-offset: -8px;
+	}
+	.choice span {
+		position: absolute;
+		inset: auto 0 42px;
+		font: 400 34px/1 var(--font-display);
+		letter-spacing: -0.02em;
+		white-space: nowrap;
+		transition: opacity var(--motion-fast);
+	}
+	.picked span,
+	.dropped span {
+		opacity: 0;
+	}
+	.resume {
+		position: absolute;
+		inset: auto 0 0;
+		display: grid;
+		gap: 4px;
+		padding: 60px var(--gutter) 34px;
+		background: linear-gradient(transparent, var(--color-paper) 60px);
+	}
+	.resume > * {
+		display: grid;
+		place-items: center;
+		min-height: 50px;
+		border-radius: 999px;
+		font-weight: 700;
+	}
+	.resume a {
+		background: var(--color-wine);
+		color: #fff;
+	}
+</style>

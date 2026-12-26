@@ -34,3 +34,9 @@ export const robeMoods: Record<WineColor, WineMood> = {
 		isDark: false
 	}
 };
+
+/** Les deux moitiés de l'écran de choix, un peu plus teintées pour se distinguer. */
+export const choiceMoods: Record<WineColor, WineMood> = {
+	red: { ...robeMoods.red, palette: ['#E4BFB7', '#D9A59C', '#EAD0C6', '#D8B3A6', '#F0DAD2'] },
+	white: { ...robeMoods.white, palette: ['#F1E8CF', '#E8D59A', '#EFE4CC', '#E3D6B8', '#F7F0DC'] }
+};

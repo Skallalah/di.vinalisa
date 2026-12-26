@@ -66,47 +66,109 @@ function buildCurve(sections: Point[][]): ProfileCurve {
 	return { points, normals };
 }
 
-/** Distance signée au profil (négative dedans) et normale lissée au point le plus proche. */
-function sampleCurve({ points, normals }: ProfileCurve, r: number, y: number) {
-	let best = Infinity;
-	let normal: Point = [1, 0];
-	let isInside = false;
-	for (let i = 0; i < points.length - 1; i++) {
-		const [ar, ay] = points[i];
-		const [br, by] = points[i + 1];
-		const [dr, dy] = [br - ar, by - ay];
-		const t = Math.min(1, Math.max(0, ((r - ar) * dr + (y - ay) * dy) / (dr * dr + dy * dy)));
-		const distance = (r - ar - dr * t) ** 2 + (y - ay - dy * t) ** 2;
-		if (distance < best) {
-			best = distance;
-			const [n0, n1] = [normals[i], normals[i + 1]];
-			normal = [n0[0] + (n1[0] - n0[0]) * t, n0[1] + (n1[1] - n0[1]) * t];
-		}
-		if (ay > y !== by > y && r < ar + ((y - ay) / dy) * dr) isInside = !isInside;
+const segmentsPerGroup = 12;
+
+/**
+ * Prépare la recherche du point le plus proche. Les segments sont groupés par boîtes :
+ * la plupart des groupes sont écartés d'un seul calcul, sinon l'écran gèlerait au lancement.
+ */
+function createSampler({ points, normals }: ProfileCurve) {
+	const r = Float64Array.from(points, ([radius]) => radius);
+	const y = Float64Array.from(points, ([, height]) => height);
+	const segmentCount = points.length - 1;
+	const groupCount = Math.ceil(segmentCount / segmentsPerGroup);
+	const boxes = new Float64Array(groupCount * 4);
+	for (let group = 0; group < groupCount; group++) {
+		const start = group * segmentsPerGroup;
+		const end = Math.min(start + segmentsPerGroup, segmentCount) + 1;
+		const [radii, heights] = [r.subarray(start, end), y.subarray(start, end)];
+		boxes.set([Math.min(...radii), Math.max(...radii), Math.min(...heights), Math.max(...heights)], group * 4);
 	}
-	const length = Math.hypot(...normal) || 1;
-	return {
-		distance: (isInside ? -1 : 1) * Math.sqrt(best),
-		normal: [normal[0] / length, normal[1] / length] as Point
-	};
+	let nearestGroup = 0;
+
+	/** Rayons où le profil traverse cette hauteur : un point est dedans s'il en a un nombre impair devant lui. */
+	function crossingsAt(height: number): number[] {
+		const crossings: number[] = [];
+		for (let i = 0; i < segmentCount; i++)
+			if (y[i] > height !== y[i + 1] > height)
+				crossings.push(r[i] + ((height - y[i]) / (y[i + 1] - y[i])) * (r[i + 1] - r[i]));
+		return crossings;
+	}
+
+	/** Écrit la distance signée (négative dedans) et la normale lissée au point le plus proche. */
+	function sample(
+		radius: number,
+		height: number,
+		crossings: number[],
+		distances: Float32Array,
+		distanceAt: number,
+		normalsOut: Float32Array,
+		normalAt: number
+	) {
+		let best = Infinity;
+		let bestSegment = 0;
+		let bestT = 0;
+		// Le groupe du point précédent est presque toujours le bon : on commence par lui.
+		const firstGroup = nearestGroup;
+		for (let k = -1; k < groupCount; k++) {
+			const group = k < 0 ? firstGroup : k;
+			if (k === firstGroup) continue;
+			const dr = Math.max(boxes[group * 4] - radius, 0, radius - boxes[group * 4 + 1]);
+			const dy = Math.max(boxes[group * 4 + 2] - height, 0, height - boxes[group * 4 + 3]);
+			if (dr * dr + dy * dy > best) continue;
+			const start = group * segmentsPerGroup;
+			const end = Math.min(start + segmentsPerGroup, segmentCount);
+			for (let i = start; i < end; i++) {
+				const sr = r[i + 1] - r[i];
+				const sy = y[i + 1] - y[i];
+				const along = ((radius - r[i]) * sr + (height - y[i]) * sy) / (sr * sr + sy * sy);
+				const t = along < 0 ? 0 : along > 1 ? 1 : along;
+				const er = radius - r[i] - sr * t;
+				const ey = height - y[i] - sy * t;
+				const distance = er * er + ey * ey;
+				if (distance < best || (distance === best && i < bestSegment)) {
+					best = distance;
+					bestSegment = i;
+					bestT = t;
+					nearestGroup = group;
+				}
+			}
+		}
+		let isInside = false;
+		for (let i = 0; i < crossings.length; i++) if (radius < crossings[i]) isInside = !isInside;
+		distances[distanceAt] = (isInside ? -1 : 1) * Math.sqrt(best);
+
+		const from = normals[bestSegment];
+		const to = normals[bestSegment + 1];
+		const nr = from[0] + (to[0] - from[0]) * bestT;
+		const ny = from[1] + (to[1] - from[1]) * bestT;
+		const length = Math.sqrt(nr * nr + ny * ny) || 1;
+		normalsOut[normalAt] = nr / length;
+		normalsOut[normalAt + 1] = ny / length;
+	}
+	return { crossingsAt, sample };
 }
 
 /** Deux textures RGBA : distances (extérieur, intérieur) et normales (extérieur xy, intérieur zw). */
 export function buildProfileTextures() {
 	const { width, height } = profileTextureSize;
 	const { radius, bottom, top } = profileBounds;
-	const outer = buildCurve(outerSections);
-	const inner = buildCurve(innerSections);
+	const outer = createSampler(buildCurve(outerSections));
+	const inner = createSampler(buildCurve(innerSections));
 	const distances = new Float32Array(width * height * 4);
 	const normals = new Float32Array(width * height * 4);
-	for (let row = 0; row < height; row++)
+	for (let row = 0; row < height; row++) {
+		const y = bottom + (row / (height - 1)) * (top - bottom);
+		const outerCrossings = outer.crossingsAt(y);
+		const innerCrossings = inner.crossingsAt(y);
 		for (let column = 0; column < width; column++) {
 			const r = (column / (width - 1)) * radius;
-			const y = bottom + (row / (height - 1)) * (top - bottom);
-			const [out, into] = [sampleCurve(outer, r, y), sampleCurve(inner, r, y)];
 			const at = (row * width + column) * 4;
-			distances.set([out.distance, y > top - 0.05 ? -0.05 : into.distance], at);
-			normals.set([...out.normal, ...into.normal], at);
+			outer.sample(r, y, outerCrossings, distances, at, normals, at);
+			inner.sample(r, y, innerCrossings, distances, at + 1, normals, at + 2);
+			// La cavité reste ouverte vers le haut.
+			if (y > top - 0.05) distances[at + 1] = -0.05;
 		}
+	}
 	return { distances, normals };
 }
