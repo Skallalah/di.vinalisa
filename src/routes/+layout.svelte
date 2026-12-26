@@ -8,6 +8,7 @@
 	import { flyBottlesFrom, measureBands, measureBottles, openBandFrom } from '#lib/components/bottle-flight.ts';
 	import { warmUpGlassRenderer } from '#lib/glass/glass-renderer.ts';
 	import ResumeBanner from '#lib/components/ResumeBanner.svelte';
+	import RewardReveal from '#lib/components/RewardReveal.svelte';
 	import TabBar from '#lib/components/TabBar.svelte';
 	import { draftState } from '#lib/state/draft.svelte.ts';
 
@@ -44,6 +45,7 @@
 <main class={{ 'with-banner': draftToResume }}>{@render children()}</main>
 {#if draftToResume}<ResumeBanner draft={draftToResume} />{/if}
 <TabBar />
+{#if !page.url.pathname.startsWith('/deguster')}<RewardReveal />{/if}
 
 <style>
 	main {

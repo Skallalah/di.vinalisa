@@ -13,6 +13,7 @@
 	import { shrinkPhoto } from '#lib/photo.ts';
 	import { draftState } from '#lib/state/draft.svelte.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
+	import { rewardState } from '#lib/state/rewards.svelte.ts';
 
 	const ratings: readonly Scale[] = [1, 2, 3, 4, 5];
 	const fields: { key: keyof WineIdentity; label: string; example: string; mode?: 'numeric' | 'decimal'; half?: boolean }[] = [
@@ -104,7 +105,7 @@
 			return;
 		}
 		draftState.yieldPhotoRoom();
-		const saveOutcome = notebookState.save(draft) ?? undefined;
+		const saveOutcome = rewardState.watch(() => notebookState.save(draft!)) ?? undefined;
 		await goto(`/collection/${draft.id}`, { replaceState: true, state: { saveOutcome } });
 		// Rien n'a pu être écrit : le brouillon reste la seule copie durable.
 		if (saveOutcome !== 'memory-only') draftState.discard();
