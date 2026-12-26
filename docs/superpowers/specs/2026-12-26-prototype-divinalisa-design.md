@@ -155,7 +155,7 @@ Bibliothèque d'animation et technique de rendu du verre, organisation des fichi
 
 ## Mise à jour après l'étape 1 et la V33
 
-Statut : **à valider par Lenny**. En cas de contradiction, cette section l'emporte sur ce qui précède.
+Statut : approuvé par Lenny le 26 décembre 2026. En cas de contradiction, cette section l'emporte sur ce qui précède.
 
 **[Lenny]** Le niveau d'affichage de l'étape 1 est validé. Il devient la référence pour tous les écrans suivants.
 
