@@ -12,3 +12,7 @@ export const formatGrapes = (grapes: readonly Grape[]) =>
 /** « Domaine, millésime », avec ce que l'on sait. */
 export const describeWine = ({ estate, vintage }: Pick<Wine, 'estate' | 'vintage'>) =>
 	[estate, vintage].filter(Boolean).join(', ');
+
+const longDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
+
+export const formatDay = (date: string) => longDate.format(new Date(date));

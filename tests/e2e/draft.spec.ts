@@ -52,7 +52,7 @@ test.describe('petit téléphone', () => {
 		await page.getByRole('button', { name: 'Vin rouge' }).click();
 		await expect(page).toHaveURL(/robe$/);
 		for (const [path, content] of [
-			['/profil', page.getByRole('main').getByRole('link', { name: 'Noter un vin' })],
+			['/compte', page.getByRole('main').getByRole('heading', { name: 'Mon compte' })],
 			['/collection', page.getByRole('main').getByRole('link', { name: /Arbois/ }).locator('p')]
 		] as const) {
 			await page.goto(path);
