@@ -1,0 +1,49 @@
+import { expect, test } from 'vitest';
+import { createDraft } from '../domain/tasting-note.ts';
+import { readDraft, writeDraft } from './draft-storage.ts';
+
+const key = 'divinalisa.tasting-note-draft.v1';
+const draft = createDraft('red', 'n1', '2026-12-26T20:00:00.000Z');
+
+function memoryStorage(content?: string) {
+	const entries = new Map<string, string>(content === undefined ? [] : [[key, content]]);
+	return {
+		entries,
+		getItem: (name: string) => entries.get(name) ?? null,
+		setItem: (name: string, value: string) => void entries.set(name, value),
+		removeItem: (name: string) => void entries.delete(name)
+	};
+}
+const blocked = () => {
+	throw new Error('bloqué');
+};
+
+test('un brouillon écrit se relit à l’identique', () => {
+	const storage = memoryStorage();
+	expect(writeDraft(storage, draft)).toBe(true);
+	expect(readDraft(storage)).toEqual(draft);
+});
+
+test.each([
+	['absent', undefined],
+	['illisible', '{oops'],
+	['null', 'null'],
+	['incomplet', '{"id":1}'],
+	['teinte inconnue', JSON.stringify({ ...draft, robe: { ...draft.robe, hue: 'bleu' } })],
+	['réglage hors échelle', JSON.stringify({ ...draft, robe: { ...draft.robe, intensity: 9 } })],
+	['teinte de rouge sur un blanc', JSON.stringify({ ...draft, color: 'white' })]
+])('un contenu %s donne un départ à zéro', (_case, content) => {
+	expect(readDraft(memoryStorage(content))).toBeNull();
+});
+
+test('un stockage bloqué ne fait pas échouer l’app', () => {
+	expect(readDraft({ getItem: blocked })).toBeNull();
+	expect(writeDraft({ setItem: blocked, removeItem: blocked }, draft)).toBe(false);
+});
+
+test('écrire null efface le brouillon', () => {
+	const storage = memoryStorage();
+	writeDraft(storage, draft);
+	expect(writeDraft(storage, null)).toBe(true);
+	expect(storage.entries.has(key)).toBe(false);
+});

@@ -2,6 +2,7 @@
 	import '../app.css';
 	import type { LayoutProps } from './$types';
 	import { toCssVariables } from '#lib/design/tokens.ts';
+	import ResumeBanner from '#lib/components/ResumeBanner.svelte';
 	import TabBar from '#lib/components/TabBar.svelte';
 
 	let { children }: LayoutProps = $props();
@@ -12,6 +13,7 @@
 </script>
 
 <main>{@render children()}</main>
+<ResumeBanner />
 <TabBar />
 
 <style>
