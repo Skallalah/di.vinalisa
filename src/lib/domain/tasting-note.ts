@@ -1,3 +1,5 @@
+import { aromaFamilies } from './aromas.ts';
+import { finishFromLength, type Finish } from './finish.ts';
 import { neutralPalate, type Palate } from './palate.ts';
 import type { Robe, RobeHue, Scale } from './robe.ts';
 import type { WineColor } from './wine.ts';
@@ -20,7 +22,11 @@ export interface TastingNoteDraft {
 	color: WineColor;
 	robe: Robe;
 	palate: Palate;
+	/** L'intensité en bouche, seconde après seconde. */
+	finish: Finish;
 	aromas: string[];
+	/** Les arômes écrits à la main. */
+	customAromas: string[];
 	identity: WineIdentity;
 	rating: Scale | null;
 	startedAt: string;
@@ -44,7 +50,9 @@ export function createDraft(color: WineColor, id: string, startedAt: string): Ta
 		color,
 		robe: { hue: defaultHue[color], intensity: 3, clarity: 4, viscosity: 3 },
 		palate: { ...neutralPalate },
+		finish: finishFromLength(3),
 		aromas: [],
+		customAromas: [],
 		identity: { ...emptyIdentity },
 		rating: null,
 		startedAt
@@ -66,3 +74,19 @@ export function toggleAroma(draft: TastingNoteDraft, aroma: string): TastingNote
 }
 
 export const withoutPhoto = <T extends TastingNoteDraft>(note: T): T => ({ ...note, identity: { ...note.identity, photo: '' } });
+
+/** Ajoute un arôme écrit à la main. S'il est déjà proposé, c'est la proposition qui est choisie. */
+export function addCustomAroma(draft: TastingNoteDraft, text: string): TastingNoteDraft {
+	const word = text.trim().replace(/\s+/g, ' ').slice(0, 24);
+	if (!word) return draft;
+	const label = word.charAt(0).toUpperCase() + word.slice(1);
+	const isSame = (other: string) => other.localeCompare(label, 'fr', { sensitivity: 'base' }) === 0;
+	const proposed = aromaFamilies.flatMap((family) => family.aromas).find((aroma) => isSame(aroma.label));
+	if (proposed) return draft.aromas.includes(proposed.id) ? draft : toggleAroma(draft, proposed.id);
+	return draft.customAromas.some(isSame) ? draft : { ...draft, customAromas: [...draft.customAromas, label] };
+}
+
+export const removeCustomAroma = (draft: TastingNoteDraft, label: string): TastingNoteDraft => ({
+	...draft,
+	customAromas: draft.customAromas.filter((aroma) => aroma !== label)
+});

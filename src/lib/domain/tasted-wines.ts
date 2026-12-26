@@ -230,3 +230,5 @@ export const tastedWines: readonly Wine[] = [
 		session: 3
 	}
 ];
+
+export const findWine = (id: string) => tastedWines.find((wine) => wine.id === id);

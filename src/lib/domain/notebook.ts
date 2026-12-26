@@ -20,6 +20,12 @@ export function parseVintage(text: string): number | undefined {
 	return year >= 1900 && year <= 2100 ? year : undefined;
 }
 
+export const splitGrapes = (text: string) =>
+	text
+		.split(/[,;/]/)
+		.map((name) => name.trim())
+		.filter(Boolean);
+
 /** La bouteille que raconte une fiche, pour la ranger dans la collection. */
 export function noteToWine({ id, color, identity }: TastingNote): Wine {
 	const known = (text: string) => text.trim() || undefined;
@@ -29,11 +35,7 @@ export function noteToWine({ id, color, identity }: TastingNote): Wine {
 		id,
 		title: appellation ?? estate ?? (color === 'red' ? 'Vin rouge' : 'Vin blanc'),
 		type: color,
-		grapes: identity.grape
-			.split(/[,;/]/)
-			.map((name) => name.trim())
-			.filter(Boolean)
-			.map((name, index) => ({ name, isDominant: index === 0 }))
+		grapes: splitGrapes(identity.grape).map((name, index) => ({ name, isDominant: index === 0 }))
 	};
 	const details: Partial<Wine> = {
 		region: known(identity.region),

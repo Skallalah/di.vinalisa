@@ -6,8 +6,15 @@
 	let {
 		selected,
 		tasted,
-		isDark
-	}: { selected: readonly string[]; tasted: ReadonlySet<string>; isDark: boolean } = $props();
+		isDark,
+		onselect
+	}: {
+		selected: readonly string[];
+		tasted: ReadonlySet<string>;
+		isDark: boolean;
+		/** Rend les régions touchables. */
+		onselect?: (name: RegionName) => void;
+	} = $props();
 
 	let box = $state({ width: 390, height: 280 });
 
@@ -42,6 +49,12 @@
 		{#each regionShapes as { name, path } (name)}
 			<path class={['region', { tasted: tasted.has(name), selected: isSelected(name) }]} d={path} />
 		{/each}
+		{#if onselect}
+			<!-- Une bordure invisible agrandit les petites régions sous le doigt. -->
+			{#each regionShapes as { name, path } (name)}
+				<path class="touch" role="presentation" d={path} onclick={() => onselect(name)} />
+			{/each}
+		{/if}
 	</svg>
 </div>
 
@@ -82,6 +95,13 @@
 	.region {
 		fill: var(--vine);
 		fill-rule: evenodd;
+	}
+	.touch {
+		fill: transparent;
+		stroke: transparent;
+		stroke-width: 18;
+		pointer-events: all;
+		cursor: pointer;
 	}
 	.tasted {
 		fill: var(--known);

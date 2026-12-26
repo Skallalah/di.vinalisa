@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { choose } from './choices.ts';
 
 const draft = {
 	id: 'd1', color: 'red', robe: { hue: 'grenat', intensity: 3, clarity: 4, viscosity: 3 }, startedAt: '2026-03-02T19:00:00.000Z',
@@ -131,9 +132,9 @@ test('deux onglets gardent chacun leur fiche', async ({ page, context }) => {
 		await tab.getByRole('link', { name: /Noter un vin/ }).click();
 		const restart = tab.getByRole('button', { name: 'Vin rouge' });
 		await restart.click();
-		await tab.getByRole('link', { name: 'Étape 4, Le vin' }).click();
+		await tab.getByRole('link', { name: 'Étape 5, Le vin' }).click();
 		await tab.getByRole('radio', { name: '4 sur 5' }).check({ force: true });
-		await tab.getByLabel('Appellation').fill(name);
+		await choose(tab, 'Appellation', name);
 		await save(tab);
 		await expect(tab).toHaveURL(/\/collection\/.+/);
 	}
@@ -160,7 +161,7 @@ test('enregistrer attend la photo en cours de traitement', async ({ page }) => {
 test('la touche Entrée d’un champ n’enregistre pas la fiche', async ({ page }) => {
 	await seed(page, { draft });
 	await page.goto('/deguster/vin');
-	await page.getByLabel('Appellation').press('Enter');
+	await page.getByLabel('Domaine').press('Enter');
 	await page.waitForTimeout(300);
 	await expect(page).toHaveURL(/\/deguster\/vin$/);
 	expect(await stored(page, 'notebook')).toBeNull();

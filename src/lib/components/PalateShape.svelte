@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { palateAxes, type Palate } from '#lib/domain/palate.ts';
 	import { nearestAxis, outline, pointAt, radiusOf, valueAt } from '#lib/domain/palate-shape.ts';
+	import { createSprings } from '#lib/springs.ts';
 	import type { WineColor } from '#lib/domain/wine.ts';
 
 	/**
@@ -27,58 +28,20 @@
 	const targets = $derived(axes.map((axis) => radiusOf(palate[axis.key])));
 
 	let svg: SVGSVGElement;
-	// Hors de la réactivité : l'animation les change à chaque image, sans relancer l'effet qui la démarre.
-	let radii: number[] = [];
 	let tips = $state.raw<{ x: number; y: number }[]>([]);
-	let energy = 0;
-	let time = 0;
 	let path = $state('');
-	let speeds: number[] = [];
-	let frame = 0;
-	let previous = 0;
-	let isStill = false;
 	let draggedAxis: number | undefined;
 
-	function draw() {
+	const springs = createSprings((radii, energy, time) => {
 		tips = radii.map((radius, index) => pointAt(index, radii.length, radius * 100));
 		path = outline(
 			radii,
 			(angle) => energy * (Math.sin(angle * 5 + time * 9) + 0.6 * Math.sin(angle * 3 - time * 7)),
 			100
 		);
-	}
-	/** Chaque branche est un ressort un peu lâche ; sa vitesse fait onduler tout le bord. */
-	function tick(now: number) {
-		frame = 0;
-		const elapsed = Math.min(previous ? (now - previous) / 1000 : 1 / 60, 0.033);
-		previous = now;
-		time += elapsed;
-		let agitation = 0;
-		radii = radii.map((radius, index) => {
-			speeds[index] += ((targets[index] - radius) * 210 - speeds[index] * 13) * elapsed;
-			agitation += Math.abs(speeds[index]);
-			return radius + speeds[index] * elapsed;
-		});
-		energy += (Math.min(agitation * 0.012, 0.035) - energy) * Math.min(1, elapsed * 7);
-		draw();
-		const isSettled = agitation < 0.004 && energy < 0.0006;
-		if (isSettled) previous = 0;
-		else frame = requestAnimationFrame(tick);
-	}
-
-	$effect(() => {
-		const goal = targets;
-		if (isStill || radii.length !== goal.length) {
-			radii = isStill ? [...goal] : goal.map(() => 0.2);
-			speeds = goal.map(() => 0);
-			draw();
-		}
-		if (!isStill && !frame) frame = requestAnimationFrame(tick);
-	});
-	onMount(() => () => cancelAnimationFrame(frame));
-	$effect.pre(() => {
-		isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
-	});
+	}, 0.2);
+	$effect(() => springs.aim(targets));
+	onMount(() => springs.stop);
 
 	function locate(event: PointerEvent) {
 		const box = svg.getBoundingClientRect();

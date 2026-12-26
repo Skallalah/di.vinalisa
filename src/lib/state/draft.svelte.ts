@@ -1,7 +1,8 @@
+import type { Finish } from '../domain/finish.ts';
 import type { Palate } from '../domain/palate.ts';
 import type { Robe, Scale } from '../domain/robe.ts';
 import {
-	createDraft, toggleAroma, updateRobe, withoutPhoto, type TastingNoteDraft, type WineIdentity
+	addCustomAroma, createDraft, removeCustomAroma, toggleAroma, updateRobe, withoutPhoto, type TastingNoteDraft, type WineIdentity
 } from '../domain/tasting-note.ts';
 import type { WineColor } from '../domain/wine.ts';
 import { readDraft, writeDraft } from '../storage/draft-storage.ts';
@@ -36,6 +37,15 @@ export const draftState = {
 	},
 	toggleAroma(aroma: string) {
 		if (current) save(toggleAroma(current, aroma));
+	},
+	addCustomAroma(text: string) {
+		if (current) save(addCustomAroma(current, text));
+	},
+	removeCustomAroma(label: string) {
+		if (current) save(removeCustomAroma(current, label));
+	},
+	setFinish(finish: Finish) {
+		if (current) save({ ...current, finish });
 	},
 	setIdentity(patch: Partial<WineIdentity>) {
 		if (current) save({ ...current, identity: { ...current.identity, ...patch } });

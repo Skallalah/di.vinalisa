@@ -8,7 +8,9 @@
 	import { computeRobeAppearance, robeHues } from '#lib/domain/robe.ts';
 	import type { TastingNote } from '#lib/domain/tasting-note.ts';
 	import { draftState } from '#lib/state/draft.svelte.ts';
-	import AromaWord from './AromaWord.svelte';
+	import AromaTile, { customColor } from './AromaTile.svelte';
+	import FinishCurve from './FinishCurve.svelte';
+	import FinishLength from './FinishLength.svelte';
 	import Icon from './Icon.svelte';
 	import LivingGradient from './LivingGradient.svelte';
 	import PalateDiagram from './PalateDiagram.svelte';
@@ -20,7 +22,10 @@
 
 	const wine = $derived(noteToWine(note));
 	const mood = $derived(wineMoods[note.color]);
-	const aromas = $derived(findAromas(note.aromas));
+	const aromas = $derived([
+		...findAromas(note.aromas),
+		...note.customAromas.map((label) => ({ id: undefined, label, colorHex: customColor(label) }))
+	]);
 	const hue = $derived(robeHues[note.color].find((option) => option.id === note.robe.hue));
 	const outcome = $derived(page.state.saveOutcome);
 	let stage = $state({ width: 390, height: 780 });
@@ -69,13 +74,16 @@
 		<div class="diagram">
 			<PalateDiagram color={note.color} palate={note.palate} colorHex={computeRobeAppearance(note.robe).colorHex} />
 		</div>
+		<h2>Et après</h2>
+		<div class="finish"><FinishLength finish={note.finish} /></div>
+		<div class="curve"><FinishCurve finish={note.finish} colorHex={computeRobeAppearance(note.robe).colorHex} /></div>
 	</section>
 	{#if aromas.length}
 		<section class="aromas">
 			<LivingGradient palette={aromaPalette(robeMoods[note.color], aromas)} />
 			<h2>Au nez</h2>
 			<ul>
-				{#each aromas as aroma (aroma.id)}<li><AromaWord {aroma} isChosen /></li>{/each}
+				{#each aromas as aroma (aroma.label)}<li><AromaTile {...aroma} isChosen /></li>{/each}
 			</ul>
 		</section>
 	{/if}
@@ -173,12 +181,22 @@
 		height: 400px;
 		margin-inline: calc(-1 * var(--gutter));
 	}
-	ul {
+	.finish {
 		position: relative;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 10px 14px;
-		margin-top: 20px;
+		margin-top: 30px;
+	}
+	.curve {
+		position: relative;
+		height: 230px;
+		margin-inline: calc(-1 * var(--gutter));
+	}
+	ul {
+		--icon-size: 74px;
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 18px 8px;
+		margin-top: 22px;
 	}
 	.label {
 		display: grid;

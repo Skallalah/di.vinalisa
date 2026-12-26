@@ -31,3 +31,29 @@ export function flyBottlesFrom(origins: Map<string, DOMRect>) {
 		);
 	}
 }
+
+const bandSelector = '[data-band]';
+
+/** Place de chaque bandeau d'actu à l'écran. */
+export function measureBands(): Map<string, DOMRect> {
+	return new Map(
+		[...document.querySelectorAll<HTMLElement>(bandSelector)].map((element) => [
+			element.dataset.band!,
+			element.getBoundingClientRect()
+		])
+	);
+}
+
+/** Le détail d'une actu s'ouvre depuis le bandeau touché, qui s'étire jusqu'à remplir l'écran. */
+export function openBandFrom(origins: Map<string, DOMRect>) {
+	const elements = document.querySelectorAll<HTMLElement>(bandSelector);
+	const from = elements.length === 1 ? origins.get(elements[0].dataset.band!) : undefined;
+	if (!from) return;
+	const { top, height } = elements[0].getBoundingClientRect();
+	const above = Math.max(0, from.top - top);
+	const below = Math.max(0, height - (from.bottom - top));
+	elements[0].animate(
+		{ clipPath: [`inset(${above}px 0 ${below}px)`, `inset(0 0 ${Math.max(0, height - innerHeight)}px)`] },
+		{ duration: motion.slow, easing: motion.easeOut }
+	);
+}

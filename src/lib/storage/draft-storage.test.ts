@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { finishFromLength } from '../domain/finish.ts';
 import { createDraft } from '../domain/tasting-note.ts';
 import { readDraft, writeDraft } from './draft-storage.ts';
 
@@ -57,4 +58,17 @@ test('un brouillon de l’étape 1, limité à la robe, se rouvre complété', (
 test('un arôme ou un réglage inconnu est écarté sans perdre la fiche', () => {
 	const content = { ...draft, aromas: ['violette', 'licorne'], palate: { ...draft.palate, body: 12 }, rating: 7 };
 	expect(readDraft(memoryStorage(JSON.stringify(content)))).toEqual({ ...draft, aromas: ['violette'] });
+});
+
+test('une ancienne fiche garde sa longueur, traduite en courbe', () => {
+	const { finish: _, customAromas: __, ...old } = draft;
+	const restored = readDraft(memoryStorage(JSON.stringify({ ...old, palate: { ...draft.palate, length: 5 } })));
+	expect(restored?.finish).toEqual(finishFromLength(5));
+	expect(restored?.palate).toEqual(draft.palate);
+	expect(restored?.customAromas).toEqual([]);
+});
+
+test('une courbe abîmée est remplacée, les arômes écrits à la main sont gardés', () => {
+	const content = { ...draft, finish: [1, 2, 99], customAromas: ['Miel', 4, ''] };
+	expect(readDraft(memoryStorage(JSON.stringify(content)))).toEqual({ ...draft, customAromas: ['Miel'] });
 });

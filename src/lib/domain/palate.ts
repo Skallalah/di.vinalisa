@@ -8,7 +8,6 @@ export interface Palate {
 	alcohol: Scale;
 	acidity: Scale;
 	sugar: Scale;
-	length: Scale;
 }
 
 export interface PalateAxis {
@@ -22,7 +21,6 @@ const axes: readonly PalateAxis[] = [
 	{ key: 'body', label: 'Corps', lowLabel: 'Léger', highLabel: 'Puissant' },
 	{ key: 'tannins', label: 'Tanins', lowLabel: 'Souples', highLabel: 'Marqués' },
 	{ key: 'alcohol', label: 'Alcool', lowLabel: 'Faible', highLabel: 'Élevé' },
-	{ key: 'length', label: 'Longueur', lowLabel: 'Courte', highLabel: 'Longue' },
 	{ key: 'sugar', label: 'Sucre', lowLabel: 'Sec', highLabel: 'Doux' },
 	{ key: 'acidity', label: 'Acidité', lowLabel: 'Douce', highLabel: 'Vive' }
 ];
@@ -31,4 +29,4 @@ const axes: readonly PalateAxis[] = [
 export const palateAxes = (color: WineColor): readonly PalateAxis[] =>
 	color === 'red' ? axes : axes.filter((axis) => axis.key !== 'tannins');
 
-export const neutralPalate: Palate = { body: 3, tannins: 3, alcohol: 3, acidity: 3, sugar: 2, length: 3 };
+export const neutralPalate: Palate = { body: 3, tannins: 3, alcohol: 3, acidity: 3, sugar: 2 };

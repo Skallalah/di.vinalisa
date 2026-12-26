@@ -27,3 +27,24 @@ Les photos sur fond blanc sont détourées par `scripts/cut-out-bottle.mjs`.
 | Bourgogne, J.C. Regnaudot & Fils | La seule photo est penchée et surexposée |
 | Rasteau, Domaine Fond Croze | La photo trouvée montre un 2020, le nôtre est un 2021 |
 | Eichberg, Domaine Paul Gaschy | Visuel générique du domaine, sans le nom du vin |
+
+# Photos du fil d'actus
+
+Prises dans des banques libres (`static/actus`). Les mentions CC BY et CC BY-SA s'affichent sur la photo, dans le détail.
+
+| Fichier | Auteur | Licence | Origine |
+| --- | --- | --- | --- |
+| soiree-1 | Helena Lopes | CC0 | stocksnap.io/photo/holding-glass-V0ZNGACCAS |
+| soiree-2 | non indiqué | CC0 | rawpixel.com/image/5920529 |
+| soiree-3 | Jay Wennington | CC0 | stocksnap.io/photo/restaurant-food-47E77904CB |
+| soiree-4 | Foodie Girl | CC0 | stocksnap.io/photo/cheese-board-MV6Y0SDYXS |
+| soiree-5 | Kelly Ishmael | CC0 | stocksnap.io/photo/wine-tasting-T8FNYMYTHK |
+| soiree-6 | non indiqué | CC0 | rawpixel.com/image/3298774 |
+| bar-2 | PattayaPatrol | CC BY-SA 2.0 | flickr.com/photos/194424926@N05/54326078377 |
+| bar-3 | Timur Saglambilek | CC0 | stocksnap.io/photo/bar-bottles-HKU9EZRKZI |
+| cave-1 | nenadstojkovicart | CC BY 2.0 | flickr.com/photos/202846129@N03/54549992452 |
+| cave-2 | non indiqué | CC0 | rawpixel.com/image/5917326 |
+
+# Icônes des arômes
+
+`static/aromas` : Fluent Emoji 3D de Microsoft, licence MIT (`static/aromas/LICENSE.txt`).

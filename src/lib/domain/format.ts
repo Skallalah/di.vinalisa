@@ -25,3 +25,12 @@ export const describeStats = (stats: Record<WineType, number>) =>
 	list.format(
 		typeNames.filter(([type]) => stats[type]).map(([type, name]) => `${stats[type]} ${name}${stats[type] > 1 ? 's' : ''}`)
 	);
+
+/** « avec Camille R. et 3 autres » */
+export function describeGuests(names: readonly string[]) {
+	// Espace insécable : « Camille R. » ne se coupe pas en deux.
+	const [first, ...others] = names.map((name) => name.replaceAll(' ', '\u00a0'));
+	if (!first) return '';
+	if (!others.length) return `avec ${first}`;
+	return others.length === 1 ? `avec ${first} et ${others[0]}` : `avec ${first} et ${others.length} autres`;
+}

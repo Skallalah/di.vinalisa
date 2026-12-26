@@ -48,10 +48,17 @@ export const choiceMoods: Record<WineColor, WineMood> = {
 };
 
 /** Chaque arôme choisi remplace une tache du fond, assez éclairci pour que le texte noir reste lisible. */
-export function aromaPalette(base: WineMood, aromas: readonly Aroma[]): readonly string[] {
+export function aromaPalette(base: WineMood, aromas: readonly Pick<Aroma, 'colorHex'>[]): readonly string[] {
 	const [ground, ...spots] = base.palette;
 	const tints = aromas.slice(-4).map(({ colorHex }) => `color-mix(in oklab, ${colorHex} 58%, #fbf7f2)`);
 	// Peu d'arômes : leurs couleurs occupent quand même la moitié du fond.
 	if (tints.length === 1) return [ground, tints[0], spots[1], tints[0], spots[3]];
 	return [ground, ...spots.map((spot, index) => tints[index] ?? (tints.length ? tints[index % tints.length] : spot))];
 }
+
+/** Les soirées et les lieux : la lumière basse d'une salle. */
+export const eveningMood: WineMood = {
+	palette: ['#3B0F12', '#8B6858', '#651B1B', '#B66A63', '#22080A'],
+	textColor: '#FFFFFF',
+	isDark: true
+};

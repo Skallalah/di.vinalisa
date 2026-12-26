@@ -34,12 +34,12 @@
 	}
 	nav {
 		display: flex;
-		margin-left: -14px;
+		margin-left: -9px;
 	}
 	nav a {
 		display: grid;
 		place-items: center;
-		width: 44px;
+		width: 33px;
 		height: 46px;
 	}
 	i {
@@ -54,7 +54,7 @@
 		background: var(--color-wine);
 	}
 	[aria-current] i {
-		width: 30px;
+		width: 26px;
 	}
 	.next,
 	.footer > :global(button) {

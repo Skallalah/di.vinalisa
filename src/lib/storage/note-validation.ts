@@ -1,4 +1,5 @@
 import { findAroma } from '../domain/aromas.ts';
+import { finishFromLength, isFinish } from '../domain/finish.ts';
 import { neutralPalate, type Palate } from '../domain/palate.ts';
 import { robeHues, type Robe, type Scale } from '../domain/robe.ts';
 import { emptyIdentity, type TastingNoteDraft, type WineIdentity } from '../domain/tasting-note.ts';
@@ -30,12 +31,17 @@ export function restoreDraft(value: unknown): TastingNoteDraft | null {
 	if (!robeHues[color].some((option) => option.id === hue)) return null;
 	if (![intensity, clarity, viscosity].every(isScale)) return null;
 	const aromas = Array.isArray(value.aromas) ? value.aromas : [];
+	const customAromas = Array.isArray(value.customAromas) ? value.customAromas : [];
+	// La longueur était d'abord une note de 1 à 5, rangée avec la bouche.
+	const oldLength = isRecord(value.palate) && isScale(value.palate.length) ? value.palate.length : 3;
 	return {
 		id,
 		startedAt,
 		color,
 		robe: { hue, intensity, clarity, viscosity } as Robe,
 		palate: mergeKnown<Palate>(neutralPalate, value.palate, isScale),
+		finish: isFinish(value.finish) ? value.finish : finishFromLength(oldLength),
+		customAromas: customAromas.filter((aroma) => typeof aroma === 'string' && aroma),
 		aromas: aromas.filter((aroma) => typeof aroma === 'string' && findAroma(aroma)),
 		identity: mergeKnown<WineIdentity>(emptyIdentity, value.identity, (field) => typeof field === 'string'),
 		rating: isScale(rating) ? rating : null

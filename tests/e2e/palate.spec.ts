@@ -7,14 +7,14 @@ async function openPalate(page: Page, name = 'Vin rouge') {
 	await expect(page).toHaveURL(/\/deguster\/bouche$/);
 }
 
-test('un rouge a six sensations, un blanc n’a pas de tanins', async ({ page }) => {
+test('un rouge a cinq sensations, un blanc n’a pas de tanins', async ({ page }) => {
 	await openPalate(page);
-	await expect(page.getByRole('group', { name: 'Sensations' }).getByRole('button')).toHaveCount(6);
+	await expect(page.getByRole('group', { name: 'Sensations' }).getByRole('button')).toHaveCount(5);
 	await page.goto('/deguster');
 	await page.getByRole('button', { name: 'Recommencer' }).click();
 	await page.getByRole('button', { name: 'Vin blanc' }).click();
 	await page.getByRole('link', { name: 'La bouche', exact: true }).click();
-	await expect(page.getByRole('group', { name: 'Sensations' }).getByRole('button')).toHaveCount(5);
+	await expect(page.getByRole('group', { name: 'Sensations' }).getByRole('button')).toHaveCount(4);
 	await expect(page.getByRole('button', { name: /Tanins/ })).toHaveCount(0);
 });
 
