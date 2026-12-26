@@ -21,8 +21,8 @@ test('le bouton + propose trois choix et se ferme avec Échap', async ({ page })
 	await page.getByRole('button', { name: 'Ajouter' }).click();
 	const sheet = page.getByRole('dialog');
 	await expect(sheet.getByRole('link', { name: 'Noter un vin' })).toBeVisible();
-	await expect(sheet.getByRole('button', { name: /Rejoindre une soirée/ })).toBeDisabled();
-	await expect(sheet.getByRole('button', { name: /Organiser une soirée/ })).toBeDisabled();
+	await expect(sheet.getByRole('link', { name: /Rejoindre une soirée/ })).toBeVisible();
+	await expect(sheet.getByRole('link', { name: /Organiser une soirée/ })).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(sheet).toBeHidden();
 });

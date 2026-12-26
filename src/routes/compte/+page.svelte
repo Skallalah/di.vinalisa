@@ -18,6 +18,7 @@
 	import { computeRobeAppearance } from '#lib/domain/robe.ts';
 	import { countGrapes, findTaste } from '#lib/domain/taste-profile.ts';
 	import type { WineType } from '#lib/domain/wine.ts';
+	import { eveningHistory } from '#lib/state/evening-history.svelte.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
 
 	const typeNames: [WineType, string, string][] = [
@@ -29,7 +30,7 @@
 
 	const wines = $derived(notebookState.wines);
 	const notes = $derived(notebookState.notes);
-	const badges = $derived(computeBadges(wines, notes));
+	const badges = $derived(computeBadges(wines, notes, eveningHistory.results));
 	const earned = $derived(badges.filter(({ metal }) => metal).length);
 	const discoveries = $derived(countDiscoveries(wines, notes));
 	const format = $derived(findFormat(discoveries.total));

@@ -24,8 +24,11 @@ export interface Badge {
 	level: number;
 	metal: BadgeMetal | null;
 	isComplete: boolean;
-	/** Vrai tant que l'app ne permet pas encore de le gagner. */
-	isSealed: boolean;
+}
+
+/** Ce que les badges retiennent d'une soirée finie. */
+export interface PlayedEvening {
+	grapesFound: number;
 }
 
 interface BadgeRule {
@@ -33,8 +36,7 @@ interface BadgeRule {
 	title: string;
 	describe: (goal: number) => string;
 	steps: readonly number[];
-	/** Absent : le badge est scellé. */
-	count?: (wines: readonly Wine[], notes: readonly TastingNote[]) => number;
+	count: (wines: readonly Wine[], notes: readonly TastingNote[], evenings: readonly PlayedEvening[]) => number;
 }
 
 const countDistinct = (values: Iterable<unknown>) => new Set(values).size;
@@ -110,16 +112,24 @@ const rules: readonly BadgeRule[] = [
 		describe: () => 'Goûter un vin de Corse.',
 		count: (wines) => Number(findRegions(wines).has('Corse'))
 	},
-	{ id: 'evening', title: 'Première soirée', steps: [1], describe: () => 'Participer à une soirée Di.Vinalisa.' },
-	{ id: 'blind', title: 'Fin nez', steps: [1], describe: () => 'Deviner un cépage à l’aveugle, en soirée.' }
+	{
+		id: 'evening', title: 'Première soirée', steps: [1],
+		describe: () => 'Vivre une soirée jusqu’à son bilan.',
+		count: (_, __, evenings) => evenings.length
+	},
+	{
+		id: 'blind', title: 'Fin nez', steps: [1, 3, 8],
+		describe: (goal) => (goal === 1 ? 'Deviner un cépage à l’aveugle, en soirée.' : `Deviner ${goal} cépages à l’aveugle, en soirée.`),
+		count: (_, __, evenings) => evenings.reduce((sum, { grapesFound }) => sum + grapesFound, 0)
+	}
 ];
 
 const metals: readonly BadgeMetal[] = ['copper', 'silver', 'gold'];
 
 /** Les badges récompensent la découverte, jamais la quantité. */
-export function computeBadges(wines: readonly Wine[], notes: readonly TastingNote[]): Badge[] {
+export function computeBadges(wines: readonly Wine[], notes: readonly TastingNote[], evenings: readonly PlayedEvening[] = []): Badge[] {
 	return rules.map(({ id, title, describe, steps, count: countFor }) => {
-		const count = countFor?.(wines, notes) ?? 0;
+		const count = countFor(wines, notes, evenings);
 		const level = steps.filter((step) => count >= step).length;
 		const goal = steps[level] ?? steps.at(-1)!;
 		return {
@@ -127,8 +137,7 @@ export function computeBadges(wines: readonly Wine[], notes: readonly TastingNot
 			description: describe(goal),
 			// Le dernier palier est toujours en or, même quand il est seul.
 			metal: level ? metals[metals.length - steps.length + level - 1] : null,
-			isComplete: level === steps.length,
-			isSealed: !countFor
+			isComplete: level === steps.length
 		};
 	});
 }
@@ -136,7 +145,7 @@ export function computeBadges(wines: readonly Wine[], notes: readonly TastingNot
 /** La capsule à portée de main : celle dont le prochain palier est le plus avancé. */
 export function findNextBadge(badges: readonly Badge[]): Badge | undefined {
 	return badges
-		.filter(({ isComplete, isSealed }) => !isComplete && !isSealed)
+		.filter(({ isComplete }) => !isComplete)
 		.toSorted((a, b) => b.count / b.goal - a.count / a.goal || a.goal - a.count - (b.goal - b.count))[0];
 }
 

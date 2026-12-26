@@ -48,10 +48,12 @@ it('ne récompense jamais la quantité', () => {
 	const many = Array.from({ length: 50 }, () => note({}));
 	expect(computeBadges(many.map(noteToWine), many).every(({ metal }) => metal === null)).toBe(true);
 });
-it('les capsules de soirée restent scellées et ne sont jamais proposées', () => {
-	const badges = computeBadges([], []);
-	expect(badges.filter(({ isSealed }) => isSealed).map(({ id }) => id)).toEqual(['evening', 'blind']);
-	expect(findNextBadge(badges)?.isSealed).toBe(false);
+it('les soirées donnent leurs deux capsules', () => {
+	const evenings = [{ grapesFound: 1 }, { grapesFound: 2 }];
+	const badges = computeBadges([], [], evenings);
+	expect(badges.find(({ id }) => id === 'evening')).toMatchObject({ metal: 'gold', isComplete: true });
+	expect(badges.find(({ id }) => id === 'blind')).toMatchObject({ count: 3, metal: 'silver' });
+	expect(computeBadges([], []).find(({ id }) => id === 'blind')!.metal).toBeNull();
 });
 it('propose la capsule la plus proche, rien quand tout est fini', () => {
 	expect(findNextBadge(computeBadges(fromRegions(11), []))?.id).toBe('regions');

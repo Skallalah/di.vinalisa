@@ -24,9 +24,6 @@
 		<div class="cap"><CapStage face={badge} /></div>
 		<h2>{badge.title}</h2>
 		<p>{badge.description}</p>
-		{#if badge.isSealed}
-			<p class="note">Cette capsule arrivera avec les soirées.</p>
-		{:else}
 			<ol>
 				{#each stages as { metal, goal, isReached, progress } (metal)}
 					<li class={[metal, { reached: isReached }]}>
@@ -37,7 +34,6 @@
 				{/each}
 			</ol>
 			{#if missing.length}<p class="note">Encore à goûter : {missing.join(', ')}.</p>{/if}
-		{/if}
 	{/snippet}
 </CapDialog>
 

@@ -135,8 +135,8 @@
 					<strong>{badge.title}</strong>
 					<span class="state">
 						<MetalPips steps={badge.steps} level={badge.level} />
-						<span class={{ 'visually-hidden': !badge.isSealed && badge.metal }}>
-							{badge.isSealed ? 'En soirée' : badge.metal ? metalNames[badge.metal] : `${badge.count} sur ${badge.goal}`}
+						<span class={{ 'visually-hidden': badge.metal }}>
+							{badge.metal ? metalNames[badge.metal] : `${badge.count} sur ${badge.goal}`}
 						</span>
 					</span>
 				</button>

@@ -24,7 +24,9 @@ export const notebookState = {
 	/** Range la fiche, ou remplace celle du même identifiant. Null si la note manque. */
 	save(draft: TastingNoteDraft): SaveOutcome | null {
 		const note = completeDraft(draft, new Date().toISOString());
-		if (!note) return null;
+		return note && notebookState.add(note);
+	},
+	add(note: TastingNote): SaveOutcome {
 		const others = mergeNotes(notes, readNotebook(storage)).filter(({ id }) => id !== note.id);
 		const result = writeNotebook(storage, [note, ...others]);
 		notes = result.notes;

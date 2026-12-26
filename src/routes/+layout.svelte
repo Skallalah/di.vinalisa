@@ -7,14 +7,26 @@
 	import { toCssVariables } from '#lib/design/tokens.ts';
 	import { flyBottlesFrom, measureBands, measureBottles, openBandFrom } from '#lib/components/bottle-flight.ts';
 	import { warmUpGlassRenderer } from '#lib/glass/glass-renderer.ts';
+	import EveningClock from '#lib/components/evening/EveningClock.svelte';
 	import ResumeBanner from '#lib/components/ResumeBanner.svelte';
 	import RewardReveal from '#lib/components/RewardReveal.svelte';
 	import TabBar from '#lib/components/TabBar.svelte';
+	import { computeRobeAppearance } from '#lib/domain/robe.ts';
+	import { eveningState } from '#lib/state/evening.svelte.ts';
 	import { draftState } from '#lib/state/draft.svelte.ts';
 
 	let { children }: LayoutProps = $props();
 
-	const draftToResume = $derived(page.url.pathname.startsWith('/deguster') ? null : draftState.current);
+	const isIn = (path: string) => page.url.pathname.startsWith(path);
+	/** Une seule chose à reprendre à la fois : la soirée, où d'autres attendent, passe avant la fiche. */
+	const banner = $derived.by(() => {
+		if (isIn('/soiree') || isIn('/deguster')) return undefined;
+		if (eveningState.current) return { href: '/soiree', label: 'Reprendre la soirée', color: '#B66A63' };
+		const draft = draftState.current;
+		if (!draft) return undefined;
+		const color = draft.color === 'red' ? 'rouge' : 'blanc';
+		return { href: '/deguster/robe', label: `Reprendre ma fiche de vin ${color}`, color: computeRobeAppearance(draft.robe).colorHex };
+	});
 
 	for (const [name, value] of Object.entries(toCssVariables())) {
 		document.documentElement.style.setProperty(name, value);
@@ -42,10 +54,11 @@
 	});
 </script>
 
-<main class={{ 'with-banner': draftToResume }}>{@render children()}</main>
-{#if draftToResume}<ResumeBanner draft={draftToResume} />{/if}
+<main class={{ 'with-banner': banner }}>{@render children()}</main>
+{#if banner}<ResumeBanner {...banner} />{/if}
 <TabBar />
-{#if !page.url.pathname.startsWith('/deguster')}<RewardReveal />{/if}
+<EveningClock />
+{#if !isIn('/deguster') && !isIn('/soiree')}<RewardReveal />{/if}
 
 <style>
 	main {
