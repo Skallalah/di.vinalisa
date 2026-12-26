@@ -1,6 +1,3 @@
-import { redirect } from '@sveltejs/kit';
-import { draftState } from '#lib/state/draft.svelte.ts';
+import { requireDraft } from '#lib/state/require-draft.ts';
 
-export function load() {
-	if (!draftState.current) redirect(307, '/deguster');
-}
+export const load = requireDraft;

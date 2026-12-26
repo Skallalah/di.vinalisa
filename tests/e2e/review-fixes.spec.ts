@@ -70,7 +70,7 @@ test.describe('téléphone couché', () => {
 		const header = (await page.locator('header').boundingBox())!;
 		const hue = (await page.getByText('Pourpre').boundingBox())!;
 		expect(hue.y - header.y - header.height).toBeGreaterThan(60);
-		await page.getByRole('link', { name: 'Terminer pour l’instant' }).click();
+		await page.getByRole('link', { name: 'Finir plus tard' }).click();
 		await expect(page).toHaveURL(/\/collection$/);
 	});
 });

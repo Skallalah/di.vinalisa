@@ -50,7 +50,7 @@ test('les trois réglages sont conservés après rechargement', async ({ page })
 
 test('terminer ramène à la collection, d’où l’on peut reprendre', async ({ page }) => {
 	await openRobe(page);
-	await page.getByRole('link', { name: 'Terminer pour l’instant' }).click();
+	await page.getByRole('link', { name: 'Finir plus tard' }).click();
 	await expect(page).toHaveURL(/\/collection$/);
 	await expect(page.getByRole('link', { name: /Reprendre/ })).toBeVisible();
 });
@@ -63,9 +63,9 @@ test.describe('petit téléphone', () => {
 			page.getByText('Tuilé'),
 			page.getByRole('button', { name: 'Viscosité' }),
 			page.getByRole('slider'),
-			page.getByRole('link', { name: 'Terminer pour l’instant' })
+			page.getByRole('link', { name: 'Finir plus tard' })
 		];
-		const barTop = (await page.getByRole('navigation').boundingBox())!.y;
+		const barTop = (await page.getByRole('navigation', { name: 'Navigation principale' }).boundingBox())!.y;
 		for (const control of controls) {
 			const box = (await control.boundingBox())!;
 			expect(box.y + box.height).toBeLessThanOrEqual(barTop);
