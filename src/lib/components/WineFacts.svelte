@@ -16,6 +16,7 @@
 				['Domaine', wine.estate],
 				['Vigneron', wine.winemaker],
 				['Prix', wine.priceEuros === undefined ? undefined : formatPrice(wine.priceEuros)],
+				['À vérifier', wine.sourceNote],
 				...extra
 			] as const
 		).filter(([, value]) => value)

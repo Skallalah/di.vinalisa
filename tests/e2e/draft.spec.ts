@@ -53,7 +53,7 @@ test.describe('petit téléphone', () => {
 		await expect(page).toHaveURL(/robe$/);
 		for (const [path, content] of [
 			['/compte', page.getByRole('main').getByRole('heading', { name: 'Mon compte' })],
-			['/collection', page.getByRole('main').getByRole('link', { name: /Arbois/ }).locator('p')]
+			['/collection', page.getByRole('main').getByRole('link', { name: /Breitenberg/ }).locator('p')]
 		] as const) {
 			await page.goto(path);
 			const banner = page.getByRole('link', { name: /Reprendre/ });

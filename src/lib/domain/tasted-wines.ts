@@ -14,6 +14,7 @@ export const tastedWines: readonly Wine[] = [
 		estate: 'Domaine Léon Boesch',
 		vintage: 2020,
 		grapes: [{ name: 'Riesling', isDominant: true }],
+		imagePath: '/bottles/breitenberg.webp',
 		session: 1
 	},
 	{
@@ -24,6 +25,7 @@ export const tastedWines: readonly Wine[] = [
 		appellation: 'Coteaux du Giennois',
 		estate: 'Domaine de Villargeau',
 		grapes: [{ name: 'Sauvignon blanc', isDominant: true }],
+		imagePath: '/bottles/villargeau.webp',
 		session: 1
 	},
 	{
@@ -74,6 +76,7 @@ export const tastedWines: readonly Wine[] = [
 			{ name: 'Chenin blanc', isDominant: false }
 		],
 		priceEuros: 12.25,
+		imagePath: '/bottles/paleine.webp',
 		session: 1
 	},
 	{
@@ -96,6 +99,7 @@ export const tastedWines: readonly Wine[] = [
 		estate: 'La Marinière',
 		vintage: 2022,
 		grapes: [{ name: 'Chenin blanc', isDominant: true }],
+		imagePath: '/bottles/blanc-bec.webp',
 		session: 2
 	},
 	{
@@ -105,6 +109,7 @@ export const tastedWines: readonly Wine[] = [
 		region: 'Loire',
 		estate: 'Les Athlètes du Vin',
 		grapes: [{ name: 'Chenin blanc', isDominant: true }],
+		imagePath: '/bottles/gardien.webp',
 		session: 2
 	},
 	{
@@ -119,6 +124,7 @@ export const tastedWines: readonly Wine[] = [
 			{ name: 'Cabernet Sauvignon', isDominant: false },
 			{ name: 'Grenache', isDominant: false }
 		],
+		imagePath: '/bottles/creisses.webp',
 		session: 2
 	},
 	{
@@ -141,6 +147,7 @@ export const tastedWines: readonly Wine[] = [
 		estate: 'Pierre & Antonin',
 		vintage: 2024,
 		grapes: [{ name: 'Cabernet Cortis', isDominant: true }],
+		imagePath: '/bottles/petit-sauvage.webp',
 		sourceNote: 'Fiche : Périgord (Sud-Ouest). Récapitulatif : Languedoc-Roussillon.',
 		session: 2
 	},
@@ -153,6 +160,7 @@ export const tastedWines: readonly Wine[] = [
 		vintage: 2024,
 		grapes: [{ name: 'Merlot', isDominant: true }],
 		priceEuros: 6.9,
+		imagePath: '/bottles/gouyats.webp',
 		sourceNote: 'Région à confirmer : Bordelais dans le récapitulatif, Languedoc dans la fiche.',
 		session: 2
 	},

@@ -1,4 +1,4 @@
-import type { Grape, Wine } from './wine.ts';
+import type { Grape, Wine, WineType } from './wine.ts';
 
 const euros = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
 
@@ -16,3 +16,12 @@ export const describeWine = ({ estate, vintage }: Pick<Wine, 'estate' | 'vintage
 const longDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
 
 export const formatDay = (date: string) => longDate.format(new Date(date));
+
+const typeNames: readonly [WineType, string][] = [['red', 'rouge'], ['white', 'blanc'], ['sparkling', 'effervescent']];
+const list = new Intl.ListFormat('fr-FR', { type: 'conjunction' });
+
+/** « 2 rouges et 1 blanc » */
+export const describeStats = (stats: Record<WineType, number>) =>
+	list.format(
+		typeNames.filter(([type]) => stats[type]).map(([type, name]) => `${stats[type]} ${name}${stats[type] > 1 ? 's' : ''}`)
+	);

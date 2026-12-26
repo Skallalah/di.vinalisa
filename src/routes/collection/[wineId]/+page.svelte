@@ -33,8 +33,8 @@
 			</div>
 		</div>
 		<section>
-			<h2>Mes dégustations de ce vin</h2>
-			<p>À venir. Tes fiches viendront se ranger ici.</p>
+			<h2>Goûté en soirée</h2>
+			<p>Servi à la dégustation Di.Vinalisa n° {wine.session}.</p>
 			<a href="/deguster">Noter un vin</a>
 		</section>
 	</article>
