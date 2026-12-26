@@ -49,7 +49,6 @@
 		align-items: center;
 		background: var(--color-ink);
 		color: #cfc8c3;
-		view-transition-name: tab-bar;
 	}
 	a {
 		display: grid;

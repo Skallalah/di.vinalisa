@@ -31,7 +31,6 @@
 		color: #fff;
 		font-weight: 700;
 		font-size: 15px;
-		view-transition-name: resume-banner;
 		animation: arrive var(--motion-slow) var(--motion-ease-out);
 	}
 	i {

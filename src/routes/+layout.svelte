@@ -1,7 +1,9 @@
 <script lang="ts">
+	import { afterNavigate, onNavigate } from '$app/navigation';
 	import '../app.css';
 	import type { LayoutProps } from './$types';
 	import { toCssVariables } from '#lib/design/tokens.ts';
+	import { flyBottlesFrom, measureBottles } from '#lib/components/bottle-flight.ts';
 	import ResumeBanner from '#lib/components/ResumeBanner.svelte';
 	import TabBar from '#lib/components/TabBar.svelte';
 
@@ -10,6 +12,16 @@
 	for (const [name, value] of Object.entries(toCssVariables())) {
 		document.documentElement.style.setProperty(name, value);
 	}
+
+	/** Entre la collection et une fiche, la bouteille se déplace au lieu de réapparaître. */
+	let bottlePositions = new Map<string, DOMRect>();
+	onNavigate(() => {
+		bottlePositions = measureBottles();
+	});
+	afterNavigate(({ from }) => {
+		if (!from || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		requestAnimationFrame(() => flyBottlesFrom(bottlePositions));
+	});
 </script>
 
 <main>{@render children()}</main>
