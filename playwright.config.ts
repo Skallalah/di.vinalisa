@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const port = 4173;
+// Chromium sans fenêtre dessine sans carte graphique par défaut.
+const gpuArgs = process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : [];
 
 export default defineConfig({
 	testDir: 'tests/e2e',
@@ -11,7 +13,7 @@ export default defineConfig({
 	use: { baseURL: `http://localhost:${port}`, locale: 'fr-FR', actionTimeout: 4_000 },
 	projects: [
 		{ name: 'iphone', use: { ...devices['iPhone 15'] } },
-		{ name: 'android', use: { ...devices['Pixel 7'] } }
+		{ name: 'android', use: { ...devices['Pixel 7'], launchOptions: { args: gpuArgs } } }
 	],
 	webServer: {
 		command: `npm run build && npm run preview -- --port ${port} --strictPort`,

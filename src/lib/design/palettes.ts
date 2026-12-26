@@ -5,15 +5,32 @@ export interface WineMood {
 	/** Fond, puis quatre taches de couleur, dans l'esprit du dégradé du logo. */
 	palette: readonly [string, string, string, string, string];
 	textColor: string;
+	isDark: boolean;
 }
 
 export const wineMoods: Record<WineColor, WineMood> = {
 	red: {
 		palette: [colors.wine, colors.terracotta, '#3A0A10', colors.brown, '#8E3436'],
-		textColor: '#FFFFFF'
+		textColor: '#FFFFFF',
+		isDark: true
 	},
 	white: {
 		palette: [colors.linen, '#E3CF92', '#D3B7A3', '#C4C2BE', '#F3E9C8'],
-		textColor: colors.ink
+		textColor: colors.ink,
+		isDark: false
+	}
+};
+
+/** On juge une robe sur fond clair, comme au-dessus d'une nappe blanche. */
+export const robeMoods: Record<WineColor, WineMood> = {
+	red: {
+		palette: ['#F6F1EC', '#E9CDC6', '#EADDD0', '#DDD6D1', '#F3E1DB'],
+		textColor: colors.ink,
+		isDark: false
+	},
+	white: {
+		palette: ['#F4F0EA', '#E6DBC0', '#DCCFC6', '#D3D2CF', '#F2ECDC'],
+		textColor: colors.ink,
+		isDark: false
 	}
 };

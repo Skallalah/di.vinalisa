@@ -1,0 +1,103 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { createGlassScene, type GlassFraming, type GlassScene } from '#lib/glass/glass-scene.ts';
+	import type { WineMood } from '#lib/design/palettes.ts';
+	import { computeRobeAppearance, type Robe } from '#lib/domain/robe.ts';
+	import LivingGradient from './LivingGradient.svelte';
+
+	/**
+	 * Le verre et le fond qu'on voit à travers. Remplit son parent. Glisser l'incline.
+	 * Purement visuel : les réglages voisins portent les valeurs pour les lecteurs d'écran.
+	 */
+	let {
+		robe,
+		mood,
+		framing,
+		pourOnStart = false
+	}: { robe: Robe; mood: WineMood; framing: GlassFraming; pourOnStart?: boolean } = $props();
+
+	let canvas = $state<HTMLCanvasElement>();
+	let box = $state({ width: 0, height: 0 });
+	let scene = $state.raw<GlassScene>();
+	let renderer = $state<'webgl' | 'image'>('webgl');
+	let dragStart: number | undefined;
+
+	onMount(() => {
+		if (!canvas) return;
+		try {
+			const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+			scene = createGlassScene(canvas, { reducedMotion, onTooSlow: showPhoto });
+			if (pourOnStart) scene.pour();
+		} catch (error) {
+			console.warn(error);
+			renderer = 'image';
+		}
+		canvas.addEventListener('webglcontextlost', showPhoto);
+		return () => scene?.destroy();
+	});
+
+	$effect(() => scene?.setAppearance(computeRobeAppearance(robe)));
+	$effect(() => scene?.setBackground(mood.palette, mood.isDark));
+	$effect(() => scene?.setFraming(framing));
+	$effect(() => {
+		if (box.width) scene?.resize(box.width, box.height);
+	});
+
+	function startDrag(event: PointerEvent) {
+		dragStart = event.clientX;
+		(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+	}
+	function drag(event: PointerEvent) {
+		if (dragStart !== undefined) scene?.setTilt((event.clientX - dragStart) / 210);
+	}
+	function endDrag() {
+		dragStart = undefined;
+		scene?.setTilt(0);
+	}
+	function showPhoto() {
+		scene?.destroy();
+		scene = undefined;
+		renderer = 'image';
+	}
+</script>
+
+<div
+	class="glass"
+	data-renderer={renderer}
+	aria-hidden="true"
+	bind:clientWidth={box.width}
+	bind:clientHeight={box.height}
+	onpointerdown={startDrag}
+	onpointermove={drag}
+	onpointerup={endDrag}
+	onpointercancel={endDrag}
+>
+	{#if renderer === 'webgl'}
+		<canvas bind:this={canvas}></canvas>
+	{:else}
+		<LivingGradient palette={mood.palette} />
+		<img src="/robes/{robe.hue}.webp" alt="" style:top="{framing.y * 100}%" />
+	{/if}
+</div>
+
+<style>
+	.glass {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		touch-action: pan-y;
+		cursor: grab;
+	}
+	canvas {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+	img {
+		position: absolute;
+		left: 50%;
+		width: 300px;
+		border-radius: 24px;
+		transform: translate(-50%, -50%) rotate(-90deg);
+	}
+</style>
