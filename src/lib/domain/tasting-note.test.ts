@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest';
-import { changeColor, createDraft, updateRobe } from './tasting-note.ts';
+import { addCustomAroma, changeColor, createDraft, removeCustomAroma, updateRobe } from './tasting-note.ts';
 
 const at = '2026-12-26T20:00:00.000Z';
 
 test('un brouillon part d’une robe neutre propre à sa couleur', () => {
-	expect(createDraft('red', 'n1', at)).toEqual({
+	expect(createDraft('red', 'n1', at)).toMatchObject({
 		id: 'n1', color: 'red', startedAt: at,
 		robe: { hue: 'grenat', intensity: 3, clarity: 4, viscosity: 3 }
 	});
@@ -29,4 +29,12 @@ test('les transitions ne modifient pas le brouillon reçu', () => {
 	updateRobe(draft, { hue: 'rubis', intensity: 1 });
 	changeColor(draft, 'white');
 	expect(draft).toEqual(before);
+});
+
+test('un arôme écrit à la main s’ajoute une seule fois et se retire', () => {
+	const draft = createDraft('red', 'n1', at);
+	const added = ['  miel ', 'Miel', '', 'cuir'].reduce(addCustomAroma, draft);
+	expect(added.customAromas).toEqual(['Miel', 'Cuir']);
+	expect(removeCustomAroma(added, 'Miel').customAromas).toEqual(['Cuir']);
+	expect(addCustomAroma(draft, 'violette')).toMatchObject({ aromas: ['violette'], customAromas: [] });
 });

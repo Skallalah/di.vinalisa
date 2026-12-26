@@ -1,5 +1,6 @@
 <script lang="ts">
-	import BrandTitle from '#lib/components/BrandTitle.svelte';
+	import TastingFooter from '#lib/components/TastingFooter.svelte';
+	import TastingHeader from '#lib/components/TastingHeader.svelte';
 	import HuePicker from '#lib/components/HuePicker.svelte';
 	import ScaleSlider from '#lib/components/ScaleSlider.svelte';
 	import WineGlass from '#lib/components/WineGlass.svelte';
@@ -47,7 +48,7 @@
 	<div class="screen" bind:clientWidth={screen.width} bind:clientHeight={screen.height}>
 		<WineGlass bind:this={glass} bind:isLive={isGlassLive} robe={draft.robe} mood={robeMoods[draft.color]} {framing} />
 		<header bind:clientHeight={headerHeight}>
-			<BrandTitle main="La robe" sub={isGlassLive ? 'incline le verre du doigt' : 'choisis la teinte la plus proche'} />
+			<TastingHeader main="La robe" sub={isGlassLive ? 'incline le verre du doigt' : 'choisis la teinte la plus proche'} />
 		</header>
 		<div class="controls" bind:clientHeight={controlsHeight}>
 			<HuePicker
@@ -69,7 +70,7 @@
 				value={draft.robe[setting.key]}
 				onchange={change}
 			/>
-			<a href="/collection">Terminer pour l’instant</a>
+			<TastingFooter />
 		</div>
 	</div>
 {/if}
@@ -124,15 +125,5 @@
 	}
 	button[aria-pressed='true']::after {
 		transform: skewX(-24deg);
-	}
-	a {
-		display: grid;
-		place-items: center;
-		min-height: 46px;
-		margin-top: 8px;
-		border-radius: 999px;
-		background: var(--color-wine);
-		color: #fff;
-		font-weight: 700;
 	}
 </style>

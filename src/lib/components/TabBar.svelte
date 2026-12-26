@@ -4,7 +4,7 @@
 	import Icon, { type IconName } from './Icon.svelte';
 
 	const tabs: { label: string; path: string; icon: IconName }[] = [
-		{ label: 'Profil', path: '/profil', icon: 'profile' },
+		{ label: 'Mes actus', path: '/actus', icon: 'news' },
 		{ label: 'Ressources', path: '/ressources', icon: 'resources' },
 		{ label: 'Régions', path: '/regions', icon: 'regions' },
 		{ label: 'Collection', path: '/collection', icon: 'collection' }

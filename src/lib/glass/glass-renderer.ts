@@ -1,4 +1,5 @@
 import { buildProfileTextures, profileTextureSize } from './glass-profile.ts';
+import { compileProgram, isSoftwareRendered } from '../webgl.ts';
 import { fragmentShader, vertexShader } from './glass-shader.ts';
 
 export type GlassUniforms = Record<string, readonly number[]>;
@@ -7,32 +8,6 @@ export interface GlassRenderer {
 	/** Dessine un verre et renvoie l'image du moteur, valable jusqu'au dessin suivant. */
 	render(width: number, height: number, samples: number, uniforms: GlassUniforms): HTMLCanvasElement;
 	onLost(listener: () => void): () => void;
-}
-
-function compile(gl: WebGL2RenderingContext): WebGLProgram {
-	const program = gl.createProgram();
-	for (const [type, source] of [
-		[gl.VERTEX_SHADER, vertexShader],
-		[gl.FRAGMENT_SHADER, fragmentShader]
-	] as const) {
-		const shader = gl.createShader(type)!;
-		gl.shaderSource(shader, source);
-		gl.compileShader(shader);
-		gl.attachShader(program, shader);
-	}
-	gl.linkProgram(program);
-	if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-		const logs = gl.getAttachedShaders(program)?.map((shader) => gl.getShaderInfoLog(shader));
-		throw new Error(`Verre : ${gl.getProgramInfoLog(program)} ${logs?.join(' ')}`);
-	}
-	return program;
-}
-
-/** Sans carte graphique, chaque image prendrait des secondes et figerait l'écran. */
-function isSoftwareRendered(gl: WebGL2RenderingContext): boolean {
-	const info = gl.getExtension('WEBGL_debug_renderer_info');
-	const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
-	return /swiftshader|llvmpipe|software|basic render/i.test(name);
 }
 
 function createRenderer(): GlassRenderer {
@@ -45,7 +20,7 @@ function createRenderer(): GlassRenderer {
 	if (!gl) throw new Error('WebGL 2 indisponible');
 	if (isSoftwareRendered(gl)) throw new Error('Pas de carte graphique');
 
-	const program = compile(gl);
+	const program = compileProgram(gl, vertexShader, fragmentShader);
 	gl.useProgram(program);
 	const locations = new Map<string, WebGLUniformLocation | null>();
 	const at = (name: string) => {

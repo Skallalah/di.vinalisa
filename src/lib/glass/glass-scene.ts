@@ -15,6 +15,8 @@ export interface GlassScene {
 	setBackground(palette: readonly string[], isDark: boolean): void;
 	setFraming(framing: GlassFraming): void;
 	setTilt(radians: number): void;
+	/** Remplit le verre, de 0 (vide) à 1. Sans cet appel, il est servi normalement. */
+	setFill(ratio: number): void;
 	pour(): void;
 	/** Fait tourner le vin : la paroi se mouille et les larmes descendent. */
 	swirl(): void;
@@ -27,6 +29,7 @@ type Rgb = [number, number, number];
 const maxTilt = 0.6;
 const restingLevel = 1.4;
 const emptyLevel = 1.0;
+const fullLevel = 1.78;
 
 const toLinear = (hex: string): Rgb => {
 	const channel = (at: number) => {
@@ -68,6 +71,7 @@ export function createGlassScene(
 	let tiltTarget = 0;
 	const slosh = { x: 0, z: 0, xSpeed: 0, zSpeed: 0 };
 	let level = restingLevel;
+	let levelTarget: number | undefined;
 	let ripple = 0;
 	let stream = 0;
 	let pourTime = Infinity;
@@ -131,12 +135,16 @@ export function createGlassScene(
 			isMoving = true;
 			pourTime += dt;
 			const progress = Math.min(1, Math.max(0, (pourTime - 0.12) / (duration - 0.12)));
-			level = emptyLevel + (restingLevel - emptyLevel) * progress ** 0.72;
+			level = emptyLevel + ((levelTarget ?? restingLevel) - emptyLevel) * progress ** 0.72;
 			stream = Math.min(1, pourTime / 0.1) * (1 - Math.max(0, Math.min(1, (pourTime - duration + 0.06) / 0.16)));
 			ripple = progress < 1 ? 1 : ripple * Math.exp(-dt * 3.2);
 		} else {
-			level = restingLevel;
-			stream = ripple = 0;
+			const goal = levelTarget ?? restingLevel;
+			const missing = goal - level;
+			level = settle(level, goal, 4.5);
+			// Le vin tombe tant que le verre monte, puis la surface se calme.
+			stream = reducedMotion ? 0 : settle(stream, missing > 0.03 ? 1 : 0, 16);
+			ripple = reducedMotion ? 0 : settle(ripple, Math.min(1, Math.abs(missing) * 7), 5);
 		}
 
 		// La paroi reste mouillée là où le vin est monté, puis les larmes descendent.
@@ -239,6 +247,13 @@ export function createGlassScene(
 		},
 		setTilt(radians) {
 			tiltTarget = Math.max(-maxTilt, Math.min(maxTilt, radians));
+			requestFrame();
+		},
+		setFill(ratio) {
+			// Premier réglage : le verre apparaît déjà au bon niveau.
+			const isFirst = levelTarget === undefined;
+			levelTarget = emptyLevel + (fullLevel - emptyLevel) * ratio;
+			if (isFirst) level = levelTarget;
 			requestFrame();
 		},
 		pour() {
