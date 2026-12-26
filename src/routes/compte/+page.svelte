@@ -61,7 +61,7 @@
 		<a class="note" href="/collection/{note.id}">
 			<i style:background={computeRobeAppearance(note.robe).colorHex}></i>
 			<strong>{noteToWine(note).title}</strong>
-			<span>{note.rating} sur 5, {formatDay(note.savedAt)}</span>
+			<span>{note.rating} sur 5, {formatDay(note.startedAt)}</span>
 		</a>
 	{:else}
 		<p>Ta première fiche s’écrira ici.</p>

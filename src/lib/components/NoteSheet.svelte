@@ -39,21 +39,13 @@
 			isReplacing = true;
 			return;
 		}
-		draftState.resume(noteToDraft(note));
+		// Des changements déjà commencés sur cette fiche se reprennent tels quels.
+		if (other?.id !== note.id) draftState.resume(noteToDraft(note));
 		goto('/deguster/vin');
 	}
 </script>
 
 <article>
-	<div class="stage" style:color={mood.textColor} bind:clientWidth={stage.width} bind:clientHeight={stage.height}>
-		<WineGlass robe={note.robe} {mood} {framing} fill={note.rating / 5} pourOnStart />
-		<a class="back" href="/collection" aria-label="Retour à la collection"><Icon name="back" /></a>
-		<header bind:clientHeight={titleHeight}>
-			<h1 class={{ long: wine.title.length > 12 }}>{wine.title}</h1>
-			<p>{describeWine(wine) || `Goûté le ${formatDay(note.savedAt)}`}</p>
-		</header>
-		<p class="rating" data-rating><strong>{note.rating}</strong> sur 5</p>
-	</div>
 	{#if outcome && outcome !== 'saved'}
 		<p class="warning" role="status">
 			{outcome === 'saved-without-photo'
@@ -61,6 +53,15 @@
 				: 'Ce téléphone n’a pas pu enregistrer la fiche. Elle disparaîtra si tu fermes l’app.'}
 		</p>
 	{/if}
+	<div class="stage" style:color={mood.textColor} bind:clientWidth={stage.width} bind:clientHeight={stage.height}>
+		<WineGlass robe={note.robe} {mood} {framing} fill={note.rating / 5} pourOnStart />
+		<a class="back" href="/collection" aria-label="Retour à la collection"><Icon name="back" /></a>
+		<header bind:clientHeight={titleHeight}>
+			<h1 class={{ long: wine.title.length > 12 }}>{wine.title}</h1>
+			<p>{describeWine(wine) || `Goûté le ${formatDay(note.startedAt)}`}</p>
+		</header>
+		<p class="rating" data-rating><strong>{note.rating}</strong> sur 5</p>
+	</div>
 
 	<section class="palate">
 		<LivingGradient palette={robeMoods[note.color].palette} />
@@ -81,7 +82,7 @@
 	<section class="label">
 		{#if note.identity.comment.trim()}<blockquote>{note.identity.comment}</blockquote>{/if}
 		{#if note.identity.photo}<img src={note.identity.photo} alt="Ta bouteille" />{/if}
-		<WineFacts {wine} extra={[['Robe', hue?.label], ['Goûté le', formatDay(note.savedAt)]]} />
+		<WineFacts {wine} extra={[['Robe', hue?.label], ['Goûté le', formatDay(note.startedAt)]]} />
 		{#if isReplacing}
 			<p role="alert">Une autre fiche est en cours. Modifier celle-ci l’effacera.</p>
 		{/if}
@@ -141,7 +142,7 @@
 	}
 	.warning {
 		position: relative;
-		padding: 18px var(--gutter);
+		padding: calc(16px + env(safe-area-inset-top)) var(--gutter) 16px;
 		background: var(--color-ink);
 		color: #fff;
 		font-weight: 600;

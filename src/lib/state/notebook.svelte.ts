@@ -1,8 +1,9 @@
-import { completeDraft, noteToWine } from '../domain/notebook.ts';
+import { completeDraft, mergeNotes, noteToWine } from '../domain/notebook.ts';
 import { tastedWines } from '../domain/tasted-wines.ts';
 import type { TastingNote, TastingNoteDraft } from '../domain/tasting-note.ts';
 import type { Wine } from '../domain/wine.ts';
-import { readNotebook, writeNotebook, type SaveOutcome } from '../storage/notebook-storage.ts';
+import { readNotebook, writeNotebook } from '../storage/notebook-storage.ts';
+import type { SaveOutcome } from '../storage/save-outcome.ts';
 import { browserStorage } from './browser-storage.ts';
 
 const storage = browserStorage();
@@ -24,7 +25,8 @@ export const notebookState = {
 	save(draft: TastingNoteDraft): SaveOutcome | null {
 		const note = completeDraft(draft, new Date().toISOString());
 		if (!note) return null;
-		const result = writeNotebook(storage, [note, ...notes.filter(({ id }) => id !== note.id)]);
+		const others = mergeNotes(notes, readNotebook(storage)).filter(({ id }) => id !== note.id);
+		const result = writeNotebook(storage, [note, ...others]);
 		notes = result.notes;
 		return result.outcome;
 	}

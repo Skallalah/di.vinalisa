@@ -64,3 +64,5 @@ export function toggleAroma(draft: TastingNoteDraft, aroma: string): TastingNote
 	const isChosen = draft.aromas.includes(aroma);
 	return { ...draft, aromas: isChosen ? draft.aromas.filter((id) => id !== aroma) : [...draft.aromas, aroma] };
 }
+
+export const withoutPhoto = <T extends TastingNoteDraft>(note: T): T => ({ ...note, identity: { ...note.identity, photo: '' } });

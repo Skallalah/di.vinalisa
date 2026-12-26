@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { completeDraft, noteToDraft, noteToWine, parsePrice, parseVintage } from './notebook.ts';
+import { completeDraft, mergeNotes, noteToDraft, noteToWine, parsePrice, parseVintage } from './notebook.ts';
 import { palateAxes } from './palate.ts';
 import { changeColor, createDraft, type TastingNoteDraft } from './tasting-note.ts';
 
@@ -51,4 +51,10 @@ describe('profil en bouche', () => {
 		const changed = changeColor(draft({ aromas: ['violette'], rating: 4 }), 'white');
 		expect(changed).toMatchObject({ color: 'white', aromas: ['violette'], rating: 4 });
 	});
+});
+
+it('réunit les fiches de deux onglets en gardant la version la plus récente', () => {
+	const at = (id: string, savedAt: string) => ({ ...createDraft('red', id, savedAt), rating: 3 as const, savedAt });
+	const merged = mergeNotes([at('a', '2026-01-01'), at('b', '2026-01-05')], [at('a', '2026-01-03'), at('c', '2026-01-02')]);
+	expect(merged.map(({ id, savedAt }) => [id, savedAt])).toEqual([['b', '2026-01-05'], ['a', '2026-01-03'], ['c', '2026-01-02']]);
 });

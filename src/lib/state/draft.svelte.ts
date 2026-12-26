@@ -1,7 +1,7 @@
 import type { Palate } from '../domain/palate.ts';
 import type { Robe, Scale } from '../domain/robe.ts';
 import {
-	createDraft, toggleAroma, updateRobe, type TastingNoteDraft, type WineIdentity
+	createDraft, toggleAroma, updateRobe, withoutPhoto, type TastingNoteDraft, type WineIdentity
 } from '../domain/tasting-note.ts';
 import type { WineColor } from '../domain/wine.ts';
 import { readDraft, writeDraft } from '../storage/draft-storage.ts';
@@ -18,7 +18,7 @@ let current = $state.raw<TastingNoteDraft | null>(readDraft(storage));
 
 function save(draft: TastingNoteDraft | null) {
 	current = draft;
-	writeDraft(storage, draft);
+	return writeDraft(storage, draft);
 }
 
 export const draftState = {
@@ -46,6 +46,14 @@ export const draftState = {
 	/** Rouvre une fiche rangée pour la modifier. */
 	resume(draft: TastingNoteDraft) {
 		save(draft);
+	},
+	/** Écrit la photo choisie et dit si le téléphone a pu la garder. */
+	setPhoto(photo: string) {
+		return current ? save({ ...current, identity: { ...current.identity, photo } }) : 'memory-only';
+	},
+	/** Libère la place de la photo du brouillon, juste avant de l'écrire dans la fiche. */
+	yieldPhotoRoom() {
+		if (current?.identity.photo) writeDraft(storage, withoutPhoto(current));
 	},
 	discard() {
 		save(null);

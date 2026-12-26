@@ -20,7 +20,7 @@ const blocked = () => {
 
 test('un brouillon écrit se relit à l’identique', () => {
 	const storage = memoryStorage();
-	expect(writeDraft(storage, draft)).toBe(true);
+	expect(writeDraft(storage, draft)).toBe('saved');
 	expect(readDraft(storage)).toEqual(draft);
 });
 
@@ -38,13 +38,13 @@ test.each([
 
 test('un stockage bloqué ne fait pas échouer l’app', () => {
 	expect(readDraft({ getItem: blocked })).toBeNull();
-	expect(writeDraft({ setItem: blocked, removeItem: blocked }, draft)).toBe(false);
+	expect(writeDraft({ setItem: blocked, removeItem: blocked }, draft)).toBe('memory-only');
 });
 
 test('écrire null efface le brouillon', () => {
 	const storage = memoryStorage();
 	writeDraft(storage, draft);
-	expect(writeDraft(storage, null)).toBe(true);
+	expect(writeDraft(storage, null)).toBe('saved');
 	expect(storage.entries.has(key)).toBe(false);
 });
 

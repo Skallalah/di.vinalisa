@@ -1,9 +1,8 @@
-import type { TastingNote } from '../domain/tasting-note.ts';
+import { withoutPhoto, type TastingNote } from '../domain/tasting-note.ts';
 import { isRecord, restoreDraft } from './note-validation.ts';
+import type { SaveOutcome } from './save-outcome.ts';
 
 const storageKey = 'divinalisa.notebook.v1';
-
-export type SaveOutcome = 'saved' | 'saved-without-photo' | 'memory-only';
 
 function restoreNote(value: unknown): TastingNote | null {
 	const draft = restoreDraft(value);
@@ -36,7 +35,7 @@ export function writeNotebook(
 	if (tryWrite(notes)) return { outcome: 'saved', notes };
 	const [latest, ...others] = notes;
 	if (latest?.identity.photo) {
-		const lighter = [{ ...latest, identity: { ...latest.identity, photo: '' } }, ...others];
+		const lighter = [withoutPhoto(latest), ...others];
 		if (tryWrite(lighter)) return { outcome: 'saved-without-photo', notes: lighter };
 	}
 	return { outcome: 'memory-only', notes };

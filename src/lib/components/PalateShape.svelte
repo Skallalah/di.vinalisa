@@ -27,8 +27,9 @@
 	const targets = $derived(axes.map((axis) => radiusOf(palate[axis.key])));
 
 	let svg: SVGSVGElement;
-	let radii = $state.raw<number[]>([]);
-	const tips = $derived(radii.map((radius, index) => pointAt(index, radii.length, radius * 100)));
+	// Hors de la réactivité : l'animation les change à chaque image, sans relancer l'effet qui la démarre.
+	let radii: number[] = [];
+	let tips = $state.raw<{ x: number; y: number }[]>([]);
 	let energy = 0;
 	let time = 0;
 	let path = $state('');
@@ -39,6 +40,7 @@
 	let draggedAxis: number | undefined;
 
 	function draw() {
+		tips = radii.map((radius, index) => pointAt(index, radii.length, radius * 100));
 		path = outline(
 			radii,
 			(angle) => energy * (Math.sin(angle * 5 + time * 9) + 0.6 * Math.sin(angle * 3 - time * 7)),

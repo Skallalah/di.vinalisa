@@ -47,3 +47,13 @@ export function noteToWine({ id, color, identity }: TastingNote): Wine {
 		if (value !== undefined) Object.assign(wine, { [key]: value });
 	return wine;
 }
+
+/** Réunit les fiches connues ici et celles qu'un autre onglet a pu écrire. La version la plus récente l'emporte. */
+export function mergeNotes(ours: readonly TastingNote[], theirs: readonly TastingNote[]): TastingNote[] {
+	const notes = new Map<string, TastingNote>();
+	for (const note of [...ours, ...theirs]) {
+		const known = notes.get(note.id);
+		if (!known || known.savedAt < note.savedAt) notes.set(note.id, note);
+	}
+	return [...notes.values()].sort((a, b) => b.savedAt.localeCompare(a.savedAt));
+}

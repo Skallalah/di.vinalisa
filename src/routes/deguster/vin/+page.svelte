@@ -25,6 +25,7 @@
 	let isRatingMissing = $state(false);
 	let photoError = $state('');
 	let isSaving = false;
+	let pendingPhoto: Promise<boolean> | undefined;
 	let ratingGroup = $state<HTMLElement>();
 	let press: { x: number; y: number } | undefined;
 
@@ -45,16 +46,27 @@
 		const value = Math.ceil(((bowlBottom - y) / (framing.width * 0.85)) * 5);
 		if (value >= 1 && value <= 7) rate(Math.min(5, value) as Scale);
 	}
-	async function addPhoto(input: HTMLInputElement) {
+	function pickPhoto(input: HTMLInputElement) {
 		const [file] = input.files ?? [];
 		input.value = '';
-		if (!file) return;
+		if (file) pendingPhoto = addPhoto(file);
+	}
+	async function addPhoto(file: File): Promise<boolean> {
 		try {
-			draftState.setIdentity({ photo: await shrinkPhoto(file) });
-			photoError = '';
+			const outcome = draftState.setPhoto(await shrinkPhoto(file));
+			photoError =
+				outcome === 'saved' ? '' : 'Ce téléphone manque de place : la photo sera perdue si tu quittes avant d’enregistrer.';
+			return true;
 		} catch {
 			photoError = 'Cette image ne s’ouvre pas. Choisis une photo JPEG ou PNG.';
+			return false;
 		}
+	}
+	/** « OK » sur le clavier du téléphone termine le champ, pas la fiche. */
+	function closeKeyboard(event: KeyboardEvent & { currentTarget: HTMLInputElement }) {
+		if (event.key !== 'Enter') return;
+		event.preventDefault();
+		event.currentTarget.blur();
 	}
 	async function save() {
 		if (isSaving || !draft) return;
@@ -64,6 +76,14 @@
 			return;
 		}
 		isSaving = true;
+		// Une photo encore en préparation fait partie de la fiche.
+		const isPhotoReady = (await pendingPhoto) ?? true;
+		pendingPhoto = undefined;
+		if (!isPhotoReady || !draft) {
+			isSaving = false;
+			return;
+		}
+		draftState.yieldPhotoRoom();
 		const saveOutcome = notebookState.save(draft) ?? undefined;
 		await goto(`/collection/${draft.id}`, { replaceState: true, state: { saveOutcome } });
 		// Rien n'a pu être écrit : le brouillon reste la seule copie durable.
@@ -138,6 +158,7 @@
 					placeholder={example}
 					value={draft.identity[key]}
 					oninput={(event) => draftState.setIdentity({ [key]: event.currentTarget.value })}
+					onkeydown={closeKeyboard}
 				/>
 			</label>
 		{/each}
@@ -160,7 +181,7 @@
 					type="file"
 					accept="image/*"
 					aria-label="Photo de la bouteille"
-					onchange={(event) => addPhoto(event.currentTarget)}
+					onchange={(event) => pickPhoto(event.currentTarget)}
 				/>
 			</label>
 			{#if draft.identity.photo}
