@@ -40,11 +40,15 @@ const toLinear = (hex: string): Rgb => {
 const approach = (from: number, to: number, rate: number, dt: number) =>
 	to + (from - to) * Math.exp(-rate * dt);
 
+/** Ce que l'appareil a montré qu'il supporte, retenu d'un écran à l'autre. */
+const device = { maxDensity: 2, isTooSlow: false };
+
 /** Lève une erreur si le téléphone ne sait pas dessiner le verre : l'appelant affiche alors une photo. */
 export function createGlassScene(
 	canvas: HTMLCanvasElement,
 	{ reducedMotion, onUnavailable }: { reducedMotion: boolean; onUnavailable?: () => void }
 ): GlassScene {
+	if (device.isTooSlow) throw new Error('Appareil trop lent');
 	const renderer = getGlassRenderer();
 	const surface = canvas.getContext('2d', { alpha: false });
 	if (!surface) throw new Error('Surface de dessin indisponible');
@@ -71,7 +75,7 @@ export function createGlassScene(
 	let coatAge = 0;
 
 	let size = { width: 1, height: 1 };
-	let density = Math.min(devicePixelRatio || 1, 2);
+	let density = Math.min(devicePixelRatio || 1, device.maxDensity);
 	let frame = 0;
 	let previous = 0;
 	let clock = 0;
@@ -184,14 +188,19 @@ export function createGlassScene(
 		const isMoving = step(Math.min(elapsed, 0.05));
 
 		// Un téléphone qui peine perd de la définition, puis le verre animé.
-		const slowLimit = density > 1 ? 0.024 : 0.05;
+		// 30 images par seconde est un rythme normal : c'est celui d'un téléphone en économie d'énergie.
+		const slowLimit = density > 1 ? 0.042 : 0.06;
 		slowFrames = isMoving && elapsed > slowLimit ? slowFrames + 1 : Math.max(0, slowFrames - 0.25);
 		if (slowFrames > 12) {
 			slowFrames = 0;
 			if (density > 1) {
-				density = Math.max(1, density - 0.35);
+				density = Math.max(1, density * 0.7);
+				device.maxDensity = density;
 				applySize();
-			} else return onUnavailable?.();
+			} else {
+				device.isTooSlow = true;
+				return onUnavailable?.();
+			}
 		}
 		draw(isMoving ? 1 : 6);
 		if (isMoving) requestFrame();

@@ -17,6 +17,7 @@
 	let activeKey = $state<(typeof settings)[number]['key']>('intensity');
 	const setting = $derived(settings.find(({ key }) => key === activeKey)!);
 	let glass = $state<WineGlass>();
+	let isGlassLive = $state(true);
 	let screen = $state({ width: 390, height: 780 });
 	let controlsHeight = $state(330);
 	let headerHeight = $state(100);
@@ -44,9 +45,9 @@
 
 {#if draft}
 	<div class="screen" bind:clientWidth={screen.width} bind:clientHeight={screen.height}>
-		<WineGlass bind:this={glass} robe={draft.robe} mood={robeMoods[draft.color]} {framing} />
+		<WineGlass bind:this={glass} bind:isLive={isGlassLive} robe={draft.robe} mood={robeMoods[draft.color]} {framing} />
 		<header bind:clientHeight={headerHeight}>
-			<BrandTitle main="La robe" sub="incline le verre du doigt" />
+			<BrandTitle main="La robe" sub={isGlassLive ? 'incline le verre du doigt' : 'choisis la teinte la plus proche'} />
 		</header>
 		<div class="controls" bind:clientHeight={controlsHeight}>
 			<HuePicker
@@ -77,6 +78,8 @@
 	.screen {
 		position: relative;
 		height: calc(100svh - var(--bottom-height));
+		/* Téléphone couché : l'écran défile au lieu de se tasser. */
+		min-height: 500px;
 		overflow: hidden;
 	}
 	header {

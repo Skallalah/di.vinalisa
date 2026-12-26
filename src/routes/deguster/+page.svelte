@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { beforeNavigate, goto } from '$app/navigation';
 	import BrandTitle from '#lib/components/BrandTitle.svelte';
 	import WineGlass from '#lib/components/WineGlass.svelte';
 	import { choiceMoods, robeMoods } from '#lib/design/palettes.ts';
@@ -19,12 +19,16 @@
 
 	const draft = $derived(draftState.current);
 
+	let departure: ReturnType<typeof setTimeout> | undefined;
+	// Partir ailleurs pendant que le verre grandit annule le passage à la robe.
+	beforeNavigate(() => clearTimeout(departure));
+
 	function pick(color: WineColor) {
 		if (picked) return;
 		picked = color;
 		draftState.start(color);
 		const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		setTimeout(() => goto('/deguster/robe'), isStill ? 0 : motion.base);
+		departure = setTimeout(() => goto('/deguster/robe'), isStill ? 0 : motion.base);
 	}
 	function restart() {
 		draftState.discard();
@@ -68,6 +72,7 @@
 	.screen {
 		position: relative;
 		height: calc(100svh - var(--bottom-height));
+		min-height: 500px;
 		overflow: hidden;
 	}
 	header {

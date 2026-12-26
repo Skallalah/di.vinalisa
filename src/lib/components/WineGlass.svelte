@@ -14,13 +14,16 @@
 		mood,
 		framing,
 		pourOnStart = false,
-		isInteractive = true
+		isInteractive = true,
+		isLive = $bindable(true)
 	}: {
 		robe: Robe;
 		mood: WineMood;
 		framing: GlassFraming;
 		pourOnStart?: boolean;
 		isInteractive?: boolean;
+		/** Faux quand une photo remplace le verre animé. */
+		isLive?: boolean;
 	} = $props();
 
 	export const swirl = () => scene?.swirl();
@@ -48,6 +51,9 @@
 
 	$effect(() => scene?.setAppearance(computeRobeAppearance(robe)));
 	$effect(() => scene?.setBackground(mood.palette, mood.isDark));
+	$effect(() => {
+		isLive = renderer === 'webgl';
+	});
 	$effect(() => scene?.setFraming(framing));
 	$effect(() => {
 		if (box.width) scene?.resize(box.width, box.height);
@@ -88,7 +94,10 @@
 		<canvas bind:this={canvas}></canvas>
 	{:else}
 		<LivingGradient palette={mood.palette} />
-		<img src="/robes/{robe.hue}.webp" alt="" style:top="{framing.y * 100}%" />
+		<img src="/robes/{robe.hue}.webp" alt=""
+			style:top="calc({framing.y * 100}% - {framing.width * 0.11}px)"
+			style:width="{framing.width * 1.2}px"
+		/>
 	{/if}
 </div>
 
@@ -110,7 +119,6 @@
 	img {
 		position: absolute;
 		left: 50%;
-		width: 300px;
 		border-radius: 24px;
 		transform: translate(-50%, -50%) rotate(-90deg);
 	}
