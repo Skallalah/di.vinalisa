@@ -61,7 +61,11 @@
 		position: relative;
 		display: flex;
 		flex-direction: column;
+		/* Le fond passe derrière le bandeau de reprise, le contenu s'arrête au-dessus. */
+		--banner-room: calc(var(--bottom-height) - var(--tab-bar-height));
 		height: calc(100svh - var(--tab-bar-height));
+		margin-bottom: calc(-1 * var(--banner-room));
+		padding-bottom: var(--banner-room);
 		overflow: hidden;
 		transition: color var(--motion-slow);
 	}

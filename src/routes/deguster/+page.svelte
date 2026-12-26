@@ -67,7 +67,7 @@
 <style>
 	.screen {
 		position: relative;
-		height: calc(100svh - var(--tab-bar-height));
+		height: calc(100svh - var(--bottom-height));
 		overflow: hidden;
 	}
 	header {

@@ -13,6 +13,8 @@
 	--page-width: 480px;
 	--gutter: 22px;
 	--tab-bar-height: calc(66px + env(safe-area-inset-bottom));
+	/* Ce que les barres du bas cachent sur l'écran courant. */
+	--bottom-height: var(--tab-bar-height);
 	--text-soft: #6a4f45;
 }
 

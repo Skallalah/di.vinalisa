@@ -43,3 +43,26 @@ test('on peut recommencer un brouillon', async ({ page }) => {
 	await expect(page.getByRole('link', { name: /Reprendre/ })).toBeHidden();
 	await expect(page.getByRole('button', { name: 'Vin rouge' })).toBeVisible();
 });
+
+test.describe('petit téléphone', () => {
+	// Sans animation : pendant son arrivée, le bandeau est encore plus bas que sa place.
+	test.use({ viewport: { width: 375, height: 667 }, contextOptions: { reducedMotion: 'reduce' } });
+	test('le bandeau de reprise ne cache rien d’utile', async ({ page }) => {
+		await page.goto('/deguster');
+		await page.getByRole('button', { name: 'Vin rouge' }).click();
+		await expect(page).toHaveURL(/robe$/);
+		for (const [path, content] of [
+			['/profil', page.getByRole('main').getByRole('link', { name: 'Noter un vin' })],
+			['/collection', page.getByRole('main').getByRole('link', { name: /Arbois/ }).locator('p')]
+		] as const) {
+			await page.goto(path);
+			const banner = page.getByRole('link', { name: /Reprendre/ });
+			await expect(banner).toBeVisible();
+			await expect(async () => {
+				const top = (await banner.boundingBox())!.y;
+				const box = (await content.boundingBox())!;
+				expect(box.y + box.height).toBeLessThanOrEqual(top);
+			}).toPass({ timeout: 3000 });
+		}
+	});
+});

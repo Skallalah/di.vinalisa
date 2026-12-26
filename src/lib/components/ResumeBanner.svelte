@@ -1,18 +1,14 @@
 <script lang="ts">
-	import { page } from '$app/state';
 	import { computeRobeAppearance } from '#lib/domain/robe.ts';
-	import { draftState } from '#lib/state/draft.svelte.ts';
+	import type { TastingNoteDraft } from '#lib/domain/tasting-note.ts';
 
-	const draft = $derived(draftState.current);
-	const isTasting = $derived(page.url.pathname.startsWith('/deguster'));
+	let { draft }: { draft: TastingNoteDraft } = $props();
 </script>
 
-{#if draft && !isTasting}
 	<a href="/deguster/robe">
 		<i style:background={computeRobeAppearance(draft.robe).colorHex}></i>
 		<span>Reprendre ma fiche de vin {draft.color === 'red' ? 'rouge' : 'blanc'}</span>
 	</a>
-{/if}
 
 <style>
 	a {

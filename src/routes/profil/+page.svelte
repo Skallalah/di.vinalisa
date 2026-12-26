@@ -18,7 +18,8 @@
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
-		min-height: 58svh;
+		/* L'invitation à noter reste visible, même avec le bandeau de reprise. */
+		min-height: min(58svh, 100svh - var(--bottom-height) - 214px);
 		padding: calc(26px + env(safe-area-inset-top)) var(--gutter) 30px;
 		color: var(--color-paper);
 		background:

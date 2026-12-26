@@ -19,8 +19,8 @@
 	let glass = $state<WineGlass>();
 	let screen = $state({ width: 390, height: 780 });
 	let controlsHeight = $state(330);
+	let headerHeight = $state(100);
 
-	const headerHeight = 100;
 	/** Le verre prend toute la place entre le titre et les réglages. */
 	const framing = $derived.by(() => {
 		const room = screen.height - headerHeight - controlsHeight;
@@ -45,7 +45,7 @@
 {#if draft}
 	<div class="screen" bind:clientWidth={screen.width} bind:clientHeight={screen.height}>
 		<WineGlass bind:this={glass} robe={draft.robe} mood={robeMoods[draft.color]} {framing} />
-		<header>
+		<header bind:clientHeight={headerHeight}>
 			<BrandTitle main="La robe" sub="incline le verre du doigt" />
 		</header>
 		<div class="controls" bind:clientHeight={controlsHeight}>
@@ -76,12 +76,13 @@
 <style>
 	.screen {
 		position: relative;
-		height: calc(100svh - var(--tab-bar-height));
+		height: calc(100svh - var(--bottom-height));
 		overflow: hidden;
 	}
 	header {
 		position: relative;
 		padding: calc(18px + env(safe-area-inset-top)) var(--gutter) 0;
+		padding-bottom: 12px;
 		pointer-events: none;
 	}
 	header :global(.sub) {

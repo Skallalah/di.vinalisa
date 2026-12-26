@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { afterNavigate, onNavigate } from '$app/navigation';
+	import { page } from '$app/state';
 	import '../app.css';
 	import type { LayoutProps } from './$types';
 	import { toCssVariables } from '#lib/design/tokens.ts';
@@ -8,8 +9,11 @@
 	import { warmUpGlassRenderer } from '#lib/glass/glass-renderer.ts';
 	import ResumeBanner from '#lib/components/ResumeBanner.svelte';
 	import TabBar from '#lib/components/TabBar.svelte';
+	import { draftState } from '#lib/state/draft.svelte.ts';
 
 	let { children }: LayoutProps = $props();
+
+	const draftToResume = $derived(page.url.pathname.startsWith('/deguster') ? null : draftState.current);
 
 	for (const [name, value] of Object.entries(toCssVariables())) {
 		document.documentElement.style.setProperty(name, value);
@@ -32,8 +36,8 @@
 	});
 </script>
 
-<main>{@render children()}</main>
-<ResumeBanner />
+<main class={{ 'with-banner': draftToResume }}>{@render children()}</main>
+{#if draftToResume}<ResumeBanner draft={draftToResume} />{/if}
 <TabBar />
 
 <style>
@@ -42,6 +46,10 @@
 		max-width: var(--page-width);
 		min-height: 100dvh;
 		margin-inline: auto;
-		padding-bottom: var(--tab-bar-height);
+		padding-bottom: var(--bottom-height);
+	}
+	/* Le bandeau flotte au-dessus du bouton central : les écrans lui laissent sa place. */
+	.with-banner {
+		--bottom-height: calc(var(--tab-bar-height) + 86px);
 	}
 </style>

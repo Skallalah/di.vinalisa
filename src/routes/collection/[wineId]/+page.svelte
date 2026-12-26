@@ -176,9 +176,9 @@
 			}
 			.bottle {
 				position: absolute;
-				bottom: calc(var(--tab-bar-height) + 40px);
+				bottom: calc(var(--bottom-height) + 40px);
 				left: 50%;
-				height: calc(100svh - var(--tab-bar-height) - env(safe-area-inset-top) - 244px);
+				height: calc(100svh - var(--bottom-height) - env(safe-area-inset-top) - 244px);
 				margin: 0;
 				transform: translateX(-50%);
 				transform-origin: 50% 78%;
@@ -189,7 +189,7 @@
 			dl {
 				position: absolute;
 				top: calc(64px + env(safe-area-inset-top));
-				bottom: calc(var(--tab-bar-height) + 40px);
+				bottom: calc(var(--bottom-height) + 40px);
 				left: 48%;
 				right: 14px;
 				width: auto;
