@@ -1,6 +1,6 @@
 # Di.Vinalisa : design du prototype
 
-Statut : en attente d'approbation. Les décisions de Lenny sont marquées **[Lenny]**, les choix proposés **[proposition]**.
+Statut : approuvé par Lenny le 26 décembre 2026. Les décisions de Lenny sont marquées **[Lenny]**, les choix proposés **[proposition]**.
 
 ## Intention
 
