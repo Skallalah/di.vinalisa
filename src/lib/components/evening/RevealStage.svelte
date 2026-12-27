@@ -70,9 +70,12 @@
 </div>
 
 <style>
+	/* Le vin révélé tient la page à lui seul : le classement attend sous le pli, même sans pari. */
 	.reveal {
 		position: relative;
 		display: grid;
+		align-content: center;
+		min-height: calc(100svh - var(--tab-bar-height) - 90px);
 		overflow: clip;
 	}
 	.scene {
