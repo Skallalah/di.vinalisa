@@ -15,21 +15,22 @@
 </script>
 
 <section aria-label="Mes infos personnelles">
-	<button class="person" onclick={() => sheet.open()}>
+	<div class="person">
 		<Avatar name={profile.name || 'Toi'} photo={profile.photo} size={84} />
-		<span class="words">
+		<div class="words">
 			<strong>{profile.name || (profile.username ? `@${profile.username}` : 'Toi')}</strong>
 			<span>{isEmpty ? 'Ajoute ton pseudo et ta photo' : line || 'Ajoute ton pseudo'}</span>
-			<span class="level">
-				<span class="visually-hidden">Mon expérience : </span>{level.current.name}
-				<span class="bar"><i style:width="{level.progress * 100}%"></i></span>
-			</span>
-		</span>
-		<span class="edit"><Icon name="edit" size={20} /><span class="visually-hidden">Modifier mes infos</span></span>
-	</button>
+		</div>
+		<button aria-label="Modifier mes infos" onclick={() => sheet.open()}><Icon name="edit" size={20} /></button>
+	</div>
+	<a class="level" href="/compte/niveau">
+		<span class="visually-hidden">Mon niveau : </span><b>{level.current.name}</b>
+		<span class="bar"><i style:width="{level.progress * 100}%"></i></span>
+		<Icon name="next" size={20} />
+	</a>
 	<ul>
 		{#each stats as { count, label, href } (label)}
-			<li><a {href}><b>{count}</b><span>{label}</span></a></li>
+			<li><a {href}><strong>{count}</strong><span>{label}</span></a></li>
 		{/each}
 	</ul>
 </section>
@@ -37,52 +38,29 @@
 
 <style>
 	section {
-		padding: 22px var(--gutter) 0;
+		padding: 20px var(--gutter) 30px;
 	}
 	.person {
 		display: grid;
 		grid-template-columns: auto 1fr auto;
 		align-items: center;
 		gap: 16px;
-		width: 100%;
-		text-align: left;
 	}
 	.words {
 		display: grid;
 		gap: 5px;
 		min-width: 0;
 	}
-	strong {
-		font: 400 34px/1 var(--font-display);
+	.words strong {
+		font: 400 36px/1 var(--font-display);
 		letter-spacing: -0.035em;
 		overflow-wrap: anywhere;
 	}
-	.words > span {
+	.words span {
 		font: italic 400 18px/1.15 var(--font-accent);
 		overflow-wrap: anywhere;
 	}
-	.words > .level {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		margin-top: 5px;
-		font: 700 14px/1 var(--font-ui);
-		color: var(--accent);
-	}
-	.bar {
-		flex: 1;
-		height: 6px;
-		border-radius: 3px;
-		overflow: hidden;
-		background: var(--rule);
-	}
-	.bar i {
-		display: block;
-		height: 100%;
-		border-radius: 3px;
-		background: linear-gradient(90deg, var(--color-wine), var(--color-terracotta));
-	}
-	.edit {
+	button {
 		display: grid;
 		place-items: center;
 		width: 44px;
@@ -90,27 +68,52 @@
 		border-radius: 50%;
 		background: var(--veil);
 	}
+	.level {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-height: 48px;
+		margin-top: 12px;
+		color: var(--accent);
+	}
+	.level b {
+		font-size: 16px;
+		font-weight: 800;
+	}
+	.bar {
+		flex: 1;
+		height: 7px;
+		border-radius: 4px;
+		overflow: hidden;
+		background: var(--rule);
+	}
+	.bar i {
+		display: block;
+		height: 100%;
+		border-radius: 4px;
+		background: linear-gradient(90deg, var(--color-wine), var(--color-terracotta));
+	}
 	ul {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		margin-top: 24px;
+		margin-top: 16px;
 	}
 	li + li {
 		border-left: 1px solid var(--rule);
 	}
-	a {
+	li a {
 		display: grid;
 		justify-items: center;
 		gap: 5px;
 		padding-block: 4px;
 	}
-	b {
+	li strong {
 		color: var(--accent);
 		font: 400 44px/0.9 var(--font-display);
 		letter-spacing: -0.04em;
 		font-variant-numeric: lining-nums;
 	}
-	a span {
+	li span {
 		font-size: 14px;
 		font-weight: 600;
 	}

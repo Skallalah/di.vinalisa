@@ -18,6 +18,7 @@ const pages: [string, string][] = [
 	['/ressources/robe-des-rouges', wine],
 	['/compte', paper],
 	['/compte/regions/loire', paper],
+	['/compte/niveau', paper],
 	['/compte/capsules', paper],
 	['/compte/degustations', paper],
 	['/compte/amis', linen],

@@ -11,18 +11,36 @@ const fillNote = async (page: Page, ratings: number[]) => {
 	}
 };
 
-test('mon niveau tient en une barre sous mon nom', async ({ page }) => {
+test('trois parties : le chapeau, mes succès, puis mes dégustations', async ({ page }) => {
 	await page.goto('/compte');
-	await expect(page.getByRole('heading', { level: 1, name: /Mon compte/ })).toBeVisible();
-	await expect(page.getByRole('button', { name: /Modifier mes infos/ })).toContainText(/Mon expérience :\s*Magnum/);
-	for (const gone of ['découvertes', 'avant le Jéroboam', 'Mes amis', 'Plus qu’une AOC']) await expect(page.getByRole('main').getByText(gone)).toHaveCount(0);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Mon compte/);
+	await expect(page.getByRole('heading', { level: 2 })).toHaveText([/Mes succès/, /Mes dégustations/]);
+	await expect(page.getByRole('heading', { level: 3 })).toHaveText([/Mes capsules/, /Mon vignoble/, /Mes cépages/]);
+	// Aucun titre ne s'écrit comme un autre niveau.
+	const looks = await page.evaluate(() => ['h1 span', 'h2', 'h3'].map((selector) => {
+		const { fontFamily, fontSize, textTransform } = getComputedStyle(document.querySelector(`main ${selector}`)!);
+		return [fontFamily, fontSize, textTransform].join();
+	}));
+	expect(new Set(looks).size).toBe(3);
 });
 
-test('mes capsules défilent ; en toucher une ouvre son détail sur sa page, Échap laisse toutes les autres', async ({ page }) => {
+test('le niveau ouvre le détail des formats passés et à venir', async ({ page }) => {
+	await page.goto('/compte');
+	await page.getByRole('link', { name: /Mon niveau :\s*Magnum/ }).click();
+	await expect(page).toHaveURL(/\/compte\/niveau$/);
+	await expect(page.getByRole('list', { name: 'Mon niveau' })).toContainText('Magnum');
+	await expect(page.getByRole('list', { name: 'Déjà passées' }).getByRole('listitem')).toHaveText([/Demie/, /Bouteille/]);
+	await expect(page.getByRole('list', { name: 'À venir' }).getByRole('listitem')).toHaveCount(5);
+});
+
+test('l’aperçu ne montre que mes capsules ; leur page les montre toutes', async ({ page }) => {
 	await page.goto('/compte');
 	const strip = page.getByRole('list', { name: 'Mes capsules' }).getByRole('link');
-	await expect(strip).toHaveCount(12);
+	await expect(strip).toHaveCount(5);
 	await expect(strip.first()).toContainText('Or');
+	await page.getByRole('link', { name: 'Mes capsules', exact: true }).click();
+	await expect(page.getByRole('list', { name: 'Capsules' }).getByRole('button')).toHaveCount(12);
+	await page.goBack();
 	await strip.filter({ hasText: 'Tour de France' }).click();
 	await expect(page).toHaveURL(/\/compte\/capsules\?capsule=regions$/);
 	const sheet = page.getByRole('dialog', { name: 'Tour de France' });
@@ -30,45 +48,48 @@ test('mes capsules défilent ; en toucher une ouvre son détail sur sa page, Éc
 	await expect(sheet.getByText(/Encore à goûter.*Corse/)).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(sheet).toBeHidden();
-	await expect(page.getByRole('list', { name: 'Capsules' }).getByRole('button')).toHaveCount(12);
 });
 
-test('une région s’ouvre sur ses sous-régions, une sous-région sur ses appellations', async ({ page }) => {
+test('seule la carte se voit ; toucher une région l’ouvre sur ses sous-régions, puis leurs appellations', async ({ page }) => {
 	await page.goto('/compte');
-	await expect(page.getByRole('list', { name: 'Régions', exact: true }).getByRole('button')).toHaveCount(12);
-	const loire = page.getByRole('button', { name: /^Loire\s*3 sur 45\s*7\s%/ });
-	await loire.click();
-	await expect(loire).toHaveAttribute('aria-expanded', 'true');
-	await page.getByRole('button', { name: /^Touraine\s*2 sur 10\s*20\s%/ }).click();
+	const regions = page.getByRole('list', { name: 'Régions', exact: true });
+	await expect(regions).toHaveCount(0);
+	await page.getByRole('button', { name: /^Loire, 7 % des appellations, 3 sur 45/ }).click();
+	await expect(page.getByRole('button', { name: /^Loire\s*3 sur 45\s*7\s%/ })).toHaveAttribute('aria-expanded', 'true');
+	await expect(page.getByRole('button', { name: /^Loire\s*3 sur 45/ })).toBeInViewport();
+	const areas = page.getByRole('list', { name: 'Sous-régions, Loire' }).getByRole('button');
+	await expect(areas).toHaveText([/Touraine/, /Centre-Loire/, /Pays nantais/, /Anjou et Saumur/, /Auvergne/, /Appellations régionales/]);
+	await areas.first().click();
 	const names = page.getByRole('list', { name: 'Touraine' }).getByRole('listitem');
-	await expect(names).toHaveCount(10);
+	await expect(names).toHaveCount(12);
 	await expect(names.first()).toContainText(/Chinon\s*1\svin/);
-	await loire.click();
-	await expect(names).toHaveCount(0);
+	await page.getByRole('button', { name: 'Masquer les régions' }).click();
+	await expect(regions).toHaveCount(0);
+});
+
+test('la carte répond au clavier, et à côté d’une petite région', async ({ page }) => {
+	await page.goto('/compte');
+	const alsace = page.getByRole('button', { name: /^Alsace, 50 %/ });
+	await alsace.scrollIntoViewIfNeeded();
+	const box = (await alsace.boundingBox())!;
+	await page.mouse.click(box.x - 4, box.y + box.height / 2);
+	await expect(page.getByRole('list', { name: 'Sous-régions, Alsace' })).toBeVisible();
+	await page.getByRole('button', { name: /^Jura, / }).focus();
+	await page.keyboard.press('Enter');
+	await expect(page.getByRole('list', { name: 'Sous-régions, Jura' })).toBeVisible();
+	await expect(page.getByRole('list', { name: 'Sous-régions, Alsace' })).toHaveCount(0);
+	await page.getByRole('link', { name: 'Voir la carte de la région' }).click();
+	await expect(page).toHaveURL(/\/compte\/regions\/jura$/);
 });
 
 test('une IGP et un Vin de France font avancer leur région', async ({ page }) => {
 	await page.goto('/compte/regions/languedoc-roussillon');
 	await expect(page.getByText(/1 appellation sur 50/)).toBeVisible();
-	await page.getByRole('button', { name: /IGP et Vin de France/ }).click();
-	await expect(page.getByRole('list', { name: 'IGP et Vin de France' }).getByRole('listitem').first()).toContainText(/Pays d’Hérault\s*1\svin/);
+	await page.getByRole('button', { name: /Appellations régionales/ }).click();
+	await expect(page.getByRole('list', { name: 'Appellations régionales' }).getByRole('listitem').first()).toContainText(/IGP Pays d’Hérault\s*1\svin/);
 	await page.goto('/compte/regions/sud-ouest');
-	await page.getByRole('button', { name: /IGP et Vin de France/ }).click();
-	await expect(page.getByRole('list', { name: 'IGP et Vin de France' }).getByRole('listitem').first()).toContainText(/Vin de France\s*1\svin/);
-});
-
-test('la carte mène à la région, au clavier comme au doigt, même petite', async ({ page }) => {
-	await page.goto('/compte');
-	await page.getByRole('link', { name: /^Loire, 7 % des appellations, 3 sur 45/ }).focus();
-	await page.keyboard.press('Enter');
-	await expect(page).toHaveURL(/\/compte\/regions\/loire$/);
-	await expect(page.getByText('5 vins, soit 29 % de tout ce que tu as goûté')).toBeVisible();
-	await page.goto('/compte');
-	const alsace = page.getByRole('link', { name: /^Alsace, 50 %/ });
-	await alsace.scrollIntoViewIfNeeded();
-	const box = (await alsace.boundingBox())!;
-	await page.mouse.click(box.x - 4, box.y + box.height / 2);
-	await expect(page).toHaveURL(/\/compte\/regions\/alsace$/);
+	await page.getByRole('button', { name: /Appellations régionales/ }).click();
+	await expect(page.getByRole('list', { name: 'Appellations régionales' }).getByRole('listitem').first()).toContainText(/Vin de France\s*1\svin/);
 });
 
 test('la grappe nomme les cépages goûtés, plus foncés quand on en a bu davantage', async ({ page }) => {
@@ -95,7 +116,9 @@ test('mes infos se remplissent et restent après un rechargement', async ({ page
 	await sheet.getByRole('button', { name: 'Enregistrer' }).click();
 	await expect(sheet).toBeHidden();
 	await page.reload();
-	await expect(page.getByRole('button', { name: /Léa Martin.*@lea.du.vin, Lyon/ })).toBeVisible();
+	const infos = page.getByRole('region', { name: 'Mes infos personnelles' });
+	await expect(infos.getByText('Léa Martin')).toBeVisible();
+	await expect(infos.getByText('@lea.du.vin, Lyon')).toBeVisible();
 });
 
 test('mes chiffres et mes amis mènent à ce qu’ils comptent', async ({ page }) => {
@@ -138,7 +161,7 @@ test('sans carte graphique, les capsules restent visibles', async ({ page }) => 
 });
 
 test('le compte ne déborde pas en largeur', async ({ page }) => {
-	for (const path of ['/compte', '/compte/capsules', '/compte/degustations', '/compte/amis', '/compte/amis/hugo-t', '/compte/regions/languedoc-roussillon']) {
+	for (const path of ['/compte', '/compte/niveau', '/compte/capsules', '/compte/degustations', '/compte/amis', '/compte/amis/hugo-t', '/compte/regions/languedoc-roussillon']) {
 		await page.goto(path);
 		await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { SvelteSet } from 'svelte/reactivity';
-	import type { GroupProgress } from '#lib/domain/progress.ts';
+	import { regionalTitle, type GroupProgress } from '#lib/domain/progress.ts';
 	import Icon from '../Icon.svelte';
 	import ProgressRow from './ProgressRow.svelte';
 
@@ -13,7 +13,9 @@
 	}: { groups: readonly GroupProgress[]; label: string; isNested?: boolean; onopen?: (group?: GroupProgress) => void } = $props();
 
 	const opened = new SvelteSet<string>();
-	const rows = $derived(groups.toSorted((a, b) => b.percent - a.percent));
+	/** Les plus avancées d'abord ; les appellations régionales ferment la marche. */
+	const isRegional = ({ title }: GroupProgress) => Number(title === regionalTitle);
+	const rows = $derived(groups.toSorted((a, b) => isRegional(a) - isRegional(b) || b.percent - a.percent));
 	function toggle(group: GroupProgress) {
 		if (!opened.delete(group.title)) opened.add(group.title);
 		onopen?.(opened.has(group.title) ? group : undefined);

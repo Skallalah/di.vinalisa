@@ -46,7 +46,7 @@
 		text-align: left;
 	}
 	strong {
-		font: 400 25px/1.1 var(--font-display);
+		font: 400 23px/1.1 var(--font-display);
 		letter-spacing: -0.03em;
 	}
 	.count {

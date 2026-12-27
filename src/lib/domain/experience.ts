@@ -5,21 +5,32 @@ import type { Wine } from './wine.ts';
 
 export interface BottleFormat {
 	name: string;
+	/** Contenance, en bouteilles de 75 cl. */
+	bottles: number;
 	/** Points à partir desquels on l'atteint. */
 	from: number;
 }
 
 /** Le niveau d'un palais est un format de bouteille. */
 export const bottleFormats: readonly BottleFormat[] = [
-	{ name: 'Demie', from: 0 },
-	{ name: 'Bouteille', from: 50 },
-	{ name: 'Magnum', from: 125 },
-	{ name: 'Jéroboam', from: 225 },
-	{ name: 'Mathusalem', from: 350 },
-	{ name: 'Salmanazar', from: 500 },
-	{ name: 'Balthazar', from: 700 },
-	{ name: 'Nabuchodonosor', from: 950 }
+	{ name: 'Demie', bottles: 0.5, from: 0 },
+	{ name: 'Bouteille', bottles: 1, from: 50 },
+	{ name: 'Magnum', bottles: 2, from: 125 },
+	{ name: 'Jéroboam', bottles: 4, from: 225 },
+	{ name: 'Mathusalem', bottles: 8, from: 350 },
+	{ name: 'Salmanazar', bottles: 12, from: 500 },
+	{ name: 'Balthazar', bottles: 16, from: 700 },
+	{ name: 'Nabuchodonosor', bottles: 20, from: 950 }
 ];
+
+/** Une bouteille huit fois plus grande est deux fois plus haute. */
+export const heightOf = ({ bottles }: BottleFormat) => Math.cbrt(bottles);
+
+/** « 37,5 cl », « 1,5 l » */
+export function capacityOf({ bottles }: BottleFormat) {
+	const centiliters = bottles * 75;
+	return centiliters < 100 ? `${centiliters.toLocaleString('fr')}\u00a0cl` : `${(centiliters / 100).toLocaleString('fr')}\u00a0l`;
+}
 
 /** Barème provisoire : c'est le seul endroit à changer quand Lenny fixera le calcul. */
 const points = { tasting: 10, note: 5, copper: 10, silver: 20, gold: 30 };

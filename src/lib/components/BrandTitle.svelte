@@ -1,15 +1,15 @@
 <script lang="ts">
 	/** Le titre signature de la charte : capitales grasses inclinées, puis une ligne en italique. */
-	let { main, sub, level = 1 }: { main: string; sub?: string; /** 2 pour une partie de page. */ level?: 1 | 2 } = $props();
+	let { main, sub }: { main: string; sub?: string } = $props();
 </script>
 
-<svelte:element this={`h${level}`}>
+<h1>
 	<span class="main">{main}</span>
 	{#if sub}<span class="sub">{sub}</span>{/if}
-</svelte:element>
+</h1>
 
 <style>
-	:is(h1, h2) {
+	h1 {
 		color: var(--title, currentColor);
 		display: grid;
 		justify-items: start;

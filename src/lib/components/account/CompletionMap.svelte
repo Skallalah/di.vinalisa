@@ -1,21 +1,26 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import { appellationKey } from '#lib/domain/collection.ts';
 	import { completionShade, type GroupProgress, type RegionProgress } from '#lib/domain/progress.ts';
-	import { regionSlug } from '#lib/domain/region-guide.ts';
 	import type { RegionName } from '#lib/domain/regions.ts';
 	import { appellationPoints } from '#lib/map/appellations.ts';
 	import { landPath, regionShapes } from '#lib/map/france.ts';
 
 	/**
-	 * Le vignoble, d'autant plus foncé qu'on en a goûté les appellations. Toucher une région ouvre ses chiffres.
+	 * Le vignoble, d'autant plus foncé qu'on en a goûté les appellations. Toucher une région la demande ;
+	 * toucher à côté demande l'ensemble.
 	 * Avec `region` : cette région en grand, un point par AOC, plein quand elle est goûtée.
 	 */
 	let {
 		regions,
 		region,
-		highlighted
-	}: { regions: readonly RegionProgress[]; region?: RegionName; highlighted?: GroupProgress } = $props();
+		highlighted,
+		onselect
+	}: {
+		regions: readonly RegionProgress[];
+		region?: RegionName;
+		highlighted?: GroupProgress;
+		onselect?: (name?: RegionName) => void;
+	} = $props();
 
 	const country = { left: 32, top: 0, width: 512, height: 524 };
 	const view = $derived.by(() => {
@@ -38,7 +43,11 @@
 			// Les AOC goûtées se dessinent en dernier : aucune voisine ne les cache.
 			.sort((a, b) => Number(a.isTasted) - Number(b.isTasted))
 	);
-	const hrefOf = (name: RegionName) => `/compte/regions/${regionSlug(name)}`;
+	function press(event: KeyboardEvent, name: RegionName) {
+		if (event.key !== 'Enter' && event.key !== ' ') return;
+		event.preventDefault();
+		onselect?.(name);
+	}
 	const describe = ({ name, percent, tasted, total }: RegionProgress) => `${name}, ${percent} % des appellations, ${tasted} sur ${total}`;
 </script>
 
@@ -48,20 +57,20 @@
 	role={region ? 'img' : 'group'}
 	aria-label={region ? `Les AOC de la région ${region}` : 'Carte de ma progression'}
 >
-	<path class="land" d={landPath} />
+	<path class="land" role="presentation" d={landPath} onclick={() => onselect?.()} />
 	{#if !region}
 		<!-- Une bordure invisible, dessous, agrandit les petites régions sous le doigt. -->
 		{#each regionShapes as { name, path } (name)}
-			<path class="touch" role="presentation" d={path} onclick={() => goto(hrefOf(name))} />
+			<path class="touch" role="presentation" d={path} onclick={() => onselect?.(name)} />
 		{/each}
 	{/if}
 	{#each regionShapes as { name, path } (name)}
 		{#if region}
 			<path class={['region', { other: name !== region }]} d={path} />
 		{:else}
-			<a href={hrefOf(name)} aria-label={describe(byName.get(name)!)}>
+			<g role="button" tabindex="0" aria-label={describe(byName.get(name)!)} onclick={() => onselect?.(name)} onkeydown={(event) => press(event, name)}>
 				<path class="region" d={path} style:--shade="{completionShade(byName.get(name)!) * 100}%" />
-			</a>
+			</g>
 		{/if}
 	{/each}
 	{#each pins as { name, point: [x, y], isTasted, isDimmed } (name)}
@@ -98,15 +107,18 @@
 		pointer-events: all;
 		cursor: pointer;
 	}
-	a:focus-visible {
+	g {
+		cursor: pointer;
+	}
+	g:focus-visible {
 		outline: 0;
 	}
-	a:focus-visible .region {
+	g:focus-visible .region {
 		stroke: var(--color-terracotta);
 		stroke-width: 4;
 		vector-effect: non-scaling-stroke;
 	}
-	a:active .region {
+	g:active .region {
 		fill: #000;
 	}
 	circle {

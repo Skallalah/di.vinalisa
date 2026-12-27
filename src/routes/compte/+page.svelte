@@ -6,7 +6,7 @@
 	import CompletionMap from '#lib/components/account/CompletionMap.svelte';
 	import GrapeCluster from '#lib/components/account/GrapeCluster.svelte';
 	import Identity from '#lib/components/account/Identity.svelte';
-	import RegionRows from '#lib/components/account/RegionRows.svelte';
+	import RegionRows, { type MapRequest } from '#lib/components/account/RegionRows.svelte';
 	import TastingRow from '#lib/components/account/TastingRow.svelte';
 	import Steps from '#lib/components/library/Steps.svelte';
 	import { computeBadges } from '#lib/domain/badges.ts';
@@ -21,9 +21,12 @@
 	const evenings = $derived(eveningHistory.results);
 	const tastings = $derived(findTastings(evenings));
 	const badges = $derived(computeBadges(wines, notes, evenings));
+	const earned = $derived(badges.filter(({ metal }) => metal).length);
 	const progress = $derived(computeProgress(wines));
 	const grapes = $derived(grapeProgress(wines));
 	const grapeColors = ['red', 'white'] as const;
+	/** Rien tant qu'on n'a pas touché la carte. */
+	let request = $state.raw<MapRequest>();
 	let grapeColor = $state(0);
 	const shownGrapes = $derived(grapes[grapeColors[grapeColor]]);
 	const plural = (count: number, word: string) => (count > 1 ? `${word}s` : word);
@@ -32,55 +35,60 @@
 <svelte:head><title>Mon compte | Di.Vinalisa</title></svelte:head>
 
 <PageMood universe="account">
-	<div class="title">
-		<BrandTitle main="Mon compte" />
-		<a href="/actus" aria-label="Retour aux actus"><Icon name="close" /></a>
+	<div class="head">
+		<div class="title">
+			<BrandTitle main="Mon compte" />
+			<a href="/actus" aria-label="Retour aux actus"><Icon name="close" /></a>
+		</div>
+		<Identity
+			level={findFormat(computeExperience(wines, notes, evenings))}
+			stats={[
+				{ count: tastings.length, label: plural(tastings.length, 'dégustation'), href: '/compte/degustations' },
+				{ count: wines.length, label: plural(wines.length, 'bouteille'), href: '/collection' },
+				{ count: friends.length, label: plural(friends.length, 'ami'), href: '/compte/amis' }
+			]}
+		/>
 	</div>
-	<Identity
-		level={findFormat(computeExperience(wines, notes, evenings))}
-		stats={[
-			{ count: tastings.length, label: plural(tastings.length, 'dégustation'), href: '/compte/degustations' },
-			{ count: wines.length, label: plural(wines.length, 'bouteille'), href: '/collection' },
-			{ count: friends.length, label: plural(friends.length, 'ami'), href: '/compte/amis' }
-		]}
-	/>
 
-	<section>
-		<header><h2>Mes dégustations</h2><a href="/compte/degustations">Tout voir</a></header>
-		<ul class="tastings">
-			{#each tastings.slice(0, 5) as tasting (tasting.id)}<li><TastingRow {tasting} height={92} /></li>{/each}
-		</ul>
-	</section>
+	<section class="part">
+		<h2>Mes succès</h2>
 
-	<section>
-		<header><h2>Mes capsules</h2><a href="/compte/capsules">Tout voir</a></header>
-		<CapStrip {badges} />
-	</section>
+		<div class="topic wide">
+			<h3><a href="/compte/capsules">Mes capsules <Icon name="next" size={20} /></a><span>{earned} sur {badges.length}</span></h3>
+			<CapStrip {badges} />
+		</div>
 
-	<div class="statistics">
-		<BrandTitle main="Mes statistiques" level={2} />
-
-		<section>
-			<header><h3>Mon vignoble</h3><p><b>{progress.percent}&nbsp;%</b> goûté</p></header>
-			<div class="map"><CompletionMap regions={progress.regions} /></div>
+		<div class="topic">
+			<h3>Mon vignoble <span>{progress.tasted} sur {progress.total}</span></h3>
+			<div class="map"><CompletionMap regions={progress.regions} onselect={(region) => (request = { region })} /></div>
 			<div class="legend"><span>0&nbsp;%</span><i aria-hidden="true"></i><span>100&nbsp;%</span></div>
-		</section>
+			<button aria-expanded={!!request} onclick={() => (request = request ? undefined : {})}>
+				{request ? 'Masquer les régions' : 'Touche la carte pour voir tes régions'}
+			</button>
+			{#if request}<RegionRows regions={progress.regions} {request} />{/if}
+		</div>
 
-		<section>
-			<header><h3>Régions</h3><p><b>{progress.tasted}</b> sur {progress.total}</p></header>
-			<p class="note">Appellations goûtées : AOC, IGP et Vin de France.</p>
-			<RegionRows regions={progress.regions} />
-		</section>
-
-		<section>
-			<header><h3>Cépages</h3><p><b>{shownGrapes.tasted.length}</b> sur {shownGrapes.tasted.length + shownGrapes.others.length}</p></header>
+		<div class="topic">
+			<h3>Mes cépages <span>{shownGrapes.tasted.length} sur {shownGrapes.tasted.length + shownGrapes.others.length}</span></h3>
 			<Steps label="Couleur des raisins" options={['Raisins noirs', 'Raisins blancs']} value={grapeColor} onchange={(next) => (grapeColor = next)} />
 			{#key grapeColor}<GrapeCluster progress={shownGrapes} color={grapeColors[grapeColor]} />{/key}
-		</section>
-	</div>
+		</div>
+	</section>
+
+	<section class="part last">
+		<h2><a href="/compte/degustations">Mes dégustations <Icon name="next" size={26} /></a></h2>
+		<ul class="tastings">
+			{#each tastings.slice(0, 5) as tasting (tasting.id)}<li><TastingRow {tasting} height={104} /></li>{/each}
+		</ul>
+	</section>
 </PageMood>
 
 <style>
+	/* Trois parties, trois fonds : le chapeau et les dégustations sur le lin, les succès sur le papier. */
+	.head,
+	.last {
+		background: var(--color-linen);
+	}
 	.title {
 		display: flex;
 		justify-content: space-between;
@@ -95,63 +103,65 @@
 		border-radius: 50%;
 		background: var(--veil);
 	}
-	section {
-		padding-top: 40px;
+	/*
+	 * Une écriture par niveau : la page en capitales inclinées, une partie en grand Newsreader bordeaux,
+	 * un sujet en Urbanist gras sous son filet.
+	 */
+	.part {
+		padding-block: 48px 56px;
 	}
-	header {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 12px;
-	}
-	section > header {
+	h2 {
 		padding-inline: var(--gutter);
+		font-size: clamp(36px, 10.6vw, 48px);
+		line-height: 1;
+		letter-spacing: -0.045em;
+		color: var(--accent);
 	}
-	.statistics header {
-		padding-inline: 0;
+	.topic {
+		margin: 26px var(--gutter) 0;
 	}
-	h2,
+	.topic + .topic {
+		margin-top: 52px;
+	}
 	h3 {
-		font-size: 30px;
-		letter-spacing: -0.035em;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: 46px;
+		border-top: 2px solid var(--accent);
+		font: 800 21px/1.2 var(--font-ui);
+		letter-spacing: -0.01em;
 	}
-	header a {
-		display: grid;
-		place-items: center;
-		min-height: 44px;
+	h3 span {
+		font-size: 16px;
 		font-weight: 700;
 		color: var(--accent);
+		font-variant-numeric: tabular-nums;
+	}
+	h2 a,
+	h3 a {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 46px;
+	}
+	/* La rangée de capsules file jusqu'au bord de l'écran. */
+	.wide :global(ul) {
+		margin-inline: calc(-1 * var(--gutter));
 	}
 	.tastings {
 		display: flex;
 		gap: 30px;
-		padding: 16px var(--gutter) 0;
+		padding: 20px var(--gutter) 0;
 		overflow-x: auto;
 		scrollbar-width: none;
 	}
 	.tastings li {
 		flex: none;
 	}
-	.statistics {
-		padding: 60px var(--gutter) 56px;
-	}
-	.statistics section:first-of-type {
-		padding-top: 30px;
-	}
-	header p {
-		flex: none;
-		font: italic 400 18px/1 var(--font-accent);
-		color: var(--text-soft);
-	}
-	header b {
-		font: 400 34px/1 var(--font-display);
-		letter-spacing: -0.03em;
-		font-variant-numeric: lining-nums;
-		color: var(--accent);
-	}
 	.map {
 		aspect-ratio: 512 / 524;
-		margin: 14px -6px 0;
+		margin: 10px -6px 0;
 	}
 	.legend {
 		display: flex;
@@ -167,12 +177,11 @@
 		border-radius: 4px;
 		background: linear-gradient(90deg in oklab, #e4dad3, var(--color-wine));
 	}
-	.note {
-		margin: 6px 0 8px;
-		font-size: 15px;
-		color: var(--text-soft);
-	}
-	section :global([role='group'][aria-label='Couleur des raisins']) {
-		margin-top: 10px;
+	button {
+		display: block;
+		min-height: 48px;
+		margin: 8px auto 0;
+		font-weight: 700;
+		color: var(--accent);
 	}
 </style>

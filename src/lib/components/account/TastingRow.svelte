@@ -32,7 +32,7 @@
 		border-bottom: 1px solid var(--rule);
 	}
 	strong {
-		font: 400 25px/1.05 var(--font-display);
+		font: 400 23px/1.05 var(--font-display);
 		letter-spacing: -0.03em;
 	}
 	.detail {

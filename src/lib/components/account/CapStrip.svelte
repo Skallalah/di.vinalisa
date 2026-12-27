@@ -3,22 +3,27 @@
 	import { metalNames } from '../MetalPips.svelte';
 	import CapThumb from './CapThumb.svelte';
 
-	/** Mes capsules en une rangée : les obtenues d'abord, puis les plus proches. Chacune ouvre son détail. */
+	/** Les capsules que j'ai, la plus précieuse d'abord. Chacune ouvre son détail ; celles à venir attendent sur leur page. */
 	let { badges }: { badges: readonly Badge[] } = $props();
-	const row = $derived(badges.toSorted((a, b) => Number(!!b.metal) - Number(!!a.metal) || b.count / b.goal - a.count / a.goal));
+	const order = ['gold', 'silver', 'copper'];
+	const earned = $derived(badges.flatMap(({ metal, ...badge }) => (metal ? [{ ...badge, metal }] : [])).sort((a, b) => order.indexOf(a.metal) - order.indexOf(b.metal)));
 </script>
 
+{#if earned.length}
 <ul aria-label="Mes capsules">
-	{#each row as badge (badge.id)}
+	{#each earned as badge (badge.id)}
 		<li>
 			<a href="/compte/capsules?capsule={badge.id}">
-				<span class={{ missing: !badge.metal }}><CapThumb face={badge} size={74} /></span>
+				<CapThumb face={badge} size={74} />
 				<strong>{badge.title}</strong>
-				<span class="state">{badge.metal ? metalNames[badge.metal] : `${badge.count} sur ${badge.goal}`}</span>
+				<span class="state">{metalNames[badge.metal]}</span>
 			</a>
 		</li>
 	{/each}
 </ul>
+{:else}
+	<p>Ta première capsule t’attend.</p>
+{/if}
 
 <style>
 	ul {
@@ -37,8 +42,8 @@
 		width: 88px;
 		text-align: center;
 	}
-	.missing {
-		opacity: 0.45;
+	p {
+		padding: 8px var(--gutter);
 	}
 	strong {
 		margin-top: 8px;

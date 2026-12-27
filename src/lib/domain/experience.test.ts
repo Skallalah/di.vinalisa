@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { bottleFormats, computeExperience, findFormat } from './experience.ts';
+import { bottleFormats, capacityOf, computeExperience, findFormat } from './experience.ts';
 import { tastedWines } from './tasted-wines.ts';
 import { createDraft } from './tasting-note.ts';
 
@@ -21,4 +21,7 @@ it('le format grandit avec l’expérience', () => {
 	expect(findFormat(computeExperience(tastedWines, [], []))).toMatchObject({ current: { name: 'Magnum' } });
 	expect(findFormat(9999)).toMatchObject({ current: { name: 'Nabuchodonosor' }, progress: 1 });
 	expect(bottleFormats.map(({ from }) => from)).toEqual(bottleFormats.map(({ from }) => from).toSorted((a, b) => a - b));
+});
+it('chaque format dit sa contenance', () => {
+	expect(bottleFormats.map(capacityOf)).toEqual(['37,5 cl', '75 cl', '1,5 l', '3 l', '6 l', '9 l', '12 l', '15 l'].map((text) => text.replace(' ', '\u00a0')));
 });

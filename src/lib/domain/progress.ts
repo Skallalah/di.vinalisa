@@ -2,10 +2,13 @@ import { appellationKey, normalizeGrape } from './collection.ts';
 import { grapes, type GrapeEntry } from './grapes.ts';
 import { appellationGroups, winesOf, type AppellationGroup } from './region-guide.ts';
 import { regionNames, type RegionName } from './regions.ts';
+import { subRegions } from './sub-regions.ts';
 import { regionIgps, tableWine, wineLabel } from './wine-label.ts';
 import type { Wine, WineColor } from './wine.ts';
 
-/** Une sous-région, ou ce que la région produit hors AOC. */
+export const regionalTitle = 'Appellations régionales';
+
+/** Une sous-région, ou les appellations qui couvrent toute la région. */
 export type GroupProgress = Pick<AppellationGroup, 'appellations' | 'tastedCount' | 'percent'> & { title: string };
 
 export interface RegionProgress {
@@ -36,26 +39,44 @@ const toGroup = (title: string, appellations: GroupProgress['appellations']): Gr
 	return { title, appellations, tastedCount, percent: toPercent(tastedCount, appellations.length) };
 };
 
+type AppellationProgress = GroupProgress['appellations'][number];
+
 /** Les IGP de la région, puis le Vin de France : chacun vaut une AOC. */
-function otherLabels(region: RegionName, wines: readonly Wine[]) {
-	const found = new Map<string, { name: string; wines: Wine[] }>(regionIgps[region].map((name) => [appellationKey(name), { name, wines: [] }]));
+function otherLabels(region: RegionName, wines: readonly Wine[]): AppellationProgress[] {
+	const found = new Map<string, { name: string; wines: Wine[] }>(
+		regionIgps[region].map((name) => [appellationKey(name), { name: `IGP ${name}`, wines: [] }])
+	);
 	const table: Wine[] = [];
 	for (const wine of winesOf(region, wines)) {
 		const label = wineLabel(wine);
 		if (label?.kind === 'table') table.push(wine);
 		if (label?.kind !== 'igp') continue;
 		const key = appellationKey(label.name);
-		if (!found.has(key)) found.set(key, { name: label.name, wines: [] });
+		if (!found.has(key)) found.set(key, { name: `IGP ${label.name}`, wines: [] });
 		found.get(key)!.wines.push(wine);
 	}
-	return toGroup(found.size ? 'IGP et Vin de France' : tableWine, [...found.values(), { name: tableWine, wines: table }]);
+	return [...found.values(), { name: tableWine, wines: table }];
 }
 
+/** Les sous-régions d'abord. Ce qui couvre toute la région, ou ne se situe pas, va dans les appellations régionales. */
 export function computeRegionProgress(name: RegionName, wines: readonly Wine[]): RegionProgress {
-	const groups = [
-		...appellationGroups(name, wines).map(({ area = 'AOC', appellations }) => toGroup(area, appellations)),
-		otherLabels(name, wines)
-	];
+	const known = new Map(
+		appellationGroups(name, wines)
+			.flatMap(({ appellations }) => appellations)
+			.map((appellation) => [appellationKey(appellation.name), appellation])
+	);
+	const areas = subRegions[name].map((area) =>
+		toGroup(
+			area.name,
+			area.appellations.map((appellation) => {
+				const key = appellationKey(appellation);
+				const found = known.get(key)?.wines ?? [];
+				known.delete(key);
+				return { name: appellation, wines: found };
+			})
+		)
+	);
+	const groups = [...areas, toGroup(regionalTitle, [...known.values(), ...otherLabels(name, wines)])];
 	const tasted = groups.reduce((sum, { tastedCount }) => sum + tastedCount, 0);
 	const total = groups.reduce((sum, { appellations }) => sum + appellations.length, 0);
 	return { name, tasted, total, percent: toPercent(tasted, total), wineCount: winesOf(name, wines).length, groups };
