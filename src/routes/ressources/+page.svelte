@@ -30,7 +30,6 @@
 				style:color={universes[universe].textColor}
 				style:--ground={universes[universe].palette[0]}
 				style:--title={universes[universe].isDark ? '#fff' : universe === 'quiz' ? 'currentColor' : 'var(--color-wine)'}
-				style:--order={index}
 			>
 				<div class="visual" aria-hidden="true">
 					{#if slug === 'apprendre'}<img class="glass" src="/robes/rubis.webp" alt="" />
@@ -69,6 +68,7 @@
 		display: flex;
 		flex-direction: column;
 	}
+	/* Tout est posé dès l'arrivée ; seul le bandeau touché répond. */
 	/* Des bandeaux inclinés, chacun recouvrant un peu le précédent, comme dans les actus. */
 	a {
 		--slant: 16px;
@@ -83,7 +83,6 @@
 		background: var(--ground);
 		clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
 		transition: scale var(--motion-base) var(--motion-ease-out);
-		animation: arrive var(--motion-slow) calc(var(--order) * 60ms) var(--motion-ease-out) backwards;
 	}
 	.mirrored {
 		clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 100%);
@@ -92,7 +91,7 @@
 		margin-top: 0;
 	}
 	a:active {
-		scale: 0.97;
+		scale: 0.985;
 	}
 	a:focus-visible {
 		outline-color: currentColor;
@@ -119,8 +118,6 @@
 	}
 	.visual > * {
 		position: absolute;
-		transition: rotate var(--motion-slow) var(--motion-spring), scale var(--motion-slow) var(--motion-spring);
-		animation: drop var(--motion-reveal) calc(var(--order) * 80ms) var(--motion-spring) backwards;
 	}
 	/* L'objet déborde du bandeau : on n'en voit que le caractère. */
 	.bottle {
@@ -158,15 +155,6 @@
 		font-variant-numeric: lining-nums;
 		color: rgb(255 255 255 / 0.38);
 	}
-	a:active .bottle {
-		rotate: 6deg;
-	}
-	a:active .glass {
-		rotate: -102deg;
-	}
-	a:active .grape {
-		rotate: -4deg;
-	}
 	.gazette {
 		/* La photo passe derrière le bandeau de reprise, le texte reste au-dessus. */
 		padding-bottom: calc(var(--bottom-height) - var(--tab-bar-height));
@@ -198,19 +186,6 @@
 		}
 		.visual b {
 			font-size: 62px;
-		}
-	}
-	/* L'arrivée glisse de côté : la Gazette ne passe jamais sous la barre d'onglets. */
-	@keyframes arrive {
-		from {
-			opacity: 0;
-			translate: -34px 0;
-		}
-	}
-	@keyframes drop {
-		from {
-			opacity: 0;
-			translate: 40px 30px;
 		}
 	}
 </style>

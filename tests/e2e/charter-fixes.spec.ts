@@ -50,3 +50,12 @@ test('avec une dégustation en attente, la collection tient encore dans un petit
 	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 	expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
 });
+
+test('le sommaire des ressources est posé dès l’arrivée : rien ne bouge tout seul', async ({ page }) => {
+	await page.goto('/regions');
+	await page.getByRole('link', { name: 'Ressources' }).click();
+	const bands = page.getByRole('navigation', { name: 'Rubriques' });
+	await expect(bands).toBeVisible();
+	const moving = await bands.evaluate((nav) => nav.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName));
+	expect(moving.filter((name) => name && !name.includes('sweep'))).toEqual([]);
+});
