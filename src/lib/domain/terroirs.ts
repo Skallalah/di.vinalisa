@@ -139,13 +139,25 @@ export function suggestAppellations(region: string): SuggestionGroup[] {
 	];
 }
 
-/** Les cépages de la région, ceux de la couleur du vin d'abord : un blanc peut naître de raisins noirs. */
-export function suggestGrapes(region: string, color: WineColor): SuggestionGroup[] {
+/** Les bulles blanches peuvent naître de raisins noirs : un blanc de noirs est un champagne ou un crémant. */
+const isSparkling = (region: string, appellation: string) =>
+	appellation ? /^(champagne$|crémant)/i.test(appellation) : region === 'Champagne';
+
+/**
+ * Les cépages de la région, ceux de la couleur du vin d'abord.
+ * Un vin d'un seul cépage n'a que les siens, sauf un effervescent blanc. Un assemblage peut mêler les deux.
+ */
+export function suggestGrapes(
+	region: string,
+	color: WineColor,
+	{ appellation = '', isSingle = false }: { appellation?: string; isSingle?: boolean } = {}
+): SuggestionGroup[] {
 	const terroir = knownTerroir(region);
 	const chosen = terroir ? [terroir] : Object.values(terroirs);
 	const labels: Record<WineColor, string> = { red: 'Raisins noirs', white: 'Raisins blancs' };
 	const order: WineColor[] = color === 'red' ? ['red', 'white'] : ['white', 'red'];
-	return order.map((shade) => ({
+	const isOneColor = isSingle && !(color === 'white' && isSparkling(region, appellation));
+	return order.slice(0, isOneColor ? 1 : 2).map((shade) => ({
 		label: labels[shade],
 		options: [...new Set(chosen.flatMap(({ grapes }) => grapes[shade]))]
 	}));

@@ -6,8 +6,18 @@ async function openLastStep(page: Page, color = 'Vin rouge') {
 	await page.goto('/deguster');
 	await page.getByRole('button', { name: color }).click();
 	await page.getByRole('link', { name: 'Étape 4, Les arômes' }).click();
-	await page.getByRole('button', { name: 'Violette' }).click();
-	await page.getByRole('link', { name: 'Le vin', exact: true }).click();
+	await page.getByRole('button', { name: /^Fleurs/ }).click();
+	await page.getByRole('button', { name: 'Rose', exact: true }).click();
+	await page.getByRole('link', { name: 'Étape 5, Mon avis' }).click();
+}
+/** Toucher une région propose aussitôt ses appellations. */
+async function pickRegion(page: Page, region: string, appellation?: string) {
+	await page.getByRole('group', { name: 'Région' }).getByRole('button', { name: region, exact: true }).click();
+	const sheet = page.getByRole('dialog', { name: 'L’appellation' });
+	await expect(sheet).toBeVisible();
+	if (appellation) await sheet.getByRole('button', { name: appellation, exact: true }).click();
+	else await page.keyboard.press('Escape');
+	await expect(sheet).toBeHidden();
 }
 const save = (page: Page) => page.getByRole('button', { name: 'Enregistrer' });
 const rate = (page: Page, value: number) => page.getByRole('radio', { name: `${value} sur 5` }).check({ force: true });
@@ -17,18 +27,17 @@ const storedNotes = (page: Page) =>
 test('un rouge noté de bout en bout devient une fiche complète', async ({ page }) => {
 	await openLastStep(page);
 	await rate(page, 4);
-	await page.getByRole('button', { name: 'Loire', exact: true }).click();
-	await choose(page, 'Appellation', 'Chinon');
+	await pickRegion(page, 'Loire', 'Chinon');
 	await page.getByLabel('Domaine').fill('La Marinière');
 	await choose(page, 'Cépage', 'Cabernet franc');
-	await page.getByLabel('Millésime').fill('2022');
-	await page.getByLabel('Prix').fill('8,90');
+	await page.getByRole('group', { name: 'Millésime' }).getByRole('button', { name: '2022' }).click();
+	await page.getByRole('button', { name: 'Moins de 10' }).click();
 	await page.getByLabel('Commentaire').fill('Souple et franc.');
 	await save(page).click();
 	await expect(page).toHaveURL(/\/collection\/.+/);
 	const main = page.getByRole('main');
 	await expect(main.getByRole('heading', { level: 1, name: 'Chinon' })).toBeVisible();
-	for (const text of ['Violette', 'Souple et franc.', 'La Marinière', 'Loire', '2022', 'Cabernet franc'])
+	for (const text of ['Rose', 'Moins de 10', 'Très bon', 'Souple et franc.', 'La Marinière', 'Loire', '2022', 'Cabernet franc'])
 		await expect(main.getByText(text).first()).toBeAttached();
 	await expect(main.locator('[data-rating]')).toHaveText('4 sur 5');
 	await page.goto('/compte');
@@ -103,21 +112,53 @@ test('une photo est réduite puis montrée, un fichier illisible est refusé', a
 	await expect(page.getByRole('img', { name: 'Ta bouteille' })).toBeAttached();
 });
 
-test('la région choisie guide l’appellation, et changer de région retire celle d’avant', async ({ page }) => {
+test('la région choisie propose ses appellations, et changer de région retire celle d’avant', async ({ page }) => {
 	await openLastStep(page);
 	const field = page.getByRole('button', { name: 'Appellation', exact: true });
-	await page.getByRole('button', { name: 'Loire', exact: true }).click();
-	await field.click();
+	const loire = page.getByRole('group', { name: 'Région' }).getByRole('button', { name: 'Loire', exact: true });
+	await loire.click();
 	const sheet = page.getByRole('dialog');
+	await expect(sheet.getByRole('button', { name: 'Chinon' })).toBeVisible();
 	await expect(sheet.getByRole('button', { name: 'Bandol' })).toHaveCount(0);
 	await sheet.getByRole('button', { name: 'Chinon' }).click();
-	await expect(sheet).toBeHidden();
 	await expect(field).toHaveText('Chinon');
-	await page.getByRole('button', { name: 'Provence', exact: true }).click();
+	await expect(loire).toHaveAttribute('aria-pressed', 'true');
+	await pickRegion(page, 'Provence');
 	await expect(field).not.toContainText('Chinon');
 	await choose(page, 'Appellation', 'Mon coin secret');
-	await page.getByRole('button', { name: 'Loire', exact: true }).click();
+	await loire.click();
 	await expect(field).toHaveText('Mon coin secret');
+	await expect(page.getByText('Touche une région')).toHaveCount(0);
+});
+
+test('un monocépage suit la couleur du vin, sauf pour un champagne blanc', async ({ page }) => {
+	await openLastStep(page, 'Vin blanc');
+	const sheet = page.getByRole('dialog', { name: 'Le cépage' });
+	const field = page.getByRole('button', { name: 'Cépage', exact: true });
+	await pickRegion(page, 'Bourgogne', 'Chablis');
+	await field.click();
+	await expect(sheet.getByRole('button', { name: 'Chardonnay' })).toBeVisible();
+	await expect(sheet.getByRole('button', { name: 'Pinot noir' })).toHaveCount(0);
+	await page.keyboard.press('Escape');
+	await pickRegion(page, 'Champagne', 'Champagne');
+	await field.click();
+	await sheet.getByRole('button', { name: 'Pinot noir' }).click();
+	await expect(field).toHaveText('Pinot noir');
+});
+
+test('le millésime et le prix se retirent en les touchant de nouveau', async ({ page }) => {
+	await openLastStep(page);
+	const year = page.getByRole('group', { name: 'Millésime' }).getByRole('button', { name: '2021' });
+	const price = page.getByRole('button', { name: 'Plus de 50' });
+	for (const button of [year, price]) {
+		await button.click();
+		await expect(button).toHaveAttribute('aria-pressed', 'true');
+		await page.waitForTimeout(700);
+		await button.click();
+		await expect(button).toHaveAttribute('aria-pressed', 'false');
+	}
+	await page.waitForTimeout(500);
+	await expect(year).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('un assemblage garde plusieurs cépages, un monocépage un seul', async ({ page }) => {

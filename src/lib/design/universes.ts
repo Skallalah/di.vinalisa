@@ -5,7 +5,8 @@ import { colors } from './tokens.ts';
  * jamais quel vin on regarde. La couleur du vin ne se voit que dans le vin : verre, bouteille, part de cépage.
  *
  * - learn : Apprendre, notions et théorie. Régions, définitions, vignoble.
- * - taste : Déguster, mets et vins. Noter un vin, robes, arômes, cépages, mon palais.
+ * - taste : Déguster, mets et vins. Robes, arômes, cépages, mon palais.
+ * - tasting : Noter un vin. Le dégradé du logo, éclairci : sur du bordeaux, on juge mal la couleur d'un vin.
  * - drink : Boire, reco et découvertes. Ma collection, les bouteilles, où acheter.
  * - share : Partager, dégustations et événements. Les actus.
  * - quiz : Quiz, culture et histoire.
@@ -13,7 +14,7 @@ import { colors } from './tokens.ts';
  * - account : hors des six catégories. Ma page est neutre : du papier, et le bordeaux de la marque en touches.
  * - gazette : l'autre support de la charte. La Gazette, et les soirées qu'elle raconte.
  */
-export type Universe = 'learn' | 'taste' | 'drink' | 'share' | 'quiz' | 'curiosity' | 'account' | 'gazette';
+export type Universe = 'learn' | 'taste' | 'tasting' | 'drink' | 'share' | 'quiz' | 'curiosity' | 'account' | 'gazette';
 
 export interface Mood {
 	/** La couleur de la charte, puis quatre nuances d'elle-même : le dégradé vit sans changer de couleur. */
@@ -34,6 +35,8 @@ export const universes: Record<Universe, Mood> = {
 	share: { ...onLight, palette: [colors.linen, '#F7F3EE', '#E2D9CF', '#E5DDD4', '#F5F0EA'] },
 	quiz: { ...onLight, palette: [colors.grey, '#B8B8B8', '#9F9F9F', '#B2B2B2', '#A0A0A0'] },
 	taste: { ...onDark, palette: [colors.wine, '#7F2828', '#4B1010', '#742323', '#531414'] },
+	// Dans l'ordre du logo : la terre cuite, le brun, le gris, puis la terre cuite encore.
+	tasting: { ...onLight, palette: ['#F5EAE3', '#E3B5AC', '#DCC7B8', '#D9D3CF', '#EBCBC2'] },
 	drink: { ...onDark, palette: [colors.brown, '#916E5E', '#755444', '#7E5C4C', '#8F6C5C'] },
 	// Le blanc de la charte n'y est lisible qu'en grand (titres) : le texte courant est noir.
 	curiosity: { ...onDark, textColor: colors.ink, palette: [colors.terracotta, '#BB7069', '#B0645D', '#B3675F', '#BD736C'] },

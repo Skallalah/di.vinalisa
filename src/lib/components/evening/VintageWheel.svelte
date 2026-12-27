@@ -1,8 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 
-	/** Une molette d'années : celle du centre est le pari. */
-	let { years, value, onchange }: { years: readonly number[]; value: number | null; onchange: (year: number) => void } = $props();
+	/** Une molette d'années : celle du centre est choisie. Avec `onclear`, toucher l'année choisie la retire. */
+	let {
+		years,
+		value,
+		onchange,
+		onclear
+	}: { years: readonly number[]; value: number | null; onchange: (year: number) => void; onclear?: () => void } = $props();
 
 	const cell = 92;
 	let wheel: HTMLElement;
@@ -28,6 +33,7 @@
 	const takeOver = () => (isTravelling = false);
 	function choose(index: number) {
 		clearTimeout(settle);
+		if (onclear && years[index] === value) return onclear();
 		isTravelling = true;
 		onchange(years[index]);
 		wheel.scrollTo({ left: index * cell, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -38,6 +44,7 @@
 	<div class="wheel" role="group" aria-label="Millésime" style:--cell="{cell}px" bind:this={wheel} onscroll={follow} onpointerdown={takeOver} onwheel={takeOver}>
 		{#each years as year, index (year)}
 			<button
+				type="button"
 				aria-pressed={year === value}
 				style:--away={Math.min(3, Math.abs(index - centred))}
 				onclick={() => choose(index)}>{year}</button
@@ -57,12 +64,12 @@
 		inset: 0 calc(50% - 50px);
 		transform: skewX(-8deg);
 		border-radius: 8px;
-		border: 2px dashed rgb(255 255 255 / 0.4);
+		border: 2px dashed var(--wheel-rule, rgb(255 255 255 / 0.4));
 		transition: background var(--motion-base);
 	}
 	.chosen::before {
 		border-color: transparent;
-		background: #fff;
+		background: var(--wheel-ground, #fff);
 	}
 	.wheel {
 		position: relative;
@@ -87,6 +94,6 @@
 			opacity var(--motion-fast);
 	}
 	button[aria-pressed='true'] {
-		color: var(--color-wine);
+		color: var(--wheel-ink, var(--color-wine));
 	}
 </style>

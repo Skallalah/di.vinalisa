@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { aromaFamilies } from '#lib/domain/aromas.ts';
+	import { aromaBasics } from '#lib/domain/aromas.ts';
 	import AromaIcon from '../AromaIcon.svelte';
 
 	/** Le geste, puis les arômes rangés par famille. Rien à toucher : on lit, on repère. */
@@ -10,7 +10,7 @@
 </script>
 
 <ol>{#each gestures as { title, text } (title)}<li><h2>{title}</h2><p>{text}</p></li>{/each}</ol>
-{#each aromaFamilies as { label, aromas } (label)}
+{#each aromaBasics as { label, aromas } (label)}
 	<section>
 		<h2>{label}</h2>
 		<ul>{#each aromas as { id, label } (id)}<li><i><AromaIcon {id} /></i>{label}</li>{/each}</ul>

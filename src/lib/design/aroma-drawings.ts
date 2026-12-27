@@ -1,3 +1,6 @@
+import { circle, ellipse, petals, tones } from './aroma-shapes.ts';
+import { tastingAromaDrawings } from './tasting-aroma-drawings.ts';
+
 /**
  * Les arômes au trait, comme les pictogrammes des infographies Di.Vinalisa : une ligne fine, et une tache
  * de couleur légèrement décalée dessous. Dessinés pour l'app, dans un carré de 48.
@@ -7,30 +10,6 @@ export interface AromaDrawing {
 	colorHex: string;
 	tint: string;
 	line: string;
-}
-
-/** Les couleurs de la charte, et les nuances que ses infographies en tirent (or des blancs, rose des rosés). */
-const tones = {
-	red: '#B4504F',
-	rose: '#C97F78',
-	mauve: '#96606B',
-	tan: '#B08A78',
-	gold: '#B5A55A',
-	olive: '#96935F',
-	linen: '#D3C3B2',
-	grey: '#A3A3A3'
-} as const;
-
-const circle = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
-const ellipse = (x: number, y: number, rx: number, ry: number) => `M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0z`;
-/** Des pétales réguliers autour d'un centre. `width` : la demi-largeur d'un pétale. */
-function petals(x: number, y: number, count: number, length: number, width: number, tip = 0.75): string {
-	return Array.from({ length: count }, (_, index) => {
-		const angle = (index / count) * 2 * Math.PI - Math.PI / 2;
-		const at = (along: number, side: number) =>
-			`${(x + Math.cos(angle) * along - Math.sin(angle) * side).toFixed(1)} ${(y + Math.sin(angle) * along + Math.cos(angle) * side).toFixed(1)}`;
-		return `M${at(2, 0)}C${at(length * 0.35, width)} ${at(length * tip, width)} ${at(length, 0)}C${at(length * tip, -width)} ${at(length * 0.35, -width)} ${at(2, 0)}z`;
-	}).join('');
 }
 
 const strawberry = 'M24 43C15 38 8 29 9.500 21c1-5 6-6.500 14.500-6.500S37.500 16 38.500 21C40 29 33 38 24 43z';
@@ -63,6 +42,7 @@ const secondFlint = 'M27 25l7-9 9 4 .5 9-8.500 4.500z';
 const pods = 'M6 42C17 35 28 22 41 5c1.500 1 2 2 2 3.500C32 25 21 37 9 44.500 7.500 44 6.500 43.500 6 42z';
 
 export const aromaDrawings: Record<string, AromaDrawing> = {
+	...tastingAromaDrawings,
 	agrumes: {
 		colorHex: tones.gold,
 		tint: circle(24, 26, 16),

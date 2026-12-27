@@ -14,19 +14,17 @@
 <svelte:head><title>La longueur | Di.Vinalisa</title></svelte:head>
 
 {#if draft}
-<PageMood universe="taste">
+<PageMood universe="tasting">
 	<div class="screen">
 		<header><TastingHeader main="La longueur" sub="ce qui reste après la gorgée" /></header>
 		<div class="length"><FinishLength finish={draft.finish} /></div>
 		<div class="chart">
-			<span class="axis">Intensité</span>
 			<FinishCurve
 				finish={draft.finish}
 				colorHex={computeRobeAppearance(draft.robe).colorHex}
 				onchange={(finish) => editor.setFinish(finish)}
 			/>
 		</div>
-		<p class="unit">secondes après avoir avalé</p>
 		<div class="footer"><TastingFooter /></div>
 	</div>
 </PageMood>
@@ -53,21 +51,6 @@
 		position: relative;
 		flex: 1;
 		min-height: 0;
-	}
-	.axis,
-	.unit {
-		font: italic 400 17px/1 var(--font-accent);
-		color: var(--text-soft);
-	}
-	.axis {
-		position: absolute;
-		top: -18px;
-		right: var(--gutter);
-	}
-	.unit {
-		position: relative;
-		padding: 0 var(--gutter);
-		text-align: center;
 	}
 	.footer {
 		position: relative;

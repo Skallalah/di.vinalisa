@@ -44,10 +44,10 @@ const save = (page: Page) => page.getByRole('button', { name: 'Enregistrer' }).c
 
 test.describe('animations réduites', () => {
 	test.use({ contextOptions: { reducedMotion: 'reduce' } });
-	test('la bouche et la fiche s’ouvrent', async ({ page }) => {
+	test('la structure et la fiche s’ouvrent', async ({ page }) => {
 		await seed(page, { draft, notes: [note] });
 		await page.goto('/deguster/bouche');
-		await page.getByRole('slider').press('ArrowRight');
+		await page.getByRole('slider', { name: 'Corps' }).press('ArrowRight');
 		await expect(page.getByRole('slider', { name: 'Corps' })).toHaveValue('4');
 		await page.goto('/collection/n1');
 		await expect(page.getByRole('heading', { level: 1, name: 'Chinon' })).toBeVisible();
@@ -133,7 +133,7 @@ test('deux onglets gardent chacun leur fiche', async ({ page, context }) => {
 		await tab.getByRole('link', { name: /Noter un vin/ }).click();
 		const restart = tab.getByRole('button', { name: 'Vin rouge' });
 		await restart.click();
-		await tab.getByRole('link', { name: 'Étape 5, Le vin' }).click();
+		await tab.getByRole('link', { name: 'Étape 5, Mon avis' }).click();
 		await tab.getByRole('radio', { name: '4 sur 5' }).check({ force: true });
 		await choose(tab, 'Appellation', name);
 		await save(tab);

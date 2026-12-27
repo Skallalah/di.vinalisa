@@ -1,5 +1,5 @@
 import type { TastingNote, TastingNoteDraft } from './tasting-note.ts';
-import type { Wine } from './wine.ts';
+import type { PriceRange, Wine } from './wine.ts';
 
 /** Renvoie null tant que la note manque : c'est la seule réponse exigée. */
 export function completeDraft(draft: TastingNoteDraft, savedAt: string): TastingNote | null {
@@ -13,6 +13,17 @@ export function noteToDraft({ savedAt: _, ...draft }: TastingNote): TastingNoteD
 export function parsePrice(text: string): number | undefined {
 	const match = /^(\d{1,5}(?:[.,]\d{1,2})?)\s*€?$/.exec(text.trim());
 	return match ? Number(match[1].replace(',', '.')) : undefined;
+}
+
+const priceRanges: readonly string[] = ['under-10', '10-to-50', 'over-50'] satisfies PriceRange[];
+const isPriceRange = (text: string): text is PriceRange => priceRanges.includes(text);
+
+/** La fourchette choisie, ou celle où tombe un ancien prix exact. */
+export function readPriceRange(text: string): PriceRange | undefined {
+	if (isPriceRange(text)) return text;
+	const euros = parsePrice(text);
+	if (euros === undefined) return undefined;
+	return euros < 10 ? 'under-10' : euros <= 50 ? '10-to-50' : 'over-50';
 }
 
 export function parseVintage(text: string): number | undefined {
@@ -43,6 +54,7 @@ export function noteToWine({ id, color, identity }: Pick<TastingNote, 'id' | 'co
 		estate,
 		vintage: parseVintage(identity.vintage),
 		priceEuros: parsePrice(identity.price),
+		priceRange: isPriceRange(identity.price) ? identity.price : undefined,
 		imagePath: known(identity.photo)
 	};
 	for (const [key, value] of Object.entries(details))

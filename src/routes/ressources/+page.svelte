@@ -22,6 +22,7 @@
 <svelte:head><title>Ressources | Di.Vinalisa</title></svelte:head>
 
 <div class="screen">
+	<!-- Le dégradé du logo ouvre la page : la marque d'abord, les six catégories ensuite. -->
 	<header><BrandTitle main="Les ressources" /></header>
 	<nav aria-label="Rubriques">
 		{#each bands as { slug, href, title, subtitle, universe }, index (slug)}
@@ -59,11 +60,21 @@
 		margin-bottom: calc(-1 * (var(--bottom-height) - var(--tab-bar-height)));
 	}
 	header {
-		padding: calc(24px + env(safe-area-inset-top)) var(--gutter) 14px;
+		--title: #fff;
+		position: relative;
+		padding: calc(34px + env(safe-area-inset-top)) var(--gutter) 38px;
+		/* Les taches floues du logo, immobiles : terre cuite, bordeaux et brun, une pointe de gris. */
+		background:
+			radial-gradient(46% 120% at 4% 0%, var(--color-wine) 12%, transparent),
+			radial-gradient(34% 110% at 78% 4%, var(--color-wine) 8%, transparent),
+			radial-gradient(40% 130% at 48% 108%, #8d2f2c 6%, transparent),
+			radial-gradient(26% 80% at 98% 62%, #a39a96 4%, transparent),
+			radial-gradient(40% 90% at 40% 0%, var(--color-brown) 20%, transparent),
+			var(--color-terracotta);
 	}
 	header :global(.main) {
 		white-space: nowrap;
-		font-size: min(11vw, 50px);
+		font-size: min(11.1vw, 52px);
 	}
 	nav {
 		flex: 1;
@@ -88,9 +99,6 @@
 	}
 	.mirrored {
 		clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 100%);
-	}
-	a:first-child {
-		margin-top: 0;
 	}
 	a:active {
 		scale: 0.985;
@@ -164,10 +172,14 @@
 		/* Le noir passe derrière le bandeau de reprise, le logo reste au-dessus. */
 		padding-bottom: calc(var(--bottom-height) - var(--tab-bar-height));
 	}
+	.gazette :global(.logo) {
+		font-size: clamp(26px, 7.8vw, 34px);
+		text-align: center;
+	}
 	@media (max-height: 720px) {
 		header {
-			padding-top: calc(16px + env(safe-area-inset-top));
-			padding-bottom: 8px;
+			padding-top: calc(20px + env(safe-area-inset-top));
+			padding-bottom: 30px;
 		}
 		a > strong {
 			font-size: 29px;

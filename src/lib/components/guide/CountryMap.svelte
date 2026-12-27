@@ -5,14 +5,27 @@
 	import { regionLabels } from '#lib/map/region-labels.ts';
 	import { link } from '#lib/paths.ts';
 
-	/** Toute la France, toujours entière. Toucher une région, ou son nom, ouvre sa page. */
-	let { tasted, onopen }: { tasted: ReadonlySet<string>; onopen: (name: RegionName) => void } = $props();
+	/**
+	 * Toute la France, toujours entière. Toucher une région, ou son nom, ouvre sa page.
+	 * Avec `isChoice`, la carte sert à choisir : les noms deviennent des boutons, et `tasted` porte la région choisie.
+	 */
+	let {
+		tasted,
+		onopen,
+		isChoice = false
+	}: { tasted: ReadonlySet<string>; onopen: (name: RegionName) => void; isChoice?: boolean } = $props();
 
 	const view = { left: 32, top: 0, width: 512, height: 524 };
 	let pressed = $state('');
 </script>
 
-<nav aria-label="Carte des régions" style:aspect-ratio="{view.width} / {view.height}">
+<svelte:element
+	this={isChoice ? 'div' : 'nav'}
+	class="map"
+	role={isChoice ? 'group' : undefined}
+	aria-label={isChoice ? 'Région' : 'Carte des régions'}
+	style:aspect-ratio="{view.width} / {view.height}"
+>
 	<svg viewBox="{view.left} {view.top} {view.width} {view.height}" aria-hidden="true">
 		<path class="land" d={landPath} />
 		{#each regionShapes as { name, path } (name)}
@@ -32,21 +45,23 @@
 		{/each}
 	</svg>
 	{#each regionLabels as { name, x, y, align } (name)}
-		<a
-			href={link(`/regions/${regionSlug(name)}`)}
-			class={[align, { tasted: tasted.has(name) }]}
+		<svelte:element
+			this={isChoice ? 'button' : 'a'}
+			{...isChoice ? { type: 'button', 'aria-pressed': tasted.has(name), onclick: () => onopen(name) } : { href: link(`/regions/${regionSlug(name)}`) }}
+			role={undefined}
+			class={['name', align, { tasted: tasted.has(name) }]}
 			style:left="{((x - view.left) / view.width) * 100}%"
 			style:top="{((y - view.top) / view.height) * 100}%"
 			onpointerdown={() => (pressed = name)}
 			onpointerleave={() => (pressed = '')}
 		>
-			{name}{#if tasted.has(name)}<span class="visually-hidden">, déjà goûtée</span>{/if}
-		</a>
+			{name}{#if !isChoice && tasted.has(name)}<span class="visually-hidden">, déjà goûtée</span>{/if}
+		</svelte:element>
 	{/each}
-</nav>
+</svelte:element>
 
 <style>
-	nav {
+	.map {
 		position: relative;
 		width: 100%;
 	}
@@ -83,7 +98,7 @@
 		pointer-events: all;
 		cursor: pointer;
 	}
-	a {
+	.name {
 		position: absolute;
 		display: grid;
 		place-items: center;
@@ -97,7 +112,7 @@
 		text-shadow: 0 0 3px #fbf7f2, 0 0 3px #fbf7f2, 0 0 5px #fbf7f2;
 		transform: translateY(-50%);
 	}
-	a.tasted {
+	.name.tasted {
 		color: #000;
 		font-weight: 650;
 	}

@@ -1,19 +1,50 @@
 <script lang="ts">
+	import { tick } from 'svelte';
+	import { slide } from 'svelte/transition';
+	import AromaIcon from '#lib/components/AromaIcon.svelte';
 	import AromaTile from '#lib/components/AromaTile.svelte';
 	import BottomSheet from '#lib/components/BottomSheet.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
 	import TastingFooter from '#lib/components/TastingFooter.svelte';
 	import TastingHeader from '#lib/components/TastingHeader.svelte';
-	import { aromaFamilies } from '#lib/domain/aromas.ts';
+	import { motion } from '#lib/design/tokens.ts';
+	import { aromaFamiliesOf, otherAromas } from '#lib/domain/aromas.ts';
 	import type { NoteEditor } from '#lib/state/note-editor.ts';
 
 	let { editor }: { editor: NoteEditor } = $props();
 	const draft = $derived(editor.current);
+	const uid = $props.id();
 
+	let openLabel = $state('');
+	const families = $derived(
+		draft
+			? aromaFamiliesOf(draft.color).map((family) => ({
+					...family,
+					isOpen: openLabel === family.label,
+					chosen: family.aromas.filter(({ id }) => draft.aromas.includes(id))
+				}))
+			: []
+	);
+	let list = $state<HTMLElement>();
+	let release: ReturnType<typeof setTimeout>;
 	let otherSheet = $state<BottomSheet>();
 	let otherText = $state('');
 
+	const unfold = (node: Element) =>
+		slide(node, { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : motion.base });
+
+	/** Une seule catégorie ouverte. Celle qui se referme plus haut ne fait pas filer le titre touché. */
+	async function toggleFamily(label: string, title: HTMLElement) {
+		const before = title.getBoundingClientRect().top;
+		openLabel = openLabel === label ? '' : label;
+		// En bas de liste, la page garde sa longueur le temps que la catégorie se déplie.
+		if (openLabel && list) list.style.minHeight = `${list.offsetHeight}px`;
+		clearTimeout(release);
+		release = setTimeout(() => list?.style.removeProperty('min-height'), motion.base + 60);
+		await tick();
+		scrollBy({ top: title.getBoundingClientRect().top - before, behavior: 'instant' });
+	}
 	function addOther() {
 		editor.addCustomAroma(otherText);
 		otherText = '';
@@ -24,32 +55,43 @@
 <svelte:head><title>Les arômes | Di.Vinalisa</title></svelte:head>
 
 {#if draft}
-<PageMood universe="taste">
+<PageMood universe="tasting">
 	<div class="screen">
 		<header><TastingHeader main="Les arômes" sub="ce que le verre te rappelle" /></header>
-		{#each aromaFamilies as family (family.label)}
-			<div class="family" role="group" aria-label={family.label}>
-				<h2>{family.label}</h2>
-				<div class={['tiles', { large: family.aromas.length === 3 }]}>
-					{#each family.aromas as aroma (aroma.id)}
-						<AromaTile
-							{...aroma}
-							isChosen={draft.aromas.includes(aroma.id)}
-							ontoggle={() => editor.toggleAroma(aroma.id)}
-						/>
-					{/each}
-					{#if family === aromaFamilies.at(-1)}
-						{#each draft.customAromas as label (label)}
-							<AromaTile {label} isChosen ontoggle={() => editor.removeCustomAroma(label)} />
-						{/each}
-						<button class="other" onclick={() => otherSheet?.open()}>
-							<span><Icon name="plus" size={28} /></span>
-							Écrire
-						</button>
+		<div class="families" bind:this={list}>
+			{#each families as { label, aromas, isOpen, chosen }, index (label)}
+				<h2>
+					<button aria-expanded={isOpen} aria-controls="{uid}-{index}" onclick={(event) => toggleFamily(label, event.currentTarget)}>
+						<span>{label}</span>
+						{#if chosen.length && !isOpen}
+							<span class="chosen">
+								{#each chosen.slice(0, 4) as { id } (id)}<i><AromaIcon {id} /></i>{/each}
+								<b class="visually-hidden">, {chosen.map(({ label }) => label).join(', ')}</b>
+							</span>
+						{/if}
+						<span class={['sign', { open: isOpen }]}><Icon name="plus" size={26} /></span>
+					</button>
+				</h2>
+				<div id="{uid}-{index}" role="group" aria-label={label} hidden={!isOpen}>
+					{#if isOpen}
+						<div class="tiles" in:unfold>
+							{#each aromas as aroma (aroma.id)}
+								<AromaTile {...aroma} isChosen={draft.aromas.includes(aroma.id)} ontoggle={() => editor.toggleAroma(aroma.id)} />
+							{/each}
+						</div>
 					{/if}
 				</div>
+			{/each}
+			<h2><button aria-haspopup="dialog" onclick={() => otherSheet?.open()}><span>Un autre arôme</span><span class="sign"><Icon name="edit" size={24} /></span></button></h2>
+			<div class="tiles">
+				{#each otherAromas(draft.aromas, draft.color) as aroma (aroma.id)}
+					<AromaTile {...aroma} isChosen ontoggle={() => editor.toggleAroma(aroma.id)} />
+				{/each}
+				{#each draft.customAromas as label (label)}
+					<AromaTile {label} isChosen ontoggle={() => editor.removeCustomAroma(label)} />
+				{/each}
 			</div>
-		{/each}
+		</div>
 		<div class="footer"><TastingFooter /></div>
 	</div>
 </PageMood>
@@ -65,7 +107,7 @@
 				type="text"
 				bind:value={otherText}
 				aria-label="Ton arôme"
-				placeholder="Miel, cuir, truffe…"
+				placeholder="Goudron, encre…"
 				maxlength="24"
 				autocomplete="off"
 				enterkeyhint="done"
@@ -81,49 +123,61 @@
 		position: relative;
 		display: flex;
 		flex-direction: column;
-		justify-content: space-between;
 		min-height: calc(100svh - var(--bottom-height));
+		/* Le défilement est tenu à la main, voir toggleFamily. */
+		overflow-anchor: none;
 	}
 	header {
 		position: relative;
-		padding: calc(18px + env(safe-area-inset-top)) var(--gutter) 14px;
+		padding: calc(18px + env(safe-area-inset-top)) var(--gutter) 18px;
 	}
-	.family {
+	.families {
 		position: relative;
-		padding: 5px var(--gutter);
+		flex: 1;
+		padding-inline: var(--gutter);
 	}
 	h2 {
-		font: italic 400 19px/1.3 var(--font-accent);
+		border-top: 1px solid var(--rule);
+	}
+	h2 button {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		width: 100%;
+		min-height: 58px;
+		text-align: left;
+		font: 400 29px/1.05 var(--font-display);
+		letter-spacing: -0.03em;
+		color: var(--title);
+	}
+	h2 button > span:first-child {
+		flex: 1;
+	}
+	.chosen {
+		display: flex;
+		gap: 7px;
+		color: var(--color-ink);
+	}
+	.chosen i {
+		width: 26px;
+		height: 26px;
+	}
+	.sign {
+		display: grid;
+		transition: rotate var(--motion-base) var(--motion-ease-out);
+	}
+	.sign.open {
+		rotate: 135deg;
 	}
 	.tiles {
-		--icon-size: clamp(48px, 14.500vw, 62px);
+		--icon-size: 58px;
 		display: grid;
-		grid-template-columns: repeat(5, 1fr);
-		gap: 6px 4px;
-		margin-inline: -10px;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 14px 4px;
+		margin-inline: -8px;
 	}
-	.tiles.large {
-		--icon-size: clamp(58px, 18.500vw, 80px);
-		grid-template-columns: repeat(3, 1fr);
-	}
-	.other {
-		display: grid;
-		justify-items: center;
-		align-content: start;
-		gap: 7px;
-		padding: 5px 0;
-		font-size: 13px;
-		font-weight: 600;
-		line-height: 1.1;
-	}
-	.other span {
-		display: grid;
-		place-items: center;
-		width: var(--icon-size);
-		aspect-ratio: 1;
-		border-radius: 50%;
-		border: 2px dashed var(--accent);
-		color: var(--accent);
+	.tiles:not(:empty) {
+		padding: 10px 0 26px;
 	}
 	form {
 		display: grid;

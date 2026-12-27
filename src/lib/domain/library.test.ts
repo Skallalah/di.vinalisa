@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { aromaDrawings } from '../design/aroma-drawings.ts';
-import { aromaFamilies } from './aromas.ts';
+import { aromaBasics } from './aromas.ts';
 import { findSection, findSheet, grapeProfiles, sections, sheets, sheetsOf, winemaking } from './library.ts';
 
 it('chaque fiche a une adresse unique et un contenu', () => {
@@ -37,7 +37,7 @@ it('chaque fiche d’Apprendre, de Boire et des Fun Facts porte son dessin, chaq
 });
 it('chaque arôme de l’app a son dessin', () => {
 	const ids = [
-		...aromaFamilies.flatMap(({ aromas }) => aromas.map(({ id }) => id)),
+		...aromaBasics.flatMap(({ aromas }) => aromas.map(({ id }) => id)),
 		...Object.values(grapeProfiles).flatMap(({ climates }) => climates.flatMap(({ aromas }) => aromas.map(({ id }) => id)))
 	];
 	for (const id of ids) expect(aromaDrawings, id).toHaveProperty(id);

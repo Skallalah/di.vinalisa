@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { formatGrapes, formatPrice } from '#lib/domain/format.ts';
+	import { formatGrapes, formatPrice, priceRangeNames } from '#lib/domain/format.ts';
 	import type { Wine } from '#lib/domain/wine.ts';
+	import PriceIcon from './PriceIcon.svelte';
 
 	/** L'étiquette du vin : seulement ce que l'on sait. */
 	let { wine, extra = [] }: { wine: Wine; extra?: [string, string | undefined][] } = $props();
@@ -15,7 +16,7 @@
 				['Millésime', wine.vintage?.toString()],
 				['Domaine', wine.estate],
 				['Vigneron', wine.winemaker],
-				['Prix', wine.priceEuros === undefined ? undefined : formatPrice(wine.priceEuros)],
+				['Prix', wine.priceEuros === undefined ? wine.priceRange && priceRangeNames[wine.priceRange] : formatPrice(wine.priceEuros)],
 				['À vérifier', wine.sourceNote],
 				...extra
 			] as const
@@ -27,7 +28,7 @@
 	{#each facts as [label, value], index (label)}
 		<div style:--index={index}>
 			<dt>{label}</dt>
-			<dd>{value}</dd>
+			<dd>{#if label === 'Prix' && wine.priceRange}<PriceIcon range={wine.priceRange} size={34} />{/if}{value}</dd>
 		</div>
 	{/each}
 </dl>
@@ -42,6 +43,11 @@
 		font-size: 14px;
 		font-weight: 600;
 		color: var(--text-soft);
+	}
+	dd:has(:global(svg, i)) {
+		display: flex;
+		align-items: center;
+		gap: 10px;
 	}
 	dd {
 		font: 400 25px/1.08 var(--font-display);

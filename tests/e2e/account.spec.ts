@@ -5,7 +5,7 @@ const fillNote = async (page: Page, ratings: number[]) => {
 	for (const rating of ratings) {
 		await page.goto('/deguster');
 		await page.getByRole('button', { name: 'Vin rouge' }).click();
-		await page.getByRole('link', { name: 'Étape 5, Le vin' }).click();
+		await page.getByRole('link', { name: 'Étape 5, Mon avis' }).click();
 		await page.getByRole('radio', { name: `${rating} sur 5` }).check({ force: true });
 		await page.getByRole('button', { name: 'Enregistrer' }).click();
 		await expect(page).toHaveURL(/\/collection\/.+/);

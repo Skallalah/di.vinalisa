@@ -1,53 +1,110 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { test } from './app.ts';
 
-test('on choisit et retire des arômes, le choix est conservé', async ({ page }) => {
+async function openAromas(page: Page, wine = 'Vin rouge') {
 	await page.goto('/deguster');
-	await page.getByRole('button', { name: 'Vin rouge' }).click();
+	await page.getByRole('button', { name: wine }).click();
 	await page.getByRole('link', { name: 'Étape 4, Les arômes' }).click();
 	await expect(page).toHaveURL(/\/deguster\/aromes$/);
-	const violet = page.getByRole('button', { name: 'Violette' });
-	const spices = page.getByRole('button', { name: 'Épices' });
-	await violet.click();
-	await spices.click();
-	await expect(violet).toHaveAttribute('aria-pressed', 'true');
-	await violet.click();
-	await expect(violet).toHaveAttribute('aria-pressed', 'false');
+}
+const family = (page: Page, name: string) => page.getByRole('main').getByRole('button', { name: new RegExp(`^${name}`) });
+const tile = (page: Page, name: string) => page.getByRole('group').getByRole('button', { name, exact: true });
+
+test('seuls les titres apparaissent, toucher une catégorie montre ses arômes', async ({ page }) => {
+	await openAromas(page);
+	const tiles = page.getByRole('main').locator('button[aria-pressed]');
+	await expect(family(page, 'Fruits rouges')).toHaveAttribute('aria-expanded', 'false');
+	await expect(tiles).toHaveCount(0);
+	await family(page, 'Fruits rouges').click();
+	await expect(tiles).toHaveText(['Cerise', 'Framboise', 'Fraise', 'Groseille']);
+	await family(page, 'Animal').click();
+	await expect(tiles.first()).toHaveText('Cuir');
+	await expect(family(page, 'Fruits rouges')).toHaveAttribute('aria-expanded', 'false');
+	await family(page, 'Animal').click();
+	await expect(tiles).toHaveCount(0);
+});
+
+test('refermer une catégorie plus haut ne fait pas filer celle qu’on touche', async ({ page }) => {
+	await openAromas(page, 'Vin blanc');
+	await family(page, 'Agrumes').click();
+	// Le temps qu'elle finisse de se déplier : sinon tout bouge pendant la mesure.
+	const tiles = page.getByRole('group', { name: 'Agrumes' });
+	await expect(tile(page, 'Agrumes confits')).toBeVisible();
+	await tiles.evaluate((group) => Promise.all(group.getAnimations({ subtree: true }).map((animation) => animation.finished)));
+	const title = family(page, 'Minéral');
+	await title.evaluate((button) => button.scrollIntoView({ block: 'center', behavior: 'instant' }));
+	const before = (await title.boundingBox())!.y;
+	await title.click();
+	await expect(tile(page, 'Citron')).toHaveCount(0);
+	await expect.poll(async () => Math.abs((await title.boundingBox())!.y - before)).toBeLessThan(3);
+});
+
+test('les blancs et les rouges ont leurs propres catégories', async ({ page }) => {
+	await openAromas(page, 'Vin blanc');
+	await expect(family(page, 'Agrumes')).toBeVisible();
+	await expect(family(page, 'Fruits rouges')).toHaveCount(0);
+	await family(page, 'Fleurs').click();
+	await expect(tile(page, 'Acacia')).toBeVisible();
+	await expect(tile(page, 'Pivoine')).toHaveCount(0);
+});
+
+test('on choisit et retire des arômes, le choix est conservé', async ({ page }) => {
+	await openAromas(page);
+	await family(page, 'Fleurs').click();
+	await tile(page, 'Violette').click();
+	await tile(page, 'Rose').click();
+	await expect(tile(page, 'Violette')).toHaveAttribute('aria-pressed', 'true');
+	await tile(page, 'Violette').click();
+	await expect(tile(page, 'Violette')).toHaveAttribute('aria-pressed', 'false');
 	await page.reload();
-	await expect(spices).toHaveAttribute('aria-pressed', 'true');
-	await expect(violet).toHaveAttribute('aria-pressed', 'false');
-	await page.getByRole('link', { name: 'Le vin', exact: true }).click();
+	// Refermée, la catégorie rappelle ce qu'on y a choisi.
+	await expect(family(page, 'Fleurs')).toHaveAccessibleName(/Rose/);
+	await expect(family(page, 'Fleurs')).not.toHaveAccessibleName(/Violette/);
+	await page.getByRole('link', { name: 'Étape 5, Mon avis' }).click();
 	await expect(page).toHaveURL(/\/deguster\/vin$/);
 });
 
-test('les quinze arômes sont rangés en quatre familles', async ({ page }) => {
-	await page.goto('/deguster');
-	await page.getByRole('button', { name: 'Vin blanc' }).click();
-	await page.getByRole('link', { name: 'Étape 4, Les arômes' }).click();
-	for (const [family, count] of [['Fruits', 5], ['Fleurs', 3], ['Minéraux', 3], ['Autres', 5]] as const)
-		await expect(page.getByRole('group', { name: family }).getByRole('button')).toHaveCount(count);
-});
-
 test('on écrit un arôme qui n’est pas proposé, puis on le retire', async ({ page }) => {
-	await page.goto('/deguster');
-	await page.getByRole('button', { name: 'Vin rouge' }).click();
-	await page.getByRole('link', { name: 'Étape 4, Les arômes' }).click();
-	await page.getByRole('button', { name: 'Écrire' }).click();
-	await page.getByLabel('Ton arôme').fill('truffe');
+	await openAromas(page);
+	await page.getByRole('button', { name: 'Un autre arôme' }).click();
+	await page.getByLabel('Ton arôme').fill('goudron');
 	await page.getByRole('dialog').getByRole('button', { name: 'Ajouter' }).click();
-	const truffle = page.getByRole('button', { name: 'Truffe' });
-	await expect(truffle).toHaveAttribute('aria-pressed', 'true');
+	const tar = page.getByRole('button', { name: 'Goudron' });
+	await expect(tar).toHaveAttribute('aria-pressed', 'true');
 	await page.reload();
-	await expect(truffle).toBeVisible();
-	await truffle.click();
-	await expect(truffle).toHaveCount(0);
+	await expect(tar).toBeVisible();
+	await tar.click();
+	await expect(tar).toHaveCount(0);
 });
 
-test('chaque arôme a son dessin, au trait, dans les tons de la charte', async ({ page }) => {
-	await page.goto('/deguster');
-	await page.getByRole('button', { name: 'Vin rouge' }).click();
-	await page.getByRole('link', { name: 'Étape 4, Les arômes' }).click();
-	const images = page.getByRole('main').locator('button [data-aroma]');
-	await expect(images).toHaveCount(15);
-	await expect(page.getByRole('main').locator('button img')).toHaveCount(0);
+test('un arôme d’une ancienne fiche reste visible et se retire', async ({ page }) => {
+	await openAromas(page);
+	await page.evaluate(() => {
+		const key = 'divinalisa.tasting-note-draft.v1';
+		localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), aromas: ['fruits-rouges'] }));
+	});
+	await page.reload();
+	const old = page.getByRole('main').locator('button[aria-pressed]');
+	await expect(old).toHaveText(['Fruits rouges']);
+	await old.click();
+	await expect(old).toHaveCount(0);
+});
+
+test('tous les dessins ont la même taille', async ({ page }) => {
+	await openAromas(page);
+	for (const name of ['Fruits rouges', 'Herbes et garrigue', 'Boisé']) {
+		await family(page, name).click();
+		await expect(page.getByRole('group', { name }).locator('[data-aroma]').first()).toBeVisible();
+		const sizes = await page.getByRole('group', { name }).locator('[data-aroma]').evaluateAll((icons) =>
+			icons.map((icon) => {
+				const { width, height } = icon.querySelector('.line')!.getBoundingClientRect();
+				return [icon.getBoundingClientRect().width, Math.max(width, height) / icon.getBoundingClientRect().width];
+			})
+		);
+		for (const [frame, share] of sizes) {
+			expect(frame).toBeCloseTo(58, 0);
+			expect(share).toBeGreaterThan(0.9);
+			expect(share).toBeLessThan(1.12);
+		}
+	}
 });

@@ -63,7 +63,7 @@
 	}
 </script>
 
-<!-- Les curseurs voisins portent les valeurs : la goutte est purement visuelle. -->
+<!-- Les mots autour portent les valeurs : la goutte est purement visuelle. -->
 <svg
 	bind:this={svg}
 	class={{ interactive: onchange }}
@@ -103,11 +103,15 @@
 		<path d={path} fill="none" stroke="#fff" stroke-opacity="0.75" stroke-width="3" />
 		<path d={path} fill="none" stroke="#000" stroke-opacity="0.16" stroke-width="1.2" />
 	</g>
-	{#if onchange}
-		{#each axes as axis, index (axis.key)}
-			<circle class={['handle', { active: active === axis.key }]} cx={tips[index]?.x} cy={tips[index]?.y} r="6.5" />
-		{/each}
-	{/if}
+	<!-- Chaque rond porte sa note : on la lit en le plaçant. -->
+	{#each axes as axis, index (axis.key)}
+		{#if tips[index]}
+			<g class={['handle', { active: active === axis.key }]} transform="translate({tips[index].x} {tips[index].y})">
+				<circle r="10" />
+				<text dy="0.35em">{palate[axis.key]}</text>
+			</g>
+		{/if}
+	{/each}
 </svg>
 
 <style>
@@ -128,16 +132,23 @@
 		stroke-dasharray: 1 4;
 		stroke-linecap: round;
 	}
-	.handle {
+	.handle circle {
 		fill: #fff;
-		stroke: rgb(0 0 0 / 0.35);
-		stroke-width: 0.8;
+		filter: drop-shadow(0 1.5px 2.5px rgb(60 20 15 / 0.35));
 		transition: r var(--motion-base) var(--motion-spring);
 	}
-	.handle.active {
-		r: 9.5px;
+	.handle text {
+		font: 700 12px var(--font-ui);
+		font-variant-numeric: lining-nums;
+		text-anchor: middle;
 		fill: var(--color-wine);
-		stroke: #fff;
-		stroke-width: 3;
+	}
+	.active circle {
+		r: 14px;
+		fill: var(--color-wine);
+	}
+	.active text {
+		font-size: 17px;
+		fill: #fff;
 	}
 </style>

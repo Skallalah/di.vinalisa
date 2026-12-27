@@ -68,6 +68,11 @@ test('une ancienne fiche garde sa longueur, traduite en courbe', () => {
 	expect(restored?.customAromas).toEqual([]);
 });
 
+test('une fiche notée sur douze secondes garde ses dix premières', () => {
+	const content = { ...draft, finish: [9, 8, 7, 6, 5, 4, 3] };
+	expect(readDraft(memoryStorage(JSON.stringify(content)))?.finish).toEqual([9, 8, 7, 6, 5, 4]);
+});
+
 test('une courbe abîmée est remplacée, les arômes écrits à la main sont gardés', () => {
 	const content = { ...draft, finish: [1, 2, 99], customAromas: ['Miel', 4, ''] };
 	expect(readDraft(memoryStorage(JSON.stringify(content)))).toEqual({ ...draft, customAromas: ['Miel'] });

@@ -1,4 +1,4 @@
-import { aromaFamilies } from './aromas.ts';
+import { allAromas } from './aromas.ts';
 import { finishFromLength, type Finish } from './finish.ts';
 import { neutralPalate, type Palate } from './palate.ts';
 import type { Robe, RobeHue, Scale } from './robe.ts';
@@ -11,6 +11,7 @@ export interface WineIdentity {
 	estate: string;
 	grape: string;
 	vintage: string;
+	/** Une fourchette (`PriceRange`), ou le prix exact des premières fiches. */
 	price: string;
 	/** Photo en data URL, ou vide. */
 	photo: string;
@@ -81,7 +82,7 @@ export function addCustomAroma(draft: TastingNoteDraft, text: string): TastingNo
 	if (!word) return draft;
 	const label = word.charAt(0).toUpperCase() + word.slice(1);
 	const isSame = (other: string) => other.localeCompare(label, 'fr', { sensitivity: 'base' }) === 0;
-	const proposed = aromaFamilies.flatMap((family) => family.aromas).find((aroma) => isSame(aroma.label));
+	const proposed = allAromas.find((aroma) => isSame(aroma.label));
 	if (proposed) return draft.aromas.includes(proposed.id) ? draft : toggleAroma(draft, proposed.id);
 	return draft.customAromas.some(isSame) ? draft : { ...draft, customAromas: [...draft.customAromas, label] };
 }

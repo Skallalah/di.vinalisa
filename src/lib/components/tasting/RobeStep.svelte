@@ -47,9 +47,9 @@
 <svelte:head><title>La robe | Di.Vinalisa</title></svelte:head>
 
 {#if draft}
-<PageMood universe="taste">
+<PageMood universe="tasting">
 	<div class="screen" bind:clientWidth={screen.width} bind:clientHeight={screen.height}>
-		<WineGlass bind:this={glass} bind:isLive={isGlassLive} robe={draft.robe} mood={universes.taste} {framing} />
+		<WineGlass bind:this={glass} bind:isLive={isGlassLive} robe={draft.robe} mood={universes.tasting} {framing} />
 		<header bind:clientHeight={headerHeight}>
 			<TastingHeader main="La robe" sub={isGlassLive ? 'incline le verre du doigt' : 'choisis la teinte la plus proche'} />
 		</header>

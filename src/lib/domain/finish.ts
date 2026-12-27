@@ -1,7 +1,7 @@
 import type { Scale } from './robe.ts';
 
 /** Les instants notés après la gorgée, et l'intensité ressentie à chacun, de 0 à 10. */
-export const finishSeconds = [0, 2, 4, 6, 8, 10, 12] as const;
+export const finishSeconds = [0, 2, 4, 6, 8, 10] as const;
 export const maxIntensity = 10;
 export type Finish = readonly number[];
 
@@ -27,10 +27,13 @@ export function finishFromLength(length: Scale): number[] {
 	return finishSeconds.map((second) => Math.round(9 * (faintest / 9) ** (second / duration)));
 }
 
-export const isFinish = (value: unknown): value is number[] =>
-	Array.isArray(value) &&
-	value.length === finishSeconds.length &&
-	value.every((intensity) => Number.isInteger(intensity) && intensity >= 0 && intensity <= maxIntensity);
+/** Relit une courbe enregistrée. L'échelle allait d'abord jusqu'à douze secondes : la fin de ces courbes est coupée. */
+export function readFinish(value: unknown): number[] | undefined {
+	if (!Array.isArray(value) || value.length < finishSeconds.length || value.length > finishSeconds.length + 1) return undefined;
+	const finish = value.slice(0, finishSeconds.length);
+	const isValid = finish.every((intensity) => Number.isInteger(intensity) && intensity >= 0 && intensity <= maxIntensity);
+	return isValid ? finish : undefined;
+}
 
 const clamp = (value: number, max: number) => Math.min(max, Math.max(0, value));
 

@@ -12,7 +12,7 @@ const pages: [string, string][] = [
 	['/regions/provence', paper],
 	['/ressources/rubrique/apprendre', paper],
 	['/ressources/vinification', paper],
-	['/deguster', wine],
+	['/deguster', 'rgb(245, 234, 227)'],
 	['/ressources/cepages/chardonnay', wine],
 	['/ressources/cepages/pinot-noir', wine],
 	['/ressources/observer-la-robe', wine],

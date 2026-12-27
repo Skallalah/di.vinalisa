@@ -1,5 +1,5 @@
 import { findAroma } from '../domain/aromas.ts';
-import { finishFromLength, isFinish } from '../domain/finish.ts';
+import { finishFromLength, readFinish } from '../domain/finish.ts';
 import { neutralPalate, type Palate } from '../domain/palate.ts';
 import { robeHues, type Robe, type Scale } from '../domain/robe.ts';
 import { emptyIdentity, type TastingNoteDraft, type WineIdentity } from '../domain/tasting-note.ts';
@@ -40,7 +40,7 @@ export function restoreDraft(value: unknown): TastingNoteDraft | null {
 		color,
 		robe: { hue, intensity, clarity, viscosity } as Robe,
 		palate: mergeKnown<Palate>(neutralPalate, value.palate, isScale),
-		finish: isFinish(value.finish) ? value.finish : finishFromLength(oldLength),
+		finish: readFinish(value.finish) ?? finishFromLength(oldLength),
 		customAromas: customAromas.filter((aroma) => typeof aroma === 'string' && aroma),
 		aromas: aromas.filter((aroma) => typeof aroma === 'string' && findAroma(aroma)),
 		identity: mergeKnown<WineIdentity>(emptyIdentity, value.identity, (field) => typeof field === 'string'),

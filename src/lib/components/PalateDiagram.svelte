@@ -1,10 +1,14 @@
 <script lang="ts">
 	import { pointAt } from '#lib/domain/palate-shape.ts';
 	import { palateAxes, type Palate } from '#lib/domain/palate.ts';
+	import type { Scale } from '#lib/domain/robe.ts';
 	import type { WineColor } from '#lib/domain/wine.ts';
 	import PalateShape from './PalateShape.svelte';
 
-	/** La goutte entourée du nom de ses sensations. Remplit son parent. Réglable avec `onchange`. */
+	/**
+	 * La goutte entourée du nom de ses sensations. Remplit son parent.
+	 * Réglable avec `onchange` : au doigt sur la goutte, ou au clavier sur chaque mot, qui porte un curseur invisible.
+	 */
 	let {
 		color,
 		palate,
@@ -24,17 +28,18 @@
 	const axes = $derived(palateAxes(color));
 	let stage = $state({ width: 350, height: 400 });
 	/** La goutte laisse la place des mots tout autour. */
-	const size = $derived(Math.max(120, Math.min(stage.width - 110, stage.height - 84)));
+	const size = $derived(Math.max(120, Math.min(stage.width - 84, stage.height - 120)));
 	const labels = $derived(
 		axes.map((axis, index) => {
-			const tip = pointAt(index, axes.length, size / 2 + 18);
+			const tip = pointAt(index, axes.length, size / 2 + 26);
 			if (Math.abs(tip.x) < 1) return { ...axis, ...tip, side: 0 };
 			// Calé contre le bord de l'écran, le mot se décale en hauteur pour contourner la goutte.
 			const side = Math.sign(tip.x);
-			const width = axis.label.length * 9.5 + 10;
+			// À mi-hauteur, deux mots se font face : la même mesure les garde alignés.
+			const width = Math.abs(tip.y) < 1 ? 78 : axis.label.length * 9.5 + 10;
 			const inner = Math.min(Math.abs(tip.x), stage.width / 2 - 10 - width);
-			const clearance = Math.sqrt(Math.max(0, (size / 2 + 6) ** 2 - inner ** 2)) + 16;
-			return { ...axis, x: side * inner, y: Math.sign(tip.y) * Math.max(Math.abs(tip.y), clearance), side };
+			const clearance = Math.sqrt(Math.max(0, (size / 2 + 14) ** 2 - inner ** 2)) + 16;
+			return { ...axis, x: side * inner, y: (tip.y > -1 ? 1 : -1) * Math.max(Math.abs(tip.y), clearance), side };
 		})
 	);
 </script>
@@ -61,8 +66,22 @@
 </div>
 
 {#snippet word(key: keyof Palate, label: string, transform: string)}
-	{#if onselect}
-		<button aria-pressed={key === active} style:transform onclick={() => onselect(key)}>{label}</button>
+	{#if onchange}
+		<label class={{ active: key === active }} style:transform>
+			{label}
+			<input
+				class="visually-hidden"
+				type="range"
+				min="1"
+				max="5"
+				value={palate[key]}
+				aria-label={label}
+				aria-valuetext="{palate[key]} sur 5"
+				onfocus={() => onselect?.(key)}
+				onclick={() => onselect?.(key)}
+				oninput={(event) => onchange({ [key]: Number(event.currentTarget.value) as Scale })}
+			/>
+		</label>
 	{:else}
 		<span style:transform>{label}<b class="visually-hidden"> : {palate[key]} sur 5</b></span>
 	{/if}
@@ -82,7 +101,7 @@
 	.drop {
 		translate: -50% -50%;
 	}
-	button,
+	label,
 	span {
 		position: absolute;
 		padding-inline: 5px;
@@ -90,12 +109,17 @@
 		white-space: nowrap;
 		color: var(--text-soft);
 	}
-	button {
+	label {
+		display: grid;
+		align-items: center;
 		min-height: 44px;
+		cursor: pointer;
+		transition: color var(--motion-fast);
 	}
-	button[aria-pressed='true'] {
+	.active {
 		color: var(--accent);
-		text-decoration: underline 2px;
-		text-underline-offset: 5px;
+	}
+	label:has(:focus-visible) {
+		outline: 3px solid currentColor;
 	}
 </style>

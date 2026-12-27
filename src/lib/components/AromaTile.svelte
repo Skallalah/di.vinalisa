@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { aromaDrawings } from '#lib/design/aroma-drawings.ts';
 	import { motion } from '#lib/design/tokens.ts';
 	import AromaIcon from './AromaIcon.svelte';
 
@@ -18,45 +19,24 @@
 	let picture = $state<HTMLElement>();
 
 	function toggle() {
-		if (!picture) return;
-		if (!isChosen) burst(picture);
+		if (!isChosen) redraw();
 		ontoggle?.();
 	}
 
-	/** L'arôme bondit et essaime : quelques copies jaillissent puis retombent. */
-	function burst(origin: HTMLElement) {
+	/** L'arôme se redessine d'un trait de plume pendant que sa couleur s'étend dessous, comme une goutte sur du papier. */
+	function redraw() {
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		origin.animate(
-			[
-				{ transform: 'none' },
-				{ transform: 'translateY(6px) scale(1.12, 0.82)', offset: 0.14 },
-				{ transform: 'translateY(-26px) scale(1.1, 1.24) rotate(-9deg)', offset: 0.42 },
-				{ transform: 'translateY(0) scale(1.2, 0.9) rotate(4deg)', offset: 0.72 },
-				{ transform: 'none' }
-			],
-			{ duration: motion.slow, easing: 'ease-out' }
-		);
-		for (let i = 0; i < 6; i++) {
-			const seed = origin.firstElementChild!.cloneNode(true) as HTMLElement;
-			seed.classList.add('seed');
-			origin.append(seed);
-			const x = (i - 2.5) * 22 + (Math.random() - 0.5) * 14;
-			const rise = 58 + Math.random() * 46;
-			const turn = (Math.random() - 0.5) * 420;
-			seed.animate(
-				[
-					{ transform: 'scale(0.2)', opacity: 1 },
-					{ transform: `translate(${x * 0.8}px, ${-rise}px) scale(0.42) rotate(${turn / 2}deg)`, opacity: 1, offset: 0.45, easing: 'ease-in' },
-					{ transform: `translate(${x * 1.5}px, 46px) scale(0.24) rotate(${turn}deg)`, opacity: 0 }
-				],
-				{ duration: 820 + Math.random() * 260, easing: 'ease-out' }
-			).onfinish = () => seed.remove();
-		}
+		picture
+			?.querySelector('.line')
+			?.animate(
+				[{ strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDasharray: '1 1', strokeDashoffset: 0 }],
+				{ duration: motion.slow * 1.4, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' }
+			);
 	}
 </script>
 
 {#snippet content()}
-	<span class="picture" bind:this={picture}>
+	<span class="picture" style:--aroma={id && aromaDrawings[id].colorHex} bind:this={picture}>
 		{#if id}
 			<AromaIcon {id} />
 		{:else}
@@ -78,35 +58,39 @@
 		display: grid;
 		justify-items: center;
 		align-content: start;
-		gap: 7px;
+		gap: 9px;
 		width: 100%;
 		min-width: 0;
-		padding: 5px 0;
+		padding: 7px 0;
 	}
 	.picture {
 		position: relative;
 		display: grid;
 		width: var(--icon-size, 56px);
 		aspect-ratio: 1;
-		transition: color var(--motion-base), scale var(--motion-base) var(--motion-spring);
 	}
-	/* L'arôme choisi repose sur une tache de lin, le papier des infographies : son trait passe au noir. */
+	/* L'arôme choisi repose dans un halo de sa propre couleur. */
 	.picture::before {
 		content: '';
 		position: absolute;
-		inset: -9%;
-		border-radius: 47% 53% 58% 42% / 52% 44% 56% 48%;
-		background: var(--color-linen);
+		inset: -17%;
+		border-radius: 50%;
+		background: radial-gradient(
+			closest-side,
+			color-mix(in oklab, var(--aroma, var(--color-terracotta)) 34%, #fff) 72%,
+			color-mix(in oklab, var(--aroma, var(--color-terracotta)) 62%, #fff) 97%,
+			transparent
+		);
 		scale: 0;
-		transition: scale var(--motion-base) var(--motion-spring);
-	}
-	.chosen .picture,
-	[aria-pressed='true'] .picture {
-		color: var(--color-ink);
+		opacity: 0;
+		transition:
+			scale 900ms var(--motion-ease-out),
+			opacity var(--motion-base);
 	}
 	.chosen .picture::before,
 	[aria-pressed='true'] .picture::before {
 		scale: 1;
+		opacity: 1;
 	}
 	.picture > :global(*) {
 		position: relative;
@@ -114,17 +98,10 @@
 		width: 100%;
 		height: 100%;
 	}
-	.picture > :global(.seed) {
-		z-index: 5;
-		pointer-events: none;
-	}
-	[aria-pressed='true'] .picture {
-		scale: 0.94;
-	}
 	.letter {
 		display: grid;
 		place-items: center;
-		font: italic 400 calc(var(--icon-size, 56px) * 0.7) / 1 var(--font-display);
+		font: italic 400 calc(var(--icon-size, 56px) * 0.8) / 1 var(--font-display);
 	}
 	.label {
 		position: relative;

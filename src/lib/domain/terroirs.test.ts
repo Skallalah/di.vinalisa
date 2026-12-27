@@ -18,6 +18,21 @@ it('propose d’abord les cépages de la couleur du vin', () => {
 	expect(second.options).toContain('Pinot noir');
 	expect(flat(suggestGrapes('Alsace', 'white'))).not.toContain('Syrah');
 });
+it('un monocépage ne propose que les cépages de sa couleur', () => {
+	const single = { isSingle: true };
+	expect(flat(suggestGrapes('Bourgogne', 'white', single))).not.toContain('Pinot noir');
+	expect(flat(suggestGrapes('Bourgogne', 'red', { ...single, appellation: 'Pommard' }))).not.toContain('Chardonnay');
+	expect(flat(suggestGrapes('', 'white', single))).not.toContain('Syrah');
+});
+it('un effervescent blanc peut naître d’un seul cépage noir', () => {
+	const from = (region: string, appellation = '') => flat(suggestGrapes(region, 'white', { isSingle: true, appellation }));
+	expect(from('Champagne', 'Champagne')).toEqual(expect.arrayContaining(['Chardonnay', 'Pinot noir', 'Meunier']));
+	expect(from('Champagne')).toContain('Pinot noir');
+	expect(from('Champagne', 'Coteaux champenois')).not.toContain('Pinot noir');
+	expect(from('Alsace', 'Crémant d’Alsace')).toContain('Pinot noir');
+	expect(from('Alsace', 'Alsace')).not.toContain('Pinot noir');
+	expect(flat(suggestGrapes('Champagne', 'red', { isSingle: true, appellation: 'Champagne' }))).not.toContain('Chardonnay');
+});
 it('sans région, chaque cépage est proposé une seule fois', () => {
 	const grapes = flat(suggestGrapes('', 'red'));
 	expect(new Set(grapes).size).toBe(grapes.length);

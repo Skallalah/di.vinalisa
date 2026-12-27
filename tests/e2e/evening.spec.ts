@@ -47,8 +47,8 @@ test('le QR code simulé fait entrer dans la soirée', async ({ page }) => {
 test('la fiche à l’aveugle, les paris, la révélation, le bilan et la collection', async ({ page }) => {
 	await resume(page, oneWineEvening());
 	await page.getByRole('link', { name: 'Déguster à l’aveugle' }).click();
-	for (const step of ['La bouche', 'La longueur', 'Les arômes', 'Mes paris'])
-		await page.getByRole('link', { name: step, exact: true }).click();
+	for (const step of ['La structure', 'La longueur', 'Les arômes', 'Mes paris'])
+		await page.getByRole('link', { name: new RegExp(`^Étape \\d, ${step}$`) }).click();
 	const place = page.getByRole('button', { name: 'Poser mes paris' });
 	await expect(place).toBeDisabled();
 	await page.getByRole('button', { name: 'Loire' }).click();

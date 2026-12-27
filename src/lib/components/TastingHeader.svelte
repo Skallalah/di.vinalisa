@@ -8,10 +8,14 @@
 	const isEvening = $derived(pathIn(page.url).startsWith('/soiree'));
 </script>
 
-<BrandTitle {main} {sub} />
+<div><BrandTitle {main} {sub} /></div>
 <a href={link(isEvening ? '/soiree' : '/collection')} aria-label={isEvening ? 'Revenir à la table' : 'Finir plus tard'}><Icon name="close" /></a>
 
 <style>
+	/* Le plus long, « La structure », laisse sa place à la croix. */
+	div {
+		--title-size: clamp(34px, 10.4vw, 50px);
+	}
 	a {
 		position: absolute;
 		top: calc(12px + env(safe-area-inset-top));

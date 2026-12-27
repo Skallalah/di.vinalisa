@@ -15,11 +15,11 @@
 		{ color: 'white', label: 'Vin blanc' }
 	];
 
-	/** Les deux moitiés de l'écran : deux nuances du même bordeaux. */
-	const [, light, deep] = universes.taste.palette;
+	/** Les deux moitiés de l'écran : le rose et le beige du dégradé. */
+	const [beige, rose] = ['#F2E6D9', universes.tasting.palette[4]];
 	const halves: Record<WineColor, Mood> = {
-		red: flatMood({ ...universes.taste, palette: [light, light, light, light, light] }),
-		white: flatMood({ ...universes.taste, palette: [deep, deep, deep, deep, deep] })
+		red: flatMood({ ...universes.tasting, palette: [rose, rose, rose, rose, rose] }),
+		white: flatMood({ ...universes.tasting, palette: [beige, beige, beige, beige, beige] })
 	};
 
 	// Figé à l'ouverture : créer la fiche ne doit pas faire basculer l'écran sous le doigt.
@@ -47,10 +47,10 @@
 
 <svelte:head><title>Noter un vin | Di.Vinalisa</title></svelte:head>
 
-<PageMood universe="taste">
+<PageMood universe="tasting">
 <div class="screen">
 	{#if isResuming && draft}
-		<WineGlass robe={draft.robe} mood={universes.taste} framing={{ x: 0.5, y: 0.47, width: 290 }} />
+		<WineGlass robe={draft.robe} mood={universes.tasting} framing={{ x: 0.5, y: 0.47, width: 290 }} />
 		<header><BrandTitle main="Noter un vin" sub="ta fiche t’attend" /></header>
 		<div class="resume">
 			<a href={link('/deguster/robe')}>Reprendre ma fiche</a>
@@ -66,7 +66,7 @@
 				>
 					<WineGlass
 						robe={createDraft(color, '', '').robe}
-						mood={picked === color ? universes.taste : halves[color]}
+						mood={picked === color ? universes.tasting : halves[color]}
 						framing={{ x: 0.5, y: 0.52, width: picked === color ? 250 : 166 }}
 						pourOnStart
 						isInteractive={false}

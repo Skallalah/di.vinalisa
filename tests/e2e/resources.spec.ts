@@ -95,6 +95,10 @@ test('le bandeau de la Gazette est noir, sans photo, avec son logo au milieu', a
 	await expect(band.locator('img')).toHaveCount(0);
 	const [frame, logo] = [(await band.boundingBox())!, (await band.locator('.logo').boundingBox())!];
 	expect(Math.abs(frame.x + frame.width / 2 - (logo.x + logo.width / 2))).toBeLessThan(2);
+	// Au milieu de ce qu'on en voit, sous le bord incliné.
+	expect(Math.abs(frame.y + 8 + (frame.height - 8) / 2 - (logo.y + logo.height / 2))).toBeLessThan(4);
+	expect(logo.width).toBeLessThan(frame.width * 0.6);
+	await expect(page.getByRole('main').locator('header')).toHaveCSS('background-image', /radial-gradient/);
 });
 
 test('le quiz se compose, se joue jusqu’au score, et nourrit la progression', async ({ page }) => {
@@ -144,6 +148,8 @@ test('rejouer ses erreurs ne repose que les questions ratées', async ({ page })
 });
 
 test('chaque thème de quiz tient sur l’écran, réponses comprises', async ({ page }) => {
+	// Des dizaines de questions à la suite : trois fois le délai habituel.
+	test.slow();
 	const bar = page.getByRole('navigation', { name: 'Navigation principale' });
 	for (const theme of ['bottles', 'regions', 'markers', 'resources']) {
 		await page.goto(`/ressources/quiz/partie?themes=${theme}&n=20`);

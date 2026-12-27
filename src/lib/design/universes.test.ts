@@ -17,6 +17,7 @@ it('les six catégories de la charte ont leur couleur exacte, la Gazette le noir
 		learn: '#F8F7F5',
 		quiz: '#A6A6A6',
 		taste: '#651B1B',
+		tasting: '#F5EAE3',
 		share: '#EDE7E0',
 		drink: '#8B6858',
 		curiosity: '#B66A63',
@@ -26,6 +27,8 @@ it('les six catégories de la charte ont leur couleur exacte, la Gazette le noir
 });
 it('un fond vivant reste dans la couleur de son univers', () => {
 	for (const [id, { palette }] of entries) {
+		// Noter un vin reprend les quatre couleurs du logo, pas une seule.
+		if (id === 'tasting') continue;
 		const ground = channels(palette[0]);
 		for (const spot of palette) {
 			const drift = Math.max(...channels(spot).map((value, at) => Math.abs(value - ground[at])));

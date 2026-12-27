@@ -35,7 +35,7 @@ it('une capsule à palier unique est en or', () => {
 });
 it('lit les fiches : arômes, robes, longueur, notes franches', () => {
 	const notes = [
-		note({ aromas: ['rose', 'silex', 'violette'], rating: 1, finish: [9, 9, 8, 7, 6, 5, 4] }),
+		note({ aromas: ['rose', 'silex', 'violette'], rating: 1, finish: [9, 9, 8, 7, 6, 5] }),
 		note({ aromas: ['rose', 'salin', 'boise'], rating: 5 })
 	];
 	expect(badge('aromas', [], notes)).toMatchObject({ count: 5, metal: 'copper' });

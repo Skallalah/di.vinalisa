@@ -15,7 +15,7 @@
 		justify-items: start;
 	}
 	.main {
-		font: italic 800 clamp(38px, 11.500vw, 54px) / 0.92 var(--font-ui);
+		font: italic 800 var(--title-size, clamp(38px, 11.500vw, 54px)) / 0.92 var(--font-ui);
 		letter-spacing: -0.035em;
 		text-transform: uppercase;
 	}

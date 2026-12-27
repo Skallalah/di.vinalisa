@@ -16,7 +16,8 @@
 	}: { finish: Finish; colorHex: string; onchange?: (finish: Finish) => void } = $props();
 
 	const uid = $props.id();
-	const margin = { top: 26, right: 26, bottom: 34, left: 26 };
+	const margin = { top: 44, right: 26, bottom: 56, left: 58 };
+	const levels = Array.from({ length: maxIntensity / 2 + 1 }, (_, index) => index * 2);
 	let box = $state({ width: 350, height: 300 });
 	const plot = $derived({
 		width: Math.max(1, box.width - margin.left - margin.right),
@@ -92,12 +93,17 @@
 			<!-- Le vin s'estompe là où la sensation s'arrête. -->
 			<linearGradient id="{uid}-fade" gradientUnits="userSpaceOnUse" x1={margin.left} x2={xOf(finishSeconds.length - 1)}>
 				<stop offset="0" stop-color="#fff" />
-				<stop offset={Math.max(0.02, seconds / 12 - 0.06)} stop-color="#fff" />
-				<stop offset={Math.min(1, seconds / 12 + 0.1)} stop-color="#fff" stop-opacity={seconds >= 12 ? 1 : 0.28} />
+				<stop offset={Math.max(0.02, seconds / finishSeconds.at(-1)! - 0.06)} stop-color="#fff" />
+				<stop offset={Math.min(1, seconds / finishSeconds.at(-1)! + 0.1)} stop-color="#fff" stop-opacity={seconds >= finishSeconds.at(-1)! ? 1 : 0.28} />
 			</linearGradient>
 			<mask id="{uid}-mask"><rect width={box.width} height={box.height} fill="url(#{uid}-fade)" /></mask>
 			<clipPath id="{uid}-clip"><path d={area} /></clipPath>
 		</defs>
+		<text class="axis" x="14" y="16">Intensité</text>
+		{#each levels as level (level)}
+			<text x="22" y={margin.top + (1 - level / maxIntensity) * plot.height + 5} class={{ strong: active !== undefined && finish[active] === level }}>{level}</text>
+		{/each}
+		<text class="axis unit" x={margin.left + plot.width / 2} y={bottom + 50}>Secondes</text>
 		{#each finishSeconds as second, index (second)}
 			<line class="rail" x1={xOf(index)} x2={xOf(index)} y1={margin.top} y2={bottom} />
 			<text x={xOf(index)} y={bottom + 25} class={{ strong: second <= seconds }}>{second}</text>
@@ -114,7 +120,10 @@
 		{/if}
 		{#if onchange}
 			{#each points as point, index (index)}
-				<circle class={['handle', { active: index === active }]} cx={point.x} cy={point.y} r="12" />
+				<g class={['handle', { active: index === active }]} transform="translate({point.x} {point.y})">
+					<circle r="15" />
+					<text dy="0.35em">{finish[index]}</text>
+				</g>
 			{/each}
 		{/if}
 	</svg>
@@ -182,17 +191,29 @@
 		stroke: currentColor;
 		stroke-width: 1.5;
 	}
-	.handle {
+	.axis {
+		font: italic 400 18px var(--font-accent);
+		text-anchor: start;
+	}
+	.unit {
+		text-anchor: middle;
+	}
+	/* Chaque rond porte son intensité, comme dans la structure. */
+	.handle circle {
 		fill: #fff;
-		stroke: rgb(0 0 0 / 0.3);
-		stroke-width: 1;
-		filter: drop-shadow(0 3px 5px rgb(60 20 15 / 0.35));
+		filter: drop-shadow(0 3px 5px rgb(60 20 15 / 0.3));
 		transition: r var(--motion-base) var(--motion-spring);
 	}
-	.handle.active {
-		r: 16px;
-		fill: var(--on-accent);
-		stroke: var(--accent);
-		stroke-width: 4;
+	.handle text {
+		font-weight: 700;
+		fill: var(--color-wine);
+	}
+	.active circle {
+		r: 20px;
+		fill: var(--color-wine);
+	}
+	.active text {
+		font-size: 19px;
+		fill: #fff;
 	}
 </style>

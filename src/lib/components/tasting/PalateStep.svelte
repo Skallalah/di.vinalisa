@@ -1,46 +1,34 @@
 <script lang="ts">
 	import PalateDiagram from '#lib/components/PalateDiagram.svelte';
-	import ScaleSlider from '#lib/components/ScaleSlider.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
 	import TastingFooter from '#lib/components/TastingFooter.svelte';
 	import TastingHeader from '#lib/components/TastingHeader.svelte';
-	import { palateAxes, type Palate } from '#lib/domain/palate.ts';
+	import type { Palate } from '#lib/domain/palate.ts';
 	import { computeRobeAppearance } from '#lib/domain/robe.ts';
 	import type { NoteEditor } from '#lib/state/note-editor.ts';
 
 	let { editor }: { editor: NoteEditor } = $props();
 	const draft = $derived(editor.current);
-	const axes = $derived(palateAxes(draft?.color ?? 'red'));
-	let activeKey = $state<keyof Palate>('body');
-	const active = $derived(axes.find((axis) => axis.key === activeKey) ?? axes[0]);
+	let active = $state<keyof Palate>();
 </script>
 
-<svelte:head><title>La bouche | Di.Vinalisa</title></svelte:head>
+<svelte:head><title>La structure | Di.Vinalisa</title></svelte:head>
 
 {#if draft}
-<PageMood universe="taste">
+<PageMood universe="tasting">
 	<div class="screen">
-		<header><TastingHeader main="La bouche" sub="étire la goutte du doigt" /></header>
+		<header><TastingHeader main="La structure" sub="étire la goutte du doigt" /></header>
 		<div class="stage">
 			<PalateDiagram
 				color={draft.color}
 				palate={draft.palate}
 				colorHex={computeRobeAppearance(draft.robe).colorHex}
-				active={active.key}
-				onselect={(key) => (activeKey = key)}
+				{active}
+				onselect={(key) => (active = key)}
 				onchange={(patch) => editor.setPalate(patch)}
 			/>
 		</div>
-		<div class="controls">
-			<ScaleSlider
-				label={active.label}
-				lowLabel={active.lowLabel}
-				highLabel={active.highLabel}
-				value={draft.palate[active.key]}
-				onchange={(value) => editor.setPalate({ [active.key]: value })}
-			/>
-			<TastingFooter />
-		</div>
+		<div class="footer"><TastingFooter /></div>
 	</div>
 </PageMood>
 {/if}
@@ -63,7 +51,7 @@
 		flex: 1;
 		min-height: 0;
 	}
-	.controls {
+	.footer {
 		position: relative;
 		padding: 0 var(--gutter) 30px;
 	}

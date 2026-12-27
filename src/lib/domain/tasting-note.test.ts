@@ -33,8 +33,10 @@ test('les transitions ne modifient pas le brouillon reçu', () => {
 
 test('un arôme écrit à la main s’ajoute une seule fois et se retire', () => {
 	const draft = createDraft('red', 'n1', at);
-	const added = ['  miel ', 'Miel', '', 'cuir'].reduce(addCustomAroma, draft);
-	expect(added.customAromas).toEqual(['Miel', 'Cuir']);
-	expect(removeCustomAroma(added, 'Miel').customAromas).toEqual(['Cuir']);
+	const added = ['  goudron ', 'Goudron', '', 'encre'].reduce(addCustomAroma, draft);
+	expect(added.customAromas).toEqual(['Goudron', 'Encre']);
+	expect(removeCustomAroma(added, 'Goudron').customAromas).toEqual(['Encre']);
 	expect(addCustomAroma(draft, 'violette')).toMatchObject({ aromas: ['violette'], customAromas: [] });
+	// Un arôme rangé chez les blancs reste le même arôme sur un rouge.
+	expect(addCustomAroma(draft, 'litchi')).toMatchObject({ aromas: ['litchi'], customAromas: [] });
 });

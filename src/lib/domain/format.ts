@@ -1,8 +1,12 @@
-import type { Grape, Wine, WineType } from './wine.ts';
+import type { Grape, PriceRange, Wine, WineType } from './wine.ts';
 
 const euros = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
 
 export const formatPrice = (price: number) => euros.format(price);
+
+export const priceRangeNames: Record<PriceRange, string> = {
+	'under-10': 'Moins de 10\u00a0€', '10-to-50': '10 à 50\u00a0€', 'over-50': 'Plus de 50\u00a0€'
+};
 
 export const formatGrapes = (grapes: readonly Grape[]) =>
 	grapes

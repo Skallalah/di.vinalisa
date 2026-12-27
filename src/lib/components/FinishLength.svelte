@@ -9,7 +9,7 @@
 
 <p data-finish-length>
 	<strong>{seconds}{seconds === finishSeconds.at(-1) ? '+' : ''}</strong>
-	<span>{seconds > 1 ? 'secondes' : 'seconde'}<br /><em>{describeFinish(seconds)}</em></span>
+	<span>{seconds > 1 ? 'Secondes' : 'Seconde'}<br /><em>{describeFinish(seconds)}</em></span>
 </p>
 
 <style>

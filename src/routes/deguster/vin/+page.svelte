@@ -2,15 +2,19 @@
 	import { goto } from '$app/navigation';
 	import ChoiceSheet from '#lib/components/ChoiceSheet.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
-	import RegionPicker from '#lib/components/RegionPicker.svelte';
+	import PriceIcon from '#lib/components/PriceIcon.svelte';
+	import RatingBloom from '#lib/components/RatingBloom.svelte';
 	import TastingFooter from '#lib/components/TastingFooter.svelte';
 	import TastingHeader from '#lib/components/TastingHeader.svelte';
-	import WineGlass from '#lib/components/WineGlass.svelte';
-	import { universes } from '#lib/design/universes.ts';
-	import { splitGrapes } from '#lib/domain/notebook.ts';
+	import VintageWheel from '#lib/components/evening/VintageWheel.svelte';
+	import CountryMap from '#lib/components/guide/CountryMap.svelte';
+	import { motion } from '#lib/design/tokens.ts';
+	import { priceRangeNames } from '#lib/domain/format.ts';
+	import { parseVintage, readPriceRange, splitGrapes } from '#lib/domain/notebook.ts';
+	import { ratingWords } from '#lib/domain/rating.ts';
 	import type { Scale } from '#lib/domain/robe.ts';
-	import type { WineIdentity } from '#lib/domain/tasting-note.ts';
 	import { isKnownAppellation, suggestAppellations, suggestGrapes } from '#lib/domain/terroirs.ts';
+	import type { PriceRange } from '#lib/domain/wine.ts';
 	import { shrinkPhoto } from '#lib/photo.ts';
 	import { draftState } from '#lib/state/draft.svelte.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
@@ -18,32 +22,35 @@
 	import { link } from '#lib/paths.ts';
 
 	const ratings: readonly Scale[] = [1, 2, 3, 4, 5];
-	const fields: { key: keyof WineIdentity; label: string; example: string; mode?: 'numeric' | 'decimal'; half?: boolean }[] = [
-		{ key: 'estate', label: 'Domaine', example: 'Domaine Le Portail' },
-		{ key: 'vintage', label: 'Millésime', example: '2022', mode: 'numeric', half: true },
-		{ key: 'price', label: 'Prix en euros', example: '12,50', mode: 'decimal', half: true }
-	];
+	const prices = Object.entries(priceRangeNames) as [PriceRange, string][];
+	const thisYear = new Date().getFullYear();
 
 	const draft = $derived(draftState.current);
-	let stage = $state({ width: 390, height: 440 });
 	let isRatingMissing = $state(false);
 	let photoError = $state('');
 	let isSaving = false;
 	let pendingPhoto: Promise<boolean> | undefined;
 	let ratingGroup = $state<HTMLElement>();
-	let press: { x: number; y: number } | undefined;
-
-	const framing = $derived.by(() => {
-		const width = Math.min((stage.height - 116) / 1.2, stage.width * 0.66);
-		return { x: 0.5, y: (108 + width * 0.73) / stage.height, width };
-	});
 
 	const region = $derived(draft?.identity.region ?? '');
 	const grapes = $derived(splitGrapes(draft?.identity.grape ?? ''));
+	const vintage = $derived(parseVintage(draft?.identity.vintage ?? '') ?? null);
+	const years = $derived.by(() => {
+		const first = Math.min(1980, vintage ?? thisYear);
+		return Array.from({ length: Math.max(thisYear, vintage ?? 0) - first + 1 }, (_, index) => first + index);
+	});
+	const price = $derived(readPriceRange(draft?.identity.price ?? ''));
 	let isBlend = $state(splitGrapes(draftState.current?.identity.grape ?? '').length > 1);
 	let appellationSheet = $state<ChoiceSheet>();
 	let grapeSheet = $state<ChoiceSheet>();
 
+	/** Toucher la région choisie la retire. En choisir une autre propose aussitôt ses appellations. */
+	function pickRegion(name: string) {
+		if (name === region) return chooseRegion('');
+		chooseRegion(name);
+		// Le temps de voir la région se remplir sur la carte.
+		if (!draft?.identity.appellation) setTimeout(() => appellationSheet?.open(), motion.base);
+	}
 	/** Changer de région retire l'appellation d'une autre région, mais garde celle qu'on a écrite. */
 	function chooseRegion(next: string) {
 		const appellation = draft?.identity.appellation ?? '';
@@ -60,14 +67,6 @@
 	function rate(value: Scale) {
 		isRatingMissing = false;
 		draftState.setRating(value);
-	}
-	/** Toucher le verre le remplit jusque-là. */
-	function fillTo(event: PointerEvent) {
-		if (!press || Math.hypot(event.clientX - press.x, event.clientY - press.y) > 8) return;
-		const y = event.clientY - (event.currentTarget as HTMLElement).getBoundingClientRect().top;
-		const bowlBottom = framing.y * stage.height + framing.width * 0.5;
-		const value = Math.ceil(((bowlBottom - y) / (framing.width * 0.85)) * 5);
-		if (value >= 1 && value <= 7) rate(Math.min(5, value) as Scale);
 	}
 	function pickPhoto(input: HTMLInputElement) {
 		const [file] = input.files ?? [];
@@ -95,7 +94,8 @@
 		if (isSaving || !draft) return;
 		if (draft.rating === null) {
 			isRatingMissing = true;
-			ratingGroup?.querySelector('input')?.focus();
+			ratingGroup?.scrollIntoView({ block: 'center' });
+			ratingGroup?.querySelector('input')?.focus({ preventScroll: true });
 			return;
 		}
 		isSaving = true;
@@ -115,117 +115,120 @@
 	}
 </script>
 
-<svelte:head><title>Le vin | Di.Vinalisa</title></svelte:head>
+<svelte:head><title>Mon avis | Di.Vinalisa</title></svelte:head>
 
 {#if draft}
-<PageMood universe="taste">
-	<!-- Raccourci tactile : les cinq notes juste dessous font la même chose. -->
-	<div
-		class="stage"
-		role="presentation"
-		bind:clientWidth={stage.width}
-		bind:clientHeight={stage.height}
-		onpointerdown={({ clientX: x, clientY: y }) => (press = { x, y })}
-		onpointerup={fillTo}
-	>
-		<WineGlass
-			robe={draft.robe}
-			mood={universes.taste}
-			{framing}
-			fill={(draft.rating ?? 0) / 5}
-		/>
-		<header><TastingHeader main="Le vin" sub="remplis le verre à ton goût" /></header>
-	</div>
-	<fieldset bind:this={ratingGroup}>
-		<legend class="visually-hidden">Ta note</legend>
-		{#each ratings as value (value)}
-			<label>
-				<input
-					type="radio"
-					name="rating"
-					aria-label="{value} sur 5"
-					checked={draft.rating === value}
-					onchange={() => rate(value)}
-				/>
-				<span>{value}</span>
-			</label>
-		{/each}
-	</fieldset>
-	{#if isRatingMissing}<p class="error" role="alert">Donne une note de 1 à 5 pour enregistrer.</p>{/if}
-
+<PageMood universe="tasting">
+	<header><TastingHeader main="Mon avis" sub="ta proposition, puis ta note" /></header>
 	<form
-		class="on-paper"
 		onsubmit={(event) => {
 			event.preventDefault();
 			save();
 		}}
 	>
-		<h2>L’étiquette</h2>
-		<p>Remplis ce que tu connais.</p>
-		<RegionPicker value={region} onchange={chooseRegion} />
-		<div class="field">
-			<span aria-hidden="true">Appellation</span>
-			<button type="button" aria-haspopup="dialog" aria-label="Appellation" onclick={() => appellationSheet?.open()}>
-				{#if draft.identity.appellation}{draft.identity.appellation}{:else}<i>{region ? `Celles de ${region}` : 'Toutes les régions'}</i>{/if}
-			</button>
-		</div>
-		<div class="field grapes">
-			<div class="kinds" role="radiogroup" aria-label="Composition" style:--at={isBlend ? 1 : 0}>
-				<button type="button" role="radio" aria-checked={!isBlend} onclick={() => chooseBlend(false)}>Monocépage</button>
-				<button type="button" role="radio" aria-checked={isBlend} onclick={() => chooseBlend(true)}>Assemblage</button>
+		<section class="proposal on-paper" aria-labelledby="proposal">
+			<h2 id="proposal">Ma proposition</h2>
+			<div class="map"><CountryMap isChoice tasted={new Set([region])} onopen={pickRegion} /></div>
+			<div class="field">
+				<span aria-hidden="true">Appellation</span>
+				<button type="button" aria-haspopup="dialog" aria-label="Appellation" onclick={() => appellationSheet?.open()}>
+					{#if draft.identity.appellation}{draft.identity.appellation}{:else}<i>{region ? `Celles de ${region}` : 'Toutes les régions'}</i>{/if}
+				</button>
 			</div>
-			<button type="button" aria-haspopup="dialog" aria-label={isBlend ? 'Cépages' : 'Cépage'} onclick={() => grapeSheet?.open()}>
-				{#if grapes.length}
-					{#each grapes as grape (grape)}<b>{grape}</b>{/each}
-				{:else}<i>{isBlend ? 'Choisis les cépages' : 'Choisis le cépage'}</i>{/if}
-			</button>
-			{#if isBlend && grapes.length > 1}<p>Le premier est le cépage dominant.</p>{/if}
-		</div>
-		{#each fields as { key, label, example, mode, half } (key)}
-			<label class={['field', { half }]}>
-				<span>{label}</span>
+			<div class="field grapes">
+				<div class="kinds" role="radiogroup" aria-label="Composition" style:--at={isBlend ? 1 : 0}>
+					<button type="button" role="radio" aria-checked={!isBlend} onclick={() => chooseBlend(false)}>Monocépage</button>
+					<button type="button" role="radio" aria-checked={isBlend} onclick={() => chooseBlend(true)}>Assemblage</button>
+				</div>
+				<button type="button" aria-haspopup="dialog" aria-label={isBlend ? 'Cépages' : 'Cépage'} onclick={() => grapeSheet?.open()}>
+					{#if grapes.length}
+						{#each grapes as grape (grape)}<b>{grape}</b>{/each}
+					{:else}<i>{isBlend ? 'Choisis les cépages' : 'Choisis le cépage'}</i>{/if}
+				</button>
+				{#if isBlend && grapes.length > 1}<p>Le premier est le cépage dominant.</p>{/if}
+			</div>
+			<label class="field">
+				<span>Domaine</span>
 				<input
 					type="text"
-					inputmode={mode}
 					maxlength="80"
 					autocomplete="off"
-					placeholder={example}
-					value={draft.identity[key]}
-					oninput={(event) => draftState.setIdentity({ [key]: event.currentTarget.value })}
+					placeholder="Domaine Le Portail"
+					value={draft.identity.estate}
+					oninput={(event) => draftState.setIdentity({ estate: event.currentTarget.value })}
 					onkeydown={closeKeyboard}
 				/>
 			</label>
-		{/each}
-		<label class="field">
-			<span>Commentaire</span>
-			<textarea
-				rows="3"
-				maxlength="600"
-				placeholder="Ce que tu veux retenir"
-				value={draft.identity.comment}
-				oninput={(event) => draftState.setIdentity({ comment: event.currentTarget.value })}
-			></textarea>
-		</label>
-		<div class="photo">
-			{#if draft.identity.photo}<img src={link(draft.identity.photo)} alt="Ta bouteille" />{/if}
-			<label class="pick">
-				{draft.identity.photo ? 'Changer la photo' : 'Ajouter une photo'}
-				<input
-					class="visually-hidden"
-					type="file"
-					accept="image/*"
-					aria-label="Photo de la bouteille"
-					onchange={(event) => pickPhoto(event.currentTarget)}
+			<div class="wheel">
+				<span class="caption" aria-hidden="true">Millésime</span>
+				<VintageWheel
+					{years}
+					value={vintage}
+					onchange={(year) => draftState.setIdentity({ vintage: String(year) })}
+					onclear={() => draftState.setIdentity({ vintage: '' })}
 				/>
+			</div>
+			<div role="group" aria-label="Prix">
+				<span class="caption" aria-hidden="true">Prix</span>
+				<div class="prices">
+					{#each prices as [range, name] (range)}
+						<button type="button" aria-pressed={price === range} onclick={() => draftState.setIdentity({ price: price === range ? '' : range })}>
+							<PriceIcon {range} />{name}
+						</button>
+					{/each}
+				</div>
+			</div>
+			<div class="photo">
+				{#if draft.identity.photo}<img src={link(draft.identity.photo)} alt="Ta bouteille" />{/if}
+				<label class="pick">
+					{draft.identity.photo ? 'Changer la photo' : 'Ajouter une photo'}
+					<input
+						class="visually-hidden"
+						type="file"
+						accept="image/*"
+						aria-label="Photo de la bouteille"
+						onchange={(event) => pickPhoto(event.currentTarget)}
+					/>
+				</label>
+				{#if draft.identity.photo}
+					<button type="button" onclick={() => draftState.setIdentity({ photo: '' })}>Retirer</button>
+				{/if}
+			</div>
+			{#if photoError}<p class="error" role="alert">{photoError}</p>{/if}
+		</section>
+		<section aria-labelledby="rating">
+			<h2 id="rating">Ma note</h2>
+			<div class="bloom"><RatingBloom rating={draft.rating} /></div>
+			<p class="word" role="status">{#key draft.rating}<em>{draft.rating ? ratingWords[draft.rating] : 'De 1 à 5, au plaisir'}</em>{/key}</p>
+			<fieldset bind:this={ratingGroup}>
+				<legend class="visually-hidden">Ta note</legend>
+				{#each ratings as value (value)}
+					<label>
+						<input
+							type="radio"
+							name="rating"
+							aria-label="{value} sur 5"
+							checked={draft.rating === value}
+							onchange={() => rate(value)}
+						/>
+						<span>{value}</span>
+					</label>
+				{/each}
+			</fieldset>
+			{#if isRatingMissing}<p class="error" role="alert">Donne une note de 1 à 5 pour enregistrer.</p>{/if}
+			<label class="field">
+				<span>Commentaire</span>
+				<textarea
+					rows="2"
+					maxlength="600"
+					placeholder="Ce que tu veux retenir"
+					value={draft.identity.comment}
+					oninput={(event) => draftState.setIdentity({ comment: event.currentTarget.value })}
+				></textarea>
 			</label>
-			{#if draft.identity.photo}
-				<button type="button" onclick={() => draftState.setIdentity({ photo: '' })}>Retirer</button>
-			{/if}
-		</div>
-		{#if photoError}<p class="error" role="alert">{photoError}</p>{/if}
-		<div class="footer">
-			<TastingFooter><button type="submit">Enregistrer</button></TastingFooter>
-		</div>
+			<button class="save" type="submit">Enregistrer</button>
+			<TastingFooter />
+		</section>
 	</form>
 </PageMood>
 	<ChoiceSheet
@@ -238,7 +241,7 @@
 	<ChoiceSheet
 		bind:this={grapeSheet}
 		title={isBlend ? 'Les cépages' : 'Le cépage'}
-		groups={suggestGrapes(region, draft.color)}
+		groups={suggestGrapes(region, draft.color, { appellation: draft.identity.appellation, isSingle: !isBlend })}
 		selected={grapes}
 		isMultiple={isBlend}
 		onchange={setGrapes}
@@ -246,36 +249,60 @@
 {/if}
 
 <style>
-	.stage {
-		position: relative;
-		height: max(360px, calc((100svh - var(--bottom-height)) * 0.68));
-	}
-	/* Le décor du verre se fond dans celui de la page. */
-	.stage > :global(.glass) {
-		mask-image: linear-gradient(#000 80%, transparent);
-	}
 	header {
 		position: relative;
-		padding: calc(18px + env(safe-area-inset-top)) var(--gutter) 0;
-		pointer-events: none;
+		padding: calc(18px + env(safe-area-inset-top)) var(--gutter) 18px;
+	}
+	section {
+		position: relative;
+		display: grid;
+		gap: 26px;
+		padding: 40px var(--gutter) 30px;
+	}
+	section > :global(*) {
+		min-width: 0;
+	}
+	/* Les bandeaux inclinés de la charte. */
+	.proposal {
+		padding-block: 54px 62px;
+		clip-path: polygon(0 26px, 100% 0, 100% calc(100% - 26px), 0 100%);
+	}
+	.map {
+		margin: -6px calc(-1 * var(--gutter)) 0;
+	}
+	.bloom {
+		width: min(74%, 290px);
+		margin: -14px auto -18px;
+	}
+	.word {
+		min-height: 36px;
+		text-align: center;
+		font: italic 400 32px/1.1 var(--font-accent);
+		color: var(--title);
+		margin-top: -14px;
+	}
+	.word em {
+		display: inline-block;
+		animation: settle 620ms var(--motion-ease-out);
+	}
+	@keyframes settle {
+		from {
+			opacity: 0;
+			transform: translateY(12px);
+		}
 	}
 	fieldset {
-		position: relative;
 		display: flex;
 		justify-content: space-between;
 		border: 0;
-		margin-top: -58px;
-		padding: 58px var(--gutter) 0;
-		pointer-events: none;
 	}
 	fieldset label {
 		position: relative;
 		display: grid;
 		place-items: center;
-		width: 58px;
-		height: 66px;
+		width: 56px;
+		height: 56px;
 		cursor: pointer;
-		pointer-events: auto;
 	}
 	fieldset input {
 		position: absolute;
@@ -284,46 +311,82 @@
 		cursor: pointer;
 	}
 	fieldset span {
-		font: 400 42px/1 var(--font-display);
+		display: grid;
+		place-items: center;
+		width: 100%;
+		height: 100%;
+		border-radius: 50%;
+		font: 400 32px/1 var(--font-display);
 		font-variant-numeric: lining-nums;
-		color: var(--text-soft);
+		box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 45%, transparent);
+		color: var(--accent);
 		transition:
-			scale var(--motion-base) var(--motion-spring),
-			color var(--motion-fast);
+			background var(--motion-base),
+			color var(--motion-base);
 	}
 	fieldset input:checked + span {
-		color: var(--accent);
-		scale: 1.6;
+		background: var(--accent);
+		color: var(--on-accent);
 	}
 	fieldset input:focus-visible + span {
 		outline: 3px solid currentColor;
-		outline-offset: 2px;
+		outline-offset: 3px;
+	}
+	fieldset input:focus-visible:checked + span {
+		outline-color: var(--accent);
 	}
 	.error {
-		padding: 10px var(--gutter) 0;
 		font-weight: 700;
 		color: var(--accent);
 	}
-	form {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 20px 18px;
-		margin-top: 16px;
-		padding: 62px var(--gutter) 30px;
-		clip-path: polygon(0 26px, 100% 0, 100% 100%, 0 100%);
+	.caption {
+		display: block;
+		font-size: 14px;
+		font-weight: 700;
 	}
-	form > :not(.half) {
-		flex-basis: 100%;
+	.wheel {
+		--wheel-rule: rgb(101 27 27 / 0.35);
+		--wheel-ground: var(--accent);
+		--wheel-ink: var(--on-accent);
 	}
-	form .error {
-		padding: 0;
+	.wheel .caption {
+		margin-bottom: 8px;
+	}
+	.prices {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 8px;
+		margin-top: 8px;
+	}
+	.prices button {
+		display: grid;
+		justify-items: center;
+		gap: 8px;
+		padding: 14px 4px 12px;
+		border-radius: 18px;
+		color: var(--accent);
+		font-size: 14px;
+		font-weight: 700;
+		transition:
+			background var(--motion-base),
+			color var(--motion-base);
+	}
+	.prices [aria-pressed='true'] {
+		background: var(--accent);
+		color: var(--on-accent);
+	}
+	.save {
+		min-height: 56px;
+		border-radius: 999px;
+		background: var(--accent);
+		color: var(--on-accent);
+		font-size: 17px;
+		font-weight: 700;
 	}
 	h2 {
+		color: var(--title);
 		font-size: 38px;
 		letter-spacing: -0.025em;
-	}
-	h2 + p {
-		margin-top: -16px;
 	}
 	.field > button,
 	.field :is(input, textarea) {
@@ -384,10 +447,6 @@
 		font-size: 14px;
 		font-weight: 700;
 	}
-	.half {
-		flex: 1 1 120px;
-		min-width: 0;
-	}
 	/* On écrit dans la typo des étiquettes. */
 	.field > button,
 	.field :is(input, textarea) {
@@ -397,7 +456,7 @@
 		min-height: 48px;
 		padding: 4px 0;
 		border: 0;
-		border-bottom: 2px solid var(--color-grey);
+		border-bottom: 2px solid color-mix(in srgb, var(--color-brown) 55%, transparent);
 		border-radius: 0;
 		background: none;
 		color: var(--color-ink);

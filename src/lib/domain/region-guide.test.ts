@@ -63,8 +63,8 @@ it('compte les arômes que j’ai notés dans une région, le plus fréquent d�
 		const draft = createDraft('red', region + aromas.join(), '');
 		return { ...draft, aromas, customAromas, rating: 4, savedAt: '', identity: { ...draft.identity, region } };
 	};
-	const notes = [note('Loire', ['violette']), note('Loire', ['violette', 'epices'], ['Truffe']), note('Jura', ['silex'])];
+	const notes = [note('Loire', ['violette']), note('Loire', ['violette', 'epices'], ['Goudron']), note('Jura', ['silex'])];
 	expect(regionAromas('Loire', notes)).toEqual([
-		{ id: 'violette', label: 'Violette', count: 2 }, { id: 'epices', label: 'Épices', count: 1 }, { label: 'Truffe', count: 1 }
+		{ id: 'violette', label: 'Violette', count: 2 }, { id: 'epices', label: 'Épices', count: 1 }, { label: 'Goudron', count: 1 }
 	]);
 });

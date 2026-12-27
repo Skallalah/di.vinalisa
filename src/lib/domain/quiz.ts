@@ -1,5 +1,5 @@
 import { anecdotes } from './anecdotes.ts';
-import { aromaFamilies } from './aromas.ts';
+import { aromaBasics } from './aromas.ts';
 import { normalizeGrape, normalizeRegion } from './collection.ts';
 import { famousGrapes } from './evening-options.ts';
 import { colorOf } from './evening.ts';
@@ -118,12 +118,12 @@ function askMarkers(): QuizTopic[] {
 			];
 		})
 	);
-	const aromas = aromaFamilies.flatMap(({ label: family, aromas }) =>
+	const aromas = aromaBasics.flatMap(({ label: family, aromas }) =>
 		aromas
 			.filter(({ label }) => !label.includes(family))
 			.map(({ id, label }): QuizTopic => ({
 				key: `markers/aroma/${id}`, theme: 'markers', prompt: 'À quelle famille appartient cet arôme ?', subject: label, picture: { kind: 'aroma', aroma: id },
-				answer: family, others: except(aromaFamilies.map(({ label }) => label), family), href: '/ressources/sentir-les-aromes'
+				answer: family, others: except(aromaBasics.map(({ label }) => label), family), href: '/ressources/sentir-les-aromes'
 			}))
 	);
 	return [...robes, ...aromas];

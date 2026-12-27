@@ -2,6 +2,9 @@
 export type WineColor = 'red' | 'white';
 export type WineType = WineColor | 'sparkling';
 
+/** Ce que coûte la bouteille, à la louche. */
+export type PriceRange = 'under-10' | '10-to-50' | 'over-50';
+
 export interface Grape {
 	name: string;
 	percentage?: number;
@@ -22,6 +25,8 @@ export interface Wine {
 	vintage?: number;
 	grapes: Grape[];
 	priceEuros?: number;
+	/** Quand on ne connaît que la fourchette. */
+	priceRange?: PriceRange;
 	imagePath?: string;
 	/** Doute sur une information, à montrer tel quel. */
 	sourceNote?: string;

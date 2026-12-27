@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { completeDraft, mergeNotes, noteToDraft, noteToWine, parsePrice, parseVintage } from './notebook.ts';
+import { completeDraft, mergeNotes, noteToDraft, noteToWine, parsePrice, parseVintage, readPriceRange } from './notebook.ts';
 import { palateAxes } from './palate.ts';
 import { changeColor, createDraft, type TastingNoteDraft } from './tasting-note.ts';
 
@@ -35,6 +35,13 @@ describe('saisies libres', () => {
 	it('lit un prix français et refuse le reste', () => {
 		expect(['8,90', '12.5 €', '20'].map(parsePrice)).toEqual([8.9, 12.5, 20]);
 		expect(['', 'gratuit', '-4', '1e9'].map(parsePrice)).toEqual(Array(4).fill(undefined));
+	});
+	it('range un prix dans sa fourchette, choisie ou lue dans un ancien prix exact', () => {
+		expect(['under-10', '10-to-50', 'over-50'].map(readPriceRange)).toEqual(['under-10', '10-to-50', 'over-50']);
+		expect(['8,90', '10', '50', '50,5', '', 'gratuit'].map(readPriceRange)).toEqual(['under-10', '10-to-50', '10-to-50', 'over-50', undefined, undefined]);
+		const wine = noteToWine(completeDraft(draft({ rating: 3, identity: { ...draft().identity, price: '10-to-50' } }), 'x')!);
+		expect(wine).toMatchObject({ priceRange: '10-to-50' });
+		expect(wine.priceEuros).toBeUndefined();
 	});
 	it('ne garde que les millésimes plausibles', () => {
 		expect(['2022', ' 1961 '].map(parseVintage)).toEqual([2022, 1961]);

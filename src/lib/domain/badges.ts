@@ -98,8 +98,8 @@ const rules: readonly BadgeRule[] = [
 		count: (_, notes) => countDistinct(notes.map(({ robe }) => robe.hue))
 	},
 	{
-		id: 'finish', title: 'Interminable', steps: [12],
-		describe: () => 'Noter un vin qui tient encore après 12 secondes.',
+		id: 'finish', title: 'Interminable', steps: [10],
+		describe: () => 'Noter un vin qui tient encore après 10 secondes.',
 		count: (_, notes) => Math.max(0, ...notes.map(({ finish }) => finishLength(finish)))
 	},
 	{
