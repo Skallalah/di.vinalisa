@@ -8,19 +8,13 @@
 </script>
 
 <BrandTitle {main} {sub} />
-<a href={isEvening ? '/soiree' : '/collection'} aria-label={isEvening ? 'Revenir à la table' : 'Finir plus tard'}><Icon name="close" /></a>
+<a class="icon-button" href={isEvening ? '/soiree' : '/collection'} aria-label={isEvening ? 'Revenir à la table' : 'Finir plus tard'}><Icon name="close" /></a>
 
 <style>
 	a {
 		position: absolute;
 		top: calc(12px + env(safe-area-inset-top));
-		right: 14px;
-		display: grid;
-		place-items: center;
-		width: 44px;
-		height: 44px;
-		border-radius: 50%;
-		background: rgb(0 0 0 / 0.07);
+		right: 10px;
 		pointer-events: auto;
 	}
 </style>

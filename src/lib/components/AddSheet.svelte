@@ -17,15 +17,15 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <dialog bind:this={dialog} aria-label="Ajouter" onclick={closeOnBackdrop}>
 	<div class="choices">
-		<a href="/deguster" class="choice primary">
+		<a href="/deguster" class="choice primary" style:--order="0">
 			<strong>Noter un vin</strong>
 			<span>Robe, bouche, arômes : ta fiche en quelques gestes.</span>
 		</a>
-		<a href="/soiree/rejoindre" class="choice">
+		<a href="/soiree/rejoindre" class="choice" style:--order="1">
 			<strong>Rejoindre une soirée</strong>
 			<span>Un code, des vins à l’aveugle, tes paris contre la table.</span>
 		</a>
-		<a href="/soiree/organiser" class="choice">
+		<a href="/soiree/organiser" class="choice" style:--order="2">
 			<strong>Organiser une soirée</strong>
 			<span>Choisis les vins et mène la dégustation.</span>
 		</a>
@@ -39,11 +39,11 @@
 		margin: auto auto 0;
 		border: 0;
 		background: none;
-		color: var(--color-paper);
+		color: #000;
 		overflow: clip;
 	}
 	dialog::backdrop {
-		background: rgb(0 0 0 / 0.55);
+		background: rgb(0 0 0 / 0.66);
 	}
 	dialog[open] {
 		animation: rise var(--motion-slow) var(--motion-ease-out);
@@ -51,49 +51,65 @@
 	dialog[open]::backdrop {
 		animation: fade var(--motion-base);
 	}
+	/* Les rubriques des Ressources : des blocs inclinés, l'un sous l'autre. */
+	.choices {
+		display: grid;
+		gap: 12px;
+		padding: 46px var(--gutter) calc(30px + env(safe-area-inset-bottom));
+		background: #fff;
+		clip-path: polygon(0 20px, 100% 0, 100% 100%, 0 100%);
+	}
+	.choice {
+		display: grid;
+		justify-items: center;
+		gap: 6px;
+		padding: 20px 34px 21px;
+		background: #e4e2df;
+		text-align: center;
+		clip-path: polygon(24px 0, 100% 0, calc(100% - 24px) 100%, 0 100%);
+		animation: arrive var(--motion-slow) calc(90ms + var(--order) * 70ms) var(--motion-ease-out) backwards;
+		transition: scale var(--motion-base) var(--motion-ease-out);
+	}
+	.choice:active {
+		scale: 0.97;
+	}
+	.choice:focus-visible {
+		outline: 3px solid var(--color-terracotta);
+		outline-offset: -5px;
+	}
+	.choice strong {
+		font: italic 800 clamp(19px, 5.800vw, 26px) / 1 var(--font-ui);
+		letter-spacing: -0.03em;
+		text-transform: uppercase;
+	}
+	.choice span {
+		max-width: 26ch;
+		font: italic 400 16px/1.2 var(--font-accent);
+		text-wrap: balance;
+	}
+	.primary {
+		padding-block: 32px 34px;
+		background: #000;
+		color: #fff;
+		clip-path: none;
+	}
+	.primary strong {
+		font-size: clamp(30px, 9.400vw, 42px);
+	}
 	@keyframes rise {
 		from {
 			transform: translateY(100%);
+		}
+	}
+	@keyframes arrive {
+		from {
+			opacity: 0;
+			transform: translateX(-34px);
 		}
 	}
 	@keyframes fade {
 		from {
 			opacity: 0;
 		}
-	}
-	.choices {
-		display: grid;
-		background: var(--color-ink);
-		border-radius: 28px 28px 0 0;
-		overflow: clip;
-		padding-bottom: env(safe-area-inset-bottom);
-	}
-	.choice {
-		display: grid;
-		gap: 4px;
-		padding: 24px var(--gutter);
-		text-align: left;
-	}
-	.choice:focus-visible {
-		outline-color: #fff;
-		outline-offset: -8px;
-		border-radius: 28px;
-	}
-	.choice strong {
-		font: 400 30px/1.05 var(--font-display);
-		letter-spacing: -0.02em;
-	}
-	.choice span {
-		font-size: 15px;
-		opacity: 0.85;
-	}
-	.primary {
-		padding-block: 34px 36px;
-		background:
-			radial-gradient(60% 90% at 88% 10%, var(--color-terracotta), transparent),
-			radial-gradient(50% 80% at 55% 110%, var(--color-brown), transparent), var(--color-wine);
-	}
-	.primary strong {
-		font-size: 42px;
 	}
 </style>

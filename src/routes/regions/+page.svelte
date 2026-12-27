@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import BandHeader from '#lib/components/BandHeader.svelte';
 	import CountryMap from '#lib/components/guide/CountryMap.svelte';
 	import { countTasted, regionSlug } from '#lib/domain/region-guide.ts';
 	import { regionNames } from '#lib/domain/regions.ts';
@@ -12,9 +13,7 @@
 <svelte:head><title>Régions | Di.Vinalisa</title></svelte:head>
 
 <div class="screen">
-	<header>
-		<h1><span>La carte des régions</span> <em>françaises</em></h1>
-	</header>
+	<BandHeader main="La carte des régions" sub="françaises" />
 	<div class="map"><CountryMap {tasted} onopen={(name) => goto(`/regions/${regionSlug(name)}`)} /></div>
 	<p><b>{tasted.size} régions sur {regionNames.length}</b> déjà goûtées</p>
 </div>
@@ -25,25 +24,6 @@
 		flex-direction: column;
 		min-height: calc(100svh - var(--bottom-height));
 		background: #fff;
-	}
-	header {
-		padding: calc(20px + env(safe-area-inset-top)) var(--gutter) 38px;
-		background: #000;
-		color: #fff;
-		clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), 0 100%);
-	}
-	h1 {
-		display: grid;
-	}
-	h1 span {
-		font: italic 800 clamp(25px, 7.500vw, 35px) / 1 var(--font-ui);
-		letter-spacing: -0.03em;
-		text-transform: uppercase;
-		white-space: nowrap;
-	}
-	em {
-		justify-self: end;
-		font: italic 400 clamp(26px, 7.600vw, 35px) / 1 var(--font-accent);
 	}
 	.map {
 		flex: 1;

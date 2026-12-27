@@ -22,7 +22,7 @@
 			>
 		{/each}
 	</nav>
-	{#if children}{@render children()}{:else if next}<a class="next" href={next.path}>{next.label}</a>{/if}
+	{#if children}{@render children()}{:else if next}<a class="button next" href={next.path}>{next.label}</a>{/if}
 </div>
 
 <style>
@@ -43,30 +43,23 @@
 		width: 33px;
 		height: 46px;
 	}
+	/* La progression en filets, comme en tête de la Gazette. */
 	i {
-		width: 12px;
-		height: 12px;
-		border-radius: 6px;
-		border: 2px solid var(--color-wine);
-		transition: width var(--motion-base) var(--motion-spring);
+		width: 25px;
+		height: 3px;
+		background: var(--grey-3);
+		transform: skewX(-24deg);
+		transition: background-color var(--motion-base), height var(--motion-base) var(--motion-spring);
 	}
 	.done i,
 	[aria-current] i {
-		background: var(--color-wine);
+		background: var(--color-ink);
 	}
 	[aria-current] i {
-		width: 26px;
+		height: 7px;
 	}
-	.next,
-	.footer > :global(button) {
-		display: grid;
-		place-items: center;
-		min-width: 142px;
-		min-height: 48px;
-		padding-inline: 24px;
-		border-radius: 999px;
-		background: var(--color-wine);
-		color: #fff;
-		font-weight: 700;
+	.next {
+		min-width: 148px;
+		min-height: 50px;
 	}
 </style>

@@ -62,3 +62,15 @@ export const eveningMood: WineMood = {
 	textColor: '#FFFFFF',
 	isDark: true
 };
+
+/** Le verre posé sur la page : un fond uni, pour que la toile se fonde dans le papier. */
+export const paperMood: WineMood = {
+	palette: ['#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF'],
+	textColor: colors.ink,
+	isDark: false
+};
+export const blackMood: WineMood = {
+	palette: ['#000000', '#000000', '#000000', '#000000', '#000000'],
+	textColor: '#FFFFFF',
+	isDark: true
+};

@@ -16,6 +16,27 @@
 	/* Ce que les barres du bas cachent sur l'écran courant. */
 	--bottom-height: var(--tab-bar-height);
 	--text-soft: #6a4f45;
+	/* Les trois gris du carnet, du plus clair au filet. */
+	--grey-1: #ecebe9;
+	--grey-2: #e4e2df;
+	--grey-3: #dddbd8;
+	--grey-text: #5c5a58;
+	/* Le bordeaux écrit : sur fond noir, il s'éclaircit pour rester lisible. */
+	--accent-text: #651b1b;
+}
+
+/* La planche noire : les mêmes pièces, encre et papier échangés. */
+.black {
+	--color-paper: #000;
+	--color-ink: #fff;
+	--text-soft: #cdc6c2;
+	--grey-1: #161514;
+	--grey-2: #23211f;
+	--grey-3: #34312f;
+	--grey-text: #b3afac;
+	--accent-text: #e0a39d;
+	background: #000;
+	color: #fff;
 }
 
 *,
@@ -86,6 +107,122 @@ img {
 	overflow: hidden;
 	clip-path: inset(50%);
 	white-space: nowrap;
+}
+
+/*
+ * Le geste principal : un parallélogramme d'encre. La forme est portée par ::before,
+ * pour que l'anneau de focus, lui, reste entier.
+ */
+.button {
+	--fill: var(--color-ink);
+	position: relative;
+	isolation: isolate;
+	display: inline-grid;
+	place-items: center;
+	min-height: 54px;
+	padding: 6px 34px;
+	border: 0;
+	background: none;
+	color: var(--color-paper);
+	font-weight: 800;
+	text-align: center;
+	cursor: pointer;
+	transition:
+		scale var(--motion-base) var(--motion-spring),
+		color var(--motion-base);
+}
+.button::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: var(--fill);
+	clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+	transition: background-color var(--motion-base);
+}
+.button:active:not(:disabled) {
+	scale: 0.96;
+}
+.button.quiet {
+	--fill: var(--grey-2);
+	color: var(--color-ink);
+}
+.button.accent {
+	--fill: var(--color-wine);
+	color: #fff;
+}
+.button:disabled {
+	--fill: var(--grey-1);
+	color: var(--grey-text);
+	cursor: default;
+}
+
+/* Fermer, revenir : l'icône seule, comme dans la Gazette. */
+.icon-button {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	color: var(--color-ink);
+	cursor: pointer;
+}
+
+/* Les onglets de la page Région : une réglette grise, le choisi en noir incliné. */
+.strip {
+	display: flex;
+	background: var(--grey-1);
+}
+.strip > button {
+	position: relative;
+	isolation: isolate;
+	flex: 1 1 auto;
+	min-height: 50px;
+	padding-inline: 6px;
+	font-size: 14.5px;
+	font-weight: 700;
+	color: var(--grey-text);
+	transition: color var(--motion-base);
+}
+.strip > button::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: var(--color-ink);
+	clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+	opacity: 0;
+	transition: opacity var(--motion-base);
+}
+.strip > :is([aria-selected='true'], [aria-pressed='true'], [aria-checked='true']) {
+	color: var(--color-paper);
+}
+.strip > :is([aria-selected='true'], [aria-pressed='true'], [aria-checked='true'])::before {
+	opacity: 1;
+}
+
+/* Les réglages secondaires : un mot souligné d'un trait incliné. */
+.underlined {
+	position: relative;
+	min-height: 44px;
+	padding-inline: 8px;
+	font-weight: 600;
+	color: var(--grey-text);
+}
+.underlined::after {
+	content: '';
+	position: absolute;
+	inset: auto 8px 6px;
+	height: 3px;
+	background: currentColor;
+	transform: scaleX(0) skewX(-24deg);
+	transition: transform var(--motion-base) var(--motion-ease-out);
+}
+.underlined:is([aria-selected='true'], [aria-pressed='true'], [aria-checked='true'], [aria-current]) {
+	color: var(--color-ink);
+	font-weight: 800;
+}
+.underlined:is([aria-selected='true'], [aria-pressed='true'], [aria-checked='true'], [aria-current])::after {
+	transform: skewX(-24deg);
 }
 
 @media (prefers-reduced-motion: reduce) {

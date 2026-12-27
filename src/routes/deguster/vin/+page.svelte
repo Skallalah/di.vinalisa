@@ -220,7 +220,7 @@
 		</div>
 		{#if photoError}<p class="error" role="alert">{photoError}</p>{/if}
 		<div class="footer">
-			<TastingFooter><button type="submit">Enregistrer</button></TastingFooter>
+			<TastingFooter><button class="button" type="submit">Enregistrer</button></TastingFooter>
 		</div>
 	</form>
 	<ChoiceSheet

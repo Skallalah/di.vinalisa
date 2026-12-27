@@ -37,7 +37,7 @@
 	}
 </script>
 
-<EveningFrame title="La révélation" isBare>
+<EveningFrame title="La révélation">
 	<RevealStage
 		wine={evening.wines[evening.round]}
 		guess={evening.answers[evening.round][meId]?.guess}

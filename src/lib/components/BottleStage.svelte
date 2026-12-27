@@ -1,6 +1,4 @@
 <script lang="ts">
-	import LivingGradient from './LivingGradient.svelte';
-	import { wineMoods } from '#lib/design/palettes.ts';
 	import { describeWine } from '#lib/domain/format.ts';
 	import type { Wine } from '#lib/domain/wine.ts';
 
@@ -21,8 +19,7 @@
 <div class="bottle" data-bottle={wine.id}>
 	<div class="ground"></div>
 	{#if !wine.imagePath}
-		<div class="plate" role="img" aria-label="{name}, sans photo" style:color={wineMoods[wine.type].textColor}>
-			<LivingGradient palette={wineMoods[wine.type].palette} />
+		<div class={['plate', wine.type]} role="img" aria-label="{name}, sans photo">
 			<strong style:--letters={Math.max(wine.title.length, 7)}>{wine.title}</strong>
 		</div>
 	{:else if isSnapshot}
@@ -57,6 +54,19 @@
 		overflow: hidden;
 		container-type: size;
 		clip-path: polygon(0 2%, 100% 0, 100% 100%, 0 100%);
+	}
+	/* Un aplat franc de la couleur du vin ; le nom reste le repère. */
+	.red {
+		background: #651b1b;
+		color: #fff;
+	}
+	.white {
+		background: #e4e2df;
+		color: #000;
+	}
+	.sparkling {
+		background: #ecebe9;
+		color: #000;
 	}
 	.plate::after {
 		content: '';

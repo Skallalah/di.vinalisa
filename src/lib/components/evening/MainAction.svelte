@@ -16,9 +16,9 @@
 <div class={['action', { sticky: isSticky }]}>
 	{#if hint}<p aria-live="polite">{hint}</p>{/if}
 	{#if href}
-		<a class={{ quiet: isQuiet }} {href}>{@render children()}</a>
+		<a class={['button', { quiet: isQuiet }]} {href}>{@render children()}</a>
 	{:else}
-		<button class={{ quiet: isQuiet }} {onclick} {disabled}>{@render children()}</button>
+		<button class={['button', { quiet: isQuiet }]} {onclick} {disabled}>{@render children()}</button>
 	{/if}
 </div>
 
@@ -46,31 +46,8 @@
 	}
 	a,
 	button {
-		display: grid;
-		place-items: center;
 		width: 100%;
 		min-height: 58px;
-		padding-inline: 24px;
-		border-radius: 999px;
-		background: #fff;
-		color: var(--color-wine);
 		font-size: 18px;
-		font-weight: 800;
-		transition:
-			scale var(--motion-base) var(--motion-spring),
-			background var(--motion-base),
-			color var(--motion-base);
-	}
-	.quiet {
-		background: #4a1716;
-		color: #fff;
-	}
-	button:disabled {
-		background: #2a1513;
-		color: #cbb4ab;
-		cursor: default;
-	}
-	:is(a, button):not(:disabled):active {
-		scale: 0.96;
 	}
 </style>

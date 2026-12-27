@@ -68,7 +68,7 @@
 		overflow: clip;
 	}
 	dialog::backdrop {
-		background: rgb(30 8 6 / 0.62);
+		background: rgb(0 0 0 / 0.66);
 	}
 	dialog[open] {
 		animation: rise 460ms var(--motion-ease-out);
@@ -76,13 +76,14 @@
 	dialog[open]::backdrop {
 		animation: fade var(--motion-base);
 	}
+	/* Une page qu'on tire du bas, coupée en biais comme la manchette. */
 	.panel {
 		display: flex;
 		flex-direction: column;
 		max-height: 88dvh;
-		border-radius: 28px 28px 0 0;
 		background: var(--color-paper);
 		padding-bottom: env(safe-area-inset-bottom);
+		clip-path: polygon(0 18px, 100% 0, 100% 100%, 0 100%);
 		transition: translate var(--motion-base) var(--motion-ease-out);
 	}
 	.held {
@@ -90,24 +91,25 @@
 	}
 	.grip {
 		position: relative;
-		padding: 30px var(--gutter) 12px;
+		padding: 40px var(--gutter) 14px;
 		touch-action: none;
 		cursor: grab;
 	}
 	.grip::before {
 		content: '';
 		position: absolute;
-		top: 11px;
+		top: 20px;
 		left: 50%;
-		width: 44px;
+		width: 48px;
 		height: 5px;
-		margin-left: -22px;
-		border-radius: 3px;
-		background: var(--color-grey);
+		margin-left: -24px;
+		background: var(--grey-3);
+		transform: skewX(-24deg);
 	}
 	h2 {
-		font-size: 34px;
-		letter-spacing: -0.025em;
+		font: italic 800 clamp(27px, 8vw, 36px) / 1 var(--font-ui);
+		letter-spacing: -0.03em;
+		text-transform: uppercase;
 	}
 	@keyframes rise {
 		from {
