@@ -1,120 +1,149 @@
 <script lang="ts">
-	import { berryRows, type GrapeCount } from '#lib/domain/progress.ts';
+	import { berryRows, grapeShade, type GrapeProgress } from '#lib/domain/progress.ts';
 
-	/** Une baie par cépage. Mûre quand il est goûté, avec son nombre de vins ; transparente sinon. */
-	let { grapes, color }: { grapes: readonly GrapeCount[]; color: 'red' | 'white' } = $props();
+	/** Un grain par cépage goûté, à son nom, d'autant plus mûr qu'on en a bu de bouteilles. */
+	let { progress, color }: { progress: GrapeProgress; color: 'red' | 'white' } = $props();
 
-	let picked = $state('');
-	const rows = $derived(berryRows(grapes));
-	const chosen = $derived(grapes.find(({ slug }) => slug === picked) ?? grapes[0]);
+	let isListOpen = $state(false);
+	const { tasted, others } = $derived(progress);
+	/** Peu de cépages : de gros grains. Au-delà de dix, la grappe s'élargit. */
+	const widest = $derived(tasted.length > 10 ? 4 : 3);
+	const rows = $derived(berryRows(tasted, widest));
+	const vins = (count: number) => `${count} vin${count > 1 ? 's' : ''}`;
+	/** Le plus long mot tient dans le grain. */
+	const letters = (name: string) => Math.max(7, ...name.split(/[\s-]/).map((word) => word.length));
+	const breakable = (name: string) => name.replaceAll('-', '-\u200b');
 </script>
 
-<div class={['cluster', color]} role="group" aria-label={color === 'red' ? 'Raisins noirs' : 'Raisins blancs'}>
-	{#each rows as row, index (index)}
-		<div class="row">
-			{#each row as { slug, name, count } (slug)}
-				<button
-					class={{ ripe: count }}
-					aria-pressed={chosen.slug === slug}
-					aria-label="{name}, {count ? `${count} vin${count > 1 ? 's' : ''}` : 'pas encore goûté'}"
-					onclick={() => (picked = slug)}
-				>
-					{count || ''}
-				</button>
+<div class={color}>
+	{#if tasted.length}
+		<ul class="cluster" aria-label="Cépages goûtés" style:--widest={widest}>
+			{#each rows as row, index (index)}
+				{#each row as { slug, name, count }, place (slug)}
+					<li style:grid-row={index + 1} style:grid-column="{widest - row.length + place * 2 + 1} / span 2">
+						<a href="/ressources/cepages/{slug}" aria-label="{name}, {vins(count)}" data-shade={grapeShade(count)} style:--letters={letters(name)}>
+							{breakable(name)}
+						</a>
+					</li>
+				{/each}
 			{/each}
-		</div>
-	{/each}
+		</ul>
+		<p class="legend" aria-hidden="true">
+			1 vin {#each [1, 2, 3, 4] as shade (shade)}<i data-shade={shade}></i>{/each} 4 et plus
+		</p>
+	{:else}
+		<p class="empty">Ton premier cépage apparaîtra ici.</p>
+	{/if}
+	{#if others.length}
+		<button aria-expanded={isListOpen} onclick={() => (isListOpen = !isListOpen)}>
+			{isListOpen ? 'Masquer les cépages à découvrir' : `Encore ${others.length} à découvrir`}
+		</button>
+		{#if isListOpen}
+			<ul class="others" aria-label="Cépages à découvrir">
+				{#each others as { slug, name } (slug)}<li><a href="/ressources/cepages/{slug}">{name}</a></li>{/each}
+			</ul>
+		{/if}
+	{/if}
 </div>
-<p aria-live="polite">
-	<strong>{chosen.name}</strong>
-	<span>{chosen.count ? `${chosen.count} vin${chosen.count > 1 ? 's' : ''}` : 'Pas encore goûté'}</span>
-	<a href="/ressources/cepages/{chosen.slug}">Voir le cépage</a>
-</p>
 
 <style>
 	.cluster {
+		--berry: min(116px, (100vw - 24px) / var(--widest));
 		display: grid;
+		grid-template-columns: repeat(calc(var(--widest) * 2), calc(var(--berry) / 2));
+		/* Les rangs s'emboîtent comme de vrais grains. */
+		grid-auto-rows: calc(var(--berry) * 0.88);
 		justify-content: center;
-		padding: 18px 0 8px;
+		margin-inline: calc(-1 * var(--gutter));
+		padding: 18px 0 calc(var(--berry) * 0.12 + 14px);
 	}
-	.row {
-		display: flex;
-		justify-content: center;
-	}
-	/* Les rangs s'emboîtent comme de vraies baies. */
-	.row + .row {
-		margin-top: -5px;
-	}
-	button {
-		position: relative;
-		width: min(46px, 12.500vw);
-		aspect-ratio: 1;
-		border-radius: 50%;
-		color: #fff;
-		font-size: 16px;
-		font-weight: 800;
-		background: radial-gradient(circle at 34% 28%, #fff, rgb(255 255 255 / 0) 42%), rgb(139 104 88 / 0.15);
-		box-shadow: inset 0 0 0 1px rgb(101 60 45 / 0.2);
-	}
-	/* Une grappe n'est jamais régulière : chaque baie a sa taille et sa place. */
-	button:nth-child(3n + 1) {
-		transform: translateY(3px) scale(1.05);
-	}
-	button:nth-child(4n + 2) {
-		transform: translate(1px, -3px) scale(0.95);
-	}
-	.row:nth-child(even) button:nth-child(5n + 3) {
-		transform: translate(-1px, 2px) scale(1.07);
-	}
-	.red .ripe {
-		background:
-			radial-gradient(circle at 32% 24%, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0) 24%),
-			radial-gradient(circle at 70% 84%, rgb(190 120 170 / 0.55), transparent 42%),
-			radial-gradient(circle at 42% 38%, #6d3560, #35152f 62%, #1e0b1c);
-		box-shadow: 0 4px 7px -2px rgb(40 10 30 / 0.55);
-	}
-	.white .ripe {
-		color: #2c2a08;
-		background:
-			radial-gradient(circle at 32% 24%, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 26%),
-			radial-gradient(circle at 70% 84%, rgb(255 246 170 / 0.8), transparent 44%),
-			radial-gradient(circle at 42% 38%, #dbd877, #aeb043 64%, #82852a);
-		box-shadow: 0 4px 7px -2px rgb(70 70 10 / 0.5);
-	}
-	[aria-pressed='true'] {
-		z-index: 1;
-		outline: 2.500px solid var(--accent);
-		outline-offset: 1px;
-	}
-	button:focus-visible {
-		z-index: 2;
-		outline: 3px solid var(--color-terracotta);
-	}
-	p {
-		display: grid;
-		grid-template-columns: 1fr auto;
-		align-items: center;
-		column-gap: 14px;
-		min-height: 66px;
-		margin-top: 12px;
-	}
-	strong {
-		align-self: end;
-		font: 400 30px/1 var(--font-display);
-		letter-spacing: -0.03em;
-	}
-	span {
-		grid-row: 2;
-		align-self: start;
-		font-weight: 600;
-		color: var(--text-soft);
-	}
-	a {
-		grid-area: 1 / 2 / 3 / 3;
+	.cluster a {
 		display: grid;
 		place-items: center;
-		min-height: 44px;
+		width: var(--berry);
+		padding-inline: 8%;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		background: radial-gradient(circle at 32% 20%, rgb(255 255 255 / 0.5), transparent 26%), var(--skin);
+		box-shadow: inset -6px -8px 16px rgb(0 0 0 / 0.16);
+		color: var(--ink);
+		font-size: min(16px, var(--berry) * 0.82 / (var(--letters) * 0.56));
+		font-weight: 700;
+		line-height: 1.1;
+		text-align: center;
+	}
+	.cluster a:active {
+		filter: brightness(0.88);
+	}
+	[data-shade] {
+		--ink: #fff;
+	}
+	.red [data-shade='1'] {
+		--skin: #dcbccb;
+		--ink: #2a0f24;
+	}
+	.red [data-shade='2'] {
+		--skin: #97587c;
+	}
+	.red [data-shade='3'] {
+		--skin: #672f58;
+	}
+	.red [data-shade='4'] {
+		--skin: #35142e;
+	}
+	.white [data-shade='1'] {
+		--skin: #f0edc2;
+		--ink: #2c2a08;
+	}
+	.white [data-shade='2'] {
+		--skin: #dcd886;
+		--ink: #2c2a08;
+	}
+	.white [data-shade='3'] {
+		--skin: #b9b84c;
+		--ink: #1f1e05;
+	}
+	.white [data-shade='4'] {
+		--skin: #6c6e1f;
+	}
+	.legend {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		font-size: 13px;
+		font-weight: 700;
+	}
+	.legend i {
+		width: 16px;
+		height: 16px;
+		border-radius: 50%;
+		background: var(--skin);
+		box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+	}
+	.empty {
+		padding: 24px 0 8px;
+		text-align: center;
+	}
+	button {
+		display: block;
+		min-height: 48px;
+		margin: 10px auto 0;
 		font-weight: 700;
 		color: var(--accent);
+	}
+	.others {
+		columns: 2;
+		column-gap: 20px;
+	}
+	.others a {
+		display: flex;
+		align-items: center;
+		min-height: 44px;
+		line-height: 1.2;
+		color: var(--text-soft);
+	}
+	.others li {
+		break-inside: avoid;
 	}
 </style>

@@ -10,9 +10,10 @@ import { colors } from './tokens.ts';
  * - share : Partager, dégustations et événements. Les actus.
  * - quiz : Quiz, culture et histoire.
  * - curiosity : Fun Facts, anecdotes et infos insolites.
+ * - account : hors des six catégories. Ma page est neutre : du papier, et le bordeaux de la marque en touches.
  * - gazette : l'autre support de la charte. La Gazette, et les soirées qu'elle raconte.
  */
-export type Universe = 'learn' | 'taste' | 'drink' | 'share' | 'quiz' | 'curiosity' | 'gazette';
+export type Universe = 'learn' | 'taste' | 'drink' | 'share' | 'quiz' | 'curiosity' | 'account' | 'gazette';
 
 export interface Mood {
 	/** La couleur de la charte, puis quatre nuances d'elle-même : le dégradé vit sans changer de couleur. */
@@ -29,6 +30,7 @@ const onDark = { textColor: '#FFFFFF', accent: '#FFFFFF', onAccent: colors.wine,
 
 export const universes: Record<Universe, Mood> = {
 	learn: { ...onLight, palette: [colors.paper, '#FFFFFF', '#F0EDE8', '#FFFFFF', '#F2EFEB'] },
+	account: { ...onLight, palette: [colors.paper, '#FFFFFF', '#F3F1ED', '#FFFFFF', '#F5F3F0'] },
 	share: { ...onLight, palette: [colors.linen, '#F7F3EE', '#E2D9CF', '#E5DDD4', '#F5F0EA'] },
 	quiz: { ...onLight, palette: [colors.grey, '#B8B8B8', '#9F9F9F', '#B2B2B2', '#A0A0A0'] },
 	taste: { ...onDark, palette: [colors.wine, '#7F2828', '#4B1010', '#742323', '#531414'] },

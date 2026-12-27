@@ -1,4 +1,5 @@
 import type { RegionName } from './regions.ts';
+import { regionIgps, tableWine } from './wine-label.ts';
 import type { WineColor } from './wine.ts';
 
 /**
@@ -130,8 +131,12 @@ const knownTerroir = (region: string): Terroir | undefined => terroirs[region as
 
 export function suggestAppellations(region: string): SuggestionGroup[] {
 	const terroir = knownTerroir(region);
-	if (terroir) return [{ label: region, options: terroir.appellations }];
-	return Object.entries(terroirs).map(([label, { appellations }]) => ({ label, options: appellations }));
+	const others = (igps: readonly string[]) => ({ label: 'IGP et Vin de France', options: [tableWine, ...igps.map((name) => `IGP ${name}`)] });
+	if (terroir) return [{ label: region, options: terroir.appellations }, others(regionIgps[region as RegionName])];
+	return [
+		...Object.entries(terroirs).map(([label, { appellations }]) => ({ label, options: appellations })),
+		others(Object.values(regionIgps).flat())
+	];
 }
 
 /** Les cépages de la région, ceux de la couleur du vin d'abord : un blanc peut naître de raisins noirs. */

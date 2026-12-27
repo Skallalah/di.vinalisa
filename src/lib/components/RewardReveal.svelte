@@ -2,7 +2,6 @@
 	import { rewardState } from '#lib/state/rewards.svelte.ts';
 	import CapDialog from './CapDialog.svelte';
 	import CapStage from './CapStage.svelte';
-	import { formatBottlePath } from './FormatShelf.svelte';
 
 	/** Le moment où une capsule saute : elle jaillit en tournoyant dans une gerbe de bulles. */
 	const reward = $derived(rewardState.current);
@@ -29,7 +28,7 @@
 					<p class="metal">{reward.badge.metal && metalPhrases[reward.badge.metal]}</p>
 					<h2>{reward.badge.title}</h2>
 				{:else}
-					<img src={formatBottlePath} alt="" />
+					<img src="/bottles/generique.webp" alt="" />
 					<p class="metal">Ton palais grandit</p>
 					<h2>{reward.format.name}</h2>
 				{/if}

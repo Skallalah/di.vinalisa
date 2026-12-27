@@ -194,7 +194,7 @@
 		margin-top: 5px;
 		border-radius: 4px;
 		overflow: hidden;
-		background: rgb(255 255 255 / 0.18);
+		background: var(--rule);
 	}
 	.bar i {
 		display: block;

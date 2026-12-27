@@ -3,6 +3,7 @@ import { appellationKey, normalizeRegion } from './collection.ts';
 import { regionNames, type RegionName } from './regions.ts';
 import type { TastingNote } from './tasting-note.ts';
 import { terroirs } from './terroirs.ts';
+import { wineLabel } from './wine-label.ts';
 import type { Wine } from './wine.ts';
 
 export interface Share {
@@ -276,7 +277,8 @@ export function appellationGroups(region: RegionName, wines: readonly Wine[]): A
 	const tasted = new Map<string, Wine[]>();
 	const written = new Map<string, string>();
 	for (const wine of winesOf(region, wines)) {
-		if (!wine.appellation) continue;
+		// Une fiche peut porter « IGP » ou « Vin de France » dans le même champ : ce ne sont pas des AOC.
+		if (!wine.appellation || wineLabel(wine)?.kind !== 'aoc') continue;
 		const key = appellationKey(wine.appellation);
 		tasted.set(key, [...(tasted.get(key) ?? []), wine]);
 		if (!written.has(key)) written.set(key, wine.appellation.trim());

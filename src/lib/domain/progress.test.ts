@@ -1,17 +1,31 @@
 import { expect, it } from 'vitest';
-import { berryRows, completionShade, computeProgress, findNearestGoal, grapeProgress } from './progress.ts';
+import { berryRows, completionShade, computeProgress, computeRegionProgress, grapeProgress, grapeShade } from './progress.ts';
 import { tastedWines } from './tasted-wines.ts';
 import type { Wine } from './wine.ts';
 
-const wine = (region: string, appellation?: string): Wine => ({ id: `${region}/${appellation}`, title: '', type: 'red', region, appellation, grapes: [] });
+const wine = (region: string, rest: Partial<Wine> = {}): Wine => ({ id: JSON.stringify([region, rest]), title: '', type: 'red', region, grapes: [], ...rest });
 
-it('une région avance avec ses AOC goûtées, pas avec le nombre de bouteilles', () => {
-	const twice = [wine('Alsace', 'Alsace'), { ...wine('Alsace', 'Alsace'), id: 'autre' }];
-	const alsace = computeProgress(twice).regions.find(({ name }) => name === 'Alsace')!;
-	expect(alsace).toMatchObject({ tasted: 1, total: 3, percent: 33, wineCount: 2 });
+it('une région avance avec ses appellations goûtées, pas avec le nombre de bouteilles', () => {
+	const twice = [wine('Alsace', { appellation: 'Alsace' }), wine('Alsace', { appellation: 'Alsace', vintage: 2020 })];
+	// Trois AOC et le Vin de France.
+	expect(computeRegionProgress('Alsace', twice)).toMatchObject({ tasted: 1, total: 4, percent: 25, wineCount: 2 });
 });
-it('un vin sans AOC compte dans la région sans la faire avancer', () => {
-	const jura = computeProgress([wine('Jura')]).regions.find(({ name }) => name === 'Jura')!;
+it('une IGP et un Vin de France valent chacun une AOC', () => {
+	const before = computeRegionProgress('Languedoc-Roussillon', []);
+	const after = computeRegionProgress('Languedoc-Roussillon', [
+		wine('Languedoc-Roussillon', { designation: 'IGP Pays d’Hérault' }),
+		wine('Languedoc-Roussillon', { appellation: 'Vin de France' })
+	]);
+	expect(after).toMatchObject({ tasted: 2, total: before.total });
+	expect(after.groups.at(-1)).toMatchObject({ title: 'IGP et Vin de France', tastedCount: 2 });
+	expect(after.groups.at(-1)!.appellations).toHaveLength(22);
+});
+it('une IGP d’une autre région s’ajoute à la région du vin', () => {
+	const before = computeRegionProgress('Corse', []);
+	expect(computeRegionProgress('Corse', [wine('Corse', { designation: 'IGP Méditerranée' })])).toMatchObject({ tasted: 1, total: before.total + 1 });
+});
+it('un vin sans mention compte dans la région sans la faire avancer', () => {
+	const jura = computeRegionProgress('Jura', [wine('Jura')]);
 	expect(jura).toMatchObject({ tasted: 0, percent: 0, wineCount: 1 });
 	expect(completionShade(jura)).toBeGreaterThan(0);
 	expect(completionShade({ percent: 0, wineCount: 0 })).toBe(0);
@@ -21,33 +35,29 @@ it('plus une région est complète, plus elle est foncée', () => {
 	expect(shades).toEqual(shades.toSorted((a, b) => a - b));
 	expect(shades.at(-1)).toBe(1);
 });
-it('le total additionne les douze régions, et les sous-régions entamées passent les plus avancées d’abord', () => {
-	const { regions, tasted, total, startedGroups } = computeProgress(tastedWines);
+it('le total additionne les douze régions', () => {
+	const { regions, tasted, total } = computeProgress(tastedWines);
 	expect(regions).toHaveLength(12);
+	expect(tasted).toBe(12);
 	expect(tasted).toBe(regions.reduce((sum, region) => sum + region.tasted, 0));
 	expect(total).toBe(regions.reduce((sum, region) => sum + region.total, 0));
-	expect(startedGroups.every(({ tastedCount }) => tastedCount > 0)).toBe(true);
-	expect(startedGroups.slice(0, 2)).toMatchObject([
-		{ title: 'Bourgogne, AOC régionale', percent: 100 },
-		{ title: 'Alsace', percent: 67 }
-	]);
-});
-it('l’objectif proche est le groupe entamé auquel il manque le moins d’AOC', () => {
-	expect(findNearestGoal(computeProgress(tastedWines))).toMatchObject({ title: 'Alsace', missing: ['Crémant d’Alsace'] });
-	expect(findNearestGoal(computeProgress([]))).toBeUndefined();
 });
 it('les cépages goûtés viennent d’abord, avec leur nombre de vins', () => {
 	const { red, white } = grapeProgress(tastedWines);
-	expect(white.grapes[0]).toMatchObject({ name: 'Chardonnay', count: 4 });
-	expect(white.tasted).toBe(white.grapes.filter(({ count }) => count).length);
-	expect(red.grapes.every(({ color }) => color === 'red')).toBe(true);
-	expect(red.grapes[red.tasted].count).toBe(0);
+	expect(white.tasted[0]).toMatchObject({ name: 'Chardonnay', count: 4 });
+	expect(white.others.every(({ count }) => count === 0)).toBe(true);
+	expect([...red.tasted, ...red.others].every(({ color }) => color === 'red')).toBe(true);
 });
-it('une grappe garde toutes ses baies et finit en pointe', () => {
-	for (const count of [1, 5, 28, 41]) {
-		const rows = berryRows(Array.from({ length: count }, (_, index) => index));
-		expect(rows.flat()).toHaveLength(count);
-		expect(Math.max(...rows.map((row) => row.length))).toBeLessThanOrEqual(7);
-		expect(rows.at(-1)).toHaveLength(1);
-	}
+it('un grain fonce avec le nombre de vins, jusqu’à quatre', () => {
+	expect([1, 2, 3, 4, 12].map(grapeShade)).toEqual([1, 2, 3, 4, 4]);
+});
+it('les grains s’emboîtent : chaque rang en a un de plus ou un de moins, la grappe finit en pointe', () => {
+	for (const widest of [3, 4])
+		for (let count = 1; count <= 48; count++) {
+			const lengths = berryRows(Array.from({ length: count }, (_, index) => index), widest).map((row) => row.length);
+			expect(lengths.reduce((sum, length) => sum + length, 0)).toBe(count);
+			expect(Math.max(...lengths)).toBeLessThanOrEqual(widest);
+			expect(lengths.at(-1)).toBeLessThanOrEqual(2);
+			for (const [index, length] of lengths.slice(1).entries()) expect(Math.abs(length - lengths[index])).toBe(1);
+		}
 });

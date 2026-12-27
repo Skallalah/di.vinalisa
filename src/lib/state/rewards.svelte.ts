@@ -1,5 +1,5 @@
 import { computeBadges, gainedBadges, type Badge } from '../domain/badges.ts';
-import { countDiscoveries, findFormat, type BottleFormat } from '../domain/discoveries.ts';
+import { computeExperience, findFormat, type BottleFormat } from '../domain/experience.ts';
 import { eveningHistory } from './evening-history.svelte.ts';
 import { notebookState } from './notebook.svelte.ts';
 
@@ -9,7 +9,8 @@ let pending = $state.raw<readonly Reward[]>([]);
 
 const takeStock = () => {
 	const { wines, notes } = notebookState;
-	return { badges: computeBadges(wines, notes, eveningHistory.results), format: findFormat(countDiscoveries(wines, notes).total) };
+	const evenings = eveningHistory.results;
+	return { badges: computeBadges(wines, notes, evenings), format: findFormat(computeExperience(wines, notes, evenings)) };
 };
 
 /** Ce qui vient d'être débloqué et n'a pas encore été montré. */

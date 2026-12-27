@@ -8,7 +8,9 @@ const flat = (groups: { options: readonly string[] }[]) => groups.flatMap((group
 it('propose les appellations de la région choisie, toutes sinon', () => {
 	expect(flat(suggestAppellations('Loire'))).toContain('Chinon');
 	expect(flat(suggestAppellations('Loire'))).not.toContain('Bandol');
-	expect(suggestAppellations('').map((group) => group.label)).toEqual([...regionNames]);
+	expect(suggestAppellations('').map((group) => group.label)).toEqual([...regionNames, 'IGP et Vin de France']);
+	expect(flat(suggestAppellations('Languedoc-Roussillon'))).toEqual(expect.arrayContaining(['Vin de France', 'IGP Pays d’Oc']));
+	expect(flat(suggestAppellations('Loire'))).not.toContain('IGP Pays d’Oc');
 });
 it('propose d’abord les cépages de la couleur du vin', () => {
 	const [first, second] = suggestGrapes('Bourgogne', 'white');

@@ -8,7 +8,7 @@
 	import { landPath, regionShapes } from '#lib/map/france.ts';
 
 	/**
-	 * Le vignoble, d'autant plus foncé qu'on en a goûté les AOC. Toucher une région ouvre ses chiffres.
+	 * Le vignoble, d'autant plus foncé qu'on en a goûté les appellations. Toucher une région ouvre ses chiffres.
 	 * Avec `region` : cette région en grand, un point par AOC, plein quand elle est goûtée.
 	 */
 	let {
@@ -39,7 +39,7 @@
 			.sort((a, b) => Number(a.isTasted) - Number(b.isTasted))
 	);
 	const hrefOf = (name: RegionName) => `/compte/regions/${regionSlug(name)}`;
-	const describe = ({ name, percent, tasted, total }: RegionProgress) => `${name}, ${percent} % des AOC, ${tasted} sur ${total}`;
+	const describe = ({ name, percent, tasted, total }: RegionProgress) => `${name}, ${percent} % des appellations, ${tasted} sur ${total}`;
 </script>
 
 <svg

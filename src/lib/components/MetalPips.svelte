@@ -26,7 +26,7 @@
 		width: 9px;
 		height: 9px;
 		border-radius: 50%;
-		box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.4);
+		box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 38%, transparent);
 	}
 	.reached {
 		box-shadow: none;
