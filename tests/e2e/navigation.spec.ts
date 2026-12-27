@@ -32,6 +32,7 @@ test('le compte s’ouvre depuis les actus, montre les badges et permet d’en r
 	await expect(page.getByText('Amis, soirées et lieux fictifs')).toBeVisible();
 	await page.getByRole('link', { name: 'Mon compte' }).click();
 	await expect(page).toHaveURL(/\/compte$/);
+	await page.getByRole('button', { name: /Mon expérience/ }).click();
 	await expect(page.getByRole('button', { name: /Trois couleurs/ })).toContainText('Or');
 	await page.getByRole('link', { name: 'Retour aux actus' }).click();
 	await expect(page).toHaveURL(/\/actus$/);

@@ -1,7 +1,5 @@
-const maxSide = 900;
-
 /** Réduit une photo pour qu'elle tienne dans le carnet. Lève une erreur si le fichier n'est pas une image. */
-export async function shrinkPhoto(file: File): Promise<string> {
+export async function shrinkPhoto(file: File, maxSide = 900): Promise<string> {
 	const url = URL.createObjectURL(file);
 	try {
 		// Une balise image applique l'orientation de l'appareil photo.

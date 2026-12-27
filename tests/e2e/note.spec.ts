@@ -31,7 +31,7 @@ test('un rouge noté de bout en bout devient une fiche complète', async ({ page
 		await expect(main.getByText(text).first()).toBeAttached();
 	await expect(main.locator('[data-rating]')).toHaveText('4 sur 5');
 	await page.goto('/compte');
-	await expect(page.getByRole('link', { name: /Chinon.*4 sur 5/ })).toBeAttached();
+	await expect(page.getByRole('link', { name: /18\s*bouteilles/ })).toBeVisible();
 	await expect(page.getByRole('link', { name: /Reprendre ma fiche/ })).toHaveCount(0);
 });
 

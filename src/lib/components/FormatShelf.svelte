@@ -1,6 +1,6 @@
 <script lang="ts" module>
-	/** La même photo sert à tous les formats : seule la taille change, comme dans une vraie gamme. */
-	export const formatBottlePath = '/bottles/paleine.webp';
+	/** La même bouteille sans étiquette sert à tous les formats : seule la taille change, comme dans une vraie gamme. */
+	export const formatBottlePath = '/bottles/generique.webp';
 </script>
 
 <script lang="ts">
@@ -58,7 +58,7 @@
 	}
 	.bottle {
 		position: relative;
-		aspect-ratio: 285 / 939;
+		aspect-ratio: 361 / 1400;
 	}
 	/* L'ombre au sol. */
 	.bottle::after {

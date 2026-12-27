@@ -17,6 +17,8 @@ const pages: [string, string][] = [
 	['/ressources/robe-des-blancs', wine],
 	['/ressources/robe-des-rouges', wine],
 	['/compte', wine],
+	['/compte/regions/loire', wine],
+	['/compte/amis', linen],
 	['/actus', linen],
 	['/actus/hugo-bandol', linen],
 	['/actus/camille-cheverny', linen],

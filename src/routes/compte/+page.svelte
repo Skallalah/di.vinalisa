@@ -1,192 +1,111 @@
 <script lang="ts">
-	import BottleStage from '#lib/components/BottleStage.svelte';
 	import BrandTitle from '#lib/components/BrandTitle.svelte';
-	import CapBoard from '#lib/components/CapBoard.svelte';
-	import CapSheet from '#lib/components/CapSheet.svelte';
-	import FormatShelf from '#lib/components/FormatShelf.svelte';
-	import FranceMap from '#lib/components/FranceMap.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
-	import PalateDiagram from '#lib/components/PalateDiagram.svelte';
-	import { computeBadges, findNextBadge, findRegions, type Badge } from '#lib/domain/badges.ts';
-	import { normalizeRegion } from '#lib/domain/collection.ts';
-	import { countDiscoveries, findFormat } from '#lib/domain/discoveries.ts';
-	import { formatDay } from '#lib/domain/format.ts';
-	import { noteToWine } from '#lib/domain/notebook.ts';
-	import { regionNames } from '#lib/domain/regions.ts';
-	import { computeRobeAppearance } from '#lib/domain/robe.ts';
-	import { countGrapes, findTaste } from '#lib/domain/taste-profile.ts';
-	import type { WineType } from '#lib/domain/wine.ts';
+	import AppellationPips from '#lib/components/account/AppellationPips.svelte';
+	import CompletionMap from '#lib/components/account/CompletionMap.svelte';
+	import ExperienceFold from '#lib/components/account/ExperienceFold.svelte';
+	import FriendStrip from '#lib/components/account/FriendStrip.svelte';
+	import GrapeCluster from '#lib/components/account/GrapeCluster.svelte';
+	import Identity from '#lib/components/account/Identity.svelte';
+	import PercentRing from '#lib/components/account/PercentRing.svelte';
+	import TastingShelf from '#lib/components/account/TastingShelf.svelte';
+	import Steps from '#lib/components/library/Steps.svelte';
+	import { friends } from '#lib/domain/friends.ts';
+	import { findTastings } from '#lib/domain/profile.ts';
+	import { computeProgress, findNearestGoal, grapeProgress } from '#lib/domain/progress.ts';
+	import { regionSlug } from '#lib/domain/region-guide.ts';
 	import { eveningHistory } from '#lib/state/evening-history.svelte.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
 
-	const typeNames: [WineType, string, string][] = [
-		['red', 'rouge', 'rouges'],
-		['white', 'blanc', 'blancs'],
-		['sparkling', 'bulle', 'bulles']
-	];
-	const plural = (count: number, one: string, many = `${one}s`) => `${count}\u00a0${count > 1 ? many : one}`;
-
 	const wines = $derived(notebookState.wines);
-	const notes = $derived(notebookState.notes);
-	const badges = $derived(computeBadges(wines, notes, eveningHistory.results));
-	const earned = $derived(badges.filter(({ metal }) => metal).length);
-	const discoveries = $derived(countDiscoveries(wines, notes));
-	const format = $derived(findFormat(discoveries.total));
-	const regions = $derived(findRegions(wines));
-	const missingRegions = $derived(regionNames.filter((name) => !regions.has(name)));
-	const grapes = $derived(countGrapes(wines));
-	const taste = $derived(findTaste(notes));
+	const tastings = $derived(findTastings(eveningHistory.results));
+	const progress = $derived(computeProgress(wines));
+	const goal = $derived(findNearestGoal(progress));
+	const grapes = $derived(grapeProgress(wines));
+	const grapeColors = ['red', 'white'] as const;
 
-	let openBadge = $state.raw<Badge>();
-	let region = $state('');
-	const byRegion = $derived(
-		regionNames.map((name) => ({
-			name,
-			wines: wines.filter((wine) => wine.region && normalizeRegion(wine.region) === name)
-		}))
-	);
-	const regionWines = $derived(byRegion.find(({ name }) => name === region)?.wines ?? []);
-	const byType = $derived(
-		typeNames
-			.map(([type, one, many]) => ({ type, one, many, bottles: wines.filter((wine) => wine.type === type) }))
-			.filter(({ bottles }) => bottles.length)
-	);
-	const chooseRegion = (name: string) => (region = name === region ? '' : name);
+	const shortList = 4;
+	let isListOpen = $state(false);
+	const groups = $derived(isListOpen ? progress.startedGroups : progress.startedGroups.slice(0, shortList));
+	let grapeColor = $state(0);
+	const shownGrapes = $derived(grapes[grapeColors[grapeColor]]);
+	const plural = (count: number, word: string) => (count > 1 ? `${word}s` : word);
 </script>
 
 <svelte:head><title>Mon compte | Di.Vinalisa</title></svelte:head>
 
 <PageMood universe="taste">
-<header>
 	<div class="title">
 		<BrandTitle main="Mon compte" />
 		<a href="/actus" aria-label="Retour aux actus"><Icon name="close" /></a>
 	</div>
-	<div class="level">
-		<p>Ton palais est au format</p>
-		<h2>{format.current.name}</h2>
-		<p class="count">
-			<strong>{plural(discoveries.total, 'découverte')}</strong>
-			{#if format.next}<span>Encore {format.remaining} avant {format.next.withArticle}</span>{/if}
-		</p>
-	</div>
-	<FormatShelf total={discoveries.total} />
-	<p class="detail">
-		{plural(discoveries.regions, 'région')}, {plural(discoveries.appellations, 'appellation')}, {plural(discoveries.grapes, 'cépage')},
-		{plural(discoveries.aromas, 'arôme')}, {plural(discoveries.robes, 'robe')}. Ici, on grandit en goûtant du nouveau, pas en buvant plus.
-	</p>
-</header>
+	<Identity
+		stats={[
+			{ count: tastings.length, label: plural(tastings.length, 'dégustation'), href: '#degustations' },
+			{ count: wines.length, label: plural(wines.length, 'bouteille'), href: '/collection' },
+			{ count: friends.length, label: plural(friends.length, 'ami'), href: '/compte/amis' }
+		]}
+	/>
+	<FriendStrip {friends} />
+	<TastingShelf {tastings} />
+	<ExperienceFold />
 
-<section class="caps">
-	<div class="heading">
-		<h2>Mes capsules</h2>
-		<p>{earned} sur {badges.length}</p>
-	</div>
-	<CapBoard {badges} next={findNextBadge(badges)} onselect={(badge) => (openBadge = badge)} />
-</section>
+	<div class="progress on-paper">
+		<BrandTitle main="Ma progression" level={2} />
+		{#if goal}
+			<a class="goal" href="/compte/regions/{regionSlug(goal.region)}">
+				<PercentRing percent={goal.percent} />
+				<span>
+					<strong>{goal.title}</strong>
+					<span>{goal.missing.length === 1 ? `Plus qu’une AOC : ${goal.missing[0]}` : `Encore ${goal.missing.length} AOC pour tout goûter`}</span>
+				</span>
+				<Icon name="next" />
+			</a>
+		{/if}
 
-<section class="regions">
-	<h2>{regions.size} régions sur 12</h2>
-	<div class="map">
-		<FranceMap selected={region ? [region] : []} tasted={regions} isDark onselect={chooseRegion} />
-	</div>
-	<div class="names">
-		{#each byRegion as { name, wines: { length: count } } (name)}
-			<button aria-pressed={name === region} class={{ missing: !count }} onclick={() => chooseRegion(name)}>
-				{name}{#if count}<sup>{count}</sup>{/if}
-			</button>
-		{/each}
-	</div>
-	{#if region}
-		<div class="found" role="group" aria-label="Vins de la région">
-			{#each regionWines as wine (wine.id)}
-				<a href="/collection/{wine.id}">
-					<div><BottleStage {wine} /></div>
-					<strong>{wine.title}</strong>
-				</a>
-			{:else}
-				<p>Pas encore de vin d’ici. Le prochain fera une découverte de plus.</p>
-			{/each}
-		</div>
-	{/if}
-</section>
+		<section>
+			<header><h2>Régions</h2><p><b>{progress.percent}&nbsp;%</b> du vignoble</p></header>
+			<div class="map"><CompletionMap regions={progress.regions} /></div>
+			<div class="legend"><span>0&nbsp;%</span><i aria-hidden="true"></i><span>100&nbsp;%</span></div>
+			<p class="hint">Touche une région pour voir ses AOC</p>
+		</section>
 
-<section class="colors" aria-label="Mes vins par couleur">
-	{#each byType as { type, one, many, bottles }, index (type)}
-			<div class={['band', { mirrored: index % 2 }]}>
-				<h2><b>{bottles.length}</b> {bottles.length > 1 ? many : one}</h2>
-				<ul>
-					{#each bottles as wine (wine.id)}
-						<li><a href="/collection/{wine.id}" aria-label={wine.title}><BottleStage {wine} /></a></li>
+		<section>
+			<header><h2>Sous-régions et AOC</h2><p><b>{progress.tasted}</b> sur {progress.total}</p></header>
+			{#if groups.length}
+				<ul class="groups">
+					{#each groups as group (group.region + group.title)}
+						<li>
+							<a href="/compte/regions/{regionSlug(group.region)}">
+								<PercentRing percent={group.percent} />
+								<span><strong>{group.title}</strong><AppellationPips {group} /></span>
+								<small>{group.tastedCount} sur {group.appellations.length}</small>
+							</a>
+						</li>
 					{/each}
 				</ul>
-			</div>
-	{/each}
-</section>
+				{#if progress.startedGroups.length > shortList}
+					<button class="more" aria-expanded={isListOpen} onclick={() => (isListOpen = !isListOpen)}>{isListOpen ? 'Voir moins' : 'Tout voir'}</button>
+				{/if}
+			{:else}
+				<p>Ta première AOC s’affichera ici.</p>
+			{/if}
+		</section>
 
-<section class="grapes">
-	<h2>Tes cépages</h2>
-	<ul>
-		{#each grapes as { name, count } (name)}
-			<li style:--weight={(count - 1) / Math.max(1, grapes[0].count - 1)}>{name}{#if count > 1}<sup>{count}</sup>{/if}</li>
-		{/each}
-	</ul>
-</section>
-
-<section class="taste">
-	<h2>Ton vin idéal</h2>
-	{#if taste}
-		<p>La moyenne des {taste.count} {taste.color === 'red' ? 'rouges' : 'blancs'} que tu as notés 4 ou plus.</p>
-		<div class="drop">
-			<PalateDiagram color={taste.color} palate={taste.palate} colorHex={taste.color === 'red' ? '#913438' : '#eabd3e'} />
-		</div>
-	{:else}
-		<p>Note au moins deux rouges ou deux blancs 4 ou plus : leur forme en bouche se dessinera ici.</p>
-	{/if}
-</section>
-
-<section class="notes">
-	<h2>Mes fiches</h2>
-	{#each notes as note (note.id)}
-		<a class="note" href="/collection/{note.id}">
-			<i style:background={computeRobeAppearance(note.robe).colorHex}></i>
-			<strong>{noteToWine(note).title}</strong>
-			<span>{note.rating} sur 5, {formatDay(note.startedAt)}</span>
-		</a>
-	{:else}
-		<p>Ta première fiche s’écrira ici.</p>
-	{/each}
-	<a class="start" href="/deguster">Noter un vin</a>
-</section>
+		<section>
+			<header>
+				<h2>Cépages</h2>
+				<p><b>{shownGrapes.tasted}</b> sur {shownGrapes.grapes.length}</p>
+			</header>
+			<Steps label="Couleur des raisins" options={['Raisins noirs', 'Raisins blancs']} value={grapeColor} onchange={(next) => (grapeColor = next)} />
+			{#key grapeColor}<GrapeCluster grapes={shownGrapes.grapes} color={grapeColors[grapeColor]} />{/key}
+		</section>
+	</div>
 </PageMood>
 
-{#if openBadge}
-	<CapSheet
-		badge={openBadge}
-		missing={openBadge.id === 'regions' ? missingRegions : []}
-		onclose={() => (openBadge = undefined)}
-	/>
-{/if}
-
 <style>
-	header,
-	section {
-		--slant: 26px;
-		position: relative;
-	}
-	h2 {
-		font-size: clamp(42px, 12vw, 58px);
-		line-height: 0.95;
-		letter-spacing: -0.035em;
-	}
-	header {
-		color: #fff;
-		overflow: clip;
-		padding-bottom: 60px;
-	}
 	.title {
-		position: relative;
 		display: flex;
 		justify-content: space-between;
 		padding: calc(24px + env(safe-area-inset-top)) 16px 0 var(--gutter);
@@ -200,255 +119,115 @@
 		border-radius: 50%;
 		background: rgb(0 0 0 / 0.3);
 	}
-	.level {
-		position: relative;
-		z-index: 1;
-		padding: 26px var(--gutter) 0;
-	}
-	.level > p:first-child {
-		font: italic 400 24px/1.1 var(--font-accent);
-	}
-	.level h2 {
-		font-size: clamp(56px, 22vw, 104px);
-		line-height: 0.86;
-		letter-spacing: -0.055em;
-		margin: 12px 0 16px -4px;
-	}
-	.count {
-		display: grid;
-		line-height: 1.35;
-	}
-	.count strong {
-		font-size: 21px;
-		font-weight: 800;
-	}
-	header :global(ol) {
-		margin-top: -58px;
-	}
-	.detail {
-		position: relative;
-		padding: 0 var(--gutter) 0;
-		font-size: 15px;
-		text-wrap: pretty;
-	}
-	.caps {
+	.progress {
+		--slant: 26px;
 		margin-top: calc(-1 * var(--slant));
-		padding: 62px 0 74px;
-		background: radial-gradient(90% 40% at 50% 22%, #5a1717, transparent), #3a0c0c;
-		clip-path: polygon(0 var(--slant), 100% 0, 100% calc(100% - var(--slant)), 0 100%);
+		padding: 64px var(--gutter) 60px;
+		clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
 	}
-	.heading {
+	.goal {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: center;
+		gap: 14px;
+		margin: 24px calc(-1 * var(--gutter) + 10px) 0;
+		padding: 16px 30px 16px 28px;
+		color: #fff;
+		clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+		--solid: var(--color-wine);
+		--rule: rgb(255 255 255 / 0.26);
+		--accent: #fff;
+		background: var(--color-wine);
+	}
+	.goal strong,
+	.groups strong {
+		display: block;
+		font: 400 25px/1.05 var(--font-display);
+		letter-spacing: -0.03em;
+	}
+	.goal span span {
+		display: block;
+		margin-top: 3px;
+		font-size: 15px;
+		font-weight: 600;
+		line-height: 1.25;
+	}
+	section {
+		padding-top: 52px;
+	}
+	header {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
-		padding: 0 var(--gutter) 14px;
+		gap: 12px;
 	}
-	.heading p {
-		font: italic 400 22px/1 var(--font-accent);
+	header h2 {
+		font-size: 32px;
+		letter-spacing: -0.035em;
 	}
-	.regions {
-		margin-top: calc(-1 * var(--slant));
-		padding: 58px 0 66px;
-		color: #fff;
-		overflow: clip;
-		clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 100%);
+	header p {
+		flex: none;
+		font: italic 400 18px/1 var(--font-accent);
+		color: var(--text-soft);
 	}
-	.regions h2 {
-		position: relative;
-		z-index: 1;
-		padding-inline: var(--gutter);
-		pointer-events: none;
+	header b {
+		font: 400 34px/1 var(--font-display);
+		letter-spacing: -0.03em;
+		font-variant-numeric: lining-nums;
+		color: var(--accent);
 	}
 	.map {
-		position: relative;
-		height: 370px;
-		margin-top: -24px;
+		aspect-ratio: 512 / 524;
+		margin: 14px -6px 0;
 	}
-	.regions :global(.map.dark) {
-		--known: rgb(255 255 255 / 0.78);
-	}
-	.names {
-		position: relative;
+	.legend {
 		display: flex;
-		flex-wrap: wrap;
-		padding-inline: calc(var(--gutter) - 9px);
-	}
-	.names button {
-		position: relative;
-		min-height: 44px;
-		padding-inline: 9px;
-		font: 400 23px/1 var(--font-display);
-		letter-spacing: -0.02em;
-	}
-	.names .missing {
-		font: italic 400 20px/1 var(--font-accent);
-		opacity: 0.72;
-	}
-	.names button::after {
-		content: '';
-		position: absolute;
-		inset: auto 9px 5px;
-		height: 3px;
-		background: currentColor;
-		transform: scaleX(0) skewX(-24deg);
-		transition: transform var(--motion-base) var(--motion-ease-out);
-	}
-	.names [aria-pressed='true']::after {
-		transform: skewX(-24deg);
-	}
-	sup {
-		margin-left: 3px;
-		font: 700 0.52em/1 var(--font-ui);
-		letter-spacing: 0;
-		vertical-align: 0.75em;
-	}
-	button:focus-visible {
-		outline-color: #fff;
-	}
-	.found {
-		position: relative;
-		display: flex;
-		gap: 26px;
-		padding: 26px var(--gutter) 0;
-		overflow-x: auto;
-		scrollbar-width: none;
-		animation: rise var(--motion-slow) var(--motion-ease-out);
-	}
-	.found a {
-		display: grid;
-		flex: none;
-		justify-items: center;
-		gap: 14px;
-		max-width: 110px;
-		text-align: center;
-		font: 400 18px/1.05 var(--font-display);
-	}
-	.found a > div {
-		height: 170px;
-	}
-	.found strong {
-		font-weight: 400;
-	}
-	.band {
-		background: #571616;
-		position: relative;
-		margin-top: calc(-1 * var(--slant));
-		padding: 50px 0 44px;
-		overflow: clip;
-		clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
-	}
-	.band.mirrored {
-		background: #6f2020;
-		clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 100%);
-	}
-	.band:last-child {
-		clip-path: polygon(0 var(--slant), 100% 0, 100% calc(100% - var(--slant)), 0 100%);
-	}
-	.band.mirrored:last-child {
-		clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 calc(100% - var(--slant)));
-	}
-	.band h2 {
-		position: relative;
-		padding-inline: var(--gutter);
-	}
-	.band b {
-		font-weight: 400;
-		font-size: 1.9em;
-		font-variant-numeric: lining-nums;
-	}
-	.band ul {
-		position: relative;
-		display: flex;
-		gap: 20px;
-		padding: 14px var(--gutter) 10px;
-		overflow-x: auto;
-		scrollbar-width: none;
-	}
-	.band li {
-		flex: none;
-		height: 176px;
-		view-timeline: --bottle-light inline;
-	}
-	.band a {
-		display: block;
-		height: 100%;
-	}
-	.grapes {
-		padding: 52px var(--gutter) 64px;
-	}
-	.grapes ul {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 4px 18px;
-		margin-top: 22px;
-	}
-	/* Plus un cépage revient, plus il prend de place. */
-	.grapes li {
-		font: 400 calc(25px + 36px * var(--weight)) / 1 var(--font-display);
-		letter-spacing: -0.04em;
-		opacity: calc(0.8 + 0.2 * var(--weight));
-	}
-	.taste {
-		padding: 54px var(--gutter) 40px;
-		overflow: clip;
-		clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
-	}
-	.taste h2,
-	.taste p {
-		position: relative;
-	}
-	.taste p {
-		max-width: 24em;
-		margin-top: 14px;
-	}
-	.drop {
-		position: relative;
-		height: 390px;
-	}
-	.notes {
-		padding: 44px var(--gutter) 60px;
-	}
-	.notes h2 {
-		margin-bottom: 16px;
-	}
-	.note {
-		display: grid;
-		grid-template-columns: 46px 1fr;
-		column-gap: 14px;
 		align-items: center;
-		padding-block: 10px;
-	}
-	.note i {
-		grid-row: span 2;
-		width: 46px;
-		height: 46px;
-		border-radius: 50%;
-	}
-	.note strong {
-		font: 400 24px/1.1 var(--font-display);
-	}
-	.note span {
-		font-size: 14px;
-	}
-	.start {
-		display: inline-block;
-		margin-top: 18px;
-		padding: 14px 26px;
-		border-radius: 999px;
-		background: var(--accent);
-		color: var(--on-accent);
+		justify-content: center;
+		gap: 10px;
+		font-size: 13px;
 		font-weight: 700;
 	}
-	@keyframes rise {
-		from {
-			opacity: 0;
-			transform: translateY(24px);
-		}
+	.legend i {
+		width: 140px;
+		height: 10px;
+		background: linear-gradient(90deg in oklab, #e4dad3, var(--color-wine));
+		transform: skewX(-20deg);
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.found {
-			animation: none;
-		}
+	.hint {
+		margin-top: 10px;
+		text-align: center;
+		font: italic 400 17px/1.2 var(--font-accent);
+		color: var(--text-soft);
+	}
+	.groups {
+		margin-top: 12px;
+	}
+	.groups li + li {
+		border-top: 1px solid var(--rule);
+	}
+	.groups a {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: center;
+		gap: 16px;
+		padding-block: 14px;
+	}
+	.groups strong {
+		margin-bottom: 8px;
+	}
+	small {
+		font-size: 14px;
+		font-weight: 700;
+		color: var(--text-soft);
+		white-space: nowrap;
+	}
+	.more {
+		min-height: 48px;
+		font-weight: 700;
+		color: var(--accent);
+	}
+	section :global([role='group'][aria-label='Couleur des raisins']) {
+		margin-top: 10px;
 	}
 </style>
