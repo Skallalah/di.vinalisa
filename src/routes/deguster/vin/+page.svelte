@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import ChoiceSheet from '#lib/components/ChoiceSheet.svelte';
+	import PageMood from '#lib/components/PageMood.svelte';
 	import RegionPicker from '#lib/components/RegionPicker.svelte';
 	import TastingFooter from '#lib/components/TastingFooter.svelte';
 	import TastingHeader from '#lib/components/TastingHeader.svelte';
 	import WineGlass from '#lib/components/WineGlass.svelte';
-	import { robeMoods } from '#lib/design/palettes.ts';
+	import { universes } from '#lib/design/universes.ts';
 	import { splitGrapes } from '#lib/domain/notebook.ts';
 	import type { Scale } from '#lib/domain/robe.ts';
 	import type { WineIdentity } from '#lib/domain/tasting-note.ts';
@@ -116,6 +117,7 @@
 <svelte:head><title>Le vin | Di.Vinalisa</title></svelte:head>
 
 {#if draft}
+<PageMood universe="taste">
 	<!-- Raccourci tactile : les cinq notes juste dessous font la même chose. -->
 	<div
 		class="stage"
@@ -127,7 +129,7 @@
 	>
 		<WineGlass
 			robe={draft.robe}
-			mood={robeMoods[draft.color]}
+			mood={universes.taste}
 			{framing}
 			fill={(draft.rating ?? 0) / 5}
 		/>
@@ -151,6 +153,7 @@
 	{#if isRatingMissing}<p class="error" role="alert">Donne une note de 1 à 5 pour enregistrer.</p>{/if}
 
 	<form
+		class="on-paper"
 		onsubmit={(event) => {
 			event.preventDefault();
 			save();
@@ -223,6 +226,7 @@
 			<TastingFooter><button type="submit">Enregistrer</button></TastingFooter>
 		</div>
 	</form>
+</PageMood>
 	<ChoiceSheet
 		bind:this={appellationSheet}
 		title="L’appellation"
@@ -245,6 +249,10 @@
 		position: relative;
 		height: max(360px, calc((100svh - var(--bottom-height)) * 0.68));
 	}
+	/* Le décor du verre se fond dans celui de la page. */
+	.stage > :global(.glass) {
+		mask-image: linear-gradient(#000 80%, transparent);
+	}
 	header {
 		position: relative;
 		padding: calc(18px + env(safe-area-inset-top)) var(--gutter) 0;
@@ -257,7 +265,6 @@
 		border: 0;
 		margin-top: -58px;
 		padding: 58px var(--gutter) 0;
-		background: linear-gradient(transparent, var(--color-paper) 70px);
 		pointer-events: none;
 	}
 	fieldset label {
@@ -284,23 +291,25 @@
 			color var(--motion-fast);
 	}
 	fieldset input:checked + span {
-		color: var(--color-wine);
+		color: var(--accent);
 		scale: 1.6;
 	}
 	fieldset input:focus-visible + span {
-		outline: 3px solid var(--color-terracotta);
+		outline: 3px solid currentColor;
 		outline-offset: 2px;
 	}
 	.error {
 		padding: 10px var(--gutter) 0;
 		font-weight: 700;
-		color: var(--color-wine);
+		color: var(--accent);
 	}
 	form {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 20px 18px;
-		padding: 34px var(--gutter) 30px;
+		margin-top: 16px;
+		padding: 62px var(--gutter) 30px;
+		clip-path: polygon(0 26px, 100% 0, 100% 100%, 0 100%);
 	}
 	form > :not(.half) {
 		flex-basis: 100%;
@@ -327,13 +336,13 @@
 	}
 	.field i {
 		font-style: normal;
-		color: #8d817b;
+		color: #766a64;
 	}
 	.grapes b {
 		padding: 5px 15px 7px;
 		border-radius: 999px;
-		background: var(--color-wine);
-		color: #fff;
+		background: var(--accent);
+		color: var(--on-accent);
 		font-weight: 400;
 		font-size: 21px;
 		line-height: 1.2;
@@ -356,7 +365,7 @@
 		position: absolute;
 		inset: 4px 50% 4px 4px;
 		border-radius: 22px;
-		background: var(--color-wine);
+		background: var(--accent);
 		transform: translateX(calc(var(--at) * (100% + 4px)));
 		transition: transform 420ms var(--motion-spring);
 	}
@@ -367,7 +376,7 @@
 		transition: color var(--motion-base);
 	}
 	.kinds [aria-checked='true'] {
-		color: #fff;
+		color: var(--on-accent);
 	}
 	.field > span {
 		display: block;
@@ -396,10 +405,10 @@
 	}
 	.field :is(input, textarea):focus {
 		outline: 0;
-		border-color: var(--color-wine);
+		border-color: var(--accent);
 	}
 	.field ::placeholder {
-		color: #8d817b;
+		color: #766a64;
 		opacity: 1;
 	}
 	textarea {
@@ -428,11 +437,11 @@
 	.pick {
 		padding-inline: 22px;
 		border-radius: 999px;
-		border: 2px solid var(--color-wine);
-		color: var(--color-wine);
+		border: 2px solid var(--accent);
+		color: var(--accent);
 	}
 	.pick:focus-within {
-		outline: 3px solid var(--color-terracotta);
+		outline: 3px solid currentColor;
 		outline-offset: 3px;
 	}
 </style>

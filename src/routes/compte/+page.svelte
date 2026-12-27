@@ -6,9 +6,8 @@
 	import FormatShelf from '#lib/components/FormatShelf.svelte';
 	import FranceMap from '#lib/components/FranceMap.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import LivingGradient from '#lib/components/LivingGradient.svelte';
+	import PageMood from '#lib/components/PageMood.svelte';
 	import PalateDiagram from '#lib/components/PalateDiagram.svelte';
-	import { robeMoods, wineMoods } from '#lib/design/palettes.ts';
 	import { computeBadges, findNextBadge, findRegions, type Badge } from '#lib/domain/badges.ts';
 	import { normalizeRegion } from '#lib/domain/collection.ts';
 	import { countDiscoveries, findFormat } from '#lib/domain/discoveries.ts';
@@ -58,8 +57,8 @@
 
 <svelte:head><title>Mon compte | Di.Vinalisa</title></svelte:head>
 
+<PageMood universe="taste">
 <header>
-	<LivingGradient palette={wineMoods.red.palette} />
 	<div class="title">
 		<BrandTitle main="Mon compte" />
 		<a href="/actus" aria-label="Retour aux actus"><Icon name="close" /></a>
@@ -88,7 +87,6 @@
 </section>
 
 <section class="regions">
-	<LivingGradient palette={['#5E3B33', '#B66A63', '#651B1B', '#8B6858', '#3A0A10']} />
 	<h2>{regions.size} régions sur 12</h2>
 	<div class="map">
 		<FranceMap selected={region ? [region] : []} tasted={regions} isDark onselect={chooseRegion} />
@@ -116,8 +114,7 @@
 
 <section class="colors" aria-label="Mes vins par couleur">
 	{#each byType as { type, one, many, bottles }, index (type)}
-			<div class={['band', { mirrored: index % 2 }]} style:color={wineMoods[type].textColor}>
-				<LivingGradient palette={wineMoods[type].palette} />
+			<div class={['band', { mirrored: index % 2 }]}>
 				<h2><b>{bottles.length}</b> {bottles.length > 1 ? many : one}</h2>
 				<ul>
 					{#each bottles as wine (wine.id)}
@@ -138,7 +135,6 @@
 </section>
 
 <section class="taste">
-	<LivingGradient palette={robeMoods[taste?.color ?? 'red'].palette} />
 	<h2>Ton vin idéal</h2>
 	{#if taste}
 		<p>La moyenne des {taste.count} {taste.color === 'red' ? 'rouges' : 'blancs'} que tu as notés 4 ou plus.</p>
@@ -163,6 +159,7 @@
 	{/each}
 	<a class="start" href="/deguster">Noter un vin</a>
 </section>
+</PageMood>
 
 {#if openBadge}
 	<CapSheet
@@ -237,9 +234,8 @@
 	.caps {
 		margin-top: calc(-1 * var(--slant));
 		padding: 62px 0 74px;
-		color: #fff;
-		background: radial-gradient(90% 40% at 50% 22%, #54181a, transparent), #1d0506;
-		clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
+		background: radial-gradient(90% 40% at 50% 22%, #5a1717, transparent), #3a0c0c;
+		clip-path: polygon(0 var(--slant), 100% 0, 100% calc(100% - var(--slant)), 0 100%);
 	}
 	.heading {
 		display: flex;
@@ -334,6 +330,7 @@
 		font-weight: 400;
 	}
 	.band {
+		background: #571616;
 		position: relative;
 		margin-top: calc(-1 * var(--slant));
 		padding: 50px 0 44px;
@@ -341,7 +338,14 @@
 		clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
 	}
 	.band.mirrored {
+		background: #6f2020;
 		clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 100%);
+	}
+	.band:last-child {
+		clip-path: polygon(0 var(--slant), 100% 0, 100% calc(100% - var(--slant)), 0 100%);
+	}
+	.band.mirrored:last-child {
+		clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 calc(100% - var(--slant)));
 	}
 	.band h2 {
 		position: relative;
@@ -383,7 +387,7 @@
 	.grapes li {
 		font: 400 calc(25px + 36px * var(--weight)) / 1 var(--font-display);
 		letter-spacing: -0.04em;
-		color: color-mix(in oklab, var(--color-wine) calc(35% + 65% * var(--weight)), var(--color-brown));
+		opacity: calc(0.8 + 0.2 * var(--weight));
 	}
 	.taste {
 		padding: 54px var(--gutter) 40px;
@@ -432,8 +436,8 @@
 		margin-top: 18px;
 		padding: 14px 26px;
 		border-radius: 999px;
-		background: var(--color-wine);
-		color: #fff;
+		background: var(--accent);
+		color: var(--on-accent);
 		font-weight: 700;
 	}
 	@keyframes rise {

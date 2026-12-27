@@ -1,10 +1,11 @@
 <script lang="ts">
+	import PageMood from '#lib/components/PageMood.svelte';
 	import TastingFooter from '#lib/components/TastingFooter.svelte';
 	import TastingHeader from '#lib/components/TastingHeader.svelte';
 	import HuePicker from '#lib/components/HuePicker.svelte';
 	import ScaleSlider from '#lib/components/ScaleSlider.svelte';
 	import WineGlass from '#lib/components/WineGlass.svelte';
-	import { robeMoods } from '#lib/design/palettes.ts';
+	import { universes } from '#lib/design/universes.ts';
 	import type { Scale } from '#lib/domain/robe.ts';
 	import type { NoteEditor } from '#lib/state/note-editor.ts';
 
@@ -46,8 +47,9 @@
 <svelte:head><title>La robe | Di.Vinalisa</title></svelte:head>
 
 {#if draft}
+<PageMood universe="taste">
 	<div class="screen" bind:clientWidth={screen.width} bind:clientHeight={screen.height}>
-		<WineGlass bind:this={glass} bind:isLive={isGlassLive} robe={draft.robe} mood={robeMoods[draft.color]} {framing} />
+		<WineGlass bind:this={glass} bind:isLive={isGlassLive} robe={draft.robe} mood={universes.taste} {framing} />
 		<header bind:clientHeight={headerHeight}>
 			<TastingHeader main="La robe" sub={isGlassLive ? 'incline le verre du doigt' : 'choisis la teinte la plus proche'} />
 		</header>
@@ -74,6 +76,7 @@
 			<TastingFooter />
 		</div>
 	</div>
+</PageMood>
 {/if}
 
 <style>
@@ -98,7 +101,7 @@
 		inset: auto 0 0;
 		padding: 14px var(--gutter) 30px;
 		/* La jambe du verre passe entre les teintes, puis s'efface sous les réglages. */
-		background: linear-gradient(transparent 50px, var(--color-paper) 120px);
+		background: linear-gradient(transparent 50px, var(--solid) 120px);
 	}
 	.settings {
 		display: grid;
@@ -116,12 +119,12 @@
 		position: absolute;
 		inset: auto 22% 6px;
 		height: 3px;
-		background: var(--color-wine);
+		background: var(--accent);
 		transform: scaleX(0) skewX(-24deg);
 		transition: transform var(--motion-base) var(--motion-ease-out);
 	}
 	button[aria-pressed='true'] {
-		color: var(--color-ink);
+		color: currentColor;
 		font-weight: 800;
 	}
 	button[aria-pressed='true']::after {

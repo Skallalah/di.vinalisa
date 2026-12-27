@@ -33,7 +33,7 @@
 	onclick={(event) => event.target === dialog && close()}
 >
 	{#if isOpen}
-		<div class={["panel", { held: start !== undefined }]} style:translate="0 {pull}px">
+		<div class={["panel on-paper", { held: start !== undefined }]} style:translate="0 {pull}px">
 			<div
 				class="grip"
 				role="presentation"
@@ -81,7 +81,6 @@
 		flex-direction: column;
 		max-height: 88dvh;
 		border-radius: 28px 28px 0 0;
-		background: var(--color-paper);
 		padding-bottom: env(safe-area-inset-bottom);
 		transition: translate var(--motion-base) var(--motion-ease-out);
 	}

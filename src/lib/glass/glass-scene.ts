@@ -238,7 +238,11 @@ export function createGlassScene(
 		setBackground(palette, isDark) {
 			targetBackground = palette.map(toLinear);
 			targetDark = isDark ? 1 : 0;
-			shownBackground ??= targetBackground;
+			// Premier décor : le verre apparaît déjà dans la bonne lumière.
+			if (!shownBackground) {
+				shownBackground = targetBackground;
+				shownDark = targetDark;
+			}
 			requestFrame();
 		},
 		setFraming(next) {

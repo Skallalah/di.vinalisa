@@ -11,11 +11,9 @@
 	import BrandTitle from '#lib/components/BrandTitle.svelte';
 	import FranceMap from '#lib/components/FranceMap.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import LivingGradient from '#lib/components/LivingGradient.svelte';
-	import { wineMoods } from '#lib/design/palettes.ts';
+	import PageMood from '#lib/components/PageMood.svelte';
 	import { groupWines, normalizeRegion } from '#lib/domain/collection.ts';
 	import { describeStats, describeWine } from '#lib/domain/format.ts';
-	import type { WineType } from '#lib/domain/wine.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
 
 	const options = [
@@ -31,10 +29,6 @@
 	const groups = $derived(groupWines(wines, grouping));
 	let index = $state(Math.max(0, groupWines(wines, place.grouping).findIndex(({ name }) => name === place.group)));
 	const group = $derived(groups[Math.min(index, groups.length - 1)]);
-	const mainType = $derived(
-		(Object.entries(group.stats) as [WineType, number][]).reduce((best, entry) => (entry[1] > best[1] ? entry : best))[0]
-	);
-	const mood = $derived(wineMoods[mainType]);
 	const tasted = regionsOf(wines);
 	/** Vrai dès qu'on a changé de groupe : l'arrivée sur la page, elle, n'anime pas l'étagère. */
 	let hasMoved = $state(false);
@@ -74,10 +68,10 @@
 
 <svelte:head><title>Collection | Di.Vinalisa</title></svelte:head>
 
-<div class="screen" style:color={mood.textColor}>
-	<LivingGradient palette={mood.palette} />
+<PageMood universe="drink">
+<div class="screen">
 	<div class="atlas">
-		<FranceMap selected={[...regionsOf(group.wines)]} {tasted} isDark={mood.isDark} />
+		<FranceMap selected={[...regionsOf(group.wines)]} {tasted} isDark />
 		<header>
 			<BrandTitle main="Ma collection" sub="{wines.length} bouteilles" />
 			<div class="modes" role="group" aria-label="Ranger par">
@@ -121,20 +115,16 @@
 		</ul>
 	{/key}
 </div>
+</PageMood>
 
 <style>
 	.screen {
 		position: relative;
 		display: flex;
 		flex-direction: column;
-		/* Le fond passe derrière le bandeau de reprise, le contenu s'arrête au-dessus. */
-		--banner-room: calc(var(--bottom-height) - var(--tab-bar-height));
-		height: calc(100svh - var(--tab-bar-height));
-		min-height: 540px;
-		margin-bottom: calc(-1 * var(--banner-room));
-		padding-bottom: var(--banner-room);
+		height: calc(100svh - var(--bottom-height));
+		min-height: calc(540px - (var(--bottom-height) - var(--tab-bar-height)));
 		overflow: hidden;
-		transition: color var(--motion-slow);
 	}
 	.atlas {
 		position: relative;

@@ -29,6 +29,6 @@
 	}
 	em {
 		font: italic 400 27px/1 var(--font-accent);
-		color: var(--color-wine);
+		color: var(--accent);
 	}
 </style>

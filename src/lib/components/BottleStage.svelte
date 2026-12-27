@@ -1,8 +1,8 @@
 <script lang="ts">
 	import LivingGradient from './LivingGradient.svelte';
-	import { wineMoods } from '#lib/design/palettes.ts';
+	import { universes, type Universe } from '#lib/design/universes.ts';
 	import { describeWine } from '#lib/domain/format.ts';
-	import type { Wine } from '#lib/domain/wine.ts';
+	import type { Wine, WineType } from '#lib/domain/wine.ts';
 
 	/**
 	 * Un vin, mis en scène à la hauteur de son parent. Sans photo : son nom et sa couleur.
@@ -15,14 +15,17 @@
 	let { wine }: { wine: Wine } = $props();
 
 	const name = $derived([wine.title, describeWine(wine)].filter(Boolean).join(', '));
+	/** Sans photo, une étiquette : bordeaux pour un rouge, beige pour un blanc, blanche pour des bulles. */
+	const labels: Record<WineType, Universe> = { red: 'taste', white: 'share', sparkling: 'learn' };
+	const label = $derived(universes[labels[wine.type]]);
 	const isSnapshot = $derived(wine.imagePath?.startsWith('data:'));
 </script>
 
 <div class="bottle" data-bottle={wine.id}>
 	<div class="ground"></div>
 	{#if !wine.imagePath}
-		<div class="plate" role="img" aria-label="{name}, sans photo" style:color={wineMoods[wine.type].textColor}>
-			<LivingGradient palette={wineMoods[wine.type].palette} />
+		<div class="plate" role="img" aria-label="{name}, sans photo" style:color={label.textColor}>
+			<LivingGradient palette={label.palette} />
 			<strong style:--letters={Math.max(wine.title.length, 7)}>{wine.title}</strong>
 		</div>
 	{:else if isSnapshot}

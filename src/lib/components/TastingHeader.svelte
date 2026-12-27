@@ -20,7 +20,7 @@
 		width: 44px;
 		height: 44px;
 		border-radius: 50%;
-		background: rgb(0 0 0 / 0.07);
+		background: var(--veil);
 		pointer-events: auto;
 	}
 </style>

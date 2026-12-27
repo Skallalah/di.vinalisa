@@ -7,7 +7,6 @@
 	import PageMood from '#lib/components/PageMood.svelte';
 	import PlainHeader from '#lib/components/PlainHeader.svelte';
 	import Steps from '#lib/components/library/Steps.svelte';
-	import { wineMoods } from '#lib/design/palettes.ts';
 	import { grapes } from '#lib/domain/grapes.ts';
 
 	const documented = grapes.filter(({ profile }) => profile);
@@ -17,9 +16,8 @@
 
 <svelte:head><title>Les cépages | Di.Vinalisa</title></svelte:head>
 
-<!-- La couleur du raisin choisi donne son ambiance à la page. -->
-<PageMood mood={color ? wineMoods.white : wineMoods.red}>
-	<PlainHeader isIndex title="Les cépages" lead="deux portraits, les autres à venir" back="/ressources/rubrique/decouvrir" backLabel="Retour à Découvrir" />
+<PageMood universe="taste">
+	<PlainHeader isIndex title="Les cépages" lead="deux portraits, les autres à venir" back="/ressources/rubrique/deguster" backLabel="Retour à Déguster" />
 	<ul class="portraits">
 		{#each documented as { slug, name } (slug)}
 			<li><a href="/ressources/cepages/{slug}"><img src="/grapes/{slug}.webp" alt="" /><strong>{name}</strong></a></li>

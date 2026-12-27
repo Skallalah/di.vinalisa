@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { wineMoods } from '#lib/design/palettes.ts';
+	import { universes } from '#lib/design/universes.ts';
 	import { normalizeRegion } from '#lib/domain/collection.ts';
 	import { computeStandings, findFavorite, meId, scoreGuess, type Evening } from '#lib/domain/evening.ts';
 	import { describeWine } from '#lib/domain/format.ts';
@@ -42,8 +42,8 @@
 	{#if others.length}<div class="others"><Standings standings={others} showGains={false} /></div>{/if}
 
 	{#if favorite}
-		<section class="favorite" style:color={wineMoods[favorite.wine.type].textColor}>
-			<LivingGradient palette={wineMoods[favorite.wine.type].palette} />
+		<section class="favorite" style:color={universes.taste.textColor}>
+			<LivingGradient palette={universes.taste.palette} />
 			<div class="bottle"><BottleStage wine={favorite.wine} /></div>
 			<div class="story">
 				<p>La préférée de la table</p>

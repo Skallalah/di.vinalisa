@@ -1,11 +1,11 @@
 <script lang="ts">
 	import BottleStage from '#lib/components/BottleStage.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import MoodSky from '#lib/components/MoodSky.svelte';
+	import LivingGradient from '#lib/components/LivingGradient.svelte';
 	import IssueCover from '#lib/components/gazette/IssueCover.svelte';
 	import WineMap from '#lib/components/guide/WineMap.svelte';
 	import WineShop from '#lib/components/library/WineShop.svelte';
-	import { eveningMood } from '#lib/design/palettes.ts';
+	import { universes } from '#lib/design/universes.ts';
 	import { formatGrapes, formatPrice } from '#lib/domain/format.ts';
 	import { wineGroups } from '#lib/domain/gazette.ts';
 	import type { Wine } from '#lib/domain/wine.ts';
@@ -45,7 +45,7 @@
 <svelte:head><title>Carnet n° {issue.number} | Di.Vinalisa</title></svelte:head>
 
 <div class="reader">
-	<MoodSky mood={eveningMood} />
+	<LivingGradient palette={universes.gazette.palette} />
 	<header class={{ dark: current > 0 }}>
 		<a href="/ressources/gazette" aria-label="Fermer le carnet"><Icon name="close" /></a>
 		<ol aria-label="Pages">

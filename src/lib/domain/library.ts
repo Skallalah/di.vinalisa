@@ -1,3 +1,4 @@
+import type { Universe } from '../design/universes.ts';
 import type { RobeHue, Scale } from './robe.ts';
 import type { WineColor } from './wine.ts';
 
@@ -20,15 +21,18 @@ export interface Section {
 	slug: string;
 	title: string;
 	subtitle: string;
+	/** Sa catégorie dans la charte, qui décide de la couleur de ses pages. */
+	universe: Universe;
 	sheets: readonly Sheet[];
 }
 
 /** La bibliothèque éditoriale, d'après les infographies Di.Vinalisa et la Gazette. */
 export const sections: readonly Section[] = [
 	{
-		slug: 'definir',
-		title: 'Définir',
-		subtitle: 'les mots du vin',
+		slug: 'apprendre',
+		title: 'Apprendre',
+		subtitle: 'notions et théorie',
+		universe: 'learn',
 		sheets: [
 			{
 				slug: 'cepage', title: 'Cépage', lead: 'La variété de vigne.',
@@ -86,6 +90,16 @@ export const sections: readonly Section[] = [
 				slug: 'bouchon', title: 'Le bouchon', lead: 'Quatre façons de fermer une bouteille.', exhibit: 'corks',
 				paragraphs: [],
 				source: 'Publications Di.Vinalisa, p. 48'
+			},
+			{
+				slug: 'vignoble-francais', title: 'Le vignoble français', lead: 'Dix régions en quelques chiffres.', exhibit: 'vineyard',
+				paragraphs: [],
+				source: 'Publications Di.Vinalisa, p. 3 et 4'
+			},
+			{
+				slug: 'production-francaise', title: 'La production française', lead: 'Ce que deviennent les vins.', exhibit: 'production',
+				paragraphs: [],
+				source: 'Publications Di.Vinalisa, p. 5'
 			}
 		]
 	},
@@ -93,6 +107,7 @@ export const sections: readonly Section[] = [
 		slug: 'deguster',
 		title: 'Déguster',
 		subtitle: 'robe, nez et bouche',
+		universe: 'taste',
 		sheets: [
 			{
 				slug: 'observer-la-robe', title: 'Observer la robe', lead: 'Teinte, intensité, limpidité et larmes.', exhibit: 'robe',
@@ -124,19 +139,28 @@ export const sections: readonly Section[] = [
 		]
 	},
 	{
-		slug: 'decouvrir',
-		title: 'Découvrir',
-		subtitle: 'cépages, chiffres et histoires',
+		slug: 'boire',
+		title: 'Boire',
+		subtitle: 'reco et découvertes',
+		universe: 'drink',
 		sheets: [
 			{
-				slug: 'vignoble-francais', title: 'Le vignoble français', lead: 'Dix régions en quelques chiffres.', exhibit: 'vineyard',
+				slug: 'julhes-saint-martin', title: 'Julhès Saint-Martin', lead: 'Le caviste des trois dégustations.', exhibit: 'shop',
 				paragraphs: [],
-				source: 'Publications Di.Vinalisa, p. 3 et 4'
-			},
+				source: 'Carnets de dégustation n° 1 à 3'
+			}
+		]
+	},
+	{
+		slug: 'fun-facts',
+		title: 'Fun Facts',
+		subtitle: 'anecdotes et infos insolites',
+		universe: 'curiosity',
+		sheets: [
 			{
-				slug: 'production-francaise', title: 'La production française', lead: 'Ce que deviennent les vins.', exhibit: 'production',
+				slug: 'anecdotes', title: 'À raconter', lead: 'Anecdotes et savoir inutile.', exhibit: 'anecdotes',
 				paragraphs: [],
-				source: 'Publications Di.Vinalisa, p. 5'
+				source: 'Publications Di.Vinalisa, Anecdotes et Savoir inutile'
 			},
 			{
 				slug: 'cepages-les-plus-plantes', title: 'Les dix premiers cépages', lead: 'En France et dans le monde.', exhibit: 'ranking',
@@ -148,16 +172,6 @@ export const sections: readonly Section[] = [
 				slug: 'dates-cles', title: 'Les dates clés', lead: 'Cinq mille ans de vigne.', exhibit: 'timeline',
 				paragraphs: [],
 				source: 'Publications Di.Vinalisa, p. 6'
-			},
-			{
-				slug: 'anecdotes', title: 'À raconter', lead: 'Anecdotes et savoir inutile.', exhibit: 'anecdotes',
-				paragraphs: [],
-				source: 'Publications Di.Vinalisa, Anecdotes et Savoir inutile'
-			},
-			{
-				slug: 'julhes-saint-martin', title: 'Julhès Saint-Martin', lead: 'Le caviste des trois dégustations.', exhibit: 'shop',
-				paragraphs: [],
-				source: 'Carnets de dégustation n° 1 à 3'
 			}
 		]
 	}

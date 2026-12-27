@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { flatMood, robeMoods } from '#lib/design/palettes.ts';
+	import { flatMood, universes } from '#lib/design/universes.ts';
 	import { hueNotes } from '#lib/domain/library.ts';
 	import { robeHues } from '#lib/domain/robe.ts';
 	import type { WineColor } from '#lib/domain/wine.ts';
@@ -18,7 +18,7 @@
 <div class="glass">
 	<WineGlass
 		robe={{ hue: hue.id, intensity: 4, clarity: 5, viscosity: 3 }}
-		mood={flatMood(robeMoods[color])}
+		mood={flatMood(universes.taste)}
 		framing={{ x: 0.5, y: 0.48, width: 236 }}
 	/>
 </div>

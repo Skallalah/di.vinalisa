@@ -2,7 +2,6 @@
 	import PageMood from '#lib/components/PageMood.svelte';
 	import PlainHeader from '#lib/components/PlainHeader.svelte';
 	import GrapeLesson from '#lib/components/library/GrapeLesson.svelte';
-	import { wineMoods } from '#lib/design/palettes.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -11,7 +10,7 @@
 
 <svelte:head><title>{grape.name} | Di.Vinalisa</title></svelte:head>
 
-<PageMood mood={wineMoods[grape.color]}>
+<PageMood universe="taste">
 	{#key grape.slug}
 		<PlainHeader title={grape.name} lead={grape.profile?.lead ?? `Un raisin ${grape.color === 'red' ? 'noir' : 'blanc'}.`} back="/ressources/cepages" backLabel="Retour aux cépages" />
 		{#if grape.profile}

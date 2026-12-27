@@ -1,10 +1,9 @@
 <script lang="ts">
 	import FinishCurve from '#lib/components/FinishCurve.svelte';
 	import FinishLength from '#lib/components/FinishLength.svelte';
-	import LivingGradient from '#lib/components/LivingGradient.svelte';
+	import PageMood from '#lib/components/PageMood.svelte';
 	import TastingFooter from '#lib/components/TastingFooter.svelte';
 	import TastingHeader from '#lib/components/TastingHeader.svelte';
-	import { robeMoods } from '#lib/design/palettes.ts';
 	import { computeRobeAppearance } from '#lib/domain/robe.ts';
 	import type { NoteEditor } from '#lib/state/note-editor.ts';
 
@@ -15,8 +14,8 @@
 <svelte:head><title>La longueur | Di.Vinalisa</title></svelte:head>
 
 {#if draft}
+<PageMood universe="taste">
 	<div class="screen">
-		<LivingGradient palette={robeMoods[draft.color].palette} />
 		<header><TastingHeader main="La longueur" sub="ce qui reste après la gorgée" /></header>
 		<div class="length"><FinishLength finish={draft.finish} /></div>
 		<div class="chart">
@@ -30,6 +29,7 @@
 		<p class="unit">secondes après avoir avalé</p>
 		<div class="footer"><TastingFooter /></div>
 	</div>
+</PageMood>
 {/if}
 
 <style>

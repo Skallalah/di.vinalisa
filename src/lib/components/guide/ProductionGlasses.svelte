@@ -1,33 +1,60 @@
 <script lang="ts">
+	import { flatMood, universes, type Mood } from '#lib/design/universes.ts';
 	import type { BottleStyle, RegionGuide } from '#lib/domain/region-guide.ts';
+	import { computeRobeAppearance, type Robe, type RobeAppearance } from '#lib/domain/robe.ts';
+	import WineGlass from '../WineGlass.svelte';
 
-	/** Un verre par type de vin, rempli à hauteur de sa part. */
+	/**
+	 * Un vrai verre par type de vin, déjà rempli à hauteur de sa part : posé là, sans service ni geste.
+	 * Dessiné sur blanc puis multiplié : la page claire se voit à travers, sans couture.
+	 */
 	let { production }: { production: NonNullable<RegionGuide['production']> } = $props();
 
-	const styles: Record<BottleStyle, { name: string; color: string }> = {
-		red: { name: 'Rouge', color: 'var(--wine-fill, #651B1B)' },
-		white: { name: 'Blanc', color: '#DCC56B' },
-		rose: { name: 'Rosé', color: '#E3A19A' },
-		sparkling: { name: 'Effervescent', color: '#EBDCA0' },
-		sweet: { name: 'Liquoreux', color: '#CF9630' }
+	const robeOf = (hue: Robe['hue']): Robe => ({ hue, intensity: 4, clarity: 5, viscosity: 1 });
+	/** Sur blanc, un vin pâle a besoin d'un peu plus de matière que dans la vraie vie. */
+	const wine = (hue: Robe['hue'], look: Partial<RobeAppearance> = {}) => ({
+		robe: robeOf(hue),
+		appearance: { ...computeRobeAppearance(robeOf(hue)), ...look }
+	});
+	const styles: Record<BottleStyle, { name: string; robe: Robe; appearance: RobeAppearance }> = {
+		red: { name: 'Rouge', ...wine('grenat') },
+		white: { name: 'Blanc', ...wine('jaune-pale', { colorHex: '#ecd676', opacity: 0.72 }) },
+		rose: { name: 'Rosé', ...wine('tuile', { colorHex: '#e79a8c', opacity: 0.6 }) },
+		sparkling: { name: 'Effervescent', ...wine('argente', { colorHex: '#e9dd94', opacity: 0.66 }) },
+		sweet: { name: 'Liquoreux', ...wine('ambre') }
 	};
+	/** Sous ce niveau, un vin pâle ne se verrait plus : le chiffre, lui, reste exact. */
+	const level = (percent: number) => Math.max(0.12, percent / 100);
+	const outline = 'M10 4h28c1.700 17-3 29-14 29S8.300 21 10 4Z';
 	const uid = $props.id();
-	const bowl = 'M10 4h28c1.700 17-3 29-14 29S8.300 21 10 4Z';
+	const white: Mood = flatMood({ ...universes.learn, palette: ['#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF'] });
+
+	let width = $state(349);
+	/** La paraison : assez grande pour lire le niveau, assez étroite pour que tous les verres tiennent côte à côte. */
+	const bowl = $derived(Math.min(92, (width / production.length) * 0.84));
 </script>
 
-<ul aria-label="Ce que la région produit">
-	{#each production as { style, percent, label }, index (style)}
-		<li style:--delay="{index * 90}ms">
-			<svg viewBox="0 0 48 62" aria-hidden="true">
-				<clipPath id="{uid}-{style}"><path d={bowl} /></clipPath>
-				<g clip-path="url(#{uid}-{style})">
-					<rect x="6" y={33 - (percent / 100) * 29} width="36" height="30" style:fill={styles[style].color} />
-					{#if style === 'sparkling'}
-						<g fill="#fff"><circle cx="19" cy="24" r="1.100" /><circle cx="25" cy="18" r="1.300" /><circle cx="29" cy="25" r="1" /><circle cx="23" cy="29" r="1" /></g>
-					{/if}
-				</g>
-				<path d="{bowl}M24 33v24M14 57.500h20" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linecap="round" />
-			</svg>
+<ul aria-label="Ce que la région produit" bind:clientWidth={width}>
+	{#each production as { style, percent, label } (style)}
+		<li>
+			<div class="glass" style:height="{bowl * 2.42}px">
+				<WineGlass
+					robe={styles[style].robe}
+					appearance={styles[style].appearance}
+					mood={white}
+					framing={{ x: 0.5, y: 0.34, width: bowl }}
+					fill={level(percent)}
+					isInteractive={false}
+				>
+					{#snippet fallback()}
+						<svg viewBox="0 0 48 62">
+							<clipPath id="{uid}-{style}"><path d={outline} /></clipPath>
+							<rect x="6" y={33 - level(percent) * 29} width="36" height="30" clip-path="url(#{uid}-{style})" fill={styles[style].appearance.colorHex} />
+							<path d="{outline}M24 33v24M14 57.500h20" fill="none" stroke="currentColor" stroke-width="1.100" stroke-linecap="round" />
+						</svg>
+					{/snippet}
+				</WineGlass>
+			</div>
 			<b>{percent} %</b>
 			<span>{label ?? styles[style].name}</span>
 		</li>
@@ -37,39 +64,36 @@
 <style>
 	ul {
 		display: flex;
-		justify-content: space-between;
-		gap: 4px;
+		justify-content: center;
 	}
 	li {
-		flex: 1 1 0;
+		flex: 0 1 124px;
 		display: grid;
-		justify-items: center;
 		align-content: start;
 		min-width: 0;
 		text-align: center;
 	}
-	svg {
-		width: min(100%, 62px);
+	.glass {
+		position: relative;
+		/* Le studio du verre assourdit un peu le blanc : on le ramène au blanc pur, qui s'efface en multipliant. */
+		filter: brightness(1.07);
+		mix-blend-mode: multiply;
 	}
-	rect {
-		animation: pour var(--motion-reveal) var(--delay) var(--motion-ease-out) backwards;
+	svg {
+		width: 100%;
+		height: 100%;
 	}
 	b {
-		margin-top: 8px;
-		font: 400 23px/1 var(--font-display);
+		margin-top: 10px;
+		font: 400 30px/1 var(--font-display);
 		letter-spacing: -0.03em;
 		font-variant-numeric: lining-nums;
 		white-space: nowrap;
 	}
 	span {
 		margin-top: 4px;
-		font-size: 12.500px;
+		font-size: 13px;
 		font-weight: 600;
 		line-height: 1.2;
-	}
-	@keyframes pour {
-		from {
-			transform: translateY(32px);
-		}
 	}
 </style>

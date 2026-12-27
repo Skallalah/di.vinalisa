@@ -9,8 +9,7 @@
 	import Avatar from '#lib/components/Avatar.svelte';
 	import BottleStage from '#lib/components/BottleStage.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import LivingGradient from '#lib/components/LivingGradient.svelte';
-	import { eveningMood, wineMoods } from '#lib/design/palettes.ts';
+	import PageMood from '#lib/components/PageMood.svelte';
 	import { findActivity } from '#lib/domain/activity.ts';
 	import { describeWine, formatDay } from '#lib/domain/format.ts';
 	import { findWine } from '#lib/domain/tasted-wines.ts';
@@ -21,7 +20,6 @@
 			(id) => findWine(id) ?? []
 		)
 	);
-	const mood = $derived(activity?.kind === 'bottle' ? wineMoods[wines[0].type] : eveningMood);
 	const people = $derived(activity && activity.kind !== 'bottle' ? [activity.friend, ...activity.guests] : []);
 	let shownPhoto = $state(0);
 
@@ -43,8 +41,8 @@
 		<a class="action" href="/actus">Voir les actus</a>
 	</div>
 {:else}
-	<article data-band={activity.id} style:color={mood.textColor}>
-		<LivingGradient palette={mood.palette} />
+	<PageMood universe="share" band={activity.id}>
+	<article>
 		<a class="back" href="/actus" aria-label="Retour aux actus" onclick={goBack}><Icon name="back" /></a>
 
 		{#if activity.kind === 'bottle'}
@@ -117,14 +115,12 @@
 			</div>
 		{/if}
 	</article>
+	</PageMood>
 {/if}
 
 <style>
 	article {
 		position: relative;
-		min-height: calc(100svh - var(--tab-bar-height));
-		margin-bottom: calc(-1 * (var(--bottom-height) - var(--tab-bar-height)));
-		padding-bottom: calc(var(--bottom-height) - var(--tab-bar-height));
 		overflow: clip;
 	}
 	.back {
@@ -137,10 +133,11 @@
 		width: 44px;
 		height: 44px;
 		border-radius: 50%;
-		background: var(--color-ink);
-		color: #fff;
+		background: var(--accent);
+		color: var(--on-accent);
 	}
 	h1 {
+		color: var(--title);
 		font-size: clamp(46px, 14vw, 66px);
 		line-height: 0.92;
 		letter-spacing: -0.045em;
@@ -153,6 +150,7 @@
 		font: italic 400 20px/1 var(--font-accent);
 	}
 	.rating b {
+		color: var(--accent);
 		font: 400 76px/0.7 var(--font-display);
 		letter-spacing: -0.05em;
 		font-variant-numeric: lining-nums;
@@ -198,8 +196,8 @@
 	.action {
 		padding: 14px 26px;
 		border-radius: 999px;
-		background: var(--color-ink);
-		color: #fff;
+		background: var(--accent);
+		color: var(--on-accent);
 		font-weight: 700;
 	}
 	.album {
@@ -231,9 +229,10 @@
 		content: '';
 		position: absolute;
 		inset: 0;
-		background: linear-gradient(rgb(28 8 6 / 0.3), transparent 28%, transparent 40%, rgb(28 8 6 / 0.86) 92%);
+		background: linear-gradient(rgb(0 0 0 / 0.3), transparent 28%, transparent 40%, rgb(0 0 0 / 0.86) 92%);
 	}
 	small {
+		color: #fff;
 		position: absolute;
 		z-index: 1;
 		top: calc(26px + env(safe-area-inset-top));
@@ -242,6 +241,8 @@
 		text-shadow: 0 1px 4px #000;
 	}
 	.heading {
+		--title: #fff;
+		color: #fff;
 		position: absolute;
 		inset: auto var(--gutter) 58px;
 		pointer-events: none;

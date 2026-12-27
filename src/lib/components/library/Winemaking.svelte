@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { flatMood, robeMoods } from '#lib/design/palettes.ts';
+	import { flatMood, universes } from '#lib/design/universes.ts';
 	import { typeset } from '#lib/domain/format.ts';
 	import { winemaking, type WineStyle } from '#lib/domain/library.ts';
 	import type { Robe } from '#lib/domain/robe.ts';
@@ -12,8 +12,8 @@
 		{ id: 'white', label: 'Blanc' },
 		{ id: 'rose', label: 'Rosé' }
 	];
-	/** Le fond de la fiche, celui de la rubrique Définir. */
-	const ground = flatMood(robeMoods.white);
+	/** Le fond de la fiche, celui de la rubrique Apprendre. */
+	const ground = flatMood(universes.learn);
 	let styleIndex = $state(0);
 	let index = $state(0);
 	const recipe = $derived(winemaking[styles[styleIndex].id]);

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { flatMood, robeMoods } from '#lib/design/palettes.ts';
+	import { flatMood, universes } from '#lib/design/universes.ts';
 	import type { Robe, Scale } from '#lib/domain/robe.ts';
 	import HuePicker from '../HuePicker.svelte';
 	import ScaleSlider from '../ScaleSlider.svelte';
@@ -14,7 +14,7 @@
 		{ key: 'viscosity', label: 'Larmes', text: 'Épaisses, lentes et nombreuses : riche en alcool ou en sucre. Fines et rapides : plus léger en alcool.', low: 'Rares', high: 'Nombreuses' }
 	] as const;
 
-	const ground = flatMood(robeMoods.red);
+	const ground = flatMood(universes.taste);
 	let index = $state(0);
 	let robe = $state<Robe>({ hue: 'rubis', intensity: 3, clarity: 5, viscosity: 3 });
 	let glass = $state<WineGlass>();

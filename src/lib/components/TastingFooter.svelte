@@ -47,12 +47,12 @@
 		width: 12px;
 		height: 12px;
 		border-radius: 6px;
-		border: 2px solid var(--color-wine);
+		border: 2px solid var(--accent);
 		transition: width var(--motion-base) var(--motion-spring);
 	}
 	.done i,
 	[aria-current] i {
-		background: var(--color-wine);
+		background: var(--accent);
 	}
 	[aria-current] i {
 		width: 26px;
@@ -65,8 +65,8 @@
 		min-height: 48px;
 		padding-inline: 24px;
 		border-radius: 999px;
-		background: var(--color-wine);
-		color: #fff;
+		background: var(--accent);
+		color: var(--on-accent);
 		font-weight: 700;
 	}
 </style>

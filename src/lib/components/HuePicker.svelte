@@ -55,8 +55,8 @@
 			color-mix(in oklab, var(--hue), #fff 38%) 100%
 		);
 		box-shadow:
-			0 0 0 3px var(--color-paper),
-			0 0 0 4px rgb(0 0 0 / 0.16);
+			0 0 0 3px var(--solid),
+			0 0 0 4px var(--rule);
 		transition:
 			transform var(--motion-base) var(--motion-spring),
 			box-shadow var(--motion-base);
@@ -64,14 +64,14 @@
 	input:checked + i {
 		transform: scale(1.14);
 		box-shadow:
-			0 0 0 3px var(--color-paper),
-			0 0 0 5.5px var(--color-ink);
+			0 0 0 3px var(--solid),
+			0 0 0 5.5px currentColor;
 	}
 	label:has(:checked) {
 		font-weight: 800;
 	}
 	input:focus-visible + i {
-		outline: 3px solid var(--color-terracotta);
+		outline: 3px solid currentColor;
 		outline-offset: 7px;
 	}
 </style>

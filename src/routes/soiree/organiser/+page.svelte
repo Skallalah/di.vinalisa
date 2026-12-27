@@ -8,7 +8,7 @@
 	import MainAction from '#lib/components/evening/MainAction.svelte';
 	import WineForm from '#lib/components/evening/WineForm.svelte';
 	import WinePicker from '#lib/components/evening/WinePicker.svelte';
-	import { wineMoods } from '#lib/design/palettes.ts';
+	import { universes } from '#lib/design/universes.ts';
 	import { createCode, demoGuests } from '#lib/domain/demo-evening.ts';
 	import { missingBets } from '#lib/domain/evening-options.ts';
 	import { describeWine } from '#lib/domain/format.ts';
@@ -22,7 +22,7 @@
 	const isReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	const rows = $derived(
-		plan.wines.map((wine) => ({ wine, mood: wineMoods[wine.type], missing: missingBets(wine), isMine: wine.id.startsWith('w-') }))
+		plan.wines.map((wine) => ({ wine, missing: missingBets(wine), isMine: wine.id.startsWith('w-') }))
 	);
 
 	async function welcome() {
@@ -57,8 +57,8 @@
 	<h2>Les vins, dans l’ordre</h2>
 	{#if rows.length}
 		<ol>
-			{#each rows as { wine, mood, missing, isMine }, index (wine.id)}
-				<li animate:flip={{ duration: isReduced ? 0 : 420 }} style:color={mood.textColor} style:--ground={mood.palette[0]} style:--glow={mood.palette[1]}>
+			{#each rows as { wine, missing, isMine }, index (wine.id)}
+				<li animate:flip={{ duration: isReduced ? 0 : 420 }} style:--ground={universes.taste.palette[index % 2 ? 4 : 0]} style:--glow={universes.taste.palette[1]}>
 					<b>{index + 1}</b>
 					<span class="bottle"><BottleStage {wine} /></span>
 					<span class="what">
@@ -121,7 +121,7 @@
 		border-color: #fff;
 	}
 	input::placeholder {
-		color: #bfa59b;
+		color: #a6a6a6;
 	}
 	h2 {
 		padding: 38px var(--gutter) 12px;

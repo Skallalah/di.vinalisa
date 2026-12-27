@@ -17,19 +17,16 @@
 	import Vineyard from '#lib/components/library/Vineyard.svelte';
 	import Winemaking from '#lib/components/library/Winemaking.svelte';
 	import WineShop from '#lib/components/library/WineShop.svelte';
-	import { robeMoods, sectionMoods } from '#lib/design/palettes.ts';
 	import { typeset } from '#lib/domain/format.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	const { sheet, section, next } = $derived(data);
-	/** La robe des blancs se juge sur son propre fond : la page le prend aussi. */
-	const mood = $derived(sheet.exhibit === 'hues-white' ? robeMoods.white : sectionMoods[section.slug]);
 </script>
 
 <svelte:head><title>{sheet.title} | Di.Vinalisa</title></svelte:head>
 
-<PageMood {mood}>
+<PageMood universe={section.universe}>
 	{#key sheet.slug}
 		<article>
 			<PlainHeader title={sheet.title} lead={sheet.lead} back="/ressources/rubrique/{section.slug}" backLabel="Retour à {section.title}" />

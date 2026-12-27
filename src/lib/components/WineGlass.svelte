@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import { createGlassScene, type GlassFraming, type GlassScene } from '#lib/glass/glass-scene.ts';
-	import type { WineMood } from '#lib/design/palettes.ts';
-	import { computeRobeAppearance, type Robe } from '#lib/domain/robe.ts';
+	import type { Mood } from '#lib/design/universes.ts';
+	import { computeRobeAppearance, type Robe, type RobeAppearance } from '#lib/domain/robe.ts';
 	import LivingGradient from './LivingGradient.svelte';
 
 	/**
@@ -11,20 +11,26 @@
 	 */
 	let {
 		robe,
+		appearance = computeRobeAppearance(robe),
 		mood,
 		framing,
 		fill,
 		pourOnStart = false,
 		isInteractive = true,
+		fallback,
 		isLive = $bindable(true)
 	}: {
 		robe: Robe;
-		mood: WineMood;
+		/** Un vin hors des huit teintes de la charte : rosé, effervescent, liquoreux. */
+		appearance?: RobeAppearance;
+		mood: Mood;
 		framing: GlassFraming;
 		/** De 0 à 1 ; servi normalement si absent. */
 		fill?: number;
 		pourOnStart?: boolean;
 		isInteractive?: boolean;
+		/** Ce qui remplace le verre sans WebGL, quand une photo ne dirait pas la bonne chose. */
+		fallback?: Snippet;
 		/** Faux quand une photo remplace le verre animé. */
 		isLive?: boolean;
 	} = $props();
@@ -53,7 +59,7 @@
 		return () => scene?.destroy();
 	});
 
-	$effect(() => scene?.setAppearance(computeRobeAppearance(robe)));
+	$effect(() => scene?.setAppearance(appearance));
 	$effect(() => scene?.setBackground(mood.palette, mood.isDark));
 	$effect(() => {
 		isLive = renderer === 'webgl';
@@ -99,9 +105,11 @@
 >
 	{#if renderer === 'webgl'}
 		<canvas bind:this={canvas}></canvas>
+	{:else if fallback}
+		{@render fallback()}
 	{:else}
 		<LivingGradient palette={mood.palette} />
-		<img src="/robes/{robe.hue}.webp" alt=""
+		<img src="/robes/{robe.hue}.webp" alt="" class={{ lit: mood.isDark }}
 			style:top="calc({framing.y * 100}% - {framing.width * 0.11}px)"
 			style:width="{framing.width * 1.2}px"
 		/>
@@ -128,5 +136,10 @@
 		left: 50%;
 		border-radius: 24px;
 		transform: translate(-50%, -50%) rotate(-90deg);
+	}
+	/* Photographié sur blanc : sur une page sombre, ce blanc devient un halo qui se fond dans la couleur. */
+	.lit {
+		border-radius: 0;
+		mask-image: radial-gradient(closest-side, #000 74%, transparent);
 	}
 </style>

@@ -1,0 +1,48 @@
+import { colors } from './tokens.ts';
+
+/**
+ * « Six catégories, six couleurs » : la charte donne un sens à chaque couleur. Un fond dit où l'on est,
+ * jamais quel vin on regarde. La couleur du vin ne se voit que dans le vin : verre, bouteille, part de cépage.
+ *
+ * - learn : Apprendre, notions et théorie. Régions, définitions, vignoble.
+ * - taste : Déguster, mets et vins. Noter un vin, robes, arômes, cépages, mon palais.
+ * - drink : Boire, reco et découvertes. Ma collection, les bouteilles, où acheter.
+ * - share : Partager, dégustations et événements. Les actus.
+ * - quiz : Quiz, culture et histoire.
+ * - curiosity : Fun Facts, anecdotes et infos insolites.
+ * - gazette : l'autre support de la charte. La Gazette, et les soirées qu'elle raconte.
+ */
+export type Universe = 'learn' | 'taste' | 'drink' | 'share' | 'quiz' | 'curiosity' | 'gazette';
+
+export interface Mood {
+	/** La couleur de la charte, puis quatre nuances d'elle-même : le dégradé vit sans changer de couleur. */
+	palette: readonly [string, string, string, string, string];
+	textColor: string;
+	accent: string;
+	/** Le texte posé sur l'accent. */
+	onAccent: string;
+	isDark: boolean;
+}
+
+const onLight = { textColor: colors.ink, accent: colors.wine, onAccent: '#FFFFFF', isDark: false };
+const onDark = { textColor: '#FFFFFF', accent: '#FFFFFF', onAccent: colors.wine, isDark: true };
+
+export const universes: Record<Universe, Mood> = {
+	learn: { ...onLight, palette: [colors.paper, '#FFFFFF', '#F0EDE8', '#FFFFFF', '#F2EFEB'] },
+	share: { ...onLight, palette: [colors.linen, '#F7F3EE', '#E2D9CF', '#E5DDD4', '#F5F0EA'] },
+	quiz: { ...onLight, palette: [colors.grey, '#B8B8B8', '#9F9F9F', '#B2B2B2', '#A0A0A0'] },
+	taste: { ...onDark, palette: [colors.wine, '#7F2828', '#4B1010', '#742323', '#531414'] },
+	drink: { ...onDark, palette: [colors.brown, '#916E5E', '#755444', '#7E5C4C', '#8F6C5C'] },
+	// Le blanc de la charte n'y est lisible qu'en grand (titres) : le texte courant est noir.
+	curiosity: { ...onDark, textColor: colors.ink, palette: [colors.terracotta, '#BB7069', '#B0645D', '#B3675F', '#BD736C'] },
+	gazette: { ...onDark, palette: [colors.ink, '#1D1D1D', '#0C0C0C', '#161616', '#101010'], onAccent: colors.ink }
+};
+
+/**
+ * Le même univers, en aplat. Un verre posé au milieu d'une page ne peut pas aligner ses nuances
+ * sur celles du fond : un fond uni, fondu sur les bords, ne laisse pas de couture.
+ */
+export function flatMood(mood: Mood): Mood {
+	const [ground] = mood.palette;
+	return { ...mood, palette: [ground, ground, ground, ground, ground] };
+}

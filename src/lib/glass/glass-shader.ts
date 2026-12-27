@@ -205,6 +205,7 @@ vec3 trace(vec3 p, vec3 d, out bool missed) {
 	int medium = AIR;
 	if (!enterBounds(p, d)) { missed = true; return vec3(0.0); }
 	bool first = true;
+	float wineDepth = 0.0;
 	for (int event = 0; event < 12; event++) {
 		float t = 0.0;
 		bool hit = false;
@@ -222,6 +223,7 @@ vec3 trace(vec3 p, vec3 d, out bool missed) {
 			if (medium == AIR && (dot(q.xz, q.xz) > 0.31 || q.y > 3.6 || q.y < -0.1)) break;
 		}
 		if (medium == WINE) {
+			wineDepth += t;
 			float murk = 1.0 - exp(-uHaze * t * 5.0);
 			color += through * exp(-uAbsorption * t * 0.35) * uGlow * murk;
 			// Un filet si fin serait presque incolore : on en renforce la teinte.
@@ -280,7 +282,11 @@ vec3 trace(vec3 p, vec3 d, out bool missed) {
 		// Sorti par l'extérieur en s'éloignant de l'axe : plus rien à rencontrer.
 		if (medium == AIR && !touchesInside && !touchesLiquid && dot(q.xz, d.xz) > 0.0 && q.y > 0.95) break;
 	}
-	return color + through * lightFrom(p, d);
+	vec3 beyond = lightFrom(p, d);
+	// Sur un fond coloré, le vin est éclairé par derrière d'une lumière neutre : un blanc reste doré sur le bordeaux.
+	// Un film ou un filet, trop minces, laissent voir le fond.
+	beyond = mix(beyond, vec3(0.92, 0.87, 0.79), 0.88 * uDark * smoothstep(0.03, 0.30, wineDepth));
+	return color + through * beyond;
 }
 
 vec3 display(vec3 c) {

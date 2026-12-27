@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { aromaPalette, robeMoods, wineMoods } from '#lib/design/palettes.ts';
+	import { universes } from '#lib/design/universes.ts';
 	import { findAromas } from '#lib/domain/aromas.ts';
 	import { describeWine, formatDay } from '#lib/domain/format.ts';
 	import { noteToDraft, noteToWine } from '#lib/domain/notebook.ts';
@@ -12,7 +12,7 @@
 	import FinishCurve from './FinishCurve.svelte';
 	import FinishLength from './FinishLength.svelte';
 	import Icon from './Icon.svelte';
-	import LivingGradient from './LivingGradient.svelte';
+	import PageMood from './PageMood.svelte';
 	import PalateDiagram from './PalateDiagram.svelte';
 	import WineFacts from './WineFacts.svelte';
 	import WineGlass from './WineGlass.svelte';
@@ -21,7 +21,6 @@
 	let { note }: { note: TastingNote } = $props();
 
 	const wine = $derived(noteToWine(note));
-	const mood = $derived(wineMoods[note.color]);
 	const aromas = $derived([
 		...findAromas(note.aromas),
 		...note.customAromas.map((label) => ({ id: undefined, label, colorHex: customColor(label) }))
@@ -50,6 +49,7 @@
 	}
 </script>
 
+<PageMood universe="taste">
 <article>
 	{#if outcome && outcome !== 'saved'}
 		<p class="warning" role="status">
@@ -58,8 +58,8 @@
 				: 'Ce téléphone n’a pas pu enregistrer la fiche. Elle disparaîtra si tu fermes l’app.'}
 		</p>
 	{/if}
-	<div class="stage" style:color={mood.textColor} bind:clientWidth={stage.width} bind:clientHeight={stage.height}>
-		<WineGlass robe={note.robe} {mood} {framing} fill={note.rating / 5} pourOnStart />
+	<div class="stage" bind:clientWidth={stage.width} bind:clientHeight={stage.height}>
+		<WineGlass robe={note.robe} mood={universes.taste} {framing} fill={note.rating / 5} pourOnStart />
 		<a class="back" href="/collection" aria-label="Retour à la collection"><Icon name="back" /></a>
 		<header bind:clientHeight={titleHeight}>
 			<h1 class={{ long: wine.title.length > 12 }}>{wine.title}</h1>
@@ -69,7 +69,6 @@
 	</div>
 
 	<section class="palate">
-		<LivingGradient palette={robeMoods[note.color].palette} />
 		<h2>En bouche</h2>
 		<div class="diagram">
 			<PalateDiagram color={note.color} palate={note.palate} colorHex={computeRobeAppearance(note.robe).colorHex} />
@@ -80,14 +79,13 @@
 	</section>
 	{#if aromas.length}
 		<section class="aromas">
-			<LivingGradient palette={aromaPalette(robeMoods[note.color], aromas)} />
 			<h2>Au nez</h2>
 			<ul>
 				{#each aromas as aroma (aroma.label)}<li><AromaTile {...aroma} isChosen /></li>{/each}
 			</ul>
 		</section>
 	{/if}
-	<section class="label">
+	<section class="label on-paper">
 		{#if note.identity.comment.trim()}<blockquote>{note.identity.comment}</blockquote>{/if}
 		{#if note.identity.photo}<img src={note.identity.photo} alt="Ta bouteille" />{/if}
 		<WineFacts {wine} extra={[['Robe', hue?.label], ['Goûté le', formatDay(note.startedAt)]]} />
@@ -97,6 +95,7 @@
 		<button onclick={modify}>{isReplacing ? 'Remplacer la fiche en cours' : 'Modifier'}</button>
 	</section>
 </article>
+</PageMood>
 
 <style>
 	.stage {
@@ -104,6 +103,10 @@
 		height: calc(100svh - var(--bottom-height));
 		min-height: 500px;
 		overflow: hidden;
+	}
+	/* Le décor du verre se fond dans celui de la page. */
+	.stage > :global(.glass) {
+		mask-image: linear-gradient(#000 78%, transparent);
 	}
 	.back {
 		position: absolute;
@@ -115,7 +118,7 @@
 		width: 44px;
 		height: 44px;
 		border-radius: 50%;
-		background: var(--color-ink);
+		background: rgb(0 0 0 / 0.32);
 		color: #fff;
 	}
 	header {
@@ -161,15 +164,10 @@
 		overflow: clip;
 	}
 	/* Les bandeaux inclinés de la charte. */
-	.palate,
-	.aromas,
 	.label {
 		margin-top: -26px;
 		padding-top: 60px;
 		clip-path: polygon(0 26px, 100% 0, 100% 100%, 0 100%);
-	}
-	.aromas {
-		clip-path: polygon(0 0, 100% 26px, 100% 100%, 0 100%);
 	}
 	h2 {
 		position: relative;
@@ -202,7 +200,6 @@
 		display: grid;
 		justify-items: start;
 		gap: 30px;
-		background: var(--color-paper);
 	}
 	blockquote {
 		font: italic 400 30px/1.2 var(--font-accent);

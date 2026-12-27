@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { eveningMood } from '#lib/design/palettes.ts';
+	import { universes } from '#lib/design/universes.ts';
 	import { eveningState } from '#lib/state/evening.svelte.ts';
 	import BottomSheet from '../BottomSheet.svelte';
 	import Icon from '../Icon.svelte';
@@ -21,7 +21,7 @@
 <svelte:head><title>{title} | Di.Vinalisa</title></svelte:head>
 
 <div class="room">
-	{#if !isBare}<div class="light"><LivingGradient palette={eveningMood.palette} /></div>{/if}
+	{#if !isBare}<div class="light"><LivingGradient palette={universes.gazette.palette} /></div>{/if}
 	{#if eveningState.current}
 		<button class="close" aria-label="Quitter l’écran de la soirée" onclick={() => sheet?.open()}><Icon name="close" /></button>
 	{:else}
@@ -48,9 +48,10 @@
 		scroll-padding-bottom: 220px;
 	}
 	.room {
+		--title: #fff;
 		--color-paper: #000;
 		--color-ink: #fff;
-		--text-soft: #dcc6bd;
+		--text-soft: #d6d6d6;
 		--gold: #f3cf85;
 		position: relative;
 		display: grid;

@@ -33,8 +33,8 @@
 		margin-inline: calc(-1 * var(--gutter));
 		color: #fff;
 		background:
-			radial-gradient(70% 60% at 90% 8%, var(--color-terracotta), transparent),
-			radial-gradient(60% 60% at 5% 95%, var(--color-brown), transparent), var(--color-wine);
+			radial-gradient(70% 70% at 80% 15%, #7f2828, transparent),
+			radial-gradient(60% 60% at 15% 90%, #4b1010, transparent), var(--color-wine);
 		/* Les bandeaux inclinés de la charte. */
 		clip-path: polygon(0 22px, 100% 0, 100% calc(100% - 22px), 0 100%);
 		padding-block: 20px 30px;
@@ -81,7 +81,7 @@
 	button[aria-pressed='true']::after {
 		transform: skewX(-24deg);
 	}
-	button:focus-visible {
+	.picker button:focus-visible {
 		outline-color: #fff;
 		outline-offset: -4px;
 	}

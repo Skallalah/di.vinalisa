@@ -15,7 +15,13 @@
 	--tab-bar-height: calc(66px + env(safe-area-inset-bottom));
 	/* Ce que les barres du bas cachent sur l'écran courant. */
 	--bottom-height: var(--tab-bar-height);
-	--text-soft: #6a4f45;
+	/* Ce que chaque univers redéfinit (PageMood). Par défaut : du texte noir et un accent bordeaux sur le clair. */
+	--text-soft: #5e443b;
+	--accent: var(--color-wine);
+	--on-accent: #fff;
+	--solid: var(--color-paper);
+	--veil: rgb(139 104 88 / 0.13);
+	--rule: rgb(60 25 15 / 0.16);
 }
 
 *,
@@ -86,6 +92,19 @@ img {
 	overflow: hidden;
 	clip-path: inset(50%);
 	white-space: nowrap;
+}
+
+/* Une feuille posée sur une page colorée : la fiche qu'on remplit ou qu'on relit, les panneaux du bas. */
+.on-paper {
+	--title: var(--color-wine);
+	--text-soft: #5e443b;
+	--accent: var(--color-wine);
+	--on-accent: #fff;
+	--solid: var(--color-paper);
+	--veil: rgb(139 104 88 / 0.13);
+	--rule: rgb(60 25 15 / 0.16);
+	background: var(--color-paper);
+	color: var(--color-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

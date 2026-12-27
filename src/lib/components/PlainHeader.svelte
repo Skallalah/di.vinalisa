@@ -41,6 +41,7 @@
 		animation: arrive var(--motion-slow) var(--motion-ease-out);
 	}
 	h1 {
+		color: var(--title, currentColor);
 		font-size: min(68px, 17vw, (min(100vw, var(--page-width)) - 2 * var(--gutter)) / (var(--letters) * 0.5));
 		line-height: 0.92;
 		letter-spacing: -0.045em;

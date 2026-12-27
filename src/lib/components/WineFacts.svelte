@@ -41,7 +41,7 @@
 	dt {
 		font-size: 14px;
 		font-weight: 600;
-		opacity: 0.85;
+		color: var(--text-soft);
 	}
 	dd {
 		font: 400 25px/1.08 var(--font-display);

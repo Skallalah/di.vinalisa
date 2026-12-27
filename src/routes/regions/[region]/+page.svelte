@@ -20,7 +20,6 @@
 	import ShareBars from '#lib/components/guide/ShareBars.svelte';
 	import WineMap from '#lib/components/guide/WineMap.svelte';
 	import WineShelf from '#lib/components/guide/WineShelf.svelte';
-	import { moodOfWines, robeMoods } from '#lib/design/palettes.ts';
 	import { findAroma } from '#lib/domain/aromas.ts';
 	import { typeset } from '#lib/domain/format.ts';
 	import { grapes } from '#lib/domain/grapes.ts';
@@ -33,8 +32,6 @@
 
 	const { name, guide } = $derived(data);
 	const wines = $derived(winesOf(name, notebookState.wines));
-	/** Une région jamais goûtée reste dans une lumière neutre, en retrait. */
-	const mood = $derived(moodOfWines(wines, robeMoods.white));
 	/** Le plus long mot du nom décide de sa taille. */
 	const letters = $derived(Math.max(...name.split(/[\s-]/).map((word) => word.length), 6));
 	const aromas = $derived(regionAromas(name, notebookState.notes));
@@ -71,7 +68,7 @@
 	const entryOf = (grape: string) => grapes.find((entry) => entry.name === grape);
 	const colorOf = (grape: string) => {
 		const entry = entryOf(grape);
-		return !entry ? '#b5b2af' : entry.color === 'red' ? 'var(--accent)' : '#cdb350';
+		return !entry ? 'var(--color-grey)' : entry.color === 'red' ? 'var(--accent)' : '#cdb350';
 	};
 	const hrefOf = (grape: string) => {
 		const entry = entryOf(grape);
@@ -82,14 +79,14 @@
 <svelte:window onscroll={checkStuck} />
 <svelte:head><title>{name} | Di.Vinalisa</title></svelte:head>
 
-<PageMood {mood}>
+<PageMood universe="learn">
 	<article>
 		<header>
 			<BackButton href="/regions" label="Retour à la carte" />
 			<!-- Un nom court se tient à côté du retour, comme sur une fiche de vin ; un long passe dessous. -->
 			<h1 class={{ long: name.length > 8 }} style:--letters={letters}>{name}</h1>
 		</header>
-		<div class="map">{#key name}<WineMap region={name} {wines} isDark={mood.isDark} label="Mes bouteilles sur la carte" />{/key}</div>
+		<div class="map">{#key name}<WineMap region={name} {wines} label="Mes bouteilles sur la carte" />{/key}</div>
 		<p class="legend"><i class="full"></i>AOC goûtée<i></i>À découvrir{#if wines.some(({ appellation }) => !appellation)}<span>Sans point : AOC non précisée</span>{/if}</p>
 
 		<div class="book">
@@ -196,6 +193,7 @@
 		margin-left: -10px;
 	}
 	h1 {
+		color: var(--title);
 		margin-top: -4px;
 		font-size: min(84px, (min(100vw, var(--page-width)) - 2 * var(--gutter)) / (var(--letters) * 0.5));
 		line-height: 0.92;

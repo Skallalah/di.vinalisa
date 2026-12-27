@@ -94,7 +94,7 @@
 		min-height: 44px;
 	}
 	button[aria-pressed='true'] {
-		color: var(--color-wine);
+		color: var(--accent);
 		text-decoration: underline 2px;
 		text-underline-offset: 5px;
 	}

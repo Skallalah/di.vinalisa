@@ -85,9 +85,9 @@
 	<svg viewBox="0 0 {box.width} {box.height}" aria-hidden="true">
 		<defs>
 			<linearGradient id="{uid}-wine" x1="0" y1="0" x2="0" y2="1">
-				<stop offset="0" stop-color="color-mix(in oklab, {colorHex}, #fff 12%)" />
-				<stop offset="0.55" stop-color={colorHex} />
-				<stop offset="1" stop-color="color-mix(in oklab, {colorHex}, #000 38%)" />
+				<stop offset="0" stop-color="color-mix(in oklab, {colorHex}, #fff 42%)" />
+				<stop offset="0.55" stop-color="color-mix(in oklab, {colorHex}, #fff 20%)" />
+				<stop offset="1" stop-color="color-mix(in oklab, {colorHex}, #000 6%)" />
 			</linearGradient>
 			<!-- Le vin s'estompe là où la sensation s'arrête. -->
 			<linearGradient id="{uid}-fade" gradientUnits="userSpaceOnUse" x1={margin.left} x2={xOf(finishSeconds.length - 1)}>
@@ -151,7 +151,7 @@
 		overflow: visible;
 	}
 	.rail {
-		stroke: rgb(0 0 0 / 0.16);
+		stroke: var(--rule);
 		stroke-width: 1.5;
 		stroke-dasharray: 0.1 7;
 		stroke-linecap: round;
@@ -163,7 +163,7 @@
 	}
 	text.strong {
 		font-weight: 800;
-		fill: var(--color-ink);
+		fill: currentColor;
 	}
 	.gleam,
 	.rim {
@@ -179,7 +179,7 @@
 		stroke-opacity: 0.45;
 	}
 	.end {
-		stroke: var(--color-ink);
+		stroke: currentColor;
 		stroke-width: 1.5;
 	}
 	.handle {
@@ -191,8 +191,8 @@
 	}
 	.handle.active {
 		r: 16px;
-		fill: var(--color-wine);
-		stroke: #fff;
+		fill: var(--on-accent);
+		stroke: var(--accent);
 		stroke-width: 4;
 	}
 </style>

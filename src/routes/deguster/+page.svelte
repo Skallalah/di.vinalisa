@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { beforeNavigate, goto } from '$app/navigation';
 	import BrandTitle from '#lib/components/BrandTitle.svelte';
+	import PageMood from '#lib/components/PageMood.svelte';
 	import WineGlass from '#lib/components/WineGlass.svelte';
-	import { choiceMoods, robeMoods } from '#lib/design/palettes.ts';
+	import { flatMood, universes, type Mood } from '#lib/design/universes.ts';
 	import { motion } from '#lib/design/tokens.ts';
 	import { createDraft } from '#lib/domain/tasting-note.ts';
 	import type { WineColor } from '#lib/domain/wine.ts';
@@ -12,6 +13,13 @@
 		{ color: 'red', label: 'Vin rouge' },
 		{ color: 'white', label: 'Vin blanc' }
 	];
+
+	/** Les deux moitiés de l'écran : deux nuances du même bordeaux. */
+	const [, light, deep] = universes.taste.palette;
+	const halves: Record<WineColor, Mood> = {
+		red: flatMood({ ...universes.taste, palette: [light, light, light, light, light] }),
+		white: flatMood({ ...universes.taste, palette: [deep, deep, deep, deep, deep] })
+	};
 
 	// Figé à l'ouverture : créer la fiche ne doit pas faire basculer l'écran sous le doigt.
 	let isResuming = $state(draftState.current !== null);
@@ -38,9 +46,10 @@
 
 <svelte:head><title>Noter un vin | Di.Vinalisa</title></svelte:head>
 
+<PageMood universe="taste">
 <div class="screen">
 	{#if isResuming && draft}
-		<WineGlass robe={draft.robe} mood={robeMoods[draft.color]} framing={{ x: 0.5, y: 0.47, width: 290 }} />
+		<WineGlass robe={draft.robe} mood={universes.taste} framing={{ x: 0.5, y: 0.47, width: 290 }} />
 		<header><BrandTitle main="Noter un vin" sub="ta fiche t’attend" /></header>
 		<div class="resume">
 			<a href="/deguster/robe">Reprendre ma fiche</a>
@@ -56,7 +65,7 @@
 				>
 					<WineGlass
 						robe={createDraft(color, '', '').robe}
-						mood={picked === color ? robeMoods[color] : choiceMoods[color]}
+						mood={picked === color ? universes.taste : halves[color]}
 						framing={{ x: 0.5, y: 0.52, width: picked === color ? 250 : 166 }}
 						pourOnStart
 						isInteractive={false}
@@ -67,6 +76,7 @@
 		</div>
 	{/if}
 </div>
+</PageMood>
 
 <style>
 	.screen {
@@ -121,7 +131,7 @@
 		display: grid;
 		gap: 4px;
 		padding: 60px var(--gutter) 34px;
-		background: linear-gradient(transparent, var(--color-paper) 60px);
+		background: linear-gradient(transparent, var(--solid) 60px);
 	}
 	.resume > * {
 		display: grid;
@@ -131,7 +141,7 @@
 		font-weight: 700;
 	}
 	.resume a {
-		background: var(--color-wine);
-		color: #fff;
+		background: var(--accent);
+		color: var(--on-accent);
 	}
 </style>

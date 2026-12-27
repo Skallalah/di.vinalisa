@@ -1,8 +1,7 @@
 <script lang="ts">
 	import BottleStage from '#lib/components/BottleStage.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import LivingGradient from '#lib/components/LivingGradient.svelte';
-	import { eveningMood, wineMoods } from '#lib/design/palettes.ts';
+	import PageMood from '#lib/components/PageMood.svelte';
 	import { createQuiz } from '#lib/domain/quiz.ts';
 	import { createId } from '#lib/state/create-id.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
@@ -15,7 +14,6 @@
 	let score = $state(0);
 	const question = $derived(quiz.at(index));
 	const isRight = $derived(!!question && choice === question.answer);
-	const mood = $derived(choice && question ? wineMoods[question.wine.type] : eveningMood);
 
 	function answer(option: string) {
 		if (choice || !question) return;
@@ -35,10 +33,10 @@
 
 <svelte:head><title>Quiz | Di.Vinalisa</title></svelte:head>
 
-<div class="screen" style:color={mood.textColor}>
-	<LivingGradient palette={mood.palette} />
+<PageMood universe="quiz" band="quiz">
+<div class="screen">
 	<header>
-		<a href="/ressources/rubrique/deguster" aria-label="Quitter le quiz"><Icon name="close" /></a>
+		<a href="/ressources" aria-label="Quitter le quiz"><Icon name="close" /></a>
 		{#if question}<span>Question {index + 1} sur {quiz.length}</span>{/if}
 	</header>
 	{#if question}
@@ -77,6 +75,7 @@
 		</div>
 	{/if}
 </div>
+</PageMood>
 
 <style>
 	.screen {
@@ -87,10 +86,6 @@
 		min-height: 590px;
 		padding: 0 var(--gutter) 16px;
 		overflow: hidden;
-		transition: color var(--motion-slow);
-	}
-	.screen > :not(:global(.gradient)) {
-		position: relative;
 	}
 	header {
 		display: flex;
@@ -107,10 +102,11 @@
 		height: 44px;
 	}
 	.bottle {
+		position: relative;
 		flex: 1;
 		min-height: 100px;
 		margin-block: 4px 12px;
-		filter: brightness(0) drop-shadow(0 0 26px rgb(255 214 190 / 0.4));
+		filter: brightness(0) drop-shadow(0 0 26px rgb(255 255 255 / 0.55));
 		animation: enter var(--motion-slow) var(--motion-ease-out);
 		transition: filter var(--motion-slow);
 	}
@@ -213,8 +209,8 @@
 		letter-spacing: -0.02em;
 	}
 	.end button {
-		background: #fff;
-		color: var(--color-wine);
+		background: var(--color-ink);
+		color: #fff;
 	}
 	.end a {
 		display: grid;

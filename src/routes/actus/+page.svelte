@@ -3,8 +3,7 @@
 	import BottleStage from '#lib/components/BottleStage.svelte';
 	import BrandTitle from '#lib/components/BrandTitle.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import LivingGradient from '#lib/components/LivingGradient.svelte';
-	import { eveningMood, wineMoods } from '#lib/design/palettes.ts';
+	import PageMood from '#lib/components/PageMood.svelte';
 	import { activities } from '#lib/domain/activity.ts';
 	import { describeGuests, formatDay } from '#lib/domain/format.ts';
 	import { findWine } from '#lib/domain/tasted-wines.ts';
@@ -17,6 +16,7 @@
 
 <svelte:head><title>Mes actus | Di.Vinalisa</title></svelte:head>
 
+<PageMood universe="share">
 <header>
 	<BrandTitle main="Les actus" sub="de mes amis" />
 	<a href="/compte" aria-label="Mon compte"><Icon name="profile" /></a>
@@ -26,13 +26,10 @@
 	{#each entries as { activity, wine }, index (activity.id)}
 		<li
 			class={{ place: activity.kind === 'place', mirrored: index % 2 }}
-			style:color={wine ? wineMoods[wine.type].textColor : '#fff'}
 			data-band={activity.id}
 		>
 			{#if activity.kind === 'place'}
 				<img class="scenery" src={activity.photos[0].path} alt="" decoding="async" />
-			{:else}
-				<LivingGradient palette={wine ? wineMoods[wine.type].palette : eveningMood.palette} />
 			{/if}
 			<a href="/actus/{activity.id}">
 				<div class="story">
@@ -64,15 +61,12 @@
 		</li>
 	{/each}
 </ol>
+</PageMood>
 
 <style>
 	header {
 		position: relative;
-		padding: calc(26px + env(safe-area-inset-top)) var(--gutter) 40px;
-		color: #fff;
-		background:
-			radial-gradient(70% 90% at 95% 0%, var(--color-terracotta), transparent),
-			radial-gradient(60% 80% at 0% 100%, var(--color-brown), transparent), var(--color-wine);
+		padding: calc(26px + env(safe-area-inset-top)) var(--gutter) 34px;
 	}
 	header a {
 		position: absolute;
@@ -83,7 +77,8 @@
 		width: 48px;
 		height: 48px;
 		border-radius: 50%;
-		background: rgb(0 0 0 / 0.28);
+		background: var(--accent);
+		color: var(--on-accent);
 	}
 	header p {
 		margin-top: 8px;
@@ -93,13 +88,17 @@
 	/* Des bandeaux inclinés, chacun recouvrant un peu le précédent. */
 	li {
 		--slant: 20px;
+		--band: #e4dbd1;
+		background: var(--band);
 		position: relative;
 		margin-top: calc(-1 * var(--slant));
 		overflow: clip;
 		clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
 		view-timeline: --bottle-light block;
 	}
+	/* Deux nuances du même beige : assez pour lire chaque bandeau, sans changer de couleur. */
 	li.mirrored {
+		--band: #f3eee8;
 		clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 100%);
 	}
 	li > a {
@@ -126,6 +125,7 @@
 		line-height: 1.2;
 	}
 	h2 {
+		color: var(--title);
 		margin: 7px 0 6px;
 		font-size: 34px;
 		line-height: 0.95;
@@ -203,7 +203,7 @@
 	}
 	.faces > :global(*) {
 		margin-left: -9px;
-		box-shadow: 0 0 0 2px #4b1416;
+		box-shadow: 0 0 0 2px var(--band);
 	}
 	.scenery {
 		position: absolute;
@@ -212,8 +212,12 @@
 		height: 128%;
 		object-fit: cover;
 	}
+	.place {
+		--title: #fff;
+		color: #fff;
+	}
 	.place > a {
-		background: linear-gradient(80deg, rgb(28 8 6 / 0.88) 18%, rgb(28 8 6 / 0.5) 58%, rgb(28 8 6 / 0.25));
+		background: linear-gradient(80deg, rgb(0 0 0 / 0.88) 18%, rgb(0 0 0 / 0.5) 58%, rgb(0 0 0 / 0.25));
 	}
 	.place .story {
 		width: 78%;

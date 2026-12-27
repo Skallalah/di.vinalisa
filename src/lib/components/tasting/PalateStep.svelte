@@ -1,10 +1,9 @@
 <script lang="ts">
-	import LivingGradient from '#lib/components/LivingGradient.svelte';
 	import PalateDiagram from '#lib/components/PalateDiagram.svelte';
 	import ScaleSlider from '#lib/components/ScaleSlider.svelte';
+	import PageMood from '#lib/components/PageMood.svelte';
 	import TastingFooter from '#lib/components/TastingFooter.svelte';
 	import TastingHeader from '#lib/components/TastingHeader.svelte';
-	import { robeMoods } from '#lib/design/palettes.ts';
 	import { palateAxes, type Palate } from '#lib/domain/palate.ts';
 	import { computeRobeAppearance } from '#lib/domain/robe.ts';
 	import type { NoteEditor } from '#lib/state/note-editor.ts';
@@ -19,8 +18,8 @@
 <svelte:head><title>La bouche | Di.Vinalisa</title></svelte:head>
 
 {#if draft}
+<PageMood universe="taste">
 	<div class="screen">
-		<LivingGradient palette={robeMoods[draft.color].palette} />
 		<header><TastingHeader main="La bouche" sub="étire la goutte du doigt" /></header>
 		<div class="stage">
 			<PalateDiagram
@@ -43,6 +42,7 @@
 			<TastingFooter />
 		</div>
 	</div>
+</PageMood>
 {/if}
 
 <style>

@@ -10,6 +10,7 @@
 
 <style>
 	h1 {
+		color: var(--title, currentColor);
 		display: grid;
 		justify-items: start;
 	}

@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	const inks = ['#8E3436', '#B66A63', '#8B6858', '#6C8F45', '#7A5BB5', '#C2561E', '#3A7A86'];
+	const inks = ['#8E3436', '#B66A63', '#8B6858', '#6B4B3E', '#757575'];
 
 	/** Un arôme écrit à la main garde toujours la même couleur. */
 	export const customColor = (label: string) =>
@@ -21,7 +21,7 @@
 		label: string;
 		colorHex: string;
 		isChosen: boolean;
-		ontoggle?: (origin: HTMLElement) => void;
+		ontoggle?: () => void;
 	} = $props();
 
 	let picture = $state<HTMLElement>();
@@ -29,7 +29,7 @@
 	function toggle() {
 		if (!picture) return;
 		if (!isChosen) burst(picture);
-		ontoggle?.(picture);
+		ontoggle?.();
 	}
 
 	/** L'arôme bondit et essaime : quelques copies jaillissent puis retombent. */

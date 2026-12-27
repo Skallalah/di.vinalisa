@@ -4,13 +4,11 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import NoteSheet from '#lib/components/NoteSheet.svelte';
 	import WineFacts from '#lib/components/WineFacts.svelte';
-	import LivingGradient from '#lib/components/LivingGradient.svelte';
-	import { wineMoods } from '#lib/design/palettes.ts';
+	import PageMood from '#lib/components/PageMood.svelte';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
 	import { describeWine } from '#lib/domain/format.ts';
 
 	const wine = $derived(notebookState.findWine(page.params.wineId ?? ''));
-	const mood = $derived(wine && wineMoods[wine.type]);
 	const note = $derived(notebookState.findNote(page.params.wineId ?? ''));
 </script>
 
@@ -18,11 +16,11 @@
 
 {#if note}
 	<NoteSheet {note} />
-{:else if wine && mood}
-	<article style:color={mood.textColor}>
+{:else if wine}
+	<PageMood universe="drink">
+	<article>
 		<div class="scene">
 			<div class="stage">
-				<LivingGradient palette={mood.palette} />
 				<a class="back" href="/collection" aria-label="Retour à la collection"><Icon name="back" /></a>
 				<header>
 					<h1 style:--letters={wine.title.length}>{wine.title}</h1>
@@ -32,12 +30,13 @@
 				<div class="facts"><WineFacts {wine} /></div>
 			</div>
 		</div>
-		<section>
+		<section class="on-paper">
 			<h2>Goûté en soirée</h2>
 			<p>Servi à la dégustation Di.Vinalisa n° {wine.session}.</p>
 			<a href="/deguster">Noter un vin</a>
 		</section>
 	</article>
+	</PageMood>
 {:else}
 	<div class="missing">
 		<h1>Bouteille introuvable</h1>
@@ -64,7 +63,7 @@
 		width: 44px;
 		height: 44px;
 		border-radius: 50%;
-		background: var(--color-ink);
+		background: rgb(0 0 0 / 0.32);
 		color: #fff;
 	}
 	header {
@@ -96,8 +95,7 @@
 		justify-items: start;
 		gap: 14px;
 		padding: 54px var(--gutter) 90px;
-		color: var(--color-ink);
-		background: var(--color-paper);
+		clip-path: polygon(0 26px, 100% 0, 100% 100%, 0 100%);
 	}
 	h2 {
 		font-size: 38px;

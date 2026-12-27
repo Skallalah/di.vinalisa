@@ -80,8 +80,8 @@
 		border-radius: 50%;
 		color: #fff;
 		background:
-			radial-gradient(70% 70% at 80% 15%, var(--color-terracotta), transparent),
-			radial-gradient(60% 60% at 15% 90%, var(--color-brown), transparent), var(--color-wine);
+			radial-gradient(70% 70% at 80% 15%, #7f2828, transparent),
+			radial-gradient(60% 60% at 15% 90%, #4b1010, transparent), var(--color-wine);
 		box-shadow: 0 0 0 5px var(--color-ink);
 		transition: transform var(--motion-base) var(--motion-spring);
 	}

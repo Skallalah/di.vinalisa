@@ -1,18 +1,27 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { WineMood } from '#lib/design/palettes.ts';
-	import MoodSky from './MoodSky.svelte';
+	import { universes, type Universe } from '#lib/design/universes.ts';
+	import LivingGradient from './LivingGradient.svelte';
 
 	/**
-	 * Une page dans une seule ambiance : le dégradé vivant reste derrière le contenu pendant qu'il défile.
-	 * Elle donne à ce qu'elle porte ses teintes (accent, voile, filet), claires ou sombres.
+	 * Une page dans un seul univers de la charte : sa couleur vit derrière le contenu pendant qu'il défile.
+	 * Elle donne à ce qu'elle porte ses teintes (titre, accent, voile, filet), claires ou sombres.
 	 * `band` : le bandeau touché qui s'étire jusqu'à devenir cette page.
 	 */
-	let { mood, band, children }: { mood: WineMood; band?: string; children: Snippet } = $props();
+	let { universe, band, children }: { universe: Universe; band?: string; children: Snippet } = $props();
+	const mood = $derived(universes[universe]);
 </script>
 
-<div class={['mood', { dark: mood.isDark }]} style:color={mood.textColor} style:--ground={mood.palette[0]} data-band={band}>
-	<div class="sky"><MoodSky {mood} /></div>
+<div
+	class={['mood', { dark: mood.isDark }]}
+	style:color={mood.textColor}
+	style:--ground={mood.palette[0]}
+	style:--accent={mood.accent}
+	style:--on-accent={mood.onAccent}
+	data-universe={universe}
+	data-band={band}
+>
+	<div class="sky"><LivingGradient palette={mood.palette} /></div>
 	{@render children()}
 </div>
 
@@ -20,31 +29,37 @@
 	.mood {
 		/* La couleur pleine du fond, pour ce qui doit s'y fondre : onglets collés, pastilles de frise. */
 		--solid: var(--ground);
-		--accent: var(--color-wine);
-		--on-accent: #fff;
-		--veil: rgb(255 255 255 / 0.55);
-		--rule: rgb(60 25 15 / 0.16);
-		--text-soft: #5e443b;
+		--title: var(--color-wine);
 		position: relative;
 		isolation: isolate;
 		min-height: calc(100svh - var(--bottom-height));
 		/* Le fond passe derrière le bandeau de reprise, comme dans la collection. */
 		margin-bottom: calc(-1 * (var(--bottom-height) - var(--tab-bar-height)));
 		padding-bottom: calc(var(--bottom-height) - var(--tab-bar-height));
-		transition: color var(--motion-slow);
+	}
+	/* Sur le gris du quiz, le titre reste noir : le bordeaux y perd de sa force. */
+	.mood[data-universe='quiz'] {
+		--title: var(--color-ink);
+		--text-soft: #2b2422;
 	}
 	.dark {
-		--solid: color-mix(in srgb, var(--ground) 74%, #1e0206);
-		--accent: #fff;
-		--on-accent: var(--color-wine);
-		/* Sur le bordeaux, le rouge d'un verre doit s'éclaircir pour se voir. */
-		--wine-fill: #c4574f;
+		--title: #fff;
 		--veil: rgb(255 255 255 / 0.12);
-		--rule: rgb(255 255 255 / 0.22);
-		--text-soft: rgb(255 255 255 / 0.86);
+		--rule: rgb(255 255 255 / 0.26);
+		--text-soft: rgb(255 255 255 / 0.92);
+	}
+	/* Le brun et la terre cuite sont des tons moyens : seul le blanc plein, ou le noir, y reste lisible en petit. */
+	.mood[data-universe='drink'] {
+		--text-soft: #fff;
+	}
+	.mood[data-universe='curiosity'] {
+		--text-soft: var(--color-ink);
 	}
 	.dark :global(:focus-visible) {
 		outline-color: #fff;
+	}
+	.dark :global(.on-paper :focus-visible) {
+		outline-color: var(--color-terracotta);
 	}
 	.sky {
 		position: fixed;

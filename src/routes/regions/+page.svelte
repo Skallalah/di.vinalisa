@@ -3,7 +3,6 @@
 	import BrandTitle from '#lib/components/BrandTitle.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
 	import CountryMap from '#lib/components/guide/CountryMap.svelte';
-	import { wineMoods } from '#lib/design/palettes.ts';
 	import { countTasted, regionSlug } from '#lib/domain/region-guide.ts';
 	import { regionNames } from '#lib/domain/regions.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
@@ -14,7 +13,7 @@
 
 <svelte:head><title>Régions | Di.Vinalisa</title></svelte:head>
 
-<PageMood mood={wineMoods.white}>
+<PageMood universe="learn">
 	<div class="screen">
 		<header><BrandTitle main="La carte des régions" sub="françaises" /></header>
 		<div class="map"><CountryMap {tasted} onopen={(name) => goto(`/regions/${regionSlug(name)}`)} /></div>

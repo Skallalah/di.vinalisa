@@ -3,14 +3,13 @@
 	import BrandTitle from '#lib/components/BrandTitle.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
 	import IssueCover from '#lib/components/gazette/IssueCover.svelte';
-	import { eveningMood } from '#lib/design/palettes.ts';
 	import { concept, issues } from '#lib/domain/gazette.ts';
 	import { typeset } from '#lib/domain/format.ts';
 </script>
 
 <svelte:head><title>La Gazette | Di.Vinalisa</title></svelte:head>
 
-<PageMood mood={eveningMood} band="gazette">
+<PageMood universe="gazette" band="gazette">
 	<header>
 		<BackButton href="/ressources" label="Retour aux ressources" />
 		<BrandTitle main="La Gazette" />

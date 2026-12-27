@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('chaque rubrique se lit de sa première fiche à la dernière', async ({ page }) => {
 	const errors: string[] = [];
 	page.on('pageerror', ({ message }) => errors.push(message));
-	for (const [title, first, count] of [['Définir', 'Cépage', 8], ['Déguster', 'Observer la robe', 5], ['Découvrir', 'Le vignoble français', 6]] as const) {
+	for (const [title, first, count] of [['Apprendre', 'Cépage', 10], ['Déguster', 'Observer la robe', 5], ['Boire', 'Julhès', 1], ['Fun Facts', 'À raconter', 3]] as const) {
 		await page.goto('/ressources');
 		await page.getByRole('navigation', { name: 'Rubriques' }).getByRole('link', { name: title }).click();
 		await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
@@ -24,7 +24,7 @@ test('chaque rubrique se lit de sa première fiche à la dernière', async ({ pa
 	expect(errors).toEqual([]);
 });
 
-test('les quatre rubriques tiennent sur un seul écran', async ({ page }) => {
+test('les six rubriques tiennent sur un seul écran', async ({ page }) => {
 	await page.goto('/ressources');
 	const gazette = (await page.getByRole('link', { name: /^La Gazette/ }).boundingBox())!;
 	const bar = (await page.getByRole('navigation', { name: 'Navigation principale' }).boundingBox())!;

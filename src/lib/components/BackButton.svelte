@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
 
-	/** Le retour, dans une pastille : noire sur le clair, fumée sur le sombre. */
+	/** Le retour, dans une pastille : bordeaux sur le clair, fumée sur le sombre. */
 	let { href, label }: { href: string; label: string } = $props();
 </script>
 
@@ -14,7 +14,7 @@
 		width: 46px;
 		height: 46px;
 		border-radius: 50%;
-		background: var(--back-ground, var(--color-ink));
+		background: var(--back-ground, var(--accent));
 		color: #fff;
 		transition: scale var(--motion-base) var(--motion-spring);
 	}

@@ -63,7 +63,7 @@
 	input {
 		width: 100%;
 		height: 44px;
-		accent-color: var(--color-wine);
+		accent-color: var(--accent);
 	}
 	.stage {
 		position: relative;

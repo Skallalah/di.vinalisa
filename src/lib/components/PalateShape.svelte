@@ -77,9 +77,9 @@
 >
 	<defs>
 		<radialGradient id="{uid}-body" gradientUnits="userSpaceOnUse" cx="6" cy="14" r="100">
-			<stop offset="0" stop-color="color-mix(in oklab, {colorHex}, #000 {color === 'red' ? 52 : 16}%)" />
-			<stop offset="0.45" stop-color="color-mix(in oklab, {colorHex}, #000 {color === 'red' ? 26 : 6}%)" />
-			<stop offset="1" stop-color="color-mix(in oklab, {colorHex}, #fff {color === 'red' ? 14 : 8}%)" />
+			<stop offset="0" stop-color="color-mix(in oklab, {colorHex}, #000 {color === 'red' ? 34 : 16}%)" />
+			<stop offset="0.45" stop-color="color-mix(in oklab, {colorHex}, {color === 'red' ? '#fff 8%' : '#000 6%'})" />
+			<stop offset="1" stop-color="color-mix(in oklab, {colorHex}, #fff {color === 'red' ? 38 : 8}%)" />
 		</radialGradient>
 		<radialGradient id="{uid}-shine">
 			<stop offset="0" stop-color="#fff" stop-opacity="0.75" />
@@ -100,7 +100,7 @@
 		<!-- La lumière traverse la goutte : reflet en haut à gauche, lueur opposée. -->
 		<ellipse cx="34" cy="46" rx="62" ry="40" fill="url(#{uid}-shine)" opacity="0.32" transform="rotate(-28 34 46)" />
 		<ellipse cx="-24" cy="-30" rx="26" ry="13" fill="url(#{uid}-shine)" transform="rotate(-36 -24 -30)" />
-		<path d={path} fill="none" stroke="#fff" stroke-opacity="0.5" stroke-width="3" />
+		<path d={path} fill="none" stroke="#fff" stroke-opacity="0.75" stroke-width="3" />
 		<path d={path} fill="none" stroke="#000" stroke-opacity="0.16" stroke-width="1.2" />
 	</g>
 	{#if onchange}

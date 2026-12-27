@@ -90,8 +90,8 @@
 	.primary {
 		padding-block: 34px 36px;
 		background:
-			radial-gradient(60% 90% at 88% 10%, var(--color-terracotta), transparent),
-			radial-gradient(50% 80% at 55% 110%, var(--color-brown), transparent), var(--color-wine);
+			radial-gradient(70% 70% at 80% 15%, #7f2828, transparent),
+			radial-gradient(60% 60% at 15% 90%, #4b1010, transparent), var(--color-wine);
 	}
 	.primary strong {
 		font-size: 42px;

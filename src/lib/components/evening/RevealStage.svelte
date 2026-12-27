@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { wineMoods } from '#lib/design/palettes.ts';
+	import { universes } from '#lib/design/universes.ts';
 	import { scoreGuess, type Guess } from '#lib/domain/evening.ts';
 	import { formatGrapes } from '#lib/domain/format.ts';
 	import type { Wine } from '#lib/domain/wine.ts';
@@ -9,8 +9,8 @@
 	import MaskedBottle from './MaskedBottle.svelte';
 
 	/**
-	 * Le moment fort : le noir, un battement, puis la lumière remonte la bouteille et la salle prend
-	 * la couleur du vin. Toucher l'écran va droit à la fin.
+	 * Le moment fort : le noir, un battement, puis la lumière remonte la bouteille et la salle passe
+	 * du noir au bordeaux de la dégustation. Toucher l'écran va droit à la fin.
 	 */
 	let {
 		wine,
@@ -46,8 +46,8 @@
 </script>
 
 <!-- Le raccourci tactile ne fait qu'abréger l'animation : rien n'en dépend. -->
-<div class={['reveal', { done: isDone }]} role="presentation" data-reveal={isDone ? 'done' : 'playing'} onpointerdown={finish} style:color={wineMoods[wine.type].textColor}>
-	<div class="mood"><LivingGradient palette={wineMoods[wine.type].palette} /></div>
+<div class={['reveal', { done: isDone }]} role="presentation" data-reveal={isDone ? 'done' : 'playing'} onpointerdown={finish} style:color={universes.taste.textColor}>
+	<div class="mood"><LivingGradient palette={universes.taste.palette} /></div>
 	<div class="beam"></div>
 	<div class="scene">
 		<div class="bottle">

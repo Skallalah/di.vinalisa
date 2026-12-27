@@ -8,7 +8,7 @@
 	{#each vineyardFigures as { value, label } (label)}<div><dd>{typeset(value)}</dd><dt>{label}</dt></div>{/each}
 </dl>
 <h2>Ses cépages</h2>
-<ShareBars shares={vineyardGrapes} label="Cépages du vignoble français" colorOf={(name) => (name === 'Autres' ? 'rgb(255 255 255 / 0.45)' : 'var(--accent)')} />
+<ShareBars shares={vineyardGrapes} label="Cépages du vignoble français" colorOf={(name) => (name === 'Autres' ? 'var(--color-grey)' : 'var(--accent)')} />
 
 <style>
 	div {
