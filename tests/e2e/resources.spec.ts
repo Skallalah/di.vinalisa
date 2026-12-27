@@ -1,23 +1,47 @@
 import { expect, test } from '@playwright/test';
 
-test('chaque fiche s’ouvre, de la première à la dernière', async ({ page }) => {
+test('chaque rubrique se lit de sa première fiche à la dernière', async ({ page }) => {
 	const errors: string[] = [];
 	page.on('pageerror', ({ message }) => errors.push(message));
-	await page.goto('/ressources');
-	await page.getByRole('link', { name: /^Cépage/ }).click();
-	const titles = new Set<string>();
-	for (let i = 0; i < 15; i++) {
-		titles.add((await page.getByRole('heading', { level: 1 }).textContent())!);
-		await expect(page.getByText(/^Source/)).toBeAttached();
-		const width = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-		expect(width, [...titles].at(-1)).toBeLessThanOrEqual(0);
-		const url = page.url();
-		await page.getByRole('link', { name: /^(Fiche suivante|Tu as tout parcouru)/ }).dispatchEvent('click');
-		await expect(page).not.toHaveURL(url);
+	for (const [title, first, count] of [['Définir', 'Cépage', 8], ['Déguster', 'Observer la robe', 5], ['Découvrir', 'Le vignoble français', 6]] as const) {
+		await page.goto('/ressources');
+		await page.getByRole('navigation', { name: 'Rubriques' }).getByRole('link', { name: title }).click();
+		await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+		await page.getByRole('link', { name: new RegExp(`^${first}`) }).click();
+		const titles = new Set<string>();
+		for (let i = 0; i < count; i++) {
+			await expect(page.getByText(/^Source/)).toBeAttached();
+			titles.add((await page.getByRole('heading', { level: 1 }).textContent())!);
+			const width = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+			expect(width, [...titles].at(-1)).toBeLessThanOrEqual(0);
+			const url = page.url();
+			await page.getByRole('link', { name: /^(Fiche suivante|Tu as tout lu)/ }).dispatchEvent('click');
+			await expect(page).not.toHaveURL(url);
+		}
+		expect(titles.size).toBe(count);
+		await expect(page).toHaveURL(/\/ressources\/rubrique\//);
 	}
-	expect(titles.size).toBe(15);
-	await expect(page).toHaveURL(/\/ressources$/);
 	expect(errors).toEqual([]);
+});
+
+test('les quatre rubriques tiennent sur un seul écran', async ({ page }) => {
+	await page.goto('/ressources');
+	const gazette = (await page.getByRole('link', { name: /^La Gazette/ }).boundingBox())!;
+	const bar = (await page.getByRole('navigation', { name: 'Navigation principale' }).boundingBox())!;
+	expect(gazette.y + gazette.height).toBeLessThanOrEqual(bar.y);
+});
+
+test('deux cépages ont leur portrait, les autres gardent leurs titres et l’absence de données', async ({ page }) => {
+	await page.goto('/ressources/cepages');
+	await page.getByRole('link', { name: 'Chardonnay' }).click();
+	await expect(page.getByRole('list', { name: 'Arômes, climat frais' })).toContainText('Citron');
+	await expect(page.getByText('Pas de donnée à date')).toHaveCount(0);
+	await page.getByRole('link', { name: 'Retour aux cépages' }).click();
+	await page.getByRole('button', { name: 'Raisins blancs' }).click();
+	await page.getByRole('link', { name: 'Riesling' }).click();
+	await expect(page.getByRole('heading', { name: 'Ses arômes' })).toBeVisible();
+	await expect(page.getByText('Pas de donnée à date')).toHaveCount(3);
+	await expect(page.getByRole('list', { name: 'Régions' })).toContainText('Alsace');
 });
 
 test('la robe évolue avec le temps', async ({ page }) => {
@@ -53,15 +77,41 @@ test('le quiz se joue jusqu’au score, une seule réponse par question', async 
 	await expect(page.getByText('Question 1 sur 5')).toBeVisible();
 });
 
-test('la Gazette raconte chaque dégustation et annonce les PDF', async ({ page }) => {
+test('un carnet se feuillette, et se rouvre à la même page', async ({ page }) => {
 	await page.goto('/ressources/gazette');
-	await expect(page.getByText('À venir')).toHaveCount(3);
-	await page.getByRole('link', { name: /numéro 3/ }).click();
-	await expect(page.getByRole('heading', { level: 1, name: 'Dégustation 3' })).toBeVisible();
-	const wines = page.getByRole('list', { name: 'Les vins' }).getByRole('link');
-	await expect(wines).toHaveCount(4);
-	await wines.first().click();
-	await expect(page).toHaveURL(/\/collection\//);
+	await page.getByRole('link', { name: /numéro 3, Décembre 2026/ }).click();
+	const pages = page.getByRole('list', { name: 'Pages' }).getByRole('button');
+	await expect(pages).toHaveCount(9);
+	await pages.nth(1).click();
+	await expect(page.getByText('7 convives')).toBeInViewport({ ratio: 0.9 });
+	await pages.nth(3).click();
+	await expect(pages.nth(3)).toHaveAttribute('aria-current', 'page');
+	await expect(page.getByRole('heading', { level: 3, name: 'Arbois' })).toBeInViewport({ ratio: 0.9 });
+	await expect(page.getByRole('img', { name: 'Coup de cœur de la soirée' }).first()).toBeInViewport();
+	await page.getByRole('link', { name: 'Voir la fiche de Arbois' }).click();
+	await expect(page).toHaveURL(/\/collection\/arbois$/);
+	await page.goBack();
+	await expect(pages.nth(3)).toHaveAttribute('aria-current', 'page');
+});
+
+test('aucune page d’un carnet ne déborde ni ne coupe son texte', async ({ page }) => {
+	for (const number of [1, 2, 3]) {
+		await page.goto(`/ressources/gazette/${number}`);
+		await expect(page.getByRole('list', { name: 'Pages' })).toBeVisible();
+		const cut = await page.evaluate(() =>
+			[...document.querySelectorAll<HTMLElement>('.pager > section')].flatMap((section, index) => {
+				const frame = section.getBoundingClientRect();
+				return [...section.querySelectorAll<HTMLElement>('h2, h3, dd, .price, .words a, .evening li, .regions > p, nav a')]
+					.filter((node) => !node.closest('.shop'))
+					.filter((node) => {
+						const box = node.getBoundingClientRect();
+						return box.right > frame.right + 1 || box.left < frame.left - 1 || box.bottom > frame.bottom || box.top < frame.top;
+					})
+					.map((node) => `${index}: ${node.textContent}`);
+			})
+		);
+		expect(cut).toEqual([]);
+	}
 });
 
 test('la bouteille du quiz se tient au centre de l’écran', async ({ page }) => {

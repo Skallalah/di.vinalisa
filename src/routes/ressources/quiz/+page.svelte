@@ -38,7 +38,7 @@
 <div class="screen" style:color={mood.textColor}>
 	<LivingGradient palette={mood.palette} />
 	<header>
-		<a href="/ressources" aria-label="Quitter le quiz"><Icon name="close" /></a>
+		<a href="/ressources/rubrique/deguster" aria-label="Quitter le quiz"><Icon name="close" /></a>
 		{#if question}<span>Question {index + 1} sur {quiz.length}</span>{/if}
 	</header>
 	{#if question}

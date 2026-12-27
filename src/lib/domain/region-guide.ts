@@ -1,195 +1,302 @@
 import { findAroma } from './aromas.ts';
-import { normalizeRegion } from './collection.ts';
+import { appellationKey, normalizeRegion } from './collection.ts';
 import { regionNames, type RegionName } from './regions.ts';
 import type { TastingNote } from './tasting-note.ts';
-import type { Wine, WineColor } from './wine.ts';
+import { terroirs } from './terroirs.ts';
+import type { Wine } from './wine.ts';
 
 export interface Share {
 	name: string;
 	percent: number;
 }
+export type BottleStyle = 'red' | 'white' | 'rose' | 'sparkling' | 'sweet';
+export type StatKind = 'area' | 'growers' | 'bottles' | 'organic' | 'export';
+
+/** Une information absente reste absente : l'écran garde son titre et le signale. */
 export interface RegionGuide {
-	/** L'ambiance de la page. */
-	mood: WineColor;
-	/** Ce qui la distingue, en une phrase. */
-	summary: string;
-	facts: readonly { label: string; text: string }[];
-	stats?: readonly { value: string; label: string }[];
-	production?: readonly Share[];
+	climate?: string;
+	soils?: string;
+	/** Ce que ses vins ont de particulier. */
+	style?: string;
+	stats?: readonly { kind: StatKind; value: string; label: string }[];
+	production?: readonly { style: BottleStyle; percent: number; label?: string }[];
 	vintages?: readonly number[];
+	/** Le nombre d'AOC publié, souvent plus grand que la liste. */
+	appellationCount?: number;
+	/** Des sous-régions citées sans AOC propre. */
+	districts?: readonly string[];
 	appellations: readonly { area?: string; names: readonly string[]; note?: string }[];
 	appellationShares?: readonly Share[];
 	grapes: readonly { area?: string; names: readonly string[]; note?: string }[];
-	grapeShares?: readonly Share[];
-	source: string;
+	grapeShares?: readonly { label?: string; shares: readonly Share[] }[];
+	source?: string;
 }
 
-/** Contenus des publications Di.Vinalisa, repris tels que publiés. On n'y ajoute aucun fait. */
-export const regionGuides: Partial<Record<RegionName, RegionGuide>> = {
+const shares = (values: Record<string, number>): Share[] => Object.entries(values).map(([name, percent]) => ({ name, percent }));
+
+/** Contenus de la Gazette et des publications Di.Vinalisa, repris tels que publiés. On n'y ajoute aucun fait. */
+export const regionGuides: Record<RegionName, RegionGuide> = {
 	Alsace: {
-		mood: 'white',
-		summary: 'Un climat sec et ensoleillé, à l’abri des Vosges.',
-		facts: [
-			{ label: 'Climat', text: 'Semi-continental, sec et ensoleillé grâce à la protection des Vosges.' },
-			{ label: 'Sols', text: 'Une grande diversité : granite, calcaire, schiste, grès et argile.' },
-			{ label: 'Sur l’étiquette', text: 'Le cépage y est indiqué bien plus souvent que dans les autres régions françaises.' }
-		],
+		climate: 'Semi-continental, sec et ensoleillé grâce à la protection des Vosges.',
+		soils: 'Une grande diversité : granite, calcaire, schiste, grès et argile.',
+		style: 'Le cépage est indiqué sur la bouteille bien plus souvent que dans les autres régions.',
 		stats: [
-			{ value: '15 500', label: 'hectares' },
-			{ value: '4 500', label: 'producteurs' },
-			{ value: '150 M', label: 'de bouteilles par an' },
-			{ value: '20 %', label: 'du vignoble en bio' },
-			{ value: '42 %', label: 'de la production exportée' }
+			{ kind: 'area', value: '15 500', label: 'hectares' },
+			{ kind: 'growers', value: '4 500', label: 'producteurs' },
+			{ kind: 'bottles', value: '150 M', label: 'bouteilles par an' },
+			{ kind: 'organic', value: '20 %', label: 'en bio' },
+			{ kind: 'export', value: '42 %', label: 'à l’export' }
 		],
-		production: [{ name: 'Blanc', percent: 70 }, { name: 'Effervescent', percent: 20 }, { name: 'Rouge', percent: 10 }],
+		production: [{ style: 'red', percent: 10 }, { style: 'white', percent: 70 }, { style: 'sparkling', percent: 20 }],
 		vintages: [1983, 1985, 1986, 1989, 1990, 1995, 1996, 1999, 2005, 2007, 2008, 2012],
+		appellationCount: 3,
 		appellations: [
-			{ names: ['Alsace'], note: 'Parfois complétée par une commune ou un lieu-dit.' },
-			{ names: ['Alsace Grand Cru'], note: '51 grands crus.' },
-			{ names: ['Crémant d’Alsace'] }
+			{
+				names: ['Alsace', 'Alsace Grand Cru', 'Crémant d’Alsace'],
+				note: 'Alsace est parfois complétée par une commune ou un lieu-dit. Alsace Grand Cru réunit 51 grands crus.'
+			}
 		],
-		appellationShares: [{ name: 'Alsace', percent: 71 }, { name: 'Crémant d’Alsace', percent: 25 }, { name: 'Alsace Grand Cru', percent: 4 }],
+		appellationShares: shares({ Alsace: 71, 'Crémant d’Alsace': 25, 'Alsace Grand Cru': 4 }),
 		grapes: [],
 		grapeShares: [
-			{ name: 'Pinot blanc', percent: 24 }, { name: 'Riesling', percent: 21 }, { name: 'Gewurztraminer', percent: 16 },
-			{ name: 'Pinot gris', percent: 14 }, { name: 'Sylvaner', percent: 10 }, { name: 'Pinot noir', percent: 10 }, { name: 'Autres', percent: 3 }
+			{ shares: shares({ 'Pinot blanc': 24, Riesling: 21, Gewurztraminer: 16, 'Pinot gris': 14, Sylvaner: 10, 'Pinot noir': 10, Autres: 3 }) }
 		],
-		source: 'Publications Di.Vinalisa, p. 28 à 32'
+		source: 'La Gazette, p. 14 ; publications Di.Vinalisa, p. 28 à 32'
 	},
 	Bordelais: {
-		mood: 'red',
-		summary: 'Le pays des Graves et de Sauternes.',
-		facts: [],
-		appellations: [{ names: ['Graves', 'Sauternes'] }],
-		grapes: [{ names: ['Merlot', 'Cabernet', 'Sémillon', 'Sauvignon blanc'] }],
-		source: 'Publications Di.Vinalisa, exemples régionaux'
+		production: [{ style: 'red', percent: 89, label: 'Rouge et rosé' }, { style: 'white', percent: 11 }],
+		vintages: [1989, 1990, 1995, 1996, 1998, 2000, 2003, 2005, 2008, 2009, 2010, 2015, 2016],
+		appellationCount: 45,
+		appellations: [
+			{ area: 'AOC régionales', names: ['Bordeaux', 'Bordeaux supérieur', 'Crémant de Bordeaux'] },
+			{ area: 'AOC sous-régionales', names: ['Graves', 'Médoc', 'Haut-Médoc', 'Blaye', 'Entre-deux-Mers', 'Côtes de Bourg'] },
+			{ area: 'AOC communales', names: ['Saint-Émilion', 'Pomerol', 'Pessac-Léognan', 'Margaux'] }
+		],
+		grapes: [],
+		grapeShares: [
+			{ label: 'En rouge', shares: shares({ Merlot: 65, 'Cabernet Sauvignon': 23, 'Cabernet franc': 10, Autres: 2 }) },
+			{ label: 'En blanc', shares: shares({ Sémillon: 49, 'Sauvignon blanc': 43, Muscadelle: 6 }) }
+		],
+		source: 'La Gazette, p. 18'
 	},
 	Bourgogne: {
-		mood: 'red',
-		summary: 'Chardonnay et Pinot noir, sur des sols calcaro-marneux.',
-		facts: [
-			{ label: 'Sols', text: 'Calcaro-marneux.' },
-			{ label: 'Dans le verre', text: 'Le Pinot noir de Bourgogne illustre une robe claire.' }
+		soils: 'Calcaro-marneux.',
+		style: 'Le Pinot noir y donne une robe claire.',
+		production: [{ style: 'red', percent: 46 }, { style: 'white', percent: 32 }, { style: 'rose', percent: 13 }, { style: 'sparkling', percent: 1 }],
+		vintages: [1985, 1990, 1993, 1996, 1999, 2000, 2002, 2005, 2009, 2010, 2012, 2015, 2016],
+		appellationCount: 84,
+		appellations: [
+			{ area: 'AOC régionale', names: ['Bourgogne'] },
+			{ area: 'Chablis', names: ['Chablis', 'Petit Chablis'] },
+			{ area: 'Côte de Nuits', names: ['Marsannay', 'Gevrey-Chambertin', 'Vosne-Romanée', 'Nuits-Saint-Georges'] },
+			{ area: 'Côte de Beaune', names: ['Pommard', 'Meursault', 'Puligny-Montrachet'] },
+			{ area: 'Côte chalonnaise', names: ['Bouzeron', 'Rully', 'Mercurey', 'Montagny'] },
+			{ area: 'Mâconnais', names: ['Viré-Clessé', 'Pouilly-Fuissé'] }
 		],
-		appellations: [{ names: ['Chablis'], note: 'L’exemple cité dans la fiche Chardonnay.' }],
-		grapes: [{ names: ['Chardonnay', 'Pinot noir'] }],
-		source: 'Publications Di.Vinalisa, fiches cépages'
+		grapes: [],
+		grapeShares: [{ shares: shares({ Chardonnay: 51, 'Pinot noir': 40, Aligoté: 6, Gamay: 2 }) }],
+		source: 'La Gazette, p. 7 et 16 ; publications Di.Vinalisa, p. 2, 20 et 41'
 	},
 	Champagne: {
-		mood: 'white',
-		summary: 'Des sols crayeux, des assemblages et des blancs de noirs.',
-		facts: [
-			{ label: 'Sols', text: 'Crayeux.' },
-			{ label: 'Style', text: 'Le Pinot noir y donne des blancs de noirs et entre dans les assemblages.' }
-		],
+		soils: 'Crayeux.',
+		style: 'Le Pinot noir y donne des blancs de noirs et entre dans les assemblages.',
+		production: [{ style: 'red', percent: 5 }, { style: 'rose', percent: 5 }, { style: 'sparkling', percent: 90 }],
+		vintages: [1982, 1985, 1988, 1989, 1990, 1995, 1996, 1998, 2002, 2004, 2008, 2012],
+		districts: ['Montagne de Reims', 'Vallée de la Marne', 'Côte des Blancs', 'Côte de Sézanne', 'Côte des Bars'],
 		appellations: [{ names: ['Champagne'] }],
-		grapes: [{ names: ['Chardonnay', 'Pinot noir'] }],
-		source: 'Publications Di.Vinalisa, fiches cépages'
+		grapes: [],
+		grapeShares: [{ shares: shares({ 'Pinot noir': 38, Meunier: 32, Chardonnay: 30 }) }],
+		source: 'La Gazette, p. 15 ; publications Di.Vinalisa, p. 20 et 41'
+	},
+	Corse: {
+		production: [{ style: 'red', percent: 29 }, { style: 'white', percent: 14 }, { style: 'rose', percent: 57 }],
+		vintages: [1989, 2006, 2009],
+		appellationCount: 9,
+		appellations: [
+			{ area: 'AOC régionale', names: ['Corse'], note: 'La moitié du vignoble en AOC.' },
+			{ area: 'Crus', names: ['Patrimonio', 'Ajaccio'] },
+			{
+				area: 'AOC villages',
+				names: ['Corse Calvi', 'Corse Sartène', 'Corse Figari', 'Corse Porto-Vecchio', 'Corse Coteaux du Cap Corse', 'Muscat du Cap Corse']
+			}
+		],
+		grapes: [],
+		grapeShares: [{ shares: shares({ Nielluccio: 35, Vermentino: 17, Sciaccarello: 15, Autres: 33 }) }],
+		source: 'La Gazette, p. 22'
 	},
 	Jura: {
-		mood: 'white',
-		summary: 'La terre du Savagnin et du vin jaune.',
-		facts: [{ label: 'Style', text: 'Le Savagnin est associé au vin jaune.' }],
-		appellations: [],
-		grapes: [{ names: ['Savagnin', 'Chardonnay', 'Pinot noir'] }],
-		source: 'Publications Di.Vinalisa, fiches cépages'
+		style: 'Le vin jaune, à la robe ambrée.',
+		production: [{ style: 'red', percent: 39, label: 'Rouge et rosé' }, { style: 'white', percent: 61 }],
+		vintages: [1989, 1990, 1996, 2003, 2005, 2006, 2010, 2011],
+		appellationCount: 7,
+		appellations: [{ names: ['Arbois', 'Château-Chalon', 'L’Étoile', 'Côtes du Jura', 'Macvin du Jura', 'Marc du Jura', 'Crémant du Jura'] }],
+		grapes: [],
+		grapeShares: [{ shares: shares({ Chardonnay: 45, Poulsard: 25, Savagnin: 15, 'Pinot noir': 10, Trousseau: 5 }) }],
+		source: 'La Gazette, p. 24 ; publications Di.Vinalisa, p. 34'
 	},
 	'Languedoc-Roussillon': {
-		mood: 'red',
-		summary: 'Des sols calcaires, de Banyuls à Maury.',
-		facts: [{ label: 'Sols', text: 'Les sols calcaires sont cités à propos du Chardonnay.' }],
-		appellations: [{ names: ['Banyuls', 'Maury'] }],
-		grapes: [{ names: ['Carignan', 'Grenache', 'Chardonnay', 'Pinot noir'] }],
-		source: 'Publications Di.Vinalisa, exemples régionaux'
+		soils: 'Calcaires, cités à propos du Chardonnay.',
+		production: [{ style: 'red', percent: 70 }, { style: 'white', percent: 13 }, { style: 'rose', percent: 17 }],
+		vintages: [1985, 1988, 1989, 1990, 1991, 1995, 1998, 2001, 2004, 2005, 2006, 2010, 2011, 2012],
+		appellationCount: 28,
+		appellations: [
+			{ area: 'Languedoc', names: ['Languedoc', 'Clairette du Languedoc', 'Corbières', 'Faugères', 'Fitou', 'Minervois', 'Saint-Chinian'] },
+			{ area: 'Roussillon', names: ['Banyuls', 'Collioure', 'Côtes du Roussillon', 'Maury', 'Muscat de Rivesaltes', 'Rivesaltes'] }
+		],
+		grapes: [],
+		grapeShares: [
+			{
+				label: 'En rouge',
+				shares: shares({ Syrah: 21, Grenache: 20, Carignan: 16, Merlot: 15, 'Cabernet Sauvignon': 9, Cinsault: 5, Mourvèdre: 3, Autres: 11 })
+			},
+			{ label: 'En blanc', shares: shares({ Chardonnay: 27, 'Sauvignon blanc': 16, 'Muscat à petits grains': 11, Autres: 46 }) }
+		],
+		source: 'La Gazette, p. 21 ; publications Di.Vinalisa, p. 20'
 	},
 	Loire: {
-		mood: 'white',
-		summary: 'Quatre secteurs, du pays nantais au Centre-Loire.',
-		facts: [
-			{ label: 'Pays nantais', text: 'Le Melon de Bourgogne y est associé au Muscadet.' },
-			{ label: 'Chinon et Saumur', text: 'Le Cabernet franc y est notamment cité.' }
-		],
-		stats: [{ value: '69', label: 'AOC' }],
+		soils: 'Du silex, cité à propos du Pinot noir.',
+		production: [{ style: 'red', percent: 20 }, { style: 'white', percent: 47 }, { style: 'rose', percent: 24 }, { style: 'sparkling', percent: 9 }],
+		vintages: [1983, 1984, 1988, 1990, 1995, 1998, 2007, 2009, 2010],
+		appellationCount: 69,
 		appellations: [
 			{ area: 'Pays nantais', names: ['Muscadet', 'Coteaux d’Ancenis'] },
-			{ area: 'Anjou et Saumur', names: ['Anjou', 'Savennières', 'Coteaux du Layon', 'Saumur', 'Saumur-Champigny'] },
+			{ area: 'Anjou et Saumur', names: ['Anjou', 'Bonnezeaux', 'Savennières', 'Coteaux du Layon', 'Saumur', 'Saumur-Champigny'] },
 			{
 				area: 'Touraine',
 				names: ['Touraine', 'Vouvray', 'Montlouis-sur-Loire', 'Chinon', 'Bourgueil', 'Saint-Nicolas-de-Bourgueil', 'Cheverny', 'Cour-Cheverny', 'Jasnières', 'Coteaux du Loir']
 			},
 			{ area: 'Centre-Loire', names: ['Sancerre', 'Pouilly-Fumé', 'Menetou-Salon', 'Quincy', 'Reuilly', 'Coteaux du Giennois'] },
+			{ area: 'Auvergne', names: ['Saint-Pourçain'] },
 			{ area: 'Toute la région', names: ['Crémant de Loire'] }
 		],
-		grapes: [
-			{ area: 'En rouge', names: ['Cabernet franc', 'Gamay', 'Grolleau', 'Pinot noir'] },
-			{ area: 'En blanc', names: ['Melon de Bourgogne', 'Chenin blanc', 'Sauvignon blanc', 'Folle blanche', 'Chardonnay'] }
+		grapes: [],
+		grapeShares: [
+			{ label: 'En rouge', shares: shares({ 'Cabernet franc': 46, Gamay: 25, Grolleau: 14, 'Cabernet Sauvignon': 6, Autres: 5 }) },
+			{ label: 'En blanc', shares: shares({ 'Melon de Bourgogne': 37, 'Chenin blanc': 28, 'Sauvignon blanc': 18, 'Folle blanche': 8, Autres: 5 }) }
 		],
-		source: 'Publications Di.Vinalisa et maquette, p. 22 à 26'
+		source: 'La Gazette, p. 17 ; publications Di.Vinalisa, p. 41 ; maquette, p. 22 à 26'
 	},
 	Provence: {
-		mood: 'red',
-		summary: 'Bandol, Mourvèdre et Grenache.',
-		facts: [],
-		appellations: [{ names: ['Bandol'] }],
-		grapes: [{ names: ['Mourvèdre', 'Grenache'] }],
-		source: 'Maquette Di.Vinalisa, p. 7'
+		production: [{ style: 'red', percent: 7 }, { style: 'white', percent: 4 }, { style: 'rose', percent: 89 }],
+		vintages: [1983, 1984, 1988, 1990, 1995, 1998, 2007, 2009, 2010],
+		appellationCount: 9,
+		appellations: [
+			{
+				area: 'AOC sous-régionales',
+				names: ['Coteaux d’Aix-en-Provence', 'Côtes de Provence Fréjus', 'Côtes de Provence La Londe', 'Côtes de Provence Sainte-Victoire']
+			},
+			{ area: 'AOC communales', names: ['Bandol', 'Palette', 'Cassis', 'Les Baux-de-Provence'] }
+		],
+		grapes: [],
+		grapeShares: [
+			{ label: 'En rouge', shares: shares({ Grenache: 41, Cinsault: 20, Syrah: 19, Carignan: 8, 'Cabernet Sauvignon': 6 }) },
+			{ label: 'En blanc', shares: shares({ Vermentino: 60, 'Ugni blanc': 22, Sémillon: 6, Clairette: 5, Autres: 7 }) }
+		],
+		source: 'La Gazette, p. 23'
 	},
 	Rhône: {
-		mood: 'red',
-		summary: 'Au nord la Syrah, au sud les assemblages.',
-		facts: [
-			{ label: 'Climat', text: 'Tempéré méditerranéen, avec des influences montagnardes et continentales.' },
-			{ label: 'Sols', text: 'Calcaires et granitiques.' },
-			{ label: 'Dans le verre', text: 'Une robe intense avec la Syrah.' }
-		],
+		climate: 'Tempéré méditerranéen, avec des influences montagnardes et continentales.',
+		soils: 'Calcaires et granitiques.',
+		style: 'La Syrah y donne une robe intense. Au sud, les assemblages dominent.',
 		stats: [
-			{ value: '28', label: 'AOC' },
-			{ value: '70 365', label: 'hectares' },
-			{ value: '> 5 000', label: 'producteurs' },
-			{ value: '372 M', label: 'de bouteilles par an' },
-			{ value: '10 %', label: 'en bio' },
-			{ value: '33 %', label: 'à l’export' }
+			{ kind: 'area', value: '70 365', label: 'hectares' },
+			{ kind: 'growers', value: '> 5 000', label: 'producteurs' },
+			{ kind: 'bottles', value: '372 M', label: 'bouteilles par an' },
+			{ kind: 'organic', value: '10 %', label: 'en bio' },
+			{ kind: 'export', value: '33 %', label: 'à l’export' }
 		],
-		production: [{ name: 'Rhône méridional', percent: 90 }, { name: 'Rhône septentrional', percent: 10 }],
+		production: [{ style: 'red', percent: 81 }, { style: 'white', percent: 6 }, { style: 'rose', percent: 13 }],
 		vintages: [1961, 1979, 1985, 1989, 1990, 1995, 1998, 1999, 2000, 2001, 2004, 2005, 2009, 2010, 2015, 2016],
+		appellationCount: 28,
 		appellations: [
 			{
 				area: 'Rhône septentrional',
-				names: ['Côte-Rôtie', 'Condrieu', 'Château-Grillet', 'Saint-Joseph', 'Saint-Péray', 'Hermitage', 'Crozes-Hermitage', 'Cornas']
+				names: ['Côte-Rôtie', 'Condrieu', 'Château-Grillet', 'Saint-Joseph', 'Saint-Péray', 'Hermitage', 'Crozes-Hermitage', 'Cornas'],
+				note: '10 % de la production du Rhône.'
 			},
 			{
 				area: 'Rhône méridional',
 				names: [
-					'Châteauneuf-du-Pape', 'Vacqueyras', 'Beaumes-de-Venise', 'Côtes du Vivarais', 'Costières de Nîmes', 'Ventoux', 'Gigondas',
-					'Rasteau', 'Vinsobres', 'Cairanne', 'Lirac', 'Tavel', 'Luberon'
-				]
+					'Côtes-du-Rhône', 'Châteauneuf-du-Pape', 'Vacqueyras', 'Beaumes-de-Venise', 'Gigondas', 'Rasteau', 'Cairanne', 'Vinsobres',
+					'Lirac', 'Tavel', 'Ventoux', 'Luberon', 'Costières de Nîmes', 'Côtes du Vivarais'
+				],
+				note: '90 % de la production du Rhône.'
 			},
-			{ area: 'Diois', names: ['Châtillon-en-Diois', 'Clairette de Die'] }
+			{ area: 'Diois', names: ['Clairette de Die', 'Châtillon-en-Diois'] }
 		],
 		grapes: [
-			{ area: 'Rhône septentrional', names: ['Syrah', 'Viognier', 'Marsanne', 'Roussanne'], note: 'Le Viognier notamment à Condrieu.' },
+			{ area: 'Rhône septentrional', names: ['Syrah', 'Viognier', 'Marsanne', 'Roussanne'], note: 'Le Viognier règne à Condrieu, la Syrah sur les rouges.' },
 			{
 				area: 'Rhône méridional',
 				names: ['Grenache', 'Syrah', 'Mourvèdre', 'Grenache blanc', 'Clairette', 'Bourboulenc', 'Roussanne', 'Viognier'],
-				note: 'Les assemblages sont majoritaires.'
+				note: 'Des vins d’assemblage en majorité.'
 			}
 		],
-		source: 'Publications Di.Vinalisa, p. 14 à 18'
+		source: 'La Gazette, p. 19 ; publications Di.Vinalisa, p. 2 et 14 à 18'
 	},
+	Savoie: { appellations: [], grapes: [] },
 	'Sud-Ouest': {
-		mood: 'red',
-		summary: 'Cahors et son Malbec, Madiran et son Tannat.',
-		facts: [
-			{ label: 'Cahors', text: 'Associé au Malbec.' },
-			{ label: 'Madiran', text: 'Associé au Tannat.' }
+		production: [
+			{ style: 'red', percent: 46 }, { style: 'white', percent: 32 }, { style: 'rose', percent: 13 },
+			{ style: 'sweet', percent: 8 }, { style: 'sparkling', percent: 1 }
 		],
-		appellations: [{ names: ['Cahors', 'Madiran', 'Monbazillac', 'Jurançon'] }],
-		grapes: [{ names: ['Malbec', 'Tannat'] }],
-		source: 'Publications Di.Vinalisa, exemples régionaux'
+		vintages: [1970, 1975, 1982, 1985, 1986, 1988, 1989, 1990, 1995, 1998, 2001, 2002, 2005, 2009, 2010, 2011, 2015],
+		appellationCount: 29,
+		appellations: [
+			{ area: 'Bergerac', names: ['Bergerac', 'Pécharmant'] },
+			{ area: 'Agen', names: ['Buzet'] },
+			{ area: 'Marmande', names: ['Côtes du Marmandais'] },
+			{ area: 'Cahors', names: ['Cahors'] },
+			{ area: 'Aveyron', names: ['Marcillac'] },
+			{ area: 'Toulouse', names: ['Fronton', 'Gaillac'] },
+			{ area: 'Chalosse', names: ['Madiran', 'Pacherenc du Vic-Bilh', 'Tursan'] },
+			{ area: 'Béarn', names: ['Jurançon'] },
+			{ area: 'Pays basque', names: ['Irouléguy'] }
+		],
+		grapes: [
+			{ area: 'En rouge', names: ['Tannat', 'Malbec'] },
+			{ area: 'En blanc', names: ['Gros manseng', 'Petit manseng'] }
+		],
+		source: 'La Gazette, p. 20'
 	}
 };
 
-export const isDocumented = (name: RegionName) => name in regionGuides;
+export interface AppellationGroup {
+	area?: string;
+	note?: string;
+	/** Les AOC que l'app connaît sans savoir les ranger dans une sous-région. */
+	isOther: boolean;
+	appellations: readonly { name: string; wines: readonly Wine[] }[];
+	tastedCount: number;
+	percent: number;
+}
+
+/** Toutes les AOC d'une région, par sous-région, avec celles que j'ai goûtées. */
+export function appellationGroups(region: RegionName, wines: readonly Wine[]): AppellationGroup[] {
+	const tasted = new Map<string, Wine[]>();
+	const written = new Map<string, string>();
+	for (const wine of winesOf(region, wines)) {
+		if (!wine.appellation) continue;
+		const key = appellationKey(wine.appellation);
+		tasted.set(key, [...(tasted.get(key) ?? []), wine]);
+		if (!written.has(key)) written.set(key, wine.appellation.trim());
+	}
+	const seen = new Set<string>();
+	const collect = (names: Iterable<string>) =>
+		[...names].flatMap((name) => {
+			const key = appellationKey(name);
+			if (seen.has(key)) return [];
+			seen.add(key);
+			return [{ name, wines: tasted.get(key) ?? [] }];
+		});
+	const group = (appellations: AppellationGroup['appellations'], rest: Pick<AppellationGroup, 'area' | 'note' | 'isOther'>) => {
+		const tastedCount = appellations.filter(({ wines }) => wines.length).length;
+		return { ...rest, appellations, tastedCount, percent: Math.round((tastedCount / appellations.length) * 100) };
+	};
+	const named = regionGuides[region].appellations.map(({ area, names, note }) => group(collect(names), { area, note, isOther: false }));
+	const others = collect([...terroirs[region].appellations, ...written.values()]);
+	return others.length ? [...named, group(others, { area: named.length ? 'Autres appellations' : undefined, isOther: true })] : named;
+}
 
 export const regionSlug = (name: string) =>
 	name.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[^a-z]+/gi, '-').toLowerCase();

@@ -56,7 +56,7 @@
 	}
 	h2 {
 		margin-top: 34px;
-		font-size: clamp(50px, 15vw, 70px);
+		font-size: clamp(40px, 12vw, 54px);
 		line-height: 0.9;
 		letter-spacing: -0.045em;
 		text-align: center;

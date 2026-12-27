@@ -26,8 +26,24 @@ const regionsByKey = byKey(regionNames, {
 });
 const grapesByKey = byKey(['Sauvignon blanc', 'Chenin blanc', 'Cabernet Sauvignon', 'Cabernet Cortis', 'Mourvèdre'], {
 	sauvignon: 'Sauvignon blanc',
-	chenin: 'Chenin blanc'
+	chenin: 'Chenin blanc',
+	'grenache noir': 'Grenache',
+	'pinot meunier': 'Meunier',
+	rolle: 'Vermentino',
+	vermentinu: 'Vermentino',
+	niellucciu: 'Nielluccio',
+	sciaccarellu: 'Sciaccarello',
+	'pineau d’aunis': 'Pineau d’Aunis',
+	'melon de bourgogne': 'Melon de Bourgogne',
+	'len de l’el': 'Len de l’el'
 });
+const appellationAliases: Record<string, string> = { 'vin de corse': 'corse' };
+
+/** Une AOC s'écrit avec ou sans tirets, accents et majuscules : sa clé reste la même. */
+export function appellationKey(name: string) {
+	const key = toKey(name).replace(/[^a-z0-9]+/g, ' ').trim();
+	return appellationAliases[key] ?? key;
+}
 
 export const normalizeRegion = (name: string) => regionsByKey.get(toKey(name)) ?? name.trim();
 

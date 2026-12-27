@@ -44,11 +44,24 @@ test('un assemblage est rangé sous chacun de ses cépages', async ({ page }) =>
 });
 
 test('un vin sans photo est mis en scène sans fausse bouteille', async ({ page }) => {
-	await page.goto('/collection/rasteau');
-	await expect(page.getByRole('img', { name: 'Rasteau, Domaine Fond Croze, 2021, sans photo' })).toBeVisible();
-	expect(await page.locator('main img').count()).toBe(0);
+	await page.addInitScript(() => {
+		const note = {
+			id: 'n1', color: 'red', robe: { hue: 'grenat', intensity: 3, clarity: 4, viscosity: 3 }, aromas: [], rating: 4,
+			startedAt: '2026-03-02T19:00:00.000Z', savedAt: '2026-03-02T20:00:00.000Z',
+			palate: { body: 3, tannins: 3, alcohol: 3, acidity: 3, sugar: 2, length: 3 },
+			identity: { region: 'Loire', appellation: 'Chinon', estate: '', grape: '', vintage: '', price: '', photo: '', comment: '' }
+		};
+		localStorage.setItem('divinalisa.notebook.v1', JSON.stringify([note]));
+	});
+	await page.goto('/regions/loire');
+	const bottle = page.getByRole('list', { name: 'Mes bouteilles sur la carte' }).locator('[href="/collection/n1"]');
+	await expect(bottle.locator('.plate')).toHaveText('Chinon');
+	await expect(bottle.locator('img')).toHaveCount(0);
+	await bottle.click();
+	await expect(page).toHaveURL(/\/collection\/n1$/);
+	await expect(page.getByRole('heading', { level: 1, name: 'Chinon' })).toBeVisible();
+	await expect(page.locator('main img')).toHaveCount(0);
 });
-
 
 test('toucher une bouteille ouvre sa fiche, et le retour ramène à la collection', async ({ page }) => {
 	await openRegion(page, 'Jura');

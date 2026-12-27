@@ -14,6 +14,7 @@ export const tastedWines: readonly Wine[] = [
 		estate: 'Domaine Léon Boesch',
 		vintage: 2020,
 		grapes: [{ name: 'Riesling', isDominant: true }],
+		priceEuros: 17,
 		imagePath: '/bottles/breitenberg.webp',
 		session: 1
 	},
@@ -25,6 +26,7 @@ export const tastedWines: readonly Wine[] = [
 		appellation: 'Coteaux du Giennois',
 		estate: 'Domaine de Villargeau',
 		grapes: [{ name: 'Sauvignon blanc', isDominant: true }],
+		priceEuros: 11,
 		imagePath: '/bottles/villargeau.webp',
 		session: 1
 	},
@@ -38,6 +40,7 @@ export const tastedWines: readonly Wine[] = [
 		vintage: 2022,
 		grapes: [{ name: 'Chardonnay', isDominant: true }],
 		priceEuros: 20,
+		imagePath: '/bottles/vire-clesse.webp',
 		session: 1
 	},
 	{
@@ -49,6 +52,8 @@ export const tastedWines: readonly Wine[] = [
 		estate: 'Jérôme Chezeaux',
 		vintage: 2022,
 		grapes: [{ name: 'Pinot noir', isDominant: true }],
+		priceEuros: 20,
+		imagePath: '/bottles/chezeaux.webp',
 		session: 1
 	},
 	{
@@ -63,6 +68,8 @@ export const tastedWines: readonly Wine[] = [
 			{ name: 'Syrah', isDominant: true },
 			{ name: 'Grenache', isDominant: false }
 		],
+		priceEuros: 16,
+		imagePath: '/bottles/rasteau.webp',
 		session: 1
 	},
 	{
@@ -88,6 +95,8 @@ export const tastedWines: readonly Wine[] = [
 		estate: 'Domaine Paul Gaschy',
 		vintage: 2025,
 		grapes: [{ name: 'Riesling', isDominant: true }],
+		priceEuros: 29,
+		imagePath: '/bottles/eichberg.webp',
 		session: 2
 	},
 	{
@@ -99,6 +108,7 @@ export const tastedWines: readonly Wine[] = [
 		estate: 'La Marinière',
 		vintage: 2022,
 		grapes: [{ name: 'Chenin blanc', isDominant: true }],
+		priceEuros: 15.5,
 		imagePath: '/bottles/blanc-bec.webp',
 		session: 2
 	},
@@ -109,6 +119,7 @@ export const tastedWines: readonly Wine[] = [
 		region: 'Loire',
 		estate: 'Les Athlètes du Vin',
 		grapes: [{ name: 'Chenin blanc', isDominant: true }],
+		priceEuros: 11.9,
 		imagePath: '/bottles/gardien.webp',
 		session: 2
 	},
@@ -124,6 +135,7 @@ export const tastedWines: readonly Wine[] = [
 			{ name: 'Cabernet Sauvignon', isDominant: false },
 			{ name: 'Grenache', isDominant: false }
 		],
+		priceEuros: 19.9,
 		imagePath: '/bottles/creisses.webp',
 		session: 2
 	},
@@ -136,6 +148,8 @@ export const tastedWines: readonly Wine[] = [
 		estate: 'J.C. Regnaudot & Fils',
 		vintage: 2024,
 		grapes: [{ name: 'Pinot noir', isDominant: true }],
+		priceEuros: 14.9,
+		imagePath: '/bottles/regnaudot.webp',
 		session: 2
 	},
 	{
@@ -147,6 +161,7 @@ export const tastedWines: readonly Wine[] = [
 		estate: 'Pierre & Antonin',
 		vintage: 2024,
 		grapes: [{ name: 'Cabernet Cortis', isDominant: true }],
+		priceEuros: 11,
 		imagePath: '/bottles/petit-sauvage.webp',
 		sourceNote: 'Fiche : Périgord (Sud-Ouest). Récapitulatif : Languedoc-Roussillon.',
 		session: 2

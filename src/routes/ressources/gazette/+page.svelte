@@ -1,7 +1,8 @@
 <script lang="ts">
-	import BottleStage from '#lib/components/BottleStage.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import { issues, printedEditions } from '#lib/domain/gazette.ts';
+	import IssueCover from '#lib/components/gazette/IssueCover.svelte';
+	import { concept, issues } from '#lib/domain/gazette.ts';
+	import { typeset } from '#lib/domain/format.ts';
 </script>
 
 <svelte:head><title>La Gazette | Di.Vinalisa</title></svelte:head>
@@ -10,27 +11,19 @@
 	<header>
 		<a href="/ressources" aria-label="Retour aux ressources"><Icon name="back" /></a>
 		<h1>La Gazette</h1>
-		<p>Les dégustations Di.Vinalisa, bouteille par bouteille.</p>
 	</header>
 	<ul class="issues" aria-label="Numéros">
-		{#each issues as { number, wines, regions } (number)}
+		{#each issues as issue (issue.number)}
 			<li>
-				<a href="/ressources/gazette/{number}" aria-label="Dégustation numéro {number}, {wines.length} vins">
-					<b>{number}</b>
-					<div class="bottles">
-						{#each wines.filter(({ imagePath }) => imagePath).slice(0, 3) as wine (wine.id)}<div><BottleStage {wine} /></div>{/each}
-					</div>
-					<strong>Dégustation n° {number}</strong>
-					<span>{wines.length} vins, {regions.length} régions</span>
-				</a>
+				<a href="/ressources/gazette/{issue.number}" aria-label="Carnet de dégustation numéro {issue.number}, {issue.date}"><IssueCover {issue} /></a>
 			</li>
 		{/each}
 	</ul>
 	<section>
-		<h2>Les éditions PDF</h2>
-		<ul>
-			{#each printedEditions as edition (edition)}<li>{edition}<span>À venir</span></li>{/each}
-		</ul>
+		<h2>Le concept</h2>
+		<dl>
+			{#each concept as { title, text } (title)}<div><dt>{typeset(title)}</dt><dd>{typeset(text)}</dd></div>{/each}
+		</dl>
 	</section>
 </div>
 
@@ -44,28 +37,25 @@
 		color: #fff;
 	}
 	header {
-		padding: calc(14px + env(safe-area-inset-top)) var(--gutter) 18px;
+		padding: calc(12px + env(safe-area-inset-top)) var(--gutter) 26px;
 	}
 	header a {
 		display: grid;
 		place-items: center;
 		width: 44px;
 		height: 44px;
-		margin: 0 0 18px -12px;
+		margin: 0 0 10px -12px;
 	}
 	h1 {
-		font-size: clamp(66px, 20.500vw, 100px);
-		line-height: 0.84;
-		letter-spacing: -0.06em;
-	}
-	header p {
-		max-width: 26ch;
-		margin-top: 14px;
-		font: italic 400 23px/1.15 var(--font-accent);
+		font-size: clamp(46px, 14.200vw, 68px);
+		line-height: 0.95;
+		letter-spacing: -0.035em;
+		text-transform: uppercase;
+		white-space: nowrap;
 	}
 	.issues {
 		display: flex;
-		gap: 12px;
+		gap: 14px;
 		padding-inline: var(--gutter);
 		overflow-x: auto;
 		scroll-padding-inline: var(--gutter);
@@ -73,65 +63,35 @@
 		scrollbar-width: none;
 	}
 	.issues li {
-		flex: 0 0 84%;
+		flex: 0 0 80%;
 		scroll-snap-align: start;
+		container-type: inline-size;
 	}
 	.issues a {
-		position: relative;
-		display: grid;
-		align-content: end;
-		height: 500px;
-		padding: 22px;
-		overflow: hidden;
-		background: radial-gradient(circle at 74% 24%, var(--color-terracotta), var(--color-wine) 58%, #35090d);
+		display: block;
+		aspect-ratio: 0.707;
+		transition: scale var(--motion-base) var(--motion-ease-out);
 	}
-	.issues b {
-		position: absolute;
-		top: -8px;
-		left: 14px;
-		font: 400 250px/0.9 var(--font-display);
-		letter-spacing: -0.08em;
-		font-variant-numeric: lining-nums;
-	}
-	.bottles {
-		position: absolute;
-		inset: 46px 0 100px 21%;
-		display: flex;
-	}
-	.bottles div {
-		flex: 1;
-		min-width: 0;
-	}
-	.bottles div:nth-child(2) {
-		translate: 0 16px;
-	}
-	.issues strong {
-		position: relative;
-		font: 400 35px/1 var(--font-display);
-		letter-spacing: -0.035em;
-	}
-	.issues span {
-		position: relative;
-		margin-top: 4px;
-		font-weight: 600;
+	.issues a:active {
+		scale: 0.98;
 	}
 	section {
-		padding: 52px var(--gutter) 0;
+		padding: 48px var(--gutter) 0;
 	}
 	h2 {
-		margin-bottom: 16px;
-		font-size: 40px;
-		letter-spacing: -0.04em;
+		font-size: 38px;
+		letter-spacing: -0.035em;
 	}
-	section li {
-		display: flex;
-		justify-content: space-between;
-		gap: 16px;
-		padding-block: 9px;
-		font-weight: 600;
+	dl {
+		display: grid;
+		gap: 22px;
+		margin-top: 20px;
 	}
-	section span {
-		flex: none;
-		font: italic 400 18px/1.4 var(--font-accent);
+	dt {
+		font: italic 400 23px/1.15 var(--font-accent);
+	}
+	dd {
+		margin-top: 3px;
+		color: rgb(255 255 255 / 0.8);
 	}
 </style>

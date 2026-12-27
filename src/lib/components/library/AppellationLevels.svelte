@@ -3,7 +3,7 @@
 
 	/** Trois niveaux emboîtés : plus on monte, plus l'aire se resserre. */
 	let level = $state(0);
-	const colors = ['var(--color-terracotta)', 'var(--color-wine)', '#2a0709'];
+	const colors = ['#e4e2df', '#a9a6a3', '#000'];
 </script>
 
 <div class="areas" role="group" aria-label="Niveau d’appellation">
@@ -11,7 +11,7 @@
 		<button
 			aria-pressed={index === level}
 			style:background={colors[index]}
-			style:color={index ? '#fff' : '#000'}
+			style:color={index === 2 ? '#fff' : '#000'}
 			style:--inset="{index * 25}%"
 			onclick={() => (level = index)}
 		>
@@ -19,7 +19,10 @@
 		</button>
 	{/each}
 </div>
-<p aria-live="polite">{appellationLevels[level].text}</p>
+<div class="text" aria-live="polite">
+	<p>{appellationLevels[level].text}</p>
+	<span>{appellationLevels[level].example}</span>
+</div>
 
 <style>
 	.areas {
@@ -49,8 +52,15 @@
 		text-underline-offset: 6px;
 		transform: translateX(-50%) scale(1.045);
 	}
+	.text {
+		min-height: 104px;
+		text-align: center;
+	}
+	span {
+		color: var(--text-soft);
+		font-weight: 600;
+	}
 	p {
-		min-height: 90px;
 		font: 400 27px/1.15 var(--font-display);
 		letter-spacing: -0.02em;
 		text-align: center;

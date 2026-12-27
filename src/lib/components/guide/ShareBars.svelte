@@ -1,56 +1,55 @@
 <script lang="ts">
 	import type { Share } from '#lib/domain/region-guide.ts';
 
-	/** Des parts d'un tout, une barre par ligne, chacune avec son nom et sa valeur. */
-	let { shares, label }: { shares: readonly Share[]; label: string } = $props();
+	/** Des parts d'un tout, une ligne par part, avec son nom et sa valeur. */
+	let {
+		shares,
+		label,
+		colorOf = () => 'var(--color-wine)',
+		hrefOf = () => undefined
+	}: { shares: readonly Share[]; label: string; colorOf?: (name: string) => string; hrefOf?: (name: string) => string | undefined } = $props();
 
 	const largest = $derived(Math.max(...shares.map(({ percent }) => percent)));
 </script>
 
 <ul aria-label={label}>
-	{#each shares as { name, percent } (name)}
-		<li>
-			<span>{name}</span><b>{percent} %</b>
-			<i style:width="{(percent / largest) * 100}%"></i>
+	{#each shares as { name, percent }, index (name)}
+		<li style:--delay="{index * 60}ms">
+			<svelte:element this={hrefOf(name) ? 'a' : 'span'} class="name" href={hrefOf(name)}>{name}</svelte:element>
+			<b>{percent} %</b>
+			<i style:width="{(percent / largest) * 100}%" style:background={colorOf(name)}></i>
 		</li>
 	{/each}
 </ul>
 
 <style>
-	ul {
-		display: grid;
-		gap: 16px;
-	}
 	li {
 		display: grid;
 		grid-template-columns: 1fr auto;
-		align-items: baseline;
-		view-timeline: --bar block;
+		align-items: center;
+		padding-bottom: 9px;
 	}
-	span {
-		font: 400 26px/1.1 var(--font-display);
-		letter-spacing: -0.02em;
+	.name {
+		display: flex;
+		align-items: center;
+		min-height: 38px;
+		font: 400 20px/1.1 var(--font-display);
+		letter-spacing: -0.01em;
+	}
+	a.name {
+		text-decoration: underline 1px;
+		text-decoration-color: #b5b2af;
+		text-underline-offset: 5px;
 	}
 	b {
-		font-size: 17px;
 		font-weight: 700;
 	}
 	i {
 		grid-column: 1 / -1;
-		height: 10px;
-		margin-top: 6px;
-		border-radius: 0 4px 4px 0;
-		background: var(--bar, currentColor);
+		height: 5px;
+		border-radius: 0 3px 3px 0;
 		transform-origin: 0 50%;
-	}
-	@supports (animation-timeline: view()) {
-		@media (prefers-reduced-motion: no-preference) {
-			i {
-				animation: fill linear both;
-				animation-timeline: --bar;
-				animation-range: entry 20% cover 32%;
-			}
-		}
+		animation: fill var(--motion-slow) var(--delay) var(--motion-ease-out) backwards;
 	}
 	@keyframes fill {
 		from {

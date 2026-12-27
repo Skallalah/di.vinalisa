@@ -8,10 +8,10 @@
 
 	/** Un verre à manipuler : chaque critère se règle et se voit aussitôt. */
 	const criteria = [
-		{ key: 'hue', label: 'Teinte', text: 'Nomme la couleur. Regarde le bord du vin, là où il est le plus fin.' },
-		{ key: 'intensity', label: 'Intensité', text: 'La robe est-elle pâle ou profonde ?', low: 'Pâle', high: 'Profonde' },
-		{ key: 'clarity', label: 'Limpidité', text: 'Vois-tu nettement à travers ?', low: 'Trouble', high: 'Limpide' },
-		{ key: 'viscosity', label: 'Larmes', text: 'Elles glissent sur la paroi. Elles ne mesurent ni l’alcool ni le sucre.', low: 'Rares', high: 'Nombreuses' }
+		{ key: 'hue', label: 'Teinte', text: 'Du violet au tuilé pour un rouge, du vert pâle à l’ambré pour un blanc : la couleur suit l’âge, le cépage et la région.' },
+		{ key: 'intensity', label: 'Intensité', text: 'Claire ou profonde : elle dépend du cépage et de la région.', low: 'Pâle', high: 'Profonde' },
+		{ key: 'clarity', label: 'Limpidité', text: 'Limpide : bien filtré et stable. Trouble : vin naturel, non filtré, ou fermentation mal maîtrisée.', low: 'Trouble', high: 'Limpide' },
+		{ key: 'viscosity', label: 'Larmes', text: 'Épaisses, lentes et nombreuses : riche en alcool ou en sucre. Fines et rapides : plus léger en alcool.', low: 'Rares', high: 'Nombreuses' }
 	] as const;
 
 	let index = $state(0);

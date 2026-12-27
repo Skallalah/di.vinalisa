@@ -27,7 +27,7 @@
 		<div>
 			<h2>{hue.label}</h2>
 			<p>{note.age}</p>
-			<span>{note.examples}</span>
+			<ul>{#each note.examples as example (example)}<li>{example}</li>{/each}</ul>
 		</div>
 	{/key}
 </div>
@@ -54,14 +54,14 @@
 		mask-image: linear-gradient(transparent, #000 14%, #000 82%, transparent);
 	}
 	.story {
-		min-height: 154px;
+		min-height: 214px;
 		text-align: center;
 	}
 	.story > div {
 		animation: settle var(--motion-slow) var(--motion-ease-out);
 	}
 	h2 {
-		font-size: clamp(54px, 16vw, 76px);
+		font-size: clamp(44px, 13vw, 60px);
 		line-height: 0.9;
 		letter-spacing: -0.045em;
 	}
@@ -69,7 +69,8 @@
 		margin-top: 8px;
 		font: italic 400 24px/1.15 var(--font-accent);
 	}
-	.story span {
+	.story ul {
+		margin-top: 10px;
 		font-weight: 600;
 	}
 	input {
