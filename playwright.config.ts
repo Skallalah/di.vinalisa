@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = 4173;
+// Deux versions de l'app peuvent être testées en même temps, chacune sur son port.
+const port = Number(process.env.E2E_PORT ?? 4173);
 // Chromium sans fenêtre dessine sans carte graphique par défaut.
 const gpuArgs = process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : [];
 

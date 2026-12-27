@@ -11,3 +11,4 @@ playwright-report/
 /build
 /.superpowers
 vite.config.ts.timestamp-*
+/.worktrees
