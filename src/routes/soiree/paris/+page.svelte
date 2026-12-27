@@ -65,19 +65,19 @@
 	}
 	.bottle {
 		position: absolute;
-		top: 40px;
-		right: 62px;
-		height: 250px;
+		top: 18px;
+		right: 84px;
+		height: 240px;
 		rotate: 9deg;
 		transform-origin: 50% 100%;
-		mask-image: linear-gradient(#000 40%, transparent 82%);
+		mask-image: linear-gradient(#000 45%, transparent 76%);
 		pointer-events: none;
 	}
 	.bets {
 		position: relative;
 		display: grid;
-		gap: 24px;
-		padding: 62px var(--gutter) 10px;
+		gap: 28px;
+		padding: 90px var(--gutter) 10px;
 	}
 	.bets > :global(*) {
 		min-width: 0;
@@ -86,51 +86,82 @@
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
-		margin-bottom: 8px;
+		flex-wrap: wrap;
+		gap: 4px 10px;
+		margin-bottom: 12px;
+		padding-top: 12px;
+		border-top: 1px solid rgb(255 255 255 / 0.26);
 	}
 	.label strong,
 	legend {
-		font: 400 25px/1 var(--font-display);
+		font: italic 800 24px/1 var(--font-ui);
+		letter-spacing: -0.03em;
+		text-transform: uppercase;
 	}
 	.label span {
-		font: italic 400 17px/1 var(--font-accent);
+		font: italic 400 18px/1 var(--font-accent);
+		color: var(--grey-text);
 	}
 	fieldset {
-		display: flex;
-		justify-content: space-between;
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
 		border: 0;
 	}
 	legend {
-		margin-bottom: 4px;
+		width: 100%;
+		margin-bottom: 12px;
+		padding-top: 12px;
+		border-top: 1px solid rgb(255 255 255 / 0.26);
 	}
 	label {
 		position: relative;
 		display: grid;
-		place-items: center;
-		width: 58px;
-		height: 66px;
+		height: 92px;
+		margin-inline: -3px;
 		cursor: pointer;
 	}
 	input {
 		position: absolute;
 		inset: 0;
+		z-index: 1;
 		opacity: 0;
 		cursor: pointer;
 	}
 	label span {
-		font: 400 42px/1 var(--font-display);
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		place-items: center;
+		font: 400 52px/1 var(--font-display);
 		font-variant-numeric: lining-nums;
-		opacity: 0.7;
-		transition:
-			scale var(--motion-base) var(--motion-spring),
-			opacity var(--motion-fast);
 	}
-	input:checked + span {
-		color: var(--gold);
-		opacity: 1;
-		scale: 1.6;
+	label span::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: var(--grey-2);
+		clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+		transition: background-color var(--motion-base);
+	}
+	input:checked + span::before {
+		background: var(--color-wine);
+	}
+	/* La coche : la note choisie ne tient pas qu'à la couleur. */
+	input:checked + span::after {
+		content: '';
+		position: absolute;
+		top: 9px;
+		left: 50%;
+		width: 12px;
+		height: 6px;
+		margin-left: -5px;
+		border: solid #fff;
+		border-width: 0 0 2.5px 2.5px;
+		rotate: -45deg;
 	}
 	input:focus-visible + span {
-		outline: 3px solid var(--color-terracotta);
+		outline: 3px solid #fff;
+		outline-offset: -3px;
 	}
 </style>

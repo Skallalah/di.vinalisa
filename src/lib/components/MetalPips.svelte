@@ -20,17 +20,18 @@
 <style>
 	span {
 		display: inline-flex;
-		gap: 5px;
+		gap: 4px;
 	}
+	/* Un parallélogramme par palier : creux tant qu'il n'est pas atteint. */
 	i {
-		width: 9px;
+		width: 11px;
 		height: 9px;
-		border-radius: 50%;
-		box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.4);
+		border: 1.5px solid var(--grey-text);
+		transform: skewX(-24deg);
 	}
 	.reached {
-		box-shadow: none;
-		background: radial-gradient(circle at 32% 28%, #fff, var(--metal) 48%);
+		border-color: var(--metal);
+		background: var(--metal);
 	}
 	.copper {
 		--metal: #d47c55;

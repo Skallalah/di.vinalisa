@@ -4,13 +4,10 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import NoteSheet from '#lib/components/NoteSheet.svelte';
 	import WineFacts from '#lib/components/WineFacts.svelte';
-	import LivingGradient from '#lib/components/LivingGradient.svelte';
-	import { wineMoods } from '#lib/design/palettes.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
 	import { describeWine } from '#lib/domain/format.ts';
 
 	const wine = $derived(notebookState.findWine(page.params.wineId ?? ''));
-	const mood = $derived(wine && wineMoods[wine.type]);
 	const note = $derived(notebookState.findNote(page.params.wineId ?? ''));
 </script>
 
@@ -18,12 +15,11 @@
 
 {#if note}
 	<NoteSheet {note} />
-{:else if wine && mood}
-	<article style:color={mood.textColor}>
+{:else if wine}
+	<article>
 		<div class="scene">
-			<div class="stage">
-				<LivingGradient palette={mood.palette} />
-				<a class="back" href="/collection" aria-label="Retour à la collection"><Icon name="back" /></a>
+			<div class="stage black">
+				<a class="icon-button back" href="/collection" aria-label="Retour à la collection"><Icon name="back" /></a>
 				<header>
 					<h1 style:--letters={wine.title.length}>{wine.title}</h1>
 					<p>{describeWine(wine)}</p>
@@ -34,57 +30,58 @@
 		</div>
 		<section>
 			<h2>Goûté en soirée</h2>
-			<p>Servi à la dégustation Di.Vinalisa n° {wine.session}.</p>
-			<a href="/deguster">Noter un vin</a>
+			<p>Servi à la dégustation Di.Vinalisa n°&nbsp;{wine.session}.</p>
+			<a class="button" href="/deguster">Noter un vin</a>
 		</section>
 	</article>
 {:else}
 	<div class="missing">
 		<h1>Bouteille introuvable</h1>
 		<p>Ce vin n’est pas dans ta collection.</p>
-		<a href="/collection">Voir ma collection</a>
+		<a class="button" href="/collection">Voir ma collection</a>
 	</div>
 {/if}
 
 <style>
+	article {
+		background: #fff;
+		color: #000;
+	}
+	/* La planche noire d'un carnet : la bouteille, immense. */
 	.stage {
 		position: relative;
 		overflow: clip;
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		justify-items: center;
-		padding: calc(80px + env(safe-area-inset-top)) var(--gutter) 50px;
+		padding: calc(64px + env(safe-area-inset-top)) var(--gutter) 56px;
 	}
 	.back {
 		position: absolute;
-		top: calc(14px + env(safe-area-inset-top));
-		left: 12px;
+		top: calc(10px + env(safe-area-inset-top));
+		left: 10px;
 		z-index: 3;
-		display: grid;
-		place-items: center;
-		width: 44px;
-		height: 44px;
-		border-radius: 50%;
-		background: var(--color-ink);
-		color: #fff;
 	}
 	header {
 		position: relative;
-		text-align: center;
+		justify-self: stretch;
+		padding-inline: var(--gutter);
 	}
 	h1 {
-		font-size: min(calc(150vw / var(--letters)), 118px);
+		font-size: min(calc(150vw / var(--letters)), 124px);
 		line-height: 0.9;
 		letter-spacing: -0.045em;
 		white-space: nowrap;
 	}
 	header p {
-		margin-top: 10px;
-		font-weight: 600;
+		margin-top: 8px;
+		font: italic 400 22px/1.2 var(--font-accent);
+		color: var(--text-soft);
 	}
 	.bottle {
 		position: relative;
-		height: 56svh;
-		margin-block: 30px 46px;
+		height: 62svh;
+		margin-block: 24px 44px;
 	}
 	.facts {
 		position: relative;
@@ -96,21 +93,17 @@
 		justify-items: start;
 		gap: 14px;
 		padding: 54px var(--gutter) 90px;
-		color: var(--color-ink);
-		background: var(--color-paper);
 	}
 	h2 {
-		font-size: 38px;
-		letter-spacing: -0.02em;
+		font: italic 800 34px/1 var(--font-ui);
+		letter-spacing: -0.03em;
+		text-transform: uppercase;
 	}
-	section a,
-	.missing a {
+	section p {
+		font: italic 400 22px/1.25 var(--font-accent);
+	}
+	.button {
 		margin-top: 10px;
-		padding: 13px 24px;
-		border-radius: 999px;
-		background: var(--color-wine);
-		color: #fff;
-		font-weight: 700;
 	}
 	.missing {
 		display: grid;
@@ -142,7 +135,9 @@
 			}
 			header {
 				position: absolute;
-				inset: calc(52px + env(safe-area-inset-top)) 0 auto;
+				transform-origin: 20% 50%;
+				padding-inline: var(--gutter);
+				inset: calc(56px + env(safe-area-inset-top)) 0 auto;
 				animation: leave linear both;
 				animation-timeline: --bottle-light;
 				animation-range: contain 0% contain 26%;

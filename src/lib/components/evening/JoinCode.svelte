@@ -21,20 +21,20 @@
 </div>
 
 <style>
-	/* Un carton d'invitation, coupé en biais comme les bandeaux de la charte. */
+	/* Un carton d'invitation blanc sur la page noire, coupé en biais comme la manchette. */
 	.pass {
 		display: grid;
-		grid-template-columns: 38% 1fr;
+		grid-template-columns: 34% 1fr;
 		align-items: center;
 		gap: 18px;
-		padding: 34px var(--gutter) 34px;
+		padding: 32px var(--gutter);
 		background: #fff;
-		color: var(--color-wine);
+		color: #000;
 		clip-path: polygon(0 20px, 100% 0, 100% calc(100% - 20px), 0 100%);
 	}
 	svg {
 		width: 100%;
-		fill: var(--color-wine);
+		fill: #000;
 	}
 	.words {
 		display: grid;
@@ -42,17 +42,17 @@
 		min-width: 0;
 	}
 	span {
-		font: italic 400 21px/1 var(--font-accent);
+		font: italic 400 22px/1 var(--font-accent);
 	}
 	strong {
-		font: 400 clamp(46px, 14.500vw, 66px)/0.95 var(--font-display);
-		letter-spacing: -0.02em;
+		font: 400 clamp(52px, 16.5vw, 78px)/0.95 var(--font-display);
+		letter-spacing: -0.025em;
 	}
 	/* Petit téléphone : la table doit rester visible sous le code. */
-	@media (max-height: 720px) {
+	@media (max-height: 870px) {
 		.pass {
 			grid-template-columns: 27% 1fr;
-			padding-block: 25px;
+			padding-block: 24px;
 		}
 	}
 </style>

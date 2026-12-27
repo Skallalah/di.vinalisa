@@ -78,8 +78,8 @@
 		{/if}
 	</form>
 	<div class="other">
-		<button class="scan" onclick={() => scanner?.open()}>Scanner le QR code</button>
-		<button class="demo" onclick={useDemo}>Essayer la soirée de démonstration</button>
+		<button class="button" onclick={() => scanner?.open()}>Scanner le QR code</button>
+		<button class="button quiet" onclick={useDemo}>Essayer la soirée de démonstration</button>
 	</div>
 </EveningFrame>
 <QrScanner bind:this={scanner} onfound={useDemo} />
@@ -90,10 +90,9 @@
 	}
 	form {
 		display: grid;
-		gap: 18px;
+		gap: 22px;
 		margin-block: auto;
-		padding: 40px var(--gutter);
-		text-align: center;
+		padding: 36px var(--gutter);
 	}
 	.code {
 		position: relative;
@@ -110,73 +109,77 @@
 	}
 	.cells {
 		display: grid;
-		grid-template-columns: repeat(5, 1fr);
-		gap: 9px;
-		padding-inline: 8px;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
 	}
-	/* Cinq plaques inclinées, comme les bandeaux de la charte. */
+	/* Cinq grands parallélogrammes qui s'emboîtent. */
 	i {
 		position: relative;
+		isolation: isolate;
 		display: grid;
 		place-items: center;
-		aspect-ratio: 0.62;
+		aspect-ratio: 0.52;
+		margin-inline: -5px;
 		font-style: normal;
 	}
 	i::before {
 		content: '';
 		position: absolute;
 		inset: 0;
-		transform: skewX(-8deg);
-		border-radius: 10px;
-		background: rgb(255 255 255 / 0.13);
-		transition: background var(--motion-base) calc(var(--order) * 70ms);
+		z-index: -1;
+		background: var(--grey-2);
+		clip-path: polygon(22px 0, 100% 0, calc(100% - 22px) 100%, 0 100%);
+		transition: background-color var(--motion-base) calc(var(--order) * 70ms);
 	}
-	input:focus + .cells .next::before {
-		background: rgb(255 255 255 / 0.3);
-	}
-	input:focus-visible + .cells {
-		outline: 3px solid var(--color-terracotta);
-		outline-offset: 10px;
-		border-radius: 8px;
-	}
-	b {
-		position: relative;
-		font: 400 clamp(48px, 15vw, 68px)/1 var(--font-display);
-		animation: drop 420ms var(--motion-spring);
-	}
-	.open i::before {
+	i:has(b:not(:empty))::before {
 		background: #fff;
 	}
+	b {
+		color: #000;
+		font: 400 clamp(52px, 16vw, 76px)/1 var(--font-display);
+		animation: drop 420ms var(--motion-spring);
+	}
+	/* La case à remplir porte un trait blanc : la place ne tient pas qu'à une nuance de gris. */
+	input:focus + .cells .next::after {
+		content: '';
+		position: absolute;
+		inset: auto 16px 10px 2px;
+		height: 5px;
+		background: #fff;
+		transform: skewX(-24deg);
+	}
+	input:focus-visible + .cells {
+		outline: 3px solid #fff;
+		outline-offset: 10px;
+	}
+	.open i::before,
+	.open i:has(b)::before {
+		background: var(--color-wine);
+	}
 	.open b {
-		color: var(--color-wine);
+		color: #fff;
 		transition: color var(--motion-base) calc(var(--order) * 70ms);
 	}
 	.wrong .cells {
 		animation: refuse 420ms;
 	}
 	p {
-		font: italic 400 20px/1.2 var(--font-accent);
+		padding-top: 14px;
+		border-top: 1px solid rgb(255 255 255 / 0.26);
+		font: italic 400 21px/1.2 var(--font-accent);
 	}
 	.error {
-		font: 700 16px/1.3 var(--font-ui);
+		border-top: 3px solid #fff;
+		font: 800 16px/1.35 var(--font-ui);
 	}
 	.other {
 		display: grid;
 		gap: 10px;
-		padding: 0 var(--gutter) 42px;
+		padding: 0 var(--gutter) 36px;
 	}
 	.other button {
+		width: 100%;
 		min-height: 58px;
-		border-radius: 999px;
 		font-size: 17px;
-		font-weight: 800;
-	}
-	.scan {
-		background: #fff;
-		color: var(--color-wine);
-	}
-	.demo {
-		background: #4a1716;
 	}
 	@keyframes drop {
 		from {

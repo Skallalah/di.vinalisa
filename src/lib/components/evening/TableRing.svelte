@@ -3,7 +3,7 @@
 	import { meId, type Participant } from '#lib/domain/evening.ts';
 	import Avatar from '../Avatar.svelte';
 
-	/** La table en perspective, et les gens autour. `children` se tient au milieu. Un anneau d'or entoure celles et ceux qui ont fini. */
+	/** La table vue de trois quarts, et les gens autour. `children` se tient au milieu. Une coche et un nom plus gras marquent celles et ceux qui ont fini. */
 	let {
 		participants,
 		seatCount = participants.length,
@@ -16,7 +16,7 @@
 			// Ma place est devant. L'hôte, debout, voit la table sans personne devant ni derrière la bouteille.
 			const step = (Math.PI * 2) / seatCount;
 			const angle = Math.PI / 2 + (index + (participants[0].id === meId ? 0 : 0.5)) * step;
-			return { ...participant, x: 50 + Math.cos(angle) * 41, y: 60 + Math.sin(angle) * 29 };
+			return { ...participant, x: 50 + Math.cos(angle) * 40, y: 60 + Math.sin(angle) * 30 };
 		})
 	);
 </script>
@@ -27,7 +27,7 @@
 	<ul aria-label="Autour de la table">
 		{#each seats as { id, name, x, y } (id)}
 			<li class={{ done: done?.has(id), thinking: done && !done.has(id) }} style:left="{x}%" style:top="{y}%">
-				<span class="seat"><Avatar {name} size={56} /></span>
+				<span class="seat"><Avatar {name} size={50} /></span>
 				<strong>{name}</strong>
 				{#if done}<span class="visually-hidden">{done.has(id) ? 'a fini' : 'déguste encore'}</span>{/if}
 			</li>
@@ -42,16 +42,12 @@
 		aspect-ratio: 1;
 		margin-inline: auto;
 	}
+	/* La table : un grand parallélogramme posé à plat, d'un seul aplat. */
 	.cloth {
 		position: absolute;
-		inset: 40% 9% 21%;
-		border-radius: 50%;
-		background:
-			radial-gradient(closest-side at 50% 44%, rgb(255 214 170 / 0.5), transparent),
-			radial-gradient(farthest-side at 42% 30%, #8a302c, #3c0e12);
-		box-shadow:
-			0 24px 50px -10px #000,
-			inset 0 0 0 1px rgb(255 210 180 / 0.2);
+		inset: 46% 0 16%;
+		background: #23211f;
+		clip-path: polygon(20% 0, 100% 0, 80% 100%, 0 100%);
 	}
 	.centre {
 		position: absolute;
@@ -64,7 +60,7 @@
 		position: absolute;
 		display: grid;
 		justify-items: center;
-		gap: 5px;
+		gap: 4px;
 		translate: -50% -50%;
 		font-size: 13px;
 		white-space: nowrap;
@@ -73,23 +69,21 @@
 	.seat {
 		position: relative;
 		display: grid;
-		border-radius: 50%;
 	}
-	.seat::after {
+	/* La coche, dessinée : « fini » se lit sans la couleur. */
+	.done .seat::after {
 		content: '';
 		position: absolute;
-		inset: -6px;
-		border-radius: 50%;
-		border: 3px solid #f0c56c;
-		scale: 1.5;
-		opacity: 0;
-		transition:
-			scale var(--motion-base) var(--motion-spring),
-			opacity var(--motion-base);
+		top: -9px;
+		right: -8px;
+		width: 16px;
+		height: 9px;
+		border: solid #fff;
+		border-width: 0 0 3px 3px;
+		rotate: -45deg;
 	}
-	.done .seat::after {
-		scale: 1;
-		opacity: 1;
+	.done strong {
+		font-weight: 800;
 	}
 	.thinking .seat {
 		animation: breathe 1.8s ease-in-out infinite alternate;
@@ -103,12 +97,6 @@
 	@keyframes breathe {
 		to {
 			opacity: 0.5;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		li,
-		.thinking .seat {
-			animation: none;
 		}
 	}
 </style>

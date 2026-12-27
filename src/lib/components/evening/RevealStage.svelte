@@ -1,23 +1,22 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { wineMoods } from '#lib/design/palettes.ts';
 	import { scoreGuess, type Guess } from '#lib/domain/evening.ts';
 	import { formatGrapes } from '#lib/domain/format.ts';
 	import type { Wine } from '#lib/domain/wine.ts';
 	import BottleStage from '../BottleStage.svelte';
-	import LivingGradient from '../LivingGradient.svelte';
 	import MaskedBottle from './MaskedBottle.svelte';
 
 	/**
-	 * Le moment fort : le noir, un battement, puis la lumière remonte la bouteille et la salle prend
-	 * la couleur du vin. Toucher l'écran va droit à la fin.
+	 * Le moment fort : le noir, un battement, puis un grand parallélogramme blanc balaie la page et
+	 * découvre la bouteille, son numéro, son nom et ses faits. Toucher l'écran va droit à la fin.
 	 */
 	let {
 		wine,
 		guess,
 		isStill = false,
+		number,
 		onrevealed
-	}: { wine: Wine; guess?: Guess; isStill?: boolean; onrevealed?: () => void } = $props();
+	}: { wine: Wine; guess?: Guess; isStill?: boolean; /** Le rang du vin dans la soirée. */ number: number; onrevealed?: () => void } = $props();
 
 	let isDone = $state(false);
 	const score = $derived(guess && scoreGuess(wine, guess));
@@ -28,11 +27,6 @@
 			{ label: 'Millésime', truth: wine.vintage && String(wine.vintage), bet: guess?.vintage && String(guess.vintage), points: score?.vintage }
 		].filter(({ truth }) => truth)
 	);
-	const sparks = Array.from({ length: 34 }, (_, index) => {
-		const angle = index * 2.4;
-		const reach = 130 + ((index * 53) % 150);
-		return { x: Math.cos(angle) * reach, y: Math.sin(angle) * reach * 1.2, size: 3 + (index % 5), delay: (index * 17) % 220 };
-	});
 	function finish() {
 		if (isDone) return;
 		isDone = true;
@@ -46,21 +40,10 @@
 </script>
 
 <!-- Le raccourci tactile ne fait qu'abréger l'animation : rien n'en dépend. -->
-<div class={['reveal', { done: isDone }]} role="presentation" data-reveal={isDone ? 'done' : 'playing'} onpointerdown={finish} style:color={wineMoods[wine.type].textColor}>
-	<div class="mood"><LivingGradient palette={wineMoods[wine.type].palette} /></div>
-	<div class="beam"></div>
+<div class={['reveal', { done: isDone }]} role="presentation" data-reveal={isDone ? 'done' : 'playing'} onpointerdown={finish}>
 	<div class="scene">
-		<div class="bottle">
-			<div class="masked"><MaskedBottle {wine} /></div>
-			<div class="real"><BottleStage {wine} /></div>
-			<div class="edge"></div>
-			<div class="sparks" aria-hidden="true">
-				{#each sparks as { x, y, size, delay }, index (index)}
-					<i style:--x="{x}px" style:--y="{y}px" style:width="{size}px" style:--late="{delay}ms"></i>
-				{/each}
-			</div>
-		</div>
 		<div class="story">
+			<span class="number" aria-hidden="true">{number}</span>
 			<h1>{wine.title}</h1>
 			{#if wine.estate && wine.estate !== wine.title}<p class="estate">{wine.estate}</p>{/if}
 			<dl>
@@ -76,140 +59,148 @@
 					</div>
 				{/each}
 			</dl>
-			{#if score}<p class="total"><b>{score.total}</b> {score.total > 1 ? 'points' : 'point'}</p>{/if}
 		</div>
+		<div class="bottle">
+			<div class="masked"><MaskedBottle {wine} /></div>
+			<div class="real"><BottleStage {wine} /></div>
+		</div>
+		{#if score}<p class="total"><b>{score.total}</b> {score.total > 1 ? 'points' : 'point'}</p>{/if}
 	</div>
+	<div class="sweep" aria-hidden="true"></div>
 </div>
 
 <style>
 	.reveal {
 		position: relative;
-		min-height: min(720px, calc(100svh - var(--tab-bar-height) - 90px));
-		overflow: clip;
 		display: grid;
-	}
-	.mood {
-		position: absolute;
-		inset: 0;
-		clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), 0 100%);
-		animation: bloom 1500ms 2300ms var(--motion-ease-out) backwards;
-	}
-	.beam {
-		position: absolute;
-		inset: -10% 0 0;
-		background: conic-gradient(from 160deg at 24% -8%, transparent, rgb(255 214 170 / 0.4) 20deg, transparent 40deg);
-		animation: beam 2500ms ease-in both;
+		overflow: clip;
 	}
 	.scene {
 		position: relative;
 		display: grid;
-		grid-template-columns: 41% 1fr;
-		align-items: center;
-		gap: 12px;
-		padding: calc(64px + env(safe-area-inset-top)) var(--gutter) 60px 8px;
-	}
-	.bottle {
-		position: relative;
-		justify-self: center;
-		height: min(60svh, 540px);
-		animation: heartbeat 700ms 500ms ease-in-out 2;
-	}
-	.masked {
-		position: absolute;
-		inset: 0;
-		animation: vanish 1ms 2700ms both;
-	}
-	.real {
-		height: 100%;
-		animation: uncover 1300ms 1700ms cubic-bezier(0.5, 0, 0.2, 1) backwards;
-	}
-	/* La ligne de lumière qui précède le dévoilement. */
-	.edge {
-		position: absolute;
-		left: -40%;
-		right: -40%;
-		top: 0;
-		height: 5px;
-		rotate: -8deg;
-		border-radius: 50%;
-		background: linear-gradient(90deg, transparent, #fff 50%, transparent);
-		box-shadow: 0 0 34px 10px rgb(255 214 150 / 0.75);
-		opacity: 0;
-		animation: climb 1300ms 1700ms cubic-bezier(0.5, 0, 0.2, 1);
-	}
-	.sparks {
-		position: absolute;
-		top: 45%;
-		left: 50%;
-		pointer-events: none;
-	}
-	.sparks i {
-		position: absolute;
-		aspect-ratio: 1;
-		border-radius: 50%;
-		background: #ffe2a6;
-		opacity: 0;
-		animation: burst 1300ms calc(2650ms + var(--late)) cubic-bezier(0.1, 0.8, 0.4, 1);
+		grid-template-columns: minmax(0, 1fr) 36%;
+		align-content: start;
+		column-gap: 12px;
+		padding: calc(18px + env(safe-area-inset-top)) var(--gutter) 22px;
 	}
 	.story {
 		display: grid;
-		gap: 14px;
+		align-content: start;
+		gap: 10px;
 		min-width: 0;
+		overflow-wrap: break-word;
+	}
+	.number {
+		font: italic 800 150px/0.8 var(--font-ui);
+		letter-spacing: -0.07em;
+		animation: slam 700ms 2500ms var(--motion-spring) backwards;
 	}
 	h1 {
-		font-size: clamp(40px, 12vw, 60px);
-		line-height: 0.92;
-		letter-spacing: -0.045em;
+		font-size: clamp(36px, 10.5vw, 54px);
+		line-height: 0.94;
+		letter-spacing: -0.04em;
 		animation: slam 700ms 2700ms var(--motion-spring) backwards;
 	}
 	.estate {
 		margin-top: -4px;
 		font: italic 400 20px/1.15 var(--font-accent);
 	}
-	dl {
-		display: grid;
-		gap: 12px;
-	}
 	dl div,
 	.estate {
 		animation: settle 520ms calc(3200ms + var(--order, 0) * 420ms) var(--motion-ease-out) backwards;
 	}
+	dl div {
+		padding-block: 9px 10px;
+		border-top: 1px solid rgb(255 255 255 / 0.26);
+	}
 	dt {
 		font-size: 13px;
-		font-weight: 700;
+		font-weight: 600;
+		color: var(--grey-text);
 	}
+	/* Le gain se pose à côté de la réponse : le total reste au-dessus du bouton. */
 	dd {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 2px 8px;
 		font: 400 23px/1.1 var(--font-display);
 	}
 	dd span {
-		display: block;
-		margin-top: 3px;
-		font: 600 14px/1.2 var(--font-ui);
-		opacity: 0.85;
+		font: 600 13px/1.25 var(--font-ui);
+		color: var(--grey-text);
 	}
+	/* Gagné : un parallélogramme blanc et son signe « + ». */
 	dd .won {
-		width: fit-content;
-		padding: 3px 11px 4px;
-		border-radius: 999px;
-		background: #f3cf85;
-		color: #3a1a08;
-		font-weight: 800;
-		opacity: 1;
+		padding: 3px 16px 4px;
+		background: #fff;
+		color: #000;
+		clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+		font: italic 800 17px/1.2 var(--font-ui);
+	}
+	/* La bouteille monte sur toute la hauteur de la page, éclairée par un pan incliné. */
+	.bottle {
+		position: relative;
+		align-self: stretch;
+		min-height: 340px;
+		margin-top: 46px;
+		animation: heartbeat 700ms 500ms ease-in-out 2;
+	}
+	.bottle::before {
+		content: '';
+		position: absolute;
+		inset: 12% -40px 0 -8px;
+		background: var(--grey-2);
+		clip-path: polygon(46px 0, 100% 0, calc(100% - 46px) 100%, 0 100%);
+		animation: bloom 700ms 2400ms var(--motion-ease-out) backwards;
+	}
+	.masked,
+	.real {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		justify-content: center;
+	}
+	.masked {
+		animation: vanish 1ms 2250ms both;
+	}
+	.real {
+		animation: uncover 1ms 2250ms both;
 	}
 	.total {
+		grid-column: 1 / -1;
+		display: flex;
+		align-items: flex-end;
+		gap: 12px;
 		margin-top: 16px;
-		font: italic 400 22px/1 var(--font-accent);
+		padding-top: 10px;
+		border-top: 3px solid #fff;
+		font: italic 400 28px/1 var(--font-accent);
 		animation: slam 700ms 4500ms var(--motion-spring) backwards;
+		transform-origin: 0 50%;
 	}
 	.total b {
-		font: 400 84px/0.75 var(--font-display);
-		letter-spacing: -0.05em;
+		font: 400 150px/0.85 var(--font-display);
+		letter-spacing: -0.06em;
 		font-variant-numeric: lining-nums;
 	}
-	.done :is(.mood, .bottle, .real, h1, .estate, dl div, .total) {
+	/* Le grand parallélogramme : il couvre la bouteille au moment où elle change. */
+	.sweep {
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: 170%;
+		background: #fff;
+		clip-path: polygon(22% 0, 100% 0, 78% 100%, 0 100%);
+		transform: translateX(-101%);
+		animation: sweep 1100ms 1700ms cubic-bezier(0.7, 0, 0.3, 1);
+		pointer-events: none;
+	}
+	.done :is(.number, .bottle, .real, h1, .estate, dl div, .total),
+	.done .bottle::before {
 		animation: none;
 	}
-	.done :is(.masked, .edge, .beam, .sparks) {
+	.done :is(.masked, .sweep) {
 		display: none;
 	}
 	@keyframes bloom {
@@ -217,16 +208,12 @@
 			opacity: 0;
 		}
 	}
-	@keyframes beam {
-		0% {
-			opacity: 0;
+	@keyframes sweep {
+		from {
+			transform: translateX(-101%);
 		}
-		30%,
-		80% {
-			opacity: 1;
-		}
-		100% {
-			opacity: 0;
+		to {
+			transform: translateX(80%);
 		}
 	}
 	@keyframes heartbeat {
@@ -244,32 +231,7 @@
 	}
 	@keyframes uncover {
 		from {
-			clip-path: polygon(-60% 108%, 160% 100%, 160% 110%, -60% 110%);
-		}
-		to {
-			clip-path: polygon(-60% 0%, 160% -10%, 160% 110%, -60% 110%);
-		}
-	}
-	@keyframes climb {
-		0% {
-			top: 104%;
-			opacity: 1;
-		}
-		85% {
-			opacity: 1;
-		}
-		100% {
-			top: -4%;
-			opacity: 0;
-		}
-	}
-	@keyframes burst {
-		0% {
-			opacity: 1;
-		}
-		100% {
-			transform: translate(var(--x), var(--y));
-			opacity: 0;
+			visibility: hidden;
 		}
 	}
 	@keyframes slam {
@@ -280,31 +242,34 @@
 	}
 	@keyframes settle {
 		from {
-			transform: translateX(34px);
+			transform: translateX(-34px);
 			opacity: 0;
 		}
 	}
 	@media (max-height: 720px) {
 		.scene {
-			padding-block: calc(24px + env(safe-area-inset-top)) 40px;
+			padding-block: calc(10px + env(safe-area-inset-top)) 12px;
 		}
 		.story {
-			gap: 8px;
+			gap: 5px;
+		}
+		.number {
+			font-size: 84px;
 		}
 		h1 {
-			font-size: 38px;
+			font-size: 34px;
 		}
-		dl {
-			gap: 6px;
+		dl div {
+			padding-block: 5px 6px;
 		}
 		dd {
 			font-size: 19px;
 		}
 		.total {
-			margin-top: 10px;
+			margin-top: 8px;
 		}
 		.total b {
-			font-size: 58px;
+			font-size: 96px;
 		}
 	}
 </style>

@@ -75,7 +75,7 @@
 
 <BottomSheet bind:this={sheet} title="Un vin à servir">
 	<form onsubmit={save}>
-		<div class="types" role="radiogroup" aria-label="Type de vin">
+		<div class="strip" role="radiogroup" aria-label="Type de vin">
 			{#each types as option (option.id)}
 				<button type="button" role="radio" aria-checked={type === option.id} onclick={() => (type = option.id)}>{option.label}</button>
 			{/each}
@@ -107,7 +107,7 @@
 			<input type="text" inputmode="numeric" maxlength="4" autocomplete="off" value={identity.vintage} oninput={(event) => edit({ vintage: event.currentTarget.value })} />
 		</label>
 		{#if error}<p role="alert">{error}</p>{/if}
-		<button class="save" type="submit" disabled={isReadingPhoto}>Mettre au programme</button>
+		<button class="button save" type="submit" disabled={isReadingPhoto}>Mettre au programme</button>
 	</form>
 </BottomSheet>
 <ChoiceSheet
@@ -136,47 +136,41 @@
 	form > :global(*) {
 		min-width: 0;
 	}
-	.types {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		border-radius: 26px;
-		background: var(--color-linen);
-	}
-	.types button {
-		min-height: 52px;
-		border-radius: 26px;
-		font-weight: 700;
-		transition: background var(--motion-base);
-	}
-	.types [aria-checked='true'] {
-		background: var(--color-wine);
-		color: #fff;
-	}
+	/* La photo : une grande case coupée en biais. L'anneau de focus reste hors de la forme. */
 	.photo {
+		position: relative;
+		isolation: isolate;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		gap: 18px;
-		min-height: 64px;
-		padding: 8px 18px;
-		border: 2px dashed var(--color-wine);
-		border-radius: 18px;
-		color: var(--color-wine);
-		font-weight: 700;
+		min-height: 84px;
+		padding: 10px 24px;
+		font-weight: 800;
 		cursor: pointer;
 	}
+	.photo::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: var(--grey-1);
+		clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+	}
 	.photo:focus-within {
-		outline: 3px solid var(--color-terracotta);
+		outline: 3px solid var(--color-ink);
+		outline-offset: 2px;
 	}
 	img {
 		width: 72px;
-		height: 96px;
+		height: 120px;
 		object-fit: contain;
 	}
 	.field span {
 		display: block;
-		font-size: 14px;
-		font-weight: 700;
+		font-size: 13px;
+		font-weight: 600;
+		color: var(--grey-text);
 	}
 	.field :is(input, button) {
 		display: block;
@@ -184,30 +178,29 @@
 		min-height: 48px;
 		padding: 4px 0;
 		border: 0;
-		border-bottom: 2px solid var(--color-grey);
+		border-bottom: 1px solid var(--grey-3);
 		border-radius: 0;
 		background: none;
-		font: 400 25px/1.3 var(--font-display);
+		font: 400 26px/1.3 var(--font-display);
 		letter-spacing: -0.015em;
 		text-align: left;
+		overflow-wrap: anywhere;
 	}
 	.field input:focus {
 		outline: 0;
-		border-color: var(--color-wine);
+		border-bottom: 3px solid var(--color-ink);
 	}
 	.field i {
-		font-style: normal;
-		color: #8d817b;
+		font: italic 400 21px/1.3 var(--font-accent);
+		color: var(--grey-text);
 	}
 	p {
+		padding-left: 14px;
+		border-left: 4px solid var(--color-wine);
 		font-weight: 700;
-		color: var(--color-wine);
+		color: var(--accent-text);
 	}
 	.save {
-		min-height: 56px;
-		border-radius: 28px;
-		background: var(--color-wine);
-		color: #fff;
-		font-weight: 800;
+		width: 100%;
 	}
 </style>

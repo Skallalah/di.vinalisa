@@ -9,7 +9,7 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<dialog bind:this={dialog} aria-label={label} {onclose} onclick={(event) => event.target === dialog && dialog.close()}>
+<dialog class="black" bind:this={dialog} aria-label={label} {onclose} onclick={(event) => event.target === dialog && dialog.close()}>
 	{@render children(() => dialog.close())}
 </dialog>
 
@@ -25,8 +25,6 @@
 		border: 0;
 		outline: 0;
 		overflow: hidden auto;
-		color: #fff;
-		background: radial-gradient(90% 55% at 50% 34%, #5a191b, #1d0506 78%);
 		padding: calc(20px + env(safe-area-inset-top)) var(--gutter) calc(26px + env(safe-area-inset-bottom));
 		text-align: center;
 	}
@@ -34,11 +32,12 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		justify-content: center;
+		/* « safe » : sur un petit écran, le haut reste atteignable au défilement. */
+		justify-content: safe center;
 		animation: appear var(--motion-base) ease-out;
 	}
 	dialog::backdrop {
-		background: #1d0506;
+		background: #000;
 	}
 	@keyframes appear {
 		from {

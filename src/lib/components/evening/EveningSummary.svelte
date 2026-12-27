@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { wineMoods } from '#lib/design/palettes.ts';
 	import { normalizeRegion } from '#lib/domain/collection.ts';
 	import { computeStandings, findFavorite, meId, scoreGuess, type Evening } from '#lib/domain/evening.ts';
 	import { describeWine } from '#lib/domain/format.ts';
@@ -8,7 +7,6 @@
 	import BottleStage from '../BottleStage.svelte';
 	import BrandTitle from '../BrandTitle.svelte';
 	import FranceMap from '../FranceMap.svelte';
-	import LivingGradient from '../LivingGradient.svelte';
 	import EveningFrame from './EveningFrame.svelte';
 	import MainAction from './MainAction.svelte';
 	import Podium from './Podium.svelte';
@@ -42,8 +40,7 @@
 	{#if others.length}<div class="others"><Standings standings={others} showGains={false} /></div>{/if}
 
 	{#if favorite}
-		<section class="favorite" style:color={wineMoods[favorite.wine.type].textColor}>
-			<LivingGradient palette={wineMoods[favorite.wine.type].palette} />
+		<section class="favorite">
 			<div class="bottle"><BottleStage wine={favorite.wine} /></div>
 			<div class="story">
 				<p>La préférée de la table</p>
@@ -66,6 +63,7 @@
 		<ul class="shelf">
 			{#each tasted as { wine, points }, index (index)}
 				<li>
+					<b aria-hidden="true">{index + 1}</b>
 					<div class="standing"><BottleStage {wine} /></div>
 					<strong>{wine.title}</strong>
 					<span>{describeWine(wine)}</span>
@@ -84,49 +82,59 @@
 		padding: calc(18px + env(safe-area-inset-top)) 66px 0 var(--gutter);
 	}
 	.podium {
-		padding: 44px 12px 0;
+		padding: 30px 14px 0;
 	}
 	.others {
-		padding: 22px var(--gutter) 0;
+		padding: 14px 10px 0;
 	}
 	section {
 		position: relative;
 		padding: 40px var(--gutter) 0;
 	}
 	h2 {
-		font-size: 40px;
+		font: italic 800 34px/1 var(--font-ui);
 		letter-spacing: -0.03em;
+		text-transform: uppercase;
 	}
+	/* La préférée : une page blanche au milieu du carnet noir, la bouteille en grand. */
 	.favorite {
 		display: grid;
-		grid-template-columns: 38% 1fr;
+		grid-template-columns: 38% minmax(0, 1fr);
 		align-items: center;
 		gap: 14px;
 		margin-top: 40px;
-		padding-block: 64px 58px;
+		padding-block: 60px 56px;
+		background: #fff;
+		color: #000;
 		clip-path: polygon(0 28px, 100% 0, 100% calc(100% - 28px), 0 100%);
 	}
 	.bottle {
-		position: relative;
-		height: 300px;
-		justify-self: center;
+		display: flex;
+		justify-content: center;
+		height: 380px;
 	}
 	.story {
-		position: relative;
 		display: grid;
-		gap: 12px;
+		gap: 14px;
 		min-width: 0;
+		overflow-wrap: break-word;
 	}
 	.story p {
-		font: italic 400 21px/1.15 var(--font-accent);
+		font: italic 400 22px/1.15 var(--font-accent);
 	}
 	.story h2 {
-		font-size: clamp(40px, 12vw, 58px);
-		line-height: 0.92;
+		font: 400 clamp(36px, 10.5vw, 54px)/0.94 var(--font-display);
+		letter-spacing: -0.04em;
+		text-transform: none;
+	}
+	.story .average {
+		padding-top: 22px;
+		border-top: 3px solid #000;
 	}
 	.average b {
-		font: 400 76px/0.75 var(--font-display);
-		letter-spacing: -0.05em;
+		display: block;
+		font: 400 112px/0.85 var(--font-display);
+		letter-spacing: -0.06em;
 		font-variant-numeric: lining-nums;
 	}
 	.regions {
@@ -138,51 +146,69 @@
 		margin-inline: calc(-1 * var(--gutter));
 	}
 	.regions h2 {
-		margin-top: -34px;
+		margin-top: -30px;
 	}
 	.regions p {
 		margin-top: 8px;
-		font-size: 17px;
+		font: italic 400 21px/1.2 var(--font-accent);
 	}
 	.shelf {
 		display: flex;
 		margin: 22px calc(-1 * var(--gutter)) 0;
-		padding-inline: 10px;
+		padding-inline: 12px;
+		justify-content: safe center;
 		overflow-x: auto;
 		scrollbar-width: none;
 	}
 	li {
 		display: grid;
-		flex: 0 0 35%;
+		flex: 0 0 44%;
 		justify-items: center;
 		align-content: start;
-		gap: 4px;
-		padding-inline: 6px;
+		gap: 5px;
+		padding-inline: 10px;
 		text-align: center;
 	}
+	li + li {
+		border-left: 1px solid rgb(255 255 255 / 0.26);
+	}
+	li b {
+		justify-self: start;
+		font: italic 800 44px/0.9 var(--font-ui);
+		letter-spacing: -0.04em;
+	}
 	.standing {
-		height: 210px;
-		margin-bottom: 12px;
+		display: flex;
+		justify-content: center;
+		height: 280px;
+		margin-bottom: 14px;
 	}
 	li strong {
-		font: 400 20px/1.05 var(--font-display);
+		font: 400 22px/1.05 var(--font-display);
 	}
 	li span {
 		font-size: 13px;
 		line-height: 1.25;
+		color: var(--grey-text);
 	}
 	em {
-		font: italic 400 24px/1.1 var(--font-accent);
-		color: var(--gold);
+		margin-top: 5px;
+		padding: 3px 16px 4px;
+		background: var(--gold);
+		color: #000;
+		clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+		font: italic 800 17px/1.2 var(--font-ui);
 	}
 	.kept {
 		margin-top: 26px;
-		font: 400 23px/1.2 var(--font-display);
+		padding-top: 18px;
+		border-top: 1px solid rgb(255 255 255 / 0.26);
+		font: 400 25px/1.18 var(--font-display);
 	}
 	small {
 		display: block;
 		margin-top: 10px;
 		font-size: 13px;
-		color: var(--text-soft);
+		color: var(--grey-text);
 	}
 </style>

@@ -1,11 +1,12 @@
 <script lang="ts">
-	import { rewardState } from '#lib/state/rewards.svelte.ts';
+	import { rewardState, type Reward } from '#lib/state/rewards.svelte.ts';
 	import CapDialog from './CapDialog.svelte';
 	import CapStage from './CapStage.svelte';
 	import { formatBottlePath } from './FormatShelf.svelte';
 
 	/** Le moment où une capsule saute : elle jaillit en tournoyant dans une gerbe de bulles. */
 	const reward = $derived(rewardState.current);
+	const titleOf = (earned: Reward) => (earned.kind === 'badge' ? earned.badge.title : earned.format.name);
 	const metalPhrases = { copper: 'Capsule de cuivre', silver: 'Capsule d’argent', gold: 'Capsule d’or' };
 	const bubbles = Array.from({ length: 26 }, (_, index) => ({
 		left: (index * 37) % 100,
@@ -17,23 +18,24 @@
 
 {#if reward}
 	{#key reward}
-		<CapDialog label={reward.kind === 'badge' ? reward.badge.title : reward.format.name} onclose={() => rewardState.dismiss()}>
+		<CapDialog label={titleOf(reward)} onclose={() => rewardState.dismiss()}>
 			{#snippet children(close)}
 				<div class="bubbles" aria-hidden="true">
 					{#each bubbles as { left, size, delay, duration }, index (index)}
 						<i style:left="{left}%" style:width="{size}px" style:animation-delay="{delay}ms" style:animation-duration="{duration}ms"></i>
 					{/each}
 				</div>
+				<div class="streak" aria-hidden="true"></div>
 				{#if reward.kind === 'badge'}
 					<div class="cap"><CapStage face={reward.badge} isTossed /></div>
-					<p class="metal">{reward.badge.metal && metalPhrases[reward.badge.metal]}</p>
-					<h2>{reward.badge.title}</h2>
 				{:else}
 					<img src={formatBottlePath} alt="" />
-					<p class="metal">Ton palais grandit</p>
-					<h2>{reward.format.name}</h2>
 				{/if}
-				<button onclick={close}>Continuer</button>
+				<div class="banner">
+					<p class="metal">{reward.kind === 'badge' ? reward.badge.metal && metalPhrases[reward.badge.metal] : 'Ton palais grandit'}</p>
+					<h2 style:--letters={Math.max(8, ...titleOf(reward).split(/[\s-]/).map((word) => word.length))}>{titleOf(reward)}</h2>
+				</div>
+				<button class="button" onclick={close}>Continuer</button>
 			{/snippet}
 		</CapDialog>
 	{/key}
@@ -49,43 +51,62 @@
 		position: absolute;
 		bottom: -30px;
 		aspect-ratio: 1;
+		border: 1px solid rgb(255 255 255 / 0.65);
 		border-radius: 50%;
-		background: radial-gradient(circle at 32% 28%, #fff, rgb(255 226 180 / 0.35) 40%, rgb(255 226 180 / 0.1) 62%, rgb(255 240 214 / 0.6));
 		animation: rise 2s cubic-bezier(0.3, 0.2, 0.6, 1) 2 backwards;
 		opacity: 0;
 	}
+	/* Un trait de gris qui traverse derrière la capsule, à contresens de la banderole. */
+	.streak {
+		position: absolute;
+		top: 24%;
+		left: -10%;
+		width: 120%;
+		height: 17%;
+		background: var(--grey-2);
+		rotate: 9deg;
+		pointer-events: none;
+		animation: cross-back 800ms var(--motion-ease-out) backwards;
+	}
 	.cap {
-		width: min(100%, 52dvh);
+		position: relative;
+		z-index: 1;
+		flex: none;
+		width: min(108%, 50dvh);
 	}
 	img {
-		height: 46dvh;
-		margin-bottom: 26px;
+		position: relative;
+		z-index: 1;
+		height: 44dvh;
+		margin-bottom: 8px;
 		animation: grow 1100ms var(--motion-ease-out) backwards;
 	}
-	.metal {
+	/* La banderole blanche, inclinée d'un bord à l'autre de l'écran. */
+	.banner {
 		position: relative;
+		flex: none;
+		align-self: stretch;
+		margin: -6px calc(-1 * var(--gutter) - 14px) 0;
+		padding: 20px 34px 22px;
+		background: #fff;
+		color: #000;
+		rotate: -5deg;
+		animation: cross 800ms 450ms var(--motion-ease-out) backwards;
+	}
+	.metal {
 		font: italic 400 24px/1.2 var(--font-accent);
 	}
 	h2 {
-		position: relative;
-		margin-top: 6px;
-		font-size: clamp(46px, 14vw, 66px);
-		line-height: 0.94;
-		letter-spacing: -0.04em;
-	}
-	.metal,
-	h2 {
-		animation: settle 700ms 700ms var(--motion-ease-out) backwards;
+		margin-top: 4px;
+		font: italic 800 min(60px, 15vw, (min(100vw, var(--page-width)) - 2 * var(--gutter)) / (var(--letters) * 0.7)) / 0.92 var(--font-ui);
+		letter-spacing: -0.035em;
+		text-transform: uppercase;
 	}
 	button {
-		position: relative;
-		margin-top: 34px;
-		min-height: 54px;
-		padding-inline: 38px;
-		border-radius: 999px;
-		background: #fff;
-		color: var(--color-wine);
-		font-weight: 800;
+		flex: none;
+		z-index: 1;
+		margin-top: 40px;
+		min-width: 200px;
 	}
 	@keyframes rise {
 		10% {
@@ -99,10 +120,14 @@
 			opacity: 0;
 		}
 	}
-	@keyframes settle {
+	@keyframes cross {
 		from {
-			opacity: 0;
-			transform: translateY(26px);
+			translate: -105% 0;
+		}
+	}
+	@keyframes cross-back {
+		from {
+			translate: 105% 0;
 		}
 	}
 	@keyframes grow {
@@ -114,8 +139,8 @@
 	@media (prefers-reduced-motion: reduce) {
 		i,
 		img,
-		.metal,
-		h2 {
+		.streak,
+		.banner {
 			animation: none;
 		}
 	}

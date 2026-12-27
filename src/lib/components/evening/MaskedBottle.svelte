@@ -1,20 +1,23 @@
 <script lang="ts">
 	import type { Wine } from '#lib/domain/wine.ts';
 
-	/** La bouteille cachée : seule sa silhouette se détache, ourlée de lumière. À la hauteur de son parent. */
+	/** La bouteille cachée : sa silhouette noire, ourlée de blanc, marquée d'un point d'interrogation. À la hauteur de son parent. */
 	let { wine }: { wine: Wine } = $props();
 
 	const isCutOut = $derived(wine.imagePath && !wine.imagePath.startsWith('data:'));
 </script>
 
 <div class="masked" role="img" aria-label="Bouteille masquée">
-	{#if isCutOut}
-		<!-- La photo, invisible, donne ses proportions à la silhouette. -->
-		<img src={wine.imagePath} alt="" />
-		<i style:mask-image="url({wine.imagePath})"></i>
-	{:else}
-		<i class="plate"></i>
-	{/if}
+	<div class="shape">
+		{#if isCutOut}
+			<!-- La photo, invisible, donne ses proportions à la silhouette. -->
+			<img src={wine.imagePath} alt="" />
+			<i style:mask-image="url({wine.imagePath})"></i>
+		{:else}
+			<i class="plate"></i>
+		{/if}
+	</div>
+	<b>?</b>
 </div>
 
 <style>
@@ -22,7 +25,11 @@
 		position: relative;
 		width: fit-content;
 		height: 100%;
-		filter: drop-shadow(0 0 1px rgb(255 196 160 / 0.95)) drop-shadow(0 0 26px rgb(182 106 99 / 0.55));
+	}
+	/* L'ourlet de lumière est sur la forme seule : le signe reste net. */
+	.shape {
+		height: 100%;
+		filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);
 	}
 	img {
 		width: auto;
@@ -33,7 +40,7 @@
 	i {
 		position: absolute;
 		inset: 0;
-		background: linear-gradient(96deg, #5d2a22, #160807 24%, #080303 62%, #29110e 88%, #6d352b);
+		background: #161514;
 		mask-size: 100% 100%;
 	}
 	.plate {
@@ -41,5 +48,12 @@
 		display: block;
 		height: 100%;
 		aspect-ratio: 0.31;
+	}
+	b {
+		position: absolute;
+		inset: 54% 0 auto;
+		color: #fff;
+		font: italic 400 40px/1 var(--font-accent);
+		text-align: center;
 	}
 </style>

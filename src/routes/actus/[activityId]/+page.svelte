@@ -8,11 +8,10 @@
 	import { page } from '$app/state';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import BottleStage from '#lib/components/BottleStage.svelte';
+	import WineShelf from '#lib/components/guide/WineShelf.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import LivingGradient from '#lib/components/LivingGradient.svelte';
-	import { eveningMood, wineMoods } from '#lib/design/palettes.ts';
 	import { findActivity } from '#lib/domain/activity.ts';
-	import { describeWine, formatDay } from '#lib/domain/format.ts';
+	import { formatDay } from '#lib/domain/format.ts';
 	import { findWine } from '#lib/domain/tasted-wines.ts';
 
 	const activity = $derived(findActivity(page.params.activityId ?? ''));
@@ -21,7 +20,6 @@
 			(id) => findWine(id) ?? []
 		)
 	);
-	const mood = $derived(activity?.kind === 'bottle' ? wineMoods[wines[0].type] : eveningMood);
 	const people = $derived(activity && activity.kind !== 'bottle' ? [activity.friend, ...activity.guests] : []);
 	let shownPhoto = $state(0);
 
@@ -40,26 +38,28 @@
 {#if !activity}
 	<div class="missing">
 		<h1>Actu introuvable</h1>
-		<a class="action" href="/actus">Voir les actus</a>
+		<a class="button" href="/actus">Voir les actus</a>
 	</div>
 {:else}
-	<article data-band={activity.id} style:color={mood.textColor}>
-		<LivingGradient palette={mood.palette} />
-		<a class="back" href="/actus" aria-label="Retour aux actus" onclick={goBack}><Icon name="back" /></a>
+	<article data-band={activity.id}>
+		<!-- Posé sur un petit parallélogramme noir : lisible sur une photo comme sur la page. -->
+		<a class="icon-button back" href="/actus" aria-label="Retour aux actus" onclick={goBack}><Icon name="back" /></a>
 
 		{#if activity.kind === 'bottle'}
-			<div class="tasting">
+			<div class="plate black">
 				<div class="bottle"><BottleStage wine={wines[0]} /></div>
-				<div class="story">
+				<p class="rating"><b>{activity.rating}</b> sur 5</p>
+			</div>
+			<div class="story">
+				<div class="who">
 					<Avatar name={activity.friend} size={54} />
 					<p><strong>{activity.friend}</strong> a goûté</p>
-					<h1>{wines[0].title}</h1>
-					<blockquote>{activity.comment}</blockquote>
-					<p class="rating"><b>{activity.rating}</b> sur 5</p>
-					<time datetime={activity.date}>{formatDay(activity.date)}</time>
 				</div>
+				<h1>{wines[0].title}</h1>
+				<time datetime={activity.date}>{formatDay(activity.date)}</time>
+				<blockquote>{activity.comment}</blockquote>
+				<a class="button" href="/collection/{wines[0].id}">Voir la bouteille</a>
 			</div>
-			<div class="after"><a class="action" href="/collection/{wines[0].id}">Voir la bouteille</a></div>
 		{:else}
 			<div class="album">
 				<ul
@@ -74,10 +74,10 @@
 						</li>
 					{/each}
 				</ul>
-				<div class="dots" aria-hidden="true">
-					{#each activity.photos as photo, at (photo.path)}<i class={{ on: at === shownPhoto }}></i>{/each}
-				</div>
-				<div class="heading">
+				<div class="heading black">
+					<div class="dots" aria-hidden="true">
+						{#each activity.photos as photo, at (photo.path)}<i class={{ on: at === shownPhoto }}></i>{/each}
+					</div>
 					<p>
 						<strong>{activity.friend}</strong>
 						{activity.kind === 'evening' ? 'a reçu' : 'a visité'}, <time datetime={activity.date}>{formatDay(activity.date)}</time>
@@ -87,8 +87,10 @@
 			</div>
 			<div class="details">
 				{#if activity.kind === 'place'}
-					<p class="kind">{activity.placeType}, {activity.city}</p>
-					<p class="rating"><b>{activity.rating}</b> sur 5</p>
+					<div class="verdict">
+						<p class="kind">{activity.placeType}, {activity.city}</p>
+						<p class="rating"><b>{activity.rating}</b> sur 5</p>
+					</div>
 				{/if}
 				<blockquote>{activity.comment}</blockquote>
 				<h2>{activity.kind === 'evening' ? 'Autour de la table' : 'Sur place'}</h2>
@@ -103,16 +105,9 @@
 				</ul>
 				{#if wines.length}
 					<h2>{wines.length > 1 ? 'Les bouteilles ouvertes' : 'Dans le verre'}</h2>
-					<ul class="shelf">
-						{#each wines as wine (wine.id)}
-							<li>
-								<a href="/collection/{wine.id}" aria-label="{wine.title}, {describeWine(wine)}">
-									<div class="standing"><BottleStage {wine} /></div>
-									<strong>{wine.title}</strong>
-								</a>
-							</li>
-						{/each}
-					</ul>
+					<div class="shelving">
+						<WineShelf {wines} label={wines.length > 1 ? 'Les bouteilles ouvertes' : 'Dans le verre'} />
+					</div>
 				{/if}
 			</div>
 		{/if}
@@ -126,94 +121,105 @@
 		margin-bottom: calc(-1 * (var(--bottom-height) - var(--tab-bar-height)));
 		padding-bottom: calc(var(--bottom-height) - var(--tab-bar-height));
 		overflow: clip;
+		background: #fff;
+		color: #000;
 	}
 	.back {
 		position: absolute;
-		top: calc(14px + env(safe-area-inset-top));
-		left: 12px;
+		top: calc(12px + env(safe-area-inset-top));
+		left: 10px;
 		z-index: 3;
-		display: grid;
-		place-items: center;
-		width: 44px;
-		height: 44px;
-		border-radius: 50%;
-		background: var(--color-ink);
+		isolation: isolate;
+		width: 54px;
 		color: #fff;
+	}
+	.back::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: #000;
+		clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
 	}
 	h1 {
 		font-size: clamp(46px, 14vw, 66px);
 		line-height: 0.92;
 		letter-spacing: -0.045em;
+		overflow-wrap: break-word;
 	}
 	blockquote {
-		font: italic 400 25px/1.22 var(--font-accent);
+		padding-block: 22px;
+		border-block: 1px solid var(--grey-3);
+		font: italic 400 29px/1.2 var(--font-accent);
+		color: var(--accent-text);
 		text-wrap: pretty;
 	}
 	.rating {
-		font: italic 400 20px/1 var(--font-accent);
+		font: italic 400 22px/1 var(--font-accent);
+		white-space: nowrap;
 	}
 	.rating b {
-		font: 400 76px/0.7 var(--font-display);
+		font: 400 96px/0.7 var(--font-display);
 		letter-spacing: -0.05em;
 		font-variant-numeric: lining-nums;
 	}
-	time {
-		font-weight: 700;
-	}
-	.tasting {
+
+	/* La planche de la bouteille : noire, coupée en biais, le chiffre aussi grand qu'elle le permet. */
+	.plate {
 		position: relative;
-		display: grid;
-		grid-template-columns: 42% 1fr;
-		align-items: center;
-		gap: 10px;
-		min-height: calc(100svh - var(--tab-bar-height) - 110px);
-		padding: calc(70px + env(safe-area-inset-top)) var(--gutter) 10px 0;
+		height: clamp(400px, 66svh, 580px);
+		clip-path: polygon(0 0, 100% 0, 100% calc(100% - 36px), 0 100%);
 	}
-	.bottle {
-		height: min(62svh, 560px);
-		margin-left: -8px;
-		justify-self: center;
+	.plate .bottle {
+		position: absolute;
+		top: calc(46px + env(safe-area-inset-top));
+		bottom: 34px;
+		left: 17%;
+		animation: stand var(--motion-slow) var(--motion-ease-out) both;
+	}
+	.plate .rating {
+		position: absolute;
+		right: var(--gutter);
+		bottom: 66px;
+	}
+	.plate .rating b {
+		display: block;
+		font-size: 200px;
+		line-height: 0.72;
+		margin-bottom: 14px;
+	}
+	.plate .rating {
+		text-align: right;
 	}
 	.story {
 		display: grid;
 		justify-items: start;
-		gap: 16px;
-		min-width: 0;
+		gap: 18px;
+		padding: 26px var(--gutter) 46px;
+	}
+	.who {
+		display: flex;
+		align-items: center;
+		gap: 12px;
 	}
 	.story h1 {
-		font-size: clamp(42px, 12.500vw, 62px);
+		font-size: clamp(56px, 18vw, 84px);
 	}
-	.story .rating {
-		margin-top: 14px;
+	.story time {
+		font: italic 800 14px/1 var(--font-ui);
+		text-transform: uppercase;
 	}
-	.story p:first-of-type {
-		margin-bottom: -10px;
+	.story blockquote {
+		justify-self: stretch;
 	}
-	.after {
-		position: relative;
-		display: grid;
-		place-items: center;
-		padding-bottom: 40px;
-	}
-	.action {
-		padding: 14px 26px;
-		border-radius: 999px;
-		background: var(--color-ink);
-		color: #fff;
-		font-weight: 700;
-	}
-	.album {
-		position: relative;
-		height: 58svh;
-		min-height: 380px;
-	}
+
+	/* L'album : la photo nette plein cadre, le titre dans un bloc noir qui mord dessus. */
 	.photos {
 		display: flex;
-		height: 100%;
+		height: clamp(360px, 56svh, 520px);
 		overflow: auto hidden;
 		scroll-snap-type: x mandatory;
 		scrollbar-width: none;
-		clip-path: polygon(0 0, 100% 0, 100% calc(100% - 34px), 0 100%);
 	}
 	.photos li {
 		position: relative;
@@ -227,62 +233,64 @@
 		height: 100%;
 		object-fit: cover;
 	}
-	.photos li::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(rgb(28 8 6 / 0.3), transparent 28%, transparent 40%, rgb(28 8 6 / 0.86) 92%);
-	}
 	small {
 		position: absolute;
-		z-index: 1;
-		top: calc(26px + env(safe-area-inset-top));
-		right: 16px;
+		top: calc(12px + env(safe-area-inset-top));
+		right: 0;
+		max-width: calc(100% - 84px);
+		padding: 4px 10px;
+		background: #000;
+		color: #fff;
 		font-size: 12px;
-		text-shadow: 0 1px 4px #000;
 	}
 	.heading {
-		position: absolute;
-		inset: auto var(--gutter) 58px;
+		position: relative;
+		margin-top: -64px;
+		padding: 46px var(--gutter) 48px;
+		clip-path: polygon(0 0, 100% 34px, 100% calc(100% - 26px), 0 100%);
 		pointer-events: none;
 	}
 	.heading h1 {
-		margin-top: 8px;
+		margin-top: 14px;
 	}
 	.dots {
-		position: absolute;
-		left: var(--gutter);
-		bottom: 40px;
 		display: flex;
 		gap: 6px;
+		margin-bottom: 16px;
 	}
 	.dots i {
-		width: 7px;
-		height: 7px;
-		border-radius: 4px;
-		background: rgb(255 255 255 / 0.5);
+		width: 14px;
+		height: 5px;
+		background: #5c5a58;
+		transform: skewX(-24deg);
 		transition: width var(--motion-base) var(--motion-spring);
 	}
 	.dots .on {
-		width: 24px;
+		width: 34px;
 		background: #fff;
 	}
 	.details {
-		position: relative;
 		display: grid;
-		gap: 20px;
-		padding: 18px var(--gutter) 46px;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 22px;
+		padding: 14px var(--gutter) 46px;
+	}
+	.verdict {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 16px;
 	}
 	.kind {
-		font-weight: 700;
+		font-weight: 800;
+		line-height: 1.2;
 	}
 	h2 {
-		margin-top: 12px;
-		font-size: 32px;
-		letter-spacing: -0.025em;
+		margin-top: 14px;
+		font-size: 34px;
+		letter-spacing: -0.03em;
 	}
-	.people,
-	.shelf {
+	.people {
 		display: flex;
 		gap: 18px;
 		margin-inline: calc(-1 * var(--gutter));
@@ -301,25 +309,13 @@
 	.people strong {
 		margin-top: 6px;
 	}
-	.shelf {
-		gap: 0;
-		padding-bottom: 6px;
-	}
-	.shelf li {
-		flex: 0 0 34%;
-		view-timeline: --bottle-light inline;
-	}
-	.shelf a {
-		display: grid;
-		justify-items: center;
-		gap: 16px;
-		text-align: center;
-	}
-	.standing {
-		height: 230px;
-	}
-	.shelf strong {
-		font: 400 19px/1.1 var(--font-display);
+	/* Le filet sur lequel les bouteilles sont posées. */
+	.shelving :global(li a > div) {
+		justify-self: stretch;
+		display: flex;
+		justify-content: center;
+		margin-inline: -6px;
+		border-bottom: 1px solid #000;
 	}
 	.missing {
 		display: grid;
@@ -328,6 +324,15 @@
 		gap: 22px;
 		min-height: 80svh;
 		padding-inline: var(--gutter);
+	}
+	.plate .bottle {
+		transform-origin: 50% 100%;
+	}
+	@keyframes stand {
+		from {
+			opacity: 0;
+			transform: translateY(50px) rotate(5deg);
+		}
 	}
 	@supports (animation-timeline: view()) {
 		@media (prefers-reduced-motion: no-preference) {

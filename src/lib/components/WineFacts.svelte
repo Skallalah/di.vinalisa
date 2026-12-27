@@ -25,7 +25,7 @@
 
 <dl>
 	{#each facts as [label, value], index (label)}
-		<div style:--index={index}>
+		<div class={{ price: label === 'Prix' }} style:--index={index}>
 			<dt>{label}</dt>
 			<dd>{value}</dd>
 		</div>
@@ -33,19 +33,29 @@
 </dl>
 
 <style>
+	/* La fiche de la Gazette : une petite étiquette grise, la valeur en gras dessous. */
 	dl {
 		display: grid;
-		gap: 14px;
+		gap: 12px;
 		width: 100%;
 	}
 	dt {
-		font-size: 14px;
-		font-weight: 600;
-		opacity: 0.85;
+		font-size: 13px;
+		font-weight: 500;
+		line-height: 1.2;
+		color: var(--grey-text);
 	}
 	dd {
-		font: 400 25px/1.08 var(--font-display);
-		letter-spacing: -0.015em;
+		font-size: 17px;
+		font-weight: 700;
+		line-height: 1.2;
 		text-wrap: balance;
+		overflow-wrap: break-word;
+	}
+	.price dd {
+		margin-top: 2px;
+		font: 400 40px/1 var(--font-display);
+		letter-spacing: -0.03em;
+		font-variant-numeric: lining-nums;
 	}
 </style>

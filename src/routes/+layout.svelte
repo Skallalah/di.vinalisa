@@ -21,7 +21,7 @@
 	/** Une seule chose à reprendre à la fois : la soirée, où d'autres attendent, passe avant la fiche. */
 	const banner = $derived.by(() => {
 		if (isIn('/soiree') || isIn('/deguster')) return undefined;
-		if (eveningState.current) return { href: '/soiree', label: 'Reprendre la soirée', color: '#B66A63' };
+		if (eveningState.current) return { href: '/soiree', label: 'Reprendre la soirée', color: '#651B1B' };
 		const draft = draftState.current;
 		if (!draft) return undefined;
 		const color = draft.color === 'red' ? 'rouge' : 'blanc';

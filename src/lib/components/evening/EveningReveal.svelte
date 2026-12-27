@@ -42,6 +42,7 @@
 		wine={evening.wines[evening.round]}
 		guess={evening.answers[evening.round][meId]?.guess}
 		isStill={isReplay}
+		number={evening.round + 1}
 		onrevealed={showStandings}
 	/>
 	{#if isRevealed}
@@ -55,11 +56,12 @@
 
 <style>
 	section {
-		padding: 6px var(--gutter) 10px;
+		padding: 22px var(--gutter) 10px;
 	}
 	h2 {
-		margin-bottom: 18px;
-		font-size: 38px;
+		margin-bottom: 14px;
+		font: italic 800 34px/1 var(--font-ui);
 		letter-spacing: -0.03em;
+		text-transform: uppercase;
 	}
 </style>

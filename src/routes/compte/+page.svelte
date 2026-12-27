@@ -1,14 +1,12 @@
 <script lang="ts">
+	import BandHeader from '#lib/components/BandHeader.svelte';
 	import BottleStage from '#lib/components/BottleStage.svelte';
-	import BrandTitle from '#lib/components/BrandTitle.svelte';
 	import CapBoard from '#lib/components/CapBoard.svelte';
 	import CapSheet from '#lib/components/CapSheet.svelte';
 	import FormatShelf from '#lib/components/FormatShelf.svelte';
 	import FranceMap from '#lib/components/FranceMap.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import LivingGradient from '#lib/components/LivingGradient.svelte';
 	import PalateDiagram from '#lib/components/PalateDiagram.svelte';
-	import { robeMoods, wineMoods } from '#lib/design/palettes.ts';
 	import { computeBadges, findNextBadge, findRegions, type Badge } from '#lib/domain/badges.ts';
 	import { normalizeRegion } from '#lib/domain/collection.ts';
 	import { countDiscoveries, findFormat } from '#lib/domain/discoveries.ts';
@@ -26,8 +24,7 @@
 		['white', 'blanc', 'blancs'],
 		['sparkling', 'bulle', 'bulles']
 	];
-	const plural = (count: number, one: string, many = `${one}s`) => `${count}\u00a0${count > 1 ? many : one}`;
-
+	
 	const wines = $derived(notebookState.wines);
 	const notes = $derived(notebookState.notes);
 	const badges = $derived(computeBadges(wines, notes, eveningHistory.results));
@@ -54,32 +51,47 @@
 			.filter(({ bottles }) => bottles.length)
 	);
 	const chooseRegion = (name: string) => (region = name === region ? '' : name);
+	const tally = $derived(
+		(
+			[
+				[discoveries.regions, 'région'],
+				[discoveries.appellations, 'appellation'],
+				[discoveries.grapes, 'cépage'],
+				[discoveries.aromas, 'arôme'],
+				[discoveries.robes, 'robe']
+			] as const
+		).map(([count, one]) => ({ count, word: count > 1 ? `${one}s` : one }))
+	);
+	/** La longueur du plus long mot d'un nom borne sa taille : il ne dépasse jamais la colonne. */
+	const lettersOf = (name: string) => Math.max(...name.split(/[\s-]/).map((word) => word.length));
 </script>
 
 <svelte:head><title>Mon compte | Di.Vinalisa</title></svelte:head>
 
-<header>
-	<LivingGradient palette={wineMoods.red.palette} />
-	<div class="title">
-		<BrandTitle main="Mon compte" />
-		<a href="/actus" aria-label="Retour aux actus"><Icon name="close" /></a>
-	</div>
-	<div class="level">
-		<p>Ton palais est au format</p>
-		<h2>{format.current.name}</h2>
-		<p class="count">
-			<strong>{plural(discoveries.total, 'découverte')}</strong>
-			{#if format.next}<span>Encore {format.remaining} avant {format.next.withArticle}</span>{/if}
-		</p>
-	</div>
-	<FormatShelf total={discoveries.total} />
-	<p class="detail">
-		{plural(discoveries.regions, 'région')}, {plural(discoveries.appellations, 'appellation')}, {plural(discoveries.grapes, 'cépage')},
-		{plural(discoveries.aromas, 'arôme')}, {plural(discoveries.robes, 'robe')}. Ici, on grandit en goûtant du nouveau, pas en buvant plus.
-	</p>
-</header>
+<div class="page">
+<BandHeader main="Mon compte">
+	{#snippet action()}
+		<a class="icon-button" href="/actus" aria-label="Retour aux actus"><Icon name="close" /></a>
+	{/snippet}
+</BandHeader>
 
-<section class="caps">
+<section class="palate">
+	<p class="lead">Ton palais est au format</p>
+	<h2 style:--letters={format.current.name.length}>{format.current.name}</h2>
+	<FormatShelf total={discoveries.total} />
+	<p class="count">
+		<strong><b>{discoveries.total}</b>{'\u00a0'}{discoveries.total > 1 ? 'découvertes' : 'découverte'}</strong>
+		{#if format.next}<span>Encore {format.remaining} avant {format.next.withArticle}</span>{/if}
+	</p>
+	<p class="tally">
+		{#each tally as { count, word }, index (index)}
+			<span><b>{count}</b> {word}</span><span class="visually-hidden">{index < tally.length - 1 ? ', ' : '.'}</span>
+		{/each}
+	</p>
+	<p class="motto">Ici, on grandit en goûtant du nouveau, pas en buvant plus.</p>
+</section>
+
+<section class="caps black">
 	<div class="heading">
 		<h2>Mes capsules</h2>
 		<p>{earned} sur {badges.length}</p>
@@ -88,10 +100,9 @@
 </section>
 
 <section class="regions">
-	<LivingGradient palette={['#5E3B33', '#B66A63', '#651B1B', '#8B6858', '#3A0A10']} />
-	<h2>{regions.size} régions sur 12</h2>
+	<h2><b>{regions.size}</b> régions sur 12</h2>
 	<div class="map">
-		<FranceMap selected={region ? [region] : []} tasted={regions} isDark onselect={chooseRegion} />
+		<FranceMap selected={region ? [region] : []} tasted={regions} isDark={false} onselect={chooseRegion} />
 	</div>
 	<div class="names">
 		{#each byRegion as { name, wines: { length: count } } (name)}
@@ -115,16 +126,15 @@
 </section>
 
 <section class="colors" aria-label="Mes vins par couleur">
-	{#each byType as { type, one, many, bottles }, index (type)}
-			<div class={['band', { mirrored: index % 2 }]} style:color={wineMoods[type].textColor}>
-				<LivingGradient palette={wineMoods[type].palette} />
-				<h2><b>{bottles.length}</b> {bottles.length > 1 ? many : one}</h2>
-				<ul>
-					{#each bottles as wine (wine.id)}
-						<li><a href="/collection/{wine.id}" aria-label={wine.title}><BottleStage {wine} /></a></li>
-					{/each}
-				</ul>
-			</div>
+	{#each byType as { type, one, many, bottles } (type)}
+		<div class={['band', type, { black: type === 'red' }]}>
+			<h2><b>{bottles.length}</b> {bottles.length > 1 ? many : one}</h2>
+			<ul>
+				{#each bottles as wine (wine.id)}
+					<li><a href="/collection/{wine.id}" aria-label={wine.title}><BottleStage {wine} /></a></li>
+				{/each}
+			</ul>
+		</div>
 	{/each}
 </section>
 
@@ -132,13 +142,12 @@
 	<h2>Tes cépages</h2>
 	<ul>
 		{#each grapes as { name, count } (name)}
-			<li style:--weight={(count - 1) / Math.max(1, grapes[0].count - 1)}>{name}{#if count > 1}<sup>{count}</sup>{/if}</li>
+			<li style:--weight={(count - 1) / Math.max(1, grapes[0].count - 1)} style:--letters={lettersOf(name)}>{name}{#if count > 1}<sup>{count}</sup>{/if}</li>
 		{/each}
 	</ul>
 </section>
 
 <section class="taste">
-	<LivingGradient palette={robeMoods[taste?.color ?? 'red'].palette} />
 	<h2>Ton vin idéal</h2>
 	{#if taste}
 		<p>La moyenne des {taste.count} {taste.color === 'red' ? 'rouges' : 'blancs'} que tu as notés 4 ou plus.</p>
@@ -152,17 +161,25 @@
 
 <section class="notes">
 	<h2>Mes fiches</h2>
-	{#each notes as note (note.id)}
-		<a class="note" href="/collection/{note.id}">
-			<i style:background={computeRobeAppearance(note.robe).colorHex}></i>
-			<strong>{noteToWine(note).title}</strong>
-			<span>{note.rating} sur 5, {formatDay(note.startedAt)}</span>
-		</a>
+	{#if notes.length}
+		<ul>
+			{#each notes as note (note.id)}
+				<li>
+					<a class="note" href="/collection/{note.id}">
+						<i style:background={computeRobeAppearance(note.robe).colorHex}></i>
+						<strong>{noteToWine(note).title}</strong>
+						<span>{note.rating} sur 5, {formatDay(note.startedAt)}</span>
+						<Icon name="next" size={20} />
+					</a>
+				</li>
+			{/each}
+		</ul>
 	{:else}
-		<p>Ta première fiche s’écrira ici.</p>
-	{/each}
-	<a class="start" href="/deguster">Noter un vin</a>
+		<p class="empty">Ta première fiche s’écrira ici.</p>
+	{/if}
+	<a class="button" href="/deguster">Noter un vin</a>
 </section>
+</div>
 
 {#if openBadge}
 	<CapSheet
@@ -173,120 +190,138 @@
 {/if}
 
 <style>
-	header,
-	section {
-		--slant: 26px;
-		position: relative;
+	/* Le papier blanc du carnet, y compris sous les coupes en biais. */
+	.page {
+		--color-paper: #fff;
+		background: #fff;
 	}
+	/* La seconde ligne des titres de section, et les titres eux-mêmes. */
 	h2 {
-		font-size: clamp(42px, 12vw, 58px);
-		line-height: 0.95;
-		letter-spacing: -0.035em;
+		font: italic 800 clamp(30px, 9vw, 40px) / 0.95 var(--font-ui);
+		letter-spacing: -0.03em;
+		text-transform: uppercase;
 	}
-	header {
-		color: #fff;
-		overflow: clip;
-		padding-bottom: 60px;
+	h2 b {
+		display: block;
+		font: 400 clamp(112px, 34vw, 150px) / 0.82 var(--font-display);
+		font-style: normal;
+		letter-spacing: -0.06em;
+		font-variant-numeric: lining-nums;
 	}
-	.title {
-		position: relative;
-		display: flex;
-		justify-content: space-between;
-		padding: calc(24px + env(safe-area-inset-top)) 16px 0 var(--gutter);
+
+	/* Le format du palais, en double page. */
+	.palate {
+		padding: 18px 0 56px;
 	}
-	.title a {
-		display: grid;
-		place-items: center;
-		width: 48px;
-		height: 48px;
-		margin-top: -4px;
-		border-radius: 50%;
-		background: rgb(0 0 0 / 0.3);
+	.lead {
+		padding-inline: var(--gutter);
+		font: italic 400 25px/1.1 var(--font-accent);
 	}
-	.level {
-		position: relative;
-		z-index: 1;
-		padding: 26px var(--gutter) 0;
-	}
-	.level > p:first-child {
-		font: italic 400 24px/1.1 var(--font-accent);
-	}
-	.level h2 {
-		font-size: clamp(56px, 22vw, 104px);
-		line-height: 0.86;
+	.palate h2 {
+		padding: 6px var(--gutter) 0 calc(var(--gutter) - 4px);
+		font: 400 min(112px, 26vw, (min(100vw, var(--page-width)) - 2 * var(--gutter)) / (var(--letters) * 0.68)) / 0.92 var(--font-display);
 		letter-spacing: -0.055em;
-		margin: 12px 0 16px -4px;
+		text-transform: none;
 	}
 	.count {
 		display: grid;
-		line-height: 1.35;
+		gap: 8px;
+		margin: 0 var(--gutter);
+		padding-block: 26px 20px;
+		border-bottom: 1px solid var(--grey-3);
 	}
 	.count strong {
-		font-size: 21px;
-		font-weight: 800;
+		font: 400 30px/1 var(--font-display);
+		letter-spacing: -0.02em;
 	}
-	header :global(ol) {
-		margin-top: -58px;
+	.count b {
+		font-weight: 400;
+		font-size: 92px;
+		line-height: 0.8;
+		letter-spacing: -0.05em;
+		font-variant-numeric: lining-nums;
 	}
-	.detail {
-		position: relative;
-		padding: 0 var(--gutter) 0;
-		font-size: 15px;
-		text-wrap: pretty;
+	.count span {
+		font-weight: 700;
 	}
+	.tally {
+		display: grid;
+		grid-template-columns: repeat(6, 1fr);
+		margin: 0 var(--gutter);
+		text-align: center;
+	}
+	.tally > span:not(.visually-hidden) {
+		grid-column: span 2;
+		padding-block: 14px;
+		border-bottom: 1px solid var(--grey-3);
+		font-size: 13.5px;
+		font-weight: 600;
+	}
+	.tally > span:nth-child(7),
+	.tally > span:nth-child(9) {
+		grid-column: span 3;
+	}
+	.tally b {
+		display: block;
+		font: 400 38px/1 var(--font-display);
+		letter-spacing: -0.03em;
+		font-variant-numeric: lining-nums;
+	}
+	.motto {
+		margin-top: 20px;
+		padding-inline: var(--gutter);
+		font: italic 400 21px/1.3 var(--font-accent);
+		text-wrap: balance;
+	}
+
+	/* La planche noire des capsules. */
 	.caps {
-		margin-top: calc(-1 * var(--slant));
-		padding: 62px 0 74px;
-		color: #fff;
-		background: radial-gradient(90% 40% at 50% 22%, #54181a, transparent), #1d0506;
-		clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
+		padding: 56px 0 40px;
+		clip-path: polygon(0 26px, 100% 0, 100% 100%, 0 100%);
 	}
 	.heading {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
-		padding: 0 var(--gutter) 14px;
+		padding: 0 var(--gutter) 6px;
 	}
 	.heading p {
-		font: italic 400 22px/1 var(--font-accent);
+		font: italic 400 24px/1 var(--font-accent);
+		white-space: nowrap;
 	}
+
+	/* La carte sur papier, comme sur les pages Région. */
 	.regions {
-		margin-top: calc(-1 * var(--slant));
-		padding: 58px 0 66px;
-		color: #fff;
-		overflow: clip;
-		clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 100%);
+		padding: 46px 0 52px;
 	}
 	.regions h2 {
-		position: relative;
-		z-index: 1;
 		padding-inline: var(--gutter);
-		pointer-events: none;
+		font-size: clamp(26px, 7.4vw, 34px);
+	}
+	.regions h2 b {
+		color: var(--accent-text);
 	}
 	.map {
 		position: relative;
-		height: 370px;
-		margin-top: -24px;
-	}
-	.regions :global(.map.dark) {
-		--known: rgb(255 255 255 / 0.78);
+		height: clamp(330px, 50svh, 430px);
 	}
 	.names {
-		position: relative;
 		display: flex;
 		flex-wrap: wrap;
 		padding-inline: calc(var(--gutter) - 9px);
 	}
 	.names button {
 		position: relative;
+		min-width: 44px;
 		min-height: 44px;
 		padding-inline: 9px;
 		font: 400 23px/1 var(--font-display);
 		letter-spacing: -0.02em;
+		color: var(--accent-text);
 	}
 	.names .missing {
 		font: italic 400 20px/1 var(--font-accent);
-		opacity: 0.72;
+		color: var(--grey-text);
 	}
 	.names button::after {
 		content: '';
@@ -306,14 +341,10 @@
 		letter-spacing: 0;
 		vertical-align: 0.75em;
 	}
-	button:focus-visible {
-		outline-color: #fff;
-	}
 	.found {
-		position: relative;
 		display: flex;
-		gap: 26px;
-		padding: 26px var(--gutter) 0;
+		gap: 30px;
+		padding: 34px var(--gutter) 4px;
 		overflow-x: auto;
 		scrollbar-width: none;
 		animation: rise var(--motion-slow) var(--motion-ease-out);
@@ -322,119 +353,149 @@
 		display: grid;
 		flex: none;
 		justify-items: center;
+		align-content: start;
 		gap: 14px;
 		max-width: 110px;
 		text-align: center;
 		font: 400 18px/1.05 var(--font-display);
 	}
 	.found a > div {
-		height: 170px;
+		height: 210px;
 	}
 	.found strong {
 		font-weight: 400;
 	}
+
+	/* Trois blocs coupés en biais : noir, gris, blanc. */
+	.colors {
+		--slant: 28px;
+	}
 	.band {
 		position: relative;
 		margin-top: calc(-1 * var(--slant));
-		padding: 50px 0 44px;
+		padding: 58px 0 40px;
 		overflow: clip;
 		clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
 	}
-	.band.mirrored {
+	.band:first-child {
+		margin-top: 0;
+	}
+	.band:nth-child(even) {
 		clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 100%);
 	}
+	.white {
+		background: var(--grey-1);
+	}
+	.sparkling {
+		background: #fff;
+	}
 	.band h2 {
-		position: relative;
+		display: flex;
+		align-items: flex-end;
+		gap: 14px;
 		padding-inline: var(--gutter);
 	}
-	.band b {
-		font-weight: 400;
-		font-size: 1.9em;
-		font-variant-numeric: lining-nums;
-	}
 	.band ul {
-		position: relative;
 		display: flex;
-		gap: 20px;
-		padding: 14px var(--gutter) 10px;
+		gap: 24px;
+		padding: 26px var(--gutter) 12px;
 		overflow-x: auto;
 		scrollbar-width: none;
 	}
 	.band li {
 		flex: none;
-		height: 176px;
+		height: 250px;
 		view-timeline: --bottle-light inline;
 	}
 	.band a {
 		display: block;
 		height: 100%;
 	}
+
+	/* Les cépages, en typographie de magazine. */
 	.grapes {
-		padding: 52px var(--gutter) 64px;
+		padding: 56px var(--gutter) 64px;
 	}
 	.grapes ul {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
-		gap: 4px 18px;
-		margin-top: 22px;
+		gap: 6px 18px;
+		margin-top: 24px;
+		padding-block: 18px;
+		border-block: 1px solid var(--grey-3);
 	}
 	/* Plus un cépage revient, plus il prend de place. */
 	.grapes li {
-		font: 400 calc(25px + 36px * var(--weight)) / 1 var(--font-display);
+		font: 400 min(calc(22px + 46px * var(--weight)), (min(100vw, var(--page-width)) - 2 * var(--gutter)) / (var(--letters) * 0.56)) / 1.05 var(--font-display);
 		letter-spacing: -0.04em;
-		color: color-mix(in oklab, var(--color-wine) calc(35% + 65% * var(--weight)), var(--color-brown));
+		color: color-mix(in oklab, var(--color-ink) calc(62% + 38% * var(--weight)), #fff);
 	}
+
 	.taste {
-		padding: 54px var(--gutter) 40px;
-		overflow: clip;
-		clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
-	}
-	.taste h2,
-	.taste p {
-		position: relative;
+		padding: 58px var(--gutter) 40px;
+		background: var(--grey-1);
+		clip-path: polygon(0 26px, 100% 0, 100% 100%, 0 100%);
 	}
 	.taste p {
 		max-width: 24em;
 		margin-top: 14px;
+		font: italic 400 21px/1.3 var(--font-accent);
 	}
 	.drop {
 		position: relative;
 		height: 390px;
 	}
+
 	.notes {
-		padding: 44px var(--gutter) 60px;
+		padding: 52px var(--gutter) 60px;
 	}
-	.notes h2 {
-		margin-bottom: 16px;
+	.notes ul,
+	.empty {
+		margin-top: 22px;
+	}
+	.notes li {
+		margin-inline: calc(-1 * var(--gutter));
+		border-top: 1px solid var(--grey-3);
+	}
+	.notes li:last-child {
+		border-bottom: 1px solid var(--grey-3);
 	}
 	.note {
 		display: grid;
-		grid-template-columns: 46px 1fr;
+		grid-template-columns: 40px 1fr auto;
 		column-gap: 14px;
 		align-items: center;
-		padding-block: 10px;
+		padding: 14px var(--gutter);
+		transition: background-color var(--motion-fast);
+	}
+	.note:active {
+		background: var(--grey-1);
+	}
+	.note:focus-visible {
+		outline-offset: -3px;
 	}
 	.note i {
 		grid-row: span 2;
-		width: 46px;
-		height: 46px;
+		width: 40px;
+		height: 40px;
 		border-radius: 50%;
 	}
 	.note strong {
-		font: 400 24px/1.1 var(--font-display);
+		font: 400 26px/1.1 var(--font-display);
+		letter-spacing: -0.022em;
 	}
 	.note span {
+		grid-row: 2;
+		grid-column: 2;
 		font-size: 14px;
+		color: var(--text-soft);
 	}
-	.start {
-		display: inline-block;
-		margin-top: 18px;
-		padding: 14px 26px;
-		border-radius: 999px;
-		background: var(--color-wine);
-		color: #fff;
-		font-weight: 700;
+	.note :global(svg) {
+		grid-area: 1 / 3 / 3 / 4;
+	}
+	.notes .button {
+		margin-top: 30px;
 	}
 	@keyframes rise {
 		from {

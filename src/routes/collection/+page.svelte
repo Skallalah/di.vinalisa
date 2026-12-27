@@ -8,14 +8,11 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
 	import BottleStage from '#lib/components/BottleStage.svelte';
-	import BrandTitle from '#lib/components/BrandTitle.svelte';
+	import BandHeader from '#lib/components/BandHeader.svelte';
 	import FranceMap from '#lib/components/FranceMap.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import LivingGradient from '#lib/components/LivingGradient.svelte';
-	import { wineMoods } from '#lib/design/palettes.ts';
 	import { groupWines, normalizeRegion } from '#lib/domain/collection.ts';
 	import { describeStats, describeWine } from '#lib/domain/format.ts';
-	import type { WineType } from '#lib/domain/wine.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
 
 	const options = [
@@ -31,10 +28,6 @@
 	const groups = $derived(groupWines(wines, grouping));
 	let index = $state(Math.max(0, groupWines(wines, place.grouping).findIndex(({ name }) => name === place.group)));
 	const group = $derived(groups[Math.min(index, groups.length - 1)]);
-	const mainType = $derived(
-		(Object.entries(group.stats) as [WineType, number][]).reduce((best, entry) => (entry[1] > best[1] ? entry : best))[0]
-	);
-	const mood = $derived(wineMoods[mainType]);
 	const tasted = regionsOf(wines);
 	/** Vrai dès qu'on a changé de groupe : l'arrivée sur la page, elle, n'anime pas l'étagère. */
 	let hasMoved = $state(false);
@@ -74,18 +67,15 @@
 
 <svelte:head><title>Collection | Di.Vinalisa</title></svelte:head>
 
-<div class="screen" style:color={mood.textColor}>
-	<LivingGradient palette={mood.palette} />
+<div class="screen">
+	<BandHeader main="Ma collection" sub="{wines.length} bouteilles" />
+	<div class="modes" role="group" aria-label="Ranger par">
+		{#each options as { id, label } (id)}
+			<button class="underlined" aria-pressed={grouping === id} onclick={() => groupBy(id)}>{label}</button>
+		{/each}
+	</div>
 	<div class="atlas">
-		<FranceMap selected={[...regionsOf(group.wines)]} {tasted} isDark={mood.isDark} />
-		<header>
-			<BrandTitle main="Ma collection" sub="{wines.length} bouteilles" />
-			<div class="modes" role="group" aria-label="Ranger par">
-				{#each options as { id, label } (id)}
-					<button aria-pressed={grouping === id} onclick={() => groupBy(id)}>{label}</button>
-				{/each}
-			</div>
-		</header>
+		<div class="land"><FranceMap selected={[...regionsOf(group.wines)]} {tasted} /></div>
 		<div class="names" bind:this={names} onscroll={trackNames} data-group-names>
 			{#each groups as { name, stats }, at (name)}
 				<div class="name" aria-hidden={at !== index}>
@@ -95,9 +85,9 @@
 			{/each}
 		</div>
 		<div class="arrows">
-			<button aria-label="Groupe précédent" disabled={index === 0} onclick={() => step(-1)}><Icon name="back" /></button>
-			<button aria-label="Groupe suivant" disabled={index === groups.length - 1} onclick={() => step(1)}>
-				<span><Icon name="back" /></span>
+			<button class="icon-button" aria-label="Groupe précédent" disabled={index === 0} onclick={() => step(-1)}><Icon name="back" /></button>
+			<button class="icon-button" aria-label="Groupe suivant" disabled={index === groups.length - 1} onclick={() => step(1)}>
+				<Icon name="next" />
 			</button>
 		</div>
 	</div>
@@ -127,42 +117,36 @@
 		position: relative;
 		display: flex;
 		flex-direction: column;
-		/* Le fond passe derrière le bandeau de reprise, le contenu s'arrête au-dessus. */
+		/* La page passe derrière le bandeau de reprise, le contenu s'arrête au-dessus. */
 		--banner-room: calc(var(--bottom-height) - var(--tab-bar-height));
 		height: calc(100svh - var(--tab-bar-height));
 		min-height: 540px;
 		margin-bottom: calc(-1 * var(--banner-room));
 		padding-bottom: var(--banner-room);
 		overflow: hidden;
-		transition: color var(--motion-slow);
+		background: #fff;
+		color: #000;
 	}
-	.atlas {
-		position: relative;
-		flex: 1 1 52%;
-		min-height: 0;
+	.screen > :global(*) {
+		flex-shrink: 0;
 	}
-	header {
+	/* Le rangement est un réglage secondaire : deux mots soulignés, qui laissent la place à la carte. */
+	.modes {
 		position: relative;
 		z-index: 1;
-		padding: calc(22px + env(safe-area-inset-top)) var(--gutter) 0;
-		pointer-events: none;
-	}
-	.modes {
-		position: absolute;
-		right: 12px;
-		bottom: -14px;
 		display: flex;
-		pointer-events: auto;
+		justify-content: flex-end;
+		margin-top: -14px;
+		padding-right: calc(var(--gutter) - 8px);
 	}
-	.modes button {
-		min-height: 44px;
-		padding-inline: 9px;
-		font-weight: 600;
+	.screen > .atlas {
+		position: relative;
+		flex: 1 1 0;
+		min-height: 0;
 	}
-	.modes [aria-pressed='true'] {
-		font-weight: 800;
-		text-decoration: underline 3px;
-		text-underline-offset: 7px;
+	.land {
+		position: absolute;
+		inset: 4px 0 92px;
 	}
 	/* Toute la carte se balaie du doigt ; le nom est posé en bas. */
 	.names {
@@ -179,57 +163,48 @@
 		display: flex;
 		flex-direction: column;
 		justify-content: flex-end;
-		padding: 0 120px 4px var(--gutter);
+		padding: 0 108px 4px var(--gutter);
 		scroll-snap-align: center;
 		scroll-snap-stop: always;
 		view-timeline: --name inline;
+		/* Un halo de papier : le nom reste lisible quand il passe sur la carte. */
+		text-shadow: 0 0 4px #fff, 0 0 4px #fff, 0 0 8px #fff;
 	}
 	h2 {
-		font-size: clamp(52px, 16vw, 76px);
+		font-size: clamp(48px, 14vw, 62px);
 		line-height: 0.88;
 		letter-spacing: -0.045em;
 		white-space: nowrap;
 	}
 	h2.long {
 		white-space: normal;
-		font-size: clamp(34px, 10.500vw, 48px);
+		font-size: clamp(32px, 10vw, 44px);
 		line-height: 0.92;
 	}
 	.name p {
-		margin-top: 8px;
-		font-weight: 700;
+		margin-top: 6px;
+		font: italic 400 18px/1.2 var(--font-accent);
 	}
 	.arrows {
 		position: absolute;
-		right: 10px;
-		bottom: -4px;
+		right: 8px;
+		bottom: -2px;
 		display: flex;
-	}
-	.arrows button {
-		display: grid;
-		place-items: center;
-		width: 48px;
-		height: 48px;
-	}
-	.arrows span {
-		display: grid;
-		transform: scaleX(-1);
 	}
 	.arrows :disabled {
-		opacity: 0.35;
+		opacity: 0.3;
 		cursor: default;
 	}
-	ul {
+	.screen > ul {
 		position: relative;
-		flex: 1 1 48%;
+		flex: 0 0 41%;
 		min-height: 0;
 		display: flex;
-		gap: 10px;
 		overflow: auto hidden;
 		scroll-snap-type: x proximity;
 		scrollbar-width: none;
-		padding: 14px var(--gutter) 0;
-		scroll-padding-inline: var(--gutter);
+		padding: 8px 12px 0;
+		scroll-padding-inline: 12px;
 	}
 	li {
 		flex: 0 0 38%;
@@ -237,28 +212,34 @@
 		scroll-snap-align: start;
 		view-timeline: --bottle-light inline;
 	}
-	.few {
-		justify-content: center;
-	}
-	.few li {
-		flex-basis: calc(50% - 5px);
+	ul.few li {
+		flex-basis: 50%;
 	}
 	a {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		height: 100%;
-		padding-bottom: 34px;
+		padding-bottom: 30px;
 		text-align: center;
 	}
+	li a:focus-visible {
+		outline-offset: -3px;
+	}
+	/* Les bouteilles sont posées sur un filet continu, d'une étagère à l'autre. */
 	.bottle {
 		flex: 1;
 		min-height: 0;
-		margin-bottom: 14px;
+		align-self: stretch;
+		display: flex;
+		justify-content: center;
+		margin-bottom: 10px;
+		border-bottom: 1px solid #000;
 	}
 	h3,
 	li p {
 		width: 100%;
+		padding-inline: 4px;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -271,6 +252,7 @@
 	li p {
 		font-size: 13px;
 		font-weight: 600;
+		color: var(--grey-text);
 	}
 	.moved li {
 		animation: stand-up var(--motion-slow) calc(min(var(--at), 4) * 60ms) var(--motion-ease-out) both;
@@ -279,6 +261,21 @@
 		from {
 			opacity: 0;
 			transform: translateY(70px) rotate(4deg);
+		}
+	}
+	/* Petit téléphone : le nom se resserre pour que la France garde sa place. */
+	@media (max-height: 700px) {
+		h2 {
+			font-size: 46px;
+		}
+		h2.long {
+			font-size: 30px;
+		}
+		.land {
+			bottom: 54px;
+		}
+		.screen > ul {
+			flex-basis: 39%;
 		}
 	}
 	@supports (animation-timeline: view()) {

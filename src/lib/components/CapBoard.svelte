@@ -122,7 +122,11 @@
 				<em>La plus proche</em>
 				<strong>{next.title}</strong>
 				<span>{next.description}</span>
-				<span class="bar"><i style:scale="{next.count / next.goal} 1"></i></span>
+				<span class="bar" aria-hidden="true">
+					{#each { length: Math.min(next.goal, 12) }, index (index)}
+						<i class={{ filled: index < Math.floor((next.count / next.goal) * Math.min(next.goal, 12)) }}></i>
+					{/each}
+				</span>
 				<span class="count">{next.count} sur {next.goal}</span>
 			</span>
 		</button>
@@ -135,9 +139,7 @@
 					<strong>{badge.title}</strong>
 					<span class="state">
 						<MetalPips steps={badge.steps} level={badge.level} />
-						<span class={{ 'visually-hidden': badge.metal }}>
-							{badge.metal ? metalNames[badge.metal] : `${badge.count} sur ${badge.goal}`}
-						</span>
+						<span>{badge.metal ? metalNames[badge.metal] : `${badge.count} sur ${badge.goal}`}</span>
 					</span>
 				</button>
 			</li>
@@ -169,49 +171,60 @@
 	button:active {
 		scale: 0.95;
 	}
+	/* La plus proche, en grand, seule au milieu de la planche. */
 	.next {
 		display: grid;
-		grid-template-columns: 46% 1fr;
-		align-items: center;
+		justify-items: center;
 		width: 100%;
-		padding: 0 var(--gutter) 22px 6px;
-		text-align: left;
+		padding: 0 var(--gutter) 34px;
+		text-align: center;
+	}
+	.next .slot {
+		width: min(82%, 310px);
+		margin-block: -8px -4px;
 	}
 	.goal {
 		display: grid;
-		gap: 7px;
-		line-height: 1.3;
+		justify-items: center;
+		gap: 9px;
+		line-height: 1.35;
+		text-wrap: balance;
 	}
 	em {
-		font: italic 400 19px/1 var(--font-accent);
+		font: italic 400 20px/1 var(--font-accent);
+		color: var(--text-soft);
 	}
 	.goal strong {
-		font: 400 34px/0.98 var(--font-display);
-		letter-spacing: -0.03em;
+		font: 400 clamp(38px, 12vw, 50px) / 0.95 var(--font-display);
+		letter-spacing: -0.035em;
 	}
 	.bar {
-		height: 7px;
-		margin-top: 5px;
-		border-radius: 4px;
-		overflow: hidden;
-		background: rgb(255 255 255 / 0.18);
+		display: flex;
+		gap: 3px;
+		width: min(100%, 290px);
+		margin-top: 8px;
 	}
 	.bar i {
-		display: block;
-		height: 100%;
-		border-radius: 4px;
-		background: linear-gradient(90deg, var(--color-terracotta), #f3d692);
-		transform-origin: 0 50%;
+		flex: 1;
+		height: 11px;
+		background: var(--grey-3);
+		transform: skewX(-24deg);
+	}
+	.bar .filled {
+		background: var(--color-ink);
 	}
 	.count {
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
+		font: 400 26px/1 var(--font-display);
+		font-variant-numeric: lining-nums tabular-nums;
 	}
 	ul {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		gap: 18px 0;
 		padding-inline: 8px;
+	}
+	li {
+		padding-block: 14px 16px;
+		border-top: 1px solid var(--grey-3);
 	}
 	li button {
 		display: grid;
@@ -232,9 +245,10 @@
 		justify-content: center;
 		gap: 2px 8px;
 		min-height: 22px;
-		margin-top: 4px;
+		margin-top: 6px;
 		font-size: 13px;
 		font-weight: 600;
+		color: var(--grey-text);
 		font-variant-numeric: tabular-nums;
 	}
 </style>

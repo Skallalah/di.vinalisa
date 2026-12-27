@@ -1,99 +1,82 @@
 <script lang="ts">
 	import Avatar from '#lib/components/Avatar.svelte';
 	import BottleStage from '#lib/components/BottleStage.svelte';
-	import BrandTitle from '#lib/components/BrandTitle.svelte';
+	import BandHeader from '#lib/components/BandHeader.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import LivingGradient from '#lib/components/LivingGradient.svelte';
-	import { eveningMood, wineMoods } from '#lib/design/palettes.ts';
 	import { activities } from '#lib/domain/activity.ts';
 	import { describeGuests, formatDay } from '#lib/domain/format.ts';
 	import { findWine } from '#lib/domain/tasted-wines.ts';
 
-	const entries = activities.map((activity) => ({
+	/* Des brèves : noir, blanc, gris se suivent, pour que deux voisines ne se confondent jamais. */
+	const sheets = ['black', 'white', 'grey'] as const;
+	const entries = activities.map((activity, index) => ({
 		activity,
-		wine: activity.kind === 'bottle' ? findWine(activity.wineId) : undefined
+		wine: activity.kind === 'bottle' ? findWine(activity.wineId) : undefined,
+		sheet: sheets[index % sheets.length]
 	}));
 </script>
 
 <svelte:head><title>Mes actus | Di.Vinalisa</title></svelte:head>
 
-<header>
-	<BrandTitle main="Les actus" sub="de mes amis" />
-	<a href="/compte" aria-label="Mon compte"><Icon name="profile" /></a>
-	<p>Amis, soirées et lieux fictifs, pour la démonstration</p>
-</header>
-<ol>
-	{#each entries as { activity, wine }, index (activity.id)}
-		<li
-			class={{ place: activity.kind === 'place', mirrored: index % 2 }}
-			style:color={wine ? wineMoods[wine.type].textColor : '#fff'}
-			data-band={activity.id}
-		>
-			{#if activity.kind === 'place'}
-				<img class="scenery" src={activity.photos[0].path} alt="" decoding="async" />
-			{:else}
-				<LivingGradient palette={wine ? wineMoods[wine.type].palette : eveningMood.palette} />
-			{/if}
-			<a href="/actus/{activity.id}">
-				<div class="story">
+<div class="magazine">
+	<BandHeader main="Les actus" sub="de mes amis">
+		{#snippet action()}
+			<a class="icon-button" href="/compte" aria-label="Mon compte"><Icon name="profile" /></a>
+		{/snippet}
+	</BandHeader>
+	<p class="fiction">Amis, soirées et lieux fictifs, pour la démonstration</p>
+	<ol>
+		{#each entries as { activity, wine, sheet }, index (activity.id)}
+			<li class={[sheet, activity.kind, { mirrored: index % 2 }]} data-band={activity.id}>
+				<a href="/actus/{activity.id}">
 					<p class="who">
-						<Avatar name={activity.friend} size={26} />
+						<Avatar name={activity.friend} size={22} />
 						<span><strong>{activity.friend}</strong> {activity.kind === 'bottle' ? 'a goûté' : activity.kind === 'evening' ? 'a reçu' : 'a visité'}</span>
 					</p>
 					<h2>{activity.kind === 'bottle' ? wine?.title : activity.kind === 'evening' ? activity.title : activity.name}</h2>
 					{#if activity.kind === 'bottle'}
 						<p class="quote">{activity.comment}</p>
 					{:else if activity.kind === 'evening'}
-						<p class="guests">
-							<span class="faces">{#each activity.guests as guest (guest)}<Avatar name={guest} size={28} />{/each}</span>
-							{describeGuests(activity.guests)}
-						</p>
+						<p class="detail">{describeGuests(activity.guests)}</p>
 					{:else}
-						<p>{activity.placeType}, {activity.city}</p>
+						<p class="detail">{activity.placeType}, {activity.city}</p>
 					{/if}
-				</div>
-				{#if wine}
-					<div class="bottle"><BottleStage {wine} /></div>
-				{:else if activity.kind === 'evening'}
-					<div class="prints">
-						{#each activity.photos as photo (photo.path)}<img src={photo.path} alt="" decoding="async" />{/each}
+					<div class="foot">
+						<time datetime={activity.date}>{formatDay(activity.date)}</time>
+						{#if activity.kind === 'evening'}
+							<span class="faces">{#each activity.guests as guest (guest)}<Avatar name={guest} size={22} />{/each}</span>
+						{/if}
 					</div>
-				{/if}
-				<time datetime={activity.date}>{formatDay(activity.date)}</time>
-			</a>
-		</li>
-	{/each}
-</ol>
+					{#if wine}
+						<div class="bottle"><BottleStage {wine} /></div>
+					{:else if activity.kind !== 'bottle'}
+						<div class="shot"><img src={activity.photos[0].path} alt="" decoding="async" /></div>
+					{/if}
+				</a>
+			</li>
+		{/each}
+	</ol>
+</div>
 
 <style>
-	header {
-		position: relative;
-		padding: calc(26px + env(safe-area-inset-top)) var(--gutter) 40px;
-		color: #fff;
-		background:
-			radial-gradient(70% 90% at 95% 0%, var(--color-terracotta), transparent),
-			radial-gradient(60% 80% at 0% 100%, var(--color-brown), transparent), var(--color-wine);
+	.magazine {
+		background: #fff;
+		color: #000;
+		overflow: clip;
 	}
-	header a {
-		position: absolute;
-		top: calc(24px + env(safe-area-inset-top));
-		right: 16px;
-		display: grid;
-		place-items: center;
-		width: 48px;
-		height: 48px;
-		border-radius: 50%;
-		background: rgb(0 0 0 / 0.28);
-	}
-	header p {
-		margin-top: 8px;
-		font-size: 13px;
+	.fiction {
+		padding: 0 var(--gutter) 24px;
+		font-size: 12.5px;
 		font-weight: 600;
+		color: var(--grey-text);
 	}
-	/* Des bandeaux inclinés, chacun recouvrant un peu le précédent. */
+	/* Des brèves coupées en biais, chacune mordant sur la précédente, une fois dans chaque sens. */
 	li {
-		--slant: 20px;
+		--slant: 18px;
+		/* La part de la brève laissée à la photo ou à la bouteille. */
+		--picture: 40%;
 		position: relative;
+		height: 198px;
 		margin-top: calc(-1 * var(--slant));
 		overflow: clip;
 		clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
@@ -102,160 +85,146 @@
 	li.mirrored {
 		clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 100%);
 	}
+	li.white {
+		background: #fff;
+		color: #000;
+	}
+	li.grey {
+		background: var(--grey-2);
+		color: #000;
+	}
 	li > a {
-		position: relative;
-		display: block;
-		height: 188px;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		height: 100%;
+		padding: calc(var(--slant) + 10px) var(--picture) 12px var(--gutter);
 		transition: scale var(--motion-base) var(--motion-ease-out);
 	}
-	li > a:active {
-		scale: 0.97;
+	li.mirrored > a {
+		padding-inline: calc(var(--picture) + 14px) 10px;
 	}
-	.story {
-		position: absolute;
-		z-index: 1;
-		top: 34px;
-		left: var(--gutter);
-		width: 54%;
+	li > a:active {
+		scale: 0.98;
+	}
+	/* Le biais rogne le bord : l'anneau de focus se dessine à l'intérieur de la brève. */
+	li > a:focus-visible {
+		outline-offset: calc(-1 * var(--slant));
 	}
 	.who {
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		font-size: 14px;
+		font-size: 13px;
 		line-height: 1.2;
 	}
 	h2 {
-		margin: 7px 0 6px;
-		font-size: 34px;
+		margin: 7px 0 5px;
+		font-size: clamp(29px, 8.4vw, 35px);
 		line-height: 0.95;
 		letter-spacing: -0.035em;
 	}
+	li.bottle h2 {
+		font-size: clamp(40px, 11.6vw, 50px);
+	}
 	.quote {
-		font: italic 400 17px/1.2 var(--font-accent);
+		font: italic 400 16px/1.2 var(--font-accent);
 		text-wrap: pretty;
 	}
-	.story > p:last-child {
-		font-size: 15px;
-		font-weight: 600;
-	}
-	.story > .quote:last-child {
-		font-size: 17px;
-		font-weight: 400;
-	}
-	time {
-		position: absolute;
-		right: 14px;
-		bottom: 30px;
-		z-index: 2;
+	.detail {
 		font-size: 13px;
-		font-weight: 700;
+		font-weight: 600;
+		line-height: 1.2;
+		text-wrap: balance;
 	}
-	/* La bouteille déborde du bandeau : on n'en voit que le caractère. */
-	.bottle {
-		position: absolute;
-		top: 24px;
-		right: 86px;
-		height: 330px;
-		rotate: 13deg;
-		transform-origin: 50% 40%;
-	}
-	.prints {
-		position: absolute;
-		top: 20px;
-		right: 18px;
-		width: 136px;
-		height: 104px;
-	}
-	.prints img {
-		position: absolute;
-		width: 78px;
-		height: 100px;
-		object-fit: cover;
-		border: 4px solid #fff;
-		box-shadow: 0 8px 18px -6px rgb(0 0 0 / 0.55);
-	}
-	.prints img:nth-child(1) {
-		z-index: 2;
-		left: 4px;
-		rotate: -9deg;
-	}
-	.prints img:nth-child(2) {
-		z-index: 1;
-		left: 34px;
-		rotate: 3deg;
-	}
-	.prints img:nth-child(3) {
-		left: 62px;
-		rotate: 14deg;
-	}
-	.guests {
+	.foot {
 		display: flex;
 		align-items: center;
-		gap: 8px;
-		line-height: 1.15;
-		text-wrap: balance;
+		gap: 12px;
+		min-height: 22px;
+		margin-top: auto;
+	}
+	time {
+		font: italic 800 12px/1 var(--font-ui);
+		text-transform: uppercase;
 	}
 	.faces {
 		display: flex;
-		flex: none;
-		padding-left: 9px;
+		padding-left: 5px;
 	}
 	.faces > :global(*) {
-		margin-left: -9px;
-		box-shadow: 0 0 0 2px #4b1416;
+		margin-left: -5px;
 	}
-	.scenery {
+
+	/* La bouteille, bien plus grande que la brève : on n'en garde que l'épaule et l'étiquette. */
+	a > .bottle {
 		position: absolute;
-		inset: -14% 0;
+		top: -92px;
+		right: 30px;
+		height: 320px;
+		rotate: 10deg;
+	}
+	li.mirrored a > .bottle {
+		right: auto;
+		left: 30px;
+		rotate: -10deg;
+	}
+
+	/* La photo à fond perdu sur toute la hauteur, séparée du texte par un biais. */
+	.shot {
+		position: absolute;
+		inset: 0 0 0 auto;
+		width: var(--picture);
+		overflow: hidden;
+		clip-path: polygon(30px 0, 100% 0, 100% 100%, 0 100%);
+	}
+	li.mirrored .shot {
+		inset: 0 auto 0 0;
+		clip-path: polygon(0 0, 100% 0, calc(100% - 30px) 100%, 0 100%);
+	}
+	.shot img {
 		width: 100%;
-		height: 128%;
+		height: 100%;
 		object-fit: cover;
 	}
-	.place > a {
-		background: linear-gradient(80deg, rgb(28 8 6 / 0.88) 18%, rgb(28 8 6 / 0.5) 58%, rgb(28 8 6 / 0.25));
-	}
-	.place .story {
-		width: 78%;
-	}
+
 	@supports (animation-timeline: view()) {
 		@media (prefers-reduced-motion: no-preference) {
-			.bottle,
-			.prints,
-			.scenery {
-				animation: drift linear both;
+			a > .bottle {
+				animation: rise linear both;
 				animation-timeline: --bottle-light;
 			}
-			.prints {
-				animation-name: sway;
+			li.mirrored a > .bottle {
+				animation-name: rise-mirrored;
 			}
-			.scenery {
-				animation-name: pan;
+			.shot img {
+				animation: pan linear both;
+				animation-timeline: --bottle-light;
 			}
 		}
 	}
-	@keyframes drift {
+	@keyframes rise {
 		from {
-			transform: translateY(30px) rotate(5deg);
+			transform: translateY(28px) rotate(6deg);
 		}
 		to {
-			transform: translateY(-30px) rotate(-5deg);
+			transform: translateY(-28px) rotate(-8deg);
 		}
 	}
-	@keyframes sway {
+	@keyframes rise-mirrored {
 		from {
-			transform: rotate(5deg);
+			transform: translateY(28px) rotate(-6deg);
 		}
 		to {
-			transform: rotate(-5deg);
+			transform: translateY(-28px) rotate(8deg);
 		}
 	}
 	@keyframes pan {
 		from {
-			transform: translateY(-9%);
+			transform: translateY(-10%) scale(1.24);
 		}
 		to {
-			transform: translateY(9%);
+			transform: translateY(10%) scale(1.24);
 		}
 	}
 </style>

@@ -20,7 +20,7 @@
 
 <BottomSheet bind:this={sheet} title="Quel vin sers-tu ?">
 	<div class="list">
-		<button class="new" onclick={create}>Saisir une nouvelle bouteille</button>
+		<button class="button new" onclick={create}>Saisir une nouvelle bouteille</button>
 		<h3>Dans ta collection</h3>
 		<ul>
 			{#each wines as wine (wine.id)}
@@ -43,20 +43,20 @@
 	}
 	.new {
 		width: 100%;
-		min-height: 56px;
-		border-radius: 28px;
-		background: var(--color-wine);
-		color: #fff;
-		font-weight: 800;
 	}
 	h3 {
-		margin: 28px 0 14px;
-		font-size: 26px;
+		margin: 30px 0 4px;
+		font: italic 800 22px/1 var(--font-ui);
+		letter-spacing: -0.03em;
+		text-transform: uppercase;
 	}
 	ul {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 26px 8px;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	li {
+		display: grid;
+		border-bottom: 1px solid var(--grey-3);
 	}
 	li button {
 		display: grid;
@@ -64,17 +64,21 @@
 		align-content: start;
 		gap: 3px;
 		width: 100%;
+		padding: 18px 4px 14px;
 	}
 	.bottle {
-		display: block;
-		height: 170px;
-		margin-bottom: 8px;
+		display: flex;
+		justify-content: center;
+		height: 190px;
+		margin-bottom: 10px;
 	}
 	strong {
 		font: 400 19px/1.05 var(--font-display);
+		overflow-wrap: anywhere;
 	}
 	small {
 		font-size: 12px;
 		line-height: 1.25;
+		color: var(--grey-text);
 	}
 </style>

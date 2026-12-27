@@ -29,7 +29,7 @@
 	{#each rows as { id, name, points, gained, rank } (id)}
 		<li class={{ me: id === meId }} animate:flip={{ duration: isStill ? 0 : 800 }}>
 			<b>{isSettled ? rank : ''}</b>
-			<Avatar {name} size={40} />
+			<Avatar {name} size={36} />
 			<span class="line">
 				<strong>{name}</strong>
 				<i style:scale="{(isSettled ? points : points - gained) / best} 1"></i>
@@ -43,56 +43,81 @@
 <style>
 	ol {
 		display: grid;
-		gap: 12px;
 	}
 	li {
+		position: relative;
+		isolation: isolate;
 		display: grid;
-		grid-template-columns: 22px 40px 1fr auto 44px;
+		grid-template-columns: 26px 37px minmax(0, 1fr) auto 46px;
 		align-items: center;
-		gap: 10px;
+		gap: 9px;
+		min-height: 68px;
+		padding-inline: 12px 14px;
+		border-bottom: 1px solid rgb(255 255 255 / 0.26);
+	}
+	/* Ma ligne est en négatif : un bloc blanc coupé en biais, qu'on repère d'un coup d'œil. */
+	.me::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: #fff;
+		clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+	}
+	.me {
+		color: #000;
+		border-bottom-color: transparent;
 	}
 	b,
 	.points {
-		font: 400 32px/1 var(--font-display);
+		font: 400 38px/1 var(--font-display);
+		letter-spacing: -0.03em;
 		font-variant-numeric: lining-nums tabular-nums;
 	}
 	b {
-		font-size: 24px;
-		opacity: 0.75;
+		font: italic 800 30px/1 var(--font-ui);
 	}
 	.points {
 		text-align: right;
 	}
 	.line {
 		display: grid;
-		gap: 6px;
+		gap: 7px;
+		min-width: 0;
 	}
 	strong {
+		overflow: hidden;
 		font-weight: 600;
 		line-height: 1.1;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.me strong {
 		font-weight: 800;
-		color: #f3cf85;
 	}
 	i {
-		height: 6px;
-		border-radius: 3px;
-		background: linear-gradient(90deg, #8e3436, #d99a80);
+		height: 8px;
+		background: currentColor;
+		clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
 		transform-origin: 0 50%;
 		transition: scale 900ms var(--motion-ease-out);
 	}
-	.me i {
-		background: linear-gradient(90deg, #b9823a, #f3cf85);
-	}
+	/* Ce qui vient d'être gagné : un parallélogramme inversé et son signe « + ». */
 	em {
-		font: italic 400 19px/1 var(--font-accent);
-		color: #f3cf85;
+		padding: 3px 9px 4px;
+		background: #fff;
+		color: #000;
+		clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+		font: italic 800 15px/1.2 var(--font-ui);
 		opacity: 0;
 		translate: 0 10px;
 		transition:
 			opacity var(--motion-base),
 			translate var(--motion-base) var(--motion-spring);
+	}
+	.me em {
+		background: #000;
+		color: #fff;
 	}
 	em.shown {
 		opacity: 1;

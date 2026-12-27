@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { aromaPalette, robeMoods, wineMoods } from '#lib/design/palettes.ts';
+	import { paperMood } from '#lib/design/palettes.ts';
 	import { findAromas } from '#lib/domain/aromas.ts';
 	import { describeWine, formatDay } from '#lib/domain/format.ts';
 	import { noteToDraft, noteToWine } from '#lib/domain/notebook.ts';
@@ -12,7 +12,6 @@
 	import FinishCurve from './FinishCurve.svelte';
 	import FinishLength from './FinishLength.svelte';
 	import Icon from './Icon.svelte';
-	import LivingGradient from './LivingGradient.svelte';
 	import PalateDiagram from './PalateDiagram.svelte';
 	import WineFacts from './WineFacts.svelte';
 	import WineGlass from './WineGlass.svelte';
@@ -21,7 +20,6 @@
 	let { note }: { note: TastingNote } = $props();
 
 	const wine = $derived(noteToWine(note));
-	const mood = $derived(wineMoods[note.color]);
 	const aromas = $derived([
 		...findAromas(note.aromas),
 		...note.customAromas.map((label) => ({ id: undefined, label, colorHex: customColor(label) }))
@@ -34,8 +32,9 @@
 
 	const framing = $derived.by(() => {
 		const room = stage.height - titleHeight - 40;
-		const width = Math.min(room / 1.35, stage.width * 0.8);
-		return { x: 0.5, y: (titleHeight + 10 + width * 0.73) / stage.height, width };
+		const width = Math.min(room / 1.35, stage.width * 0.72);
+		// Le verre se décale un peu : le chiffre de la note tient à côté de son pied.
+		return { x: 0.43, y: (titleHeight + 10 + width * 0.73) / stage.height, width };
 	});
 
 	function modify() {
@@ -58,9 +57,9 @@
 				: 'Ce téléphone n’a pas pu enregistrer la fiche. Elle disparaîtra si tu fermes l’app.'}
 		</p>
 	{/if}
-	<div class="stage" style:color={mood.textColor} bind:clientWidth={stage.width} bind:clientHeight={stage.height}>
-		<WineGlass robe={note.robe} {mood} {framing} fill={note.rating / 5} pourOnStart />
-		<a class="back" href="/collection" aria-label="Retour à la collection"><Icon name="back" /></a>
+	<div class="stage" bind:clientWidth={stage.width} bind:clientHeight={stage.height}>
+		<WineGlass robe={note.robe} mood={paperMood} {framing} fill={note.rating / 5} pourOnStart />
+		<a class="icon-button back" href="/collection" aria-label="Retour à la collection"><Icon name="back" /></a>
 		<header bind:clientHeight={titleHeight}>
 			<h1 class={{ long: wine.title.length > 12 }}>{wine.title}</h1>
 			<p>{describeWine(wine) || `Goûté le ${formatDay(note.startedAt)}`}</p>
@@ -69,18 +68,18 @@
 	</div>
 
 	<section class="palate">
-		<LivingGradient palette={robeMoods[note.color].palette} />
 		<h2>En bouche</h2>
 		<div class="diagram">
 			<PalateDiagram color={note.color} palate={note.palate} colorHex={computeRobeAppearance(note.robe).colorHex} />
 		</div>
+	</section>
+	<section class="after">
 		<h2>Et après</h2>
 		<div class="finish"><FinishLength finish={note.finish} /></div>
 		<div class="curve"><FinishCurve finish={note.finish} colorHex={computeRobeAppearance(note.robe).colorHex} /></div>
 	</section>
 	{#if aromas.length}
-		<section class="aromas">
-			<LivingGradient palette={aromaPalette(robeMoods[note.color], aromas)} />
+		<section class="aromas black">
 			<h2>Au nez</h2>
 			<ul>
 				{#each aromas as aroma (aroma.label)}<li><AromaTile {...aroma} isChosen /></li>{/each}
@@ -90,15 +89,20 @@
 	<section class="label">
 		{#if note.identity.comment.trim()}<blockquote>{note.identity.comment}</blockquote>{/if}
 		{#if note.identity.photo}<img src={note.identity.photo} alt="Ta bouteille" />{/if}
-		<WineFacts {wine} extra={[['Robe', hue?.label], ['Goûté le', formatDay(note.startedAt)]]} />
+		<div class="facts"><WineFacts {wine} extra={[['Robe', hue?.label], ['Goûté le', formatDay(note.startedAt)]]} /></div>
 		{#if isReplacing}
 			<p role="alert">Une autre fiche est en cours. Modifier celle-ci l’effacera.</p>
 		{/if}
-		<button onclick={modify}>{isReplacing ? 'Remplacer la fiche en cours' : 'Modifier'}</button>
+		<button class="button" onclick={modify}>{isReplacing ? 'Remplacer la fiche en cours' : 'Modifier'}</button>
 	</section>
 </article>
 
 <style>
+	article {
+		background: #fff;
+		color: #000;
+	}
+	/* La planche photographiée : le verre seul sur le papier. */
 	.stage {
 		position: relative;
 		height: calc(100svh - var(--bottom-height));
@@ -107,74 +111,71 @@
 	}
 	.back {
 		position: absolute;
-		top: calc(14px + env(safe-area-inset-top));
-		left: 12px;
+		top: calc(10px + env(safe-area-inset-top));
+		left: 10px;
 		z-index: 1;
-		display: grid;
-		place-items: center;
-		width: 44px;
-		height: 44px;
-		border-radius: 50%;
-		background: var(--color-ink);
-		color: #fff;
 	}
 	header {
 		position: relative;
-		padding: calc(64px + env(safe-area-inset-top)) var(--gutter) 6px;
-		text-align: center;
+		padding: calc(60px + env(safe-area-inset-top)) var(--gutter) 6px;
 		pointer-events: none;
 	}
 	h1 {
-		font-size: clamp(56px, 19vw, 92px);
-		line-height: 0.9;
-		letter-spacing: -0.045em;
+		font-size: clamp(60px, 21vw, 102px);
+		line-height: 0.88;
+		letter-spacing: -0.05em;
+		overflow-wrap: break-word;
 	}
 	h1.long {
-		font-size: clamp(38px, 11.500vw, 56px);
+		font-size: clamp(40px, 12.5vw, 60px);
+		line-height: 0.92;
 	}
 	header p {
-		margin-top: 10px;
-		font-weight: 600;
+		margin-top: 8px;
+		font: italic 400 22px/1.2 var(--font-accent);
+		color: var(--text-soft);
 	}
 	.rating {
 		position: absolute;
-		bottom: 34px;
+		bottom: 30px;
 		right: var(--gutter);
 		font: italic 400 22px/1 var(--font-accent);
 		pointer-events: none;
 	}
 	.rating strong {
-		font: 400 104px/0.7 var(--font-display);
+		font: 400 150px/0.7 var(--font-display);
 		letter-spacing: -0.05em;
 		font-variant-numeric: lining-nums;
 	}
 	.warning {
 		position: relative;
 		padding: calc(16px + env(safe-area-inset-top)) var(--gutter) 16px;
-		background: var(--color-ink);
+		background: #000;
 		color: #fff;
 		font-weight: 600;
 	}
+	/* Des blocs de magazine, coupés en biais, qui mordent l'un sur l'autre. */
 	section {
 		position: relative;
-		padding: 46px var(--gutter) 50px;
+		margin-top: -28px;
+		padding: 64px var(--gutter) 56px;
 		overflow: clip;
+		clip-path: polygon(0 28px, 100% 0, 100% 100%, 0 100%);
 	}
-	/* Les bandeaux inclinés de la charte. */
 	.palate,
-	.aromas,
 	.label {
-		margin-top: -26px;
-		padding-top: 60px;
-		clip-path: polygon(0 26px, 100% 0, 100% 100%, 0 100%);
+		background: #fff;
+	}
+	.after {
+		background: var(--grey-2);
 	}
 	.aromas {
-		clip-path: polygon(0 0, 100% 26px, 100% 100%, 0 100%);
+		clip-path: polygon(0 0, 100% 28px, 100% 100%, 0 100%);
 	}
 	h2 {
-		position: relative;
-		font-size: 42px;
+		font: italic 800 40px/1 var(--font-ui);
 		letter-spacing: -0.03em;
+		text-transform: uppercase;
 	}
 	.diagram {
 		position: relative;
@@ -187,41 +188,48 @@
 	}
 	.curve {
 		position: relative;
-		height: 230px;
+		height: 240px;
 		margin-inline: calc(-1 * var(--gutter));
 	}
 	ul {
-		--icon-size: 74px;
-		position: relative;
+		--icon-size: 82px;
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		gap: 18px 8px;
-		margin-top: 22px;
+		gap: 22px 8px;
+		margin-top: 30px;
 	}
 	.label {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		justify-items: start;
 		gap: 30px;
-		background: var(--color-paper);
+		padding-bottom: 50px;
 	}
 	blockquote {
+		justify-self: stretch;
+		padding-block: 24px;
+		border-block: 1px solid var(--grey-3);
 		font: italic 400 30px/1.2 var(--font-accent);
 		color: var(--color-wine);
 		text-wrap: pretty;
 		overflow-wrap: anywhere;
 	}
 	img {
-		width: 100%;
-		max-height: 520px;
+		width: calc(100% + 2 * var(--gutter));
+		max-width: none;
+		max-height: 560px;
+		margin-inline: calc(-1 * var(--gutter));
 		object-fit: cover;
-		border-radius: 4px;
 	}
-	button {
-		min-height: 48px;
-		padding: 0 26px;
-		border-radius: 999px;
-		background: var(--color-wine);
-		color: #fff;
-		font-weight: 700;
+	.facts {
+		justify-self: stretch;
+	}
+	.facts :global(dl) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0 18px;
+	}
+	.facts :global(dl > div) {
+		padding-block: 12px;
+		border-top: 1px solid var(--grey-3);
 	}
 </style>

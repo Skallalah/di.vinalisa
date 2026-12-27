@@ -4,7 +4,7 @@
 	/** Une molette d'années : celle du centre est le pari. */
 	let { years, value, onchange }: { years: readonly number[]; value: number | null; onchange: (year: number) => void } = $props();
 
-	const cell = 92;
+	const cell = 132;
 	let wheel: HTMLElement;
 	let centred = $state(0);
 	let settle: ReturnType<typeof setTimeout> | undefined;
@@ -51,18 +51,29 @@
 		position: relative;
 		margin-inline: calc(-1 * var(--gutter));
 	}
+	/* La case du pari : deux filets tant que rien n'est choisi, un bloc bordeaux coché ensuite. */
 	.frame::before {
 		content: '';
 		position: absolute;
-		inset: 0 calc(50% - 50px);
-		transform: skewX(-8deg);
-		border-radius: 8px;
-		border: 2px dashed rgb(255 255 255 / 0.4);
-		transition: background var(--motion-base);
+		inset: 0 calc(50% - 70px);
+		background: var(--grey-2);
+		clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+		transition: background-color var(--motion-base);
 	}
 	.chosen::before {
-		border-color: transparent;
-		background: #fff;
+		background: var(--color-wine);
+	}
+	.chosen::after {
+		content: '';
+		position: absolute;
+		top: 8px;
+		left: calc(50% + 46px);
+		width: 13px;
+		height: 7px;
+		border: solid #fff;
+		border-width: 0 0 2.5px 2.5px;
+		rotate: -45deg;
+		pointer-events: none;
 	}
 	.wheel {
 		position: relative;
@@ -71,22 +82,23 @@
 		scroll-snap-type: x mandatory;
 		scrollbar-width: none;
 		padding-inline: calc(50% - var(--cell) / 2);
-		mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+		mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
 	}
 	button {
 		flex: 0 0 var(--cell);
-		height: 66px;
+		height: 86px;
 		scroll-snap-align: center;
-		font: 400 38px/1 var(--font-display);
+		font: 400 52px/1 var(--font-display);
 		letter-spacing: -0.04em;
-		font-variant-numeric: lining-nums;
-		scale: calc(1 - var(--away) * 0.16);
-		opacity: calc(1 - var(--away) * 0.24);
+		font-variant-numeric: lining-nums tabular-nums;
+		scale: calc(1 - var(--away) * 0.2);
+		opacity: calc(1 - var(--away) * 0.2);
 		transition:
 			scale var(--motion-fast),
 			opacity var(--motion-fast);
 	}
-	button[aria-pressed='true'] {
-		color: var(--color-wine);
+	button:focus-visible {
+		outline-color: #fff;
+		outline-offset: -6px;
 	}
 </style>

@@ -46,9 +46,14 @@
 <style>
 	header {
 		padding: calc(18px + env(safe-area-inset-top)) 66px 16px var(--gutter);
+		overflow-wrap: anywhere;
+	}
+	/* Un nom de soirée peut être long : le titre reste une manchette, pas un pavé. */
+	header :global(h1 span:first-child) {
+		font-size: clamp(30px, 9vw, 44px);
 	}
 	.ring {
-		padding: 14px var(--gutter);
+		padding: 10px var(--gutter);
 	}
 	.small {
 		margin-inline: auto;
@@ -57,31 +62,41 @@
 	.count {
 		display: grid;
 		justify-items: center;
-		margin-bottom: 12%;
+		margin-bottom: 4%;
 	}
 	b {
-		font: 400 82px/0.8 var(--font-display);
+		font: 400 124px/0.75 var(--font-display);
 		letter-spacing: -0.05em;
 		font-variant-numeric: lining-nums;
 	}
 	.count span {
-		margin-top: 8px;
-		font: italic 400 20px/1.1 var(--font-accent);
+		margin-top: 10px;
+		font: italic 400 21px/1.1 var(--font-accent);
 	}
 	.waiting {
 		display: grid;
-		gap: 10px;
+		gap: 12px;
 		margin-top: auto;
 		padding: 0 var(--gutter) 40px;
-		text-align: center;
 	}
 	.waiting p {
-		font: 400 23px/1.2 var(--font-display);
+		padding-top: 16px;
+		border-top: 1px solid rgb(255 255 255 / 0.26);
+		font: 400 25px/1.18 var(--font-display);
 		text-wrap: balance;
 	}
 	small {
 		font-size: 13px;
-		color: var(--text-soft);
+		color: var(--grey-text);
+	}
+	/* Écrans moyens : la table se resserre pour tenir entre le code et le bouton. */
+	@media (max-height: 870px) {
+		.ring {
+			padding-block: 0;
+		}
+		.small {
+			width: min(100%, 30svh + 44px);
+		}
 	}
 	@media (max-height: 720px) {
 		.ring {
@@ -89,16 +104,17 @@
 			margin-top: -18px;
 		}
 		.small {
-			width: min(100%, 33svh + 44px);
+			width: min(100%, 29svh + 44px);
 		}
 		b {
-			font-size: 58px;
+			font-size: 74px;
 		}
 		.waiting {
 			gap: 6px;
-			padding-bottom: 30px;
+			padding-bottom: 24px;
 		}
 		.waiting p {
+			padding-top: 8px;
 			font-size: 19px;
 		}
 	}
