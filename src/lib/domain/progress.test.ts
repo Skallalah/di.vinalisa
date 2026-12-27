@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { appellationSlug, berryRows, completionShade, findAppellation, findGroup, computeProgress, computeRegionProgress, grapeProgress, grapeShade } from './progress.ts';
+import { berryRows, completionShade, computeProgress, computeRegionProgress, grapeProgress, grapeShade, sortGroups } from './progress.ts';
 import { tastedWines } from './tasted-wines.ts';
 import type { Wine } from './wine.ts';
 
@@ -69,15 +69,8 @@ it('les grains s’emboîtent : chaque rang en a un de plus ou un de moins, la g
 			for (const [index, length] of lengths.slice(1).entries()) expect(Math.abs(length - lengths[index])).toBe(1);
 		}
 });
-it('chaque sous-région et chaque appellation a son adresse', () => {
-	for (const { groups } of computeProgress(tastedWines).regions) {
-		expect(new Set(groups.map(({ slug }) => slug)).size).toBe(groups.length);
-		for (const { appellations } of groups) expect(new Set(appellations.map(({ name }) => appellationSlug(name))).size).toBe(appellations.length);
-	}
-	const loire = computeRegionProgress('Loire', tastedWines);
-	const touraine = findGroup(loire, 'touraine')!;
-	expect(touraine.title).toBe('Touraine');
-	expect(findAppellation(touraine, 'chinon')!.wines).toHaveLength(1);
-	expect(findGroup(loire, 'medoc')).toBeUndefined();
-	expect(findAppellation(touraine, 'sancerre')).toBeUndefined();
+it('les sous-régions les plus avancées d’abord, les appellations régionales à la fin', () => {
+	const titles = sortGroups(computeRegionProgress('Loire', tastedWines).groups).map(({ title }) => title);
+	expect(titles.slice(0, 2)).toEqual(['Touraine', 'Centre-Loire']);
+	expect(titles.at(-1)).toBe('Appellations régionales');
 });

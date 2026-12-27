@@ -2,26 +2,12 @@
 	import { regionSlug } from '#lib/domain/region-guide.ts';
 	import type { RegionName } from '#lib/domain/regions.ts';
 	import { landPath, regionShapes } from '#lib/map/france.ts';
+	import { regionLabels } from '#lib/map/region-labels.ts';
 
 	/** Toute la France, toujours entière. Toucher une région, ou son nom, ouvre sa page. */
 	let { tasted, onopen }: { tasted: ReadonlySet<string>; onopen: (name: RegionName) => void } = $props();
 
 	const view = { left: 32, top: 0, width: 512, height: 524 };
-	/** Le nom de chaque région, là où il ne cache ni ses vignes ni ses voisines. */
-	const labels: readonly { name: RegionName; x: number; y: number; align: 'start' | 'center' | 'end' }[] = [
-		{ name: 'Champagne', x: 362, y: 84, align: 'center' },
-		{ name: 'Alsace', x: 468, y: 146, align: 'end' },
-		{ name: 'Loire', x: 228, y: 164, align: 'center' },
-		{ name: 'Bourgogne', x: 418, y: 196, align: 'center' },
-		{ name: 'Jura', x: 442, y: 238, align: 'start' },
-		{ name: 'Savoie', x: 462, y: 290, align: 'start' },
-		{ name: 'Rhône', x: 376, y: 336, align: 'end' },
-		{ name: 'Bordelais', x: 154, y: 334, align: 'end' },
-		{ name: 'Sud-Ouest', x: 168, y: 482, align: 'center' },
-		{ name: 'Provence', x: 432, y: 464, align: 'center' },
-		{ name: 'Languedoc-Roussillon', x: 340, y: 508, align: 'center' },
-		{ name: 'Corse', x: 506, y: 403, align: 'center' }
-	];
 	let pressed = $state('');
 </script>
 
@@ -44,7 +30,7 @@
 			/>
 		{/each}
 	</svg>
-	{#each labels as { name, x, y, align } (name)}
+	{#each regionLabels as { name, x, y, align } (name)}
 		<a
 			href="/regions/{regionSlug(name)}"
 			class={[align, { tasted: tasted.has(name) }]}

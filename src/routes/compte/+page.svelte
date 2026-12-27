@@ -57,9 +57,7 @@
 
 		<div class="topic">
 			<h3>Mon vignoble <span>{progress.tasted} sur {progress.total}</span></h3>
-			<div class="map"><CompletionMap regions={progress.regions} /></div>
-			<div class="legend"><span>0&nbsp;%</span><i aria-hidden="true"></i><span>100&nbsp;%</span></div>
-			<a class="all" href="/compte/regions">Voir toutes mes régions</a>
+			<CompletionMap regions={progress.regions} />
 		</div>
 
 		<div class="topic">
@@ -168,31 +166,5 @@
 	}
 	.tastings li {
 		flex: none;
-	}
-	.map {
-		aspect-ratio: 512 / 524;
-		margin: 10px -6px 0;
-	}
-	.legend {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 10px;
-		font-size: 13px;
-		font-weight: 700;
-	}
-	.legend i {
-		width: 140px;
-		height: 8px;
-		border-radius: 4px;
-		background: linear-gradient(90deg in oklab, #e4dad3, var(--color-wine));
-	}
-	.all {
-		display: grid;
-		place-items: center;
-		min-height: 48px;
-		margin-top: 8px;
-		font-weight: 700;
-		color: var(--accent);
 	}
 </style>

@@ -7,7 +7,7 @@ La page est **neutre** : le papier de la charte, le bordeaux en touches. Elle n'
 Trois parties, chacune sur son fond, et une écriture par niveau : la page en capitales inclinées, une partie en grand Newsreader bordeaux, un sujet en Urbanist gras sous un filet. Rien d'autre ne porte l'écriture du titre de la page.
 
 1. **Le chapeau** : photo, nom, pseudo, ville ; une barre de niveau qui ouvre `/compte/niveau` (formats passés et à venir) ; trois chiffres qui mènent aux dégustations, à la collection et aux amis (fictifs tant qu'il n'y a pas de serveur).
-2. **Mes succès** : les capsules obtenues (toutes sont sur `/compte/capsules`), la carte du vignoble, les cépages. Pas de tiroirs imbriqués : un écran par niveau, `/compte/regions`, puis `/[region]`, `/[area]`, `/[appellation]`. Chacun a sa carte, plus serrée à chaque pas, et ses bouteilles ; une silhouette tient la place de ce qui reste à goûter.
+2. **Mes succès** : les capsules obtenues (toutes sont sur `/compte/capsules`), la carte du vignoble, les cépages. Le vignoble tient dans une seule carte : chaque région porte le pourcentage de ses appellations déjà bues. Deux doigts la zooment, et les sous-régions montrent alors le leur. Toucher une région l'approche comme dans la collection, rangée à gauche, ses pourcentages à droite. Rien d'autre : le détail des appellations et des bouteilles appartient à la collection.
 3. **Mes dégustations** : un aperçu, la page entière sur `/compte/degustations`. Fond noir, celui de la Gazette.
 
 ## Règles de calcul
