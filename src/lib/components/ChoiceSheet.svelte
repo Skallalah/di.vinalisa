@@ -116,11 +116,20 @@
 		gap: 8px;
 		min-height: 44px;
 		padding-inline: 20px 16px;
-		background: var(--color-wine);
+		position: relative;
+		isolation: isolate;
 		color: #fff;
 		font-weight: 700;
-		clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
 		animation: pop var(--motion-base) var(--motion-spring);
+	}
+	/* La forme vit derrière le texte : l'anneau de focus n'est pas rogné. */
+	.picked button::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: var(--color-wine);
+		clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
 	}
 	i {
 		font: 400 22px/1 var(--font-ui);

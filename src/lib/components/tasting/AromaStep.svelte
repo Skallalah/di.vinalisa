@@ -92,7 +92,7 @@
 				enterkeyhint="done"
 				autofocus
 			/>
-			<button class="button accent" type="submit" disabled={!otherText.trim()}>Ajouter</button>
+			<button class="button" type="submit" disabled={!otherText.trim()}>Ajouter</button>
 		</form>
 	</BottomSheet>
 {/if}
@@ -176,7 +176,7 @@
 		letter-spacing: -0.025em;
 	}
 	input::placeholder {
-		color: #8d817b;
+		color: var(--grey-text);
 	}
 	.footer {
 		position: relative;

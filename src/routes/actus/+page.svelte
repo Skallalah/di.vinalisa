@@ -98,7 +98,7 @@
 		flex-direction: column;
 		align-items: flex-start;
 		height: 100%;
-		padding: calc(var(--slant) + 10px) var(--picture) 12px var(--gutter);
+		padding: calc(var(--slant) + 10px) var(--picture) calc(var(--slant) + 6px) var(--gutter);
 		transition: scale var(--motion-base) var(--motion-ease-out);
 	}
 	li.mirrored > a {

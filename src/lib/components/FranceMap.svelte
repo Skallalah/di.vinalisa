@@ -39,7 +39,7 @@
 </script>
 
 <div
-	class={['map', { dark: isDark }]}
+	class={['map', { dark: isDark }, { overview: !selected.length }]}
 	aria-hidden="true"
 	data-map-selection={selected.join()}
 	bind:clientWidth={box.width}
@@ -71,6 +71,10 @@
 		position: absolute;
 		inset: 0;
 		overflow: hidden;
+	}
+	/* Sans région choisie, les goûtées se disent en bordeaux plein, comme sur la carte des Régions. */
+	.overview:not(.dark) {
+		--known: var(--color-wine);
 	}
 	.dark {
 		--line: rgb(255 255 255 / 0.55);

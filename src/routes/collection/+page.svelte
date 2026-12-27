@@ -269,10 +269,10 @@
 			font-size: 46px;
 		}
 		h2.long {
-			font-size: 30px;
+			font-size: 27px;
 		}
 		.land {
-			bottom: 54px;
+			bottom: 62px;
 		}
 		.screen > ul {
 			flex-basis: 39%;

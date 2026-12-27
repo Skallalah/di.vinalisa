@@ -45,7 +45,6 @@
 		scroll-padding-bottom: 220px;
 	}
 	.room {
-		--gold: #fff;
 		position: relative;
 		display: grid;
 		min-height: calc(100svh - var(--tab-bar-height));

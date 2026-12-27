@@ -30,7 +30,7 @@
 		</div>
 		<section>
 			<h2>Goûté en soirée</h2>
-			<p>Servi à la dégustation Di.Vinalisa n°&nbsp;{wine.session}.</p>
+			<p>Servi à la dégustation Di.Vinalisa n<span class="ordinal">°</span>&nbsp;{wine.session}.</p>
 			<a class="button" href="/deguster">Noter un vin</a>
 		</section>
 	</article>
@@ -101,6 +101,10 @@
 	}
 	section p {
 		font: italic 400 22px/1.25 var(--font-accent);
+	}
+	/* Le « ° » de la police d’accent est presque invisible : celui du texte courant se lit. */
+	.ordinal {
+		font-family: var(--font-ui);
 	}
 	.button {
 		margin-top: 10px;

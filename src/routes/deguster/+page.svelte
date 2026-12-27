@@ -30,6 +30,11 @@
 		const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		departure = setTimeout(() => goto('/deguster/robe'), isStill ? 0 : motion.base);
 	}
+	// Les verres se règlent sur la place laissée sous la manchette : ni buvant coupé ni nom sur le pied.
+	let waitingHeight = $state(500);
+	let choicesHeight = $state(640);
+	const waitingWidth = $derived(Math.min(270, (waitingHeight - 16) / 2.3));
+	const choiceWidth = $derived(Math.min(166, (choicesHeight * 0.52 - 72) / 1.5));
 	function restart() {
 		draftState.discard();
 		isResuming = false;
@@ -41,14 +46,16 @@
 <div class="screen">
 	{#if isResuming && draft}
 		<BandHeader main="Noter un vin" sub="ta fiche t’attend" />
-		<div class="waiting"><WineGlass robe={draft.robe} mood={paperMood} framing={{ x: 0.5, y: 0.5, width: 270 }} /></div>
+		<div class="waiting" bind:clientHeight={waitingHeight}>
+			<WineGlass robe={draft.robe} mood={paperMood} framing={{ x: 0.5, y: 0.5 - (0.35 * waitingWidth) / waitingHeight, width: waitingWidth }} />
+		</div>
 		<div class="resume">
 			<a class="button" href="/deguster/robe">Reprendre ma fiche</a>
 			<button class="button quiet" onclick={restart}>Recommencer</button>
 		</div>
 	{:else}
 		<BandHeader main="Noter un vin" sub="lequel goûtes-tu ?" />
-		<div class="choices">
+		<div class="choices" bind:clientHeight={choicesHeight}>
 			{#each choices as { color, label } (color)}
 				<button
 					class={['choice', color, { picked: picked === color, dropped: picked && picked !== color }]}
@@ -57,7 +64,7 @@
 					<WineGlass
 						robe={createDraft(color, '', '').robe}
 						mood={picked === color || color === 'red' ? paperMood : blackMood}
-						framing={{ x: 0.5, y: 0.48, width: picked === color ? 250 : 166 }}
+						framing={{ x: 0.5, y: 0.48, width: picked === color ? choiceWidth * 1.5 : choiceWidth }}
 						pourOnStart
 						isInteractive={false}
 					/>

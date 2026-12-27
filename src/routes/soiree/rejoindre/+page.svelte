@@ -127,6 +127,8 @@
 		inset: 0;
 		z-index: -1;
 		background: var(--grey-2);
+		/* Un filet repère les cases vides sur le noir. */
+		box-shadow: inset 0 -3px 0 #77726e;
 		clip-path: polygon(22px 0, 100% 0, calc(100% - 22px) 100%, 0 100%);
 		transition: background-color var(--motion-base) calc(var(--order) * 70ms);
 	}

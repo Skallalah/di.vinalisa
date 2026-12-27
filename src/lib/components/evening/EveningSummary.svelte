@@ -194,7 +194,7 @@
 	em {
 		margin-top: 5px;
 		padding: 3px 16px 4px;
-		background: var(--gold);
+		background: #fff;
 		color: #000;
 		clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
 		font: italic 800 17px/1.2 var(--font-ui);

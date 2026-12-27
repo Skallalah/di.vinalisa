@@ -64,18 +64,27 @@
 		justify-items: center;
 		gap: 6px;
 		padding: 20px 34px 21px;
-		background: #e4e2df;
+		position: relative;
+		isolation: isolate;
 		text-align: center;
-		clip-path: polygon(24px 0, 100% 0, calc(100% - 24px) 100%, 0 100%);
 		animation: arrive var(--motion-slow) calc(90ms + var(--order) * 70ms) var(--motion-ease-out) backwards;
 		transition: scale var(--motion-base) var(--motion-ease-out);
+	}
+	/* La forme vit derrière le texte : l'anneau de focus n'est pas rogné. */
+	.choice::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: #e4e2df;
+		clip-path: polygon(24px 0, 100% 0, calc(100% - 24px) 100%, 0 100%);
 	}
 	.choice:active {
 		scale: 0.97;
 	}
 	.choice:focus-visible {
-		outline: 3px solid var(--color-terracotta);
-		outline-offset: -5px;
+		outline: 3px solid #000;
+		outline-offset: 2px;
 	}
 	.choice strong {
 		font: italic 800 clamp(19px, 5.800vw, 26px) / 1 var(--font-ui);
@@ -89,8 +98,10 @@
 	}
 	.primary {
 		padding-block: 32px 34px;
-		background: #000;
 		color: #fff;
+	}
+	.primary::before {
+		background: #000;
 		clip-path: none;
 	}
 	.primary:focus-visible {

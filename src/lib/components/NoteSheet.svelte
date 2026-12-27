@@ -147,6 +147,12 @@
 		letter-spacing: -0.05em;
 		font-variant-numeric: lining-nums;
 	}
+	/* Petit écran : le chiffre se réduit pour ne pas mordre sur le vin. */
+	@media (max-height: 700px) {
+		.rating strong {
+			font-size: 104px;
+		}
+	}
 	.warning {
 		position: relative;
 		padding: calc(16px + env(safe-area-inset-top)) var(--gutter) 16px;

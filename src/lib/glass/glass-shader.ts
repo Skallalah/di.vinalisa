@@ -118,6 +118,8 @@ float panel(vec2 p, vec2 center, vec2 size, float blur) {
 vec3 studio(vec3 p, vec3 d) {
 	float up = d.y * 0.5 + 0.5;
 	vec3 room = mix(uBackground[0] * 0.25, uBackground[1] * 0.5, up) * mix(0.75, 0.5, uDark);
+	// Sur le noir franc, la pièce garde une lueur grise : sans elle la jambe du verre disparaît.
+	room = max(room, vec3(0.035));
 	vec3 light = vec3(0.0);
 	if (d.x < -0.01) {
 		vec3 q = p + d * ((-3.2 - p.x) / d.x);
