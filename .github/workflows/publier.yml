@@ -27,9 +27,10 @@ jobs:
 
   parcours:
     name: Parcours (${{ matrix.telephone }})
-    # Un Mac, comme sur le poste de travail : Safari et le verre en 3D s'y testent vraiment.
-    runs-on: macos-latest
+    # Linux : GitHub n'a pas toujours un Mac libre, et la publication attendait pour rien.
+    runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
           - { telephone: iphone, moteur: webkit }
@@ -39,14 +40,14 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
-      - run: npx playwright install ${{ matrix.moteur }}
+      - run: npx playwright install --with-deps ${{ matrix.moteur }}
       - run: npx playwright test --project=${{ matrix.telephone }}
 
   publier:
     name: Publier sur GitHub Pages
     needs: [regles, parcours]
-    # Tant que le dépôt est privé, GitHub Pages refuse la publication.
-    if: ${{ !github.event.repository.private }}
+    # Seule main se publie : une autre branche peut se vérifier sans toucher au site.
+    if: ${{ !github.event.repository.private && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
