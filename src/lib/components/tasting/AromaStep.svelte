@@ -2,12 +2,10 @@
 	import AromaTile, { customColor } from '#lib/components/AromaTile.svelte';
 	import BottomSheet from '#lib/components/BottomSheet.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import LivingGradient from '#lib/components/LivingGradient.svelte';
 	import TastingFooter from '#lib/components/TastingFooter.svelte';
 	import TastingHeader from '#lib/components/TastingHeader.svelte';
-	import { aromaPalette, robeMoods } from '#lib/design/palettes.ts';
 	import { motion } from '#lib/design/tokens.ts';
-	import { aromaFamilies, findAromas, type Aroma } from '#lib/domain/aromas.ts';
+	import { aromaFamilies, type Aroma } from '#lib/domain/aromas.ts';
 	import type { NoteEditor } from '#lib/state/note-editor.ts';
 
 	let { editor }: { editor: NoteEditor } = $props();
@@ -16,12 +14,6 @@
 
 	let otherSheet = $state<BottomSheet>();
 	let otherText = $state('');
-
-	/** Les teintes du fond : celles des arômes choisis, proposés ou écrits. */
-	const tints = $derived([
-		...findAromas(draft?.aromas ?? []),
-		...(draft?.customAromas ?? []).map((label) => ({ colorHex: customColor(label) }))
-	]);
 
 	function toggle(aroma: Aroma, origin: HTMLElement) {
 		if (!draft?.aromas.includes(aroma.id)) spread(aroma.colorHex, origin);
@@ -33,7 +25,7 @@
 		otherSheet?.close();
 	}
 
-	/** L'arôme se répand depuis son mot, puis se fond dans le décor. */
+	/** L'arôme se répand depuis son mot, comme une goutte sur le papier, puis s'efface. */
 	function spread(color: string, origin: HTMLElement) {
 		if (!backdrop || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		const from = origin.getBoundingClientRect();
@@ -55,9 +47,7 @@
 
 {#if draft}
 	<div class="screen">
-		<div class="backdrop" bind:this={backdrop}>
-			<LivingGradient palette={aromaPalette(robeMoods[draft.color], tints)} />
-		</div>
+		<div class="backdrop" bind:this={backdrop}></div>
 		<header><TastingHeader main="Les arômes" sub="ce que le verre te rappelle" /></header>
 		{#each aromaFamilies as family (family.label)}
 			<div class="family" role="group" aria-label={family.label}>
@@ -102,7 +92,7 @@
 				enterkeyhint="done"
 				autofocus
 			/>
-			<button type="submit" disabled={!otherText.trim()}>Ajouter</button>
+			<button class="button accent" type="submit" disabled={!otherText.trim()}>Ajouter</button>
 		</form>
 	</BottomSheet>
 {/if}
@@ -114,6 +104,8 @@
 		flex-direction: column;
 		justify-content: space-between;
 		min-height: calc(100svh - var(--bottom-height));
+		--color-paper: var(--studio);
+		background: var(--studio);
 	}
 	.backdrop {
 		position: absolute;
@@ -128,8 +120,14 @@
 		position: relative;
 		padding: 5px var(--gutter);
 	}
+	/* Les familles en intertitres de fiche : un filet, puis le mot. */
 	h2 {
-		font: italic 400 19px/1.3 var(--font-accent);
+		margin-bottom: 4px;
+		padding-top: 7px;
+		border-top: 1px solid var(--grey-3);
+		font: italic 800 14px/1.2 var(--font-ui);
+		letter-spacing: 0.02em;
+		text-transform: uppercase;
 	}
 	.tiles {
 		--icon-size: clamp(48px, 14.500vw, 62px);
@@ -179,17 +177,6 @@
 	}
 	input::placeholder {
 		color: #8d817b;
-	}
-	form button {
-		min-height: 52px;
-		border-radius: 26px;
-		background: var(--color-wine);
-		color: #fff;
-		font-weight: 700;
-	}
-	form button:disabled {
-		background: var(--color-grey);
-		color: var(--color-ink);
 	}
 	.footer {
 		position: relative;

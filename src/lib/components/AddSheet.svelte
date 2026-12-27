@@ -93,6 +93,10 @@
 		color: #fff;
 		clip-path: none;
 	}
+	.primary:focus-visible {
+		outline-color: #fff;
+		outline-offset: -8px;
+	}
 	.primary strong {
 		font-size: clamp(30px, 9.400vw, 42px);
 	}

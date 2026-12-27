@@ -82,7 +82,7 @@
 				</div>
 			{/each}
 		</div>
-		{#if isMultiple}<div class="done"><button onclick={close}>Terminé</button></div>{/if}
+		{#if isMultiple}<div class="done"><button class="button" onclick={close}>Terminé</button></div>{/if}
 	{/snippet}
 </BottomSheet>
 
@@ -94,14 +94,14 @@
 		appearance: none;
 		width: 100%;
 		height: 50px;
-		padding-inline: 18px;
 		border: 0;
-		border-radius: 25px;
-		background: var(--color-linen);
-		font-size: 17px;
+		border-bottom: 2px solid var(--color-ink);
+		border-radius: 0;
+		background: none;
+		font: 400 24px/1.2 var(--font-display);
 	}
 	input::placeholder {
-		color: var(--text-soft);
+		color: var(--grey-text);
 		opacity: 1;
 	}
 	.picked {
@@ -115,11 +115,11 @@
 		align-items: center;
 		gap: 8px;
 		min-height: 44px;
-		padding-inline: 16px 12px;
-		border-radius: 999px;
+		padding-inline: 20px 16px;
 		background: var(--color-wine);
 		color: #fff;
 		font-weight: 700;
+		clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
 		animation: pop var(--motion-base) var(--motion-spring);
 	}
 	i {
@@ -133,9 +133,12 @@
 		mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 30px), transparent);
 	}
 	h3 {
-		padding: 16px 0 4px;
-		font: italic 400 18px/1.2 var(--font-accent);
-		color: var(--text-soft);
+		margin-top: 14px;
+		padding: 10px 0 4px;
+		border-top: 1px solid var(--grey-3);
+		font: italic 800 14px/1.2 var(--font-ui);
+		letter-spacing: 0.02em;
+		text-transform: uppercase;
 	}
 	.options button {
 		position: relative;
@@ -150,15 +153,14 @@
 			color var(--motion-fast),
 			translate var(--motion-base) var(--motion-ease-out);
 	}
-	/* Le choix se couvre d'un trait de vin incliné. */
+	/* Le choix se couvre d'un parallélogramme bordeaux. */
 	.options button::before {
 		content: '';
 		position: absolute;
 		inset: 3px 4px 3px -14px;
 		z-index: -1;
-		border-radius: 10px;
 		background: var(--color-wine);
-		transform: skewX(-8deg) scaleX(0);
+		transform: skewX(-12deg) scaleX(0);
 		transform-origin: 0 50%;
 		transition: transform var(--motion-base) var(--motion-ease-out);
 	}
@@ -167,21 +169,16 @@
 		translate: 8px 0;
 	}
 	.options [aria-pressed='true']::before {
-		transform: skewX(-8deg);
+		transform: skewX(-12deg);
 	}
 	.new {
-		color: var(--color-wine);
+		color: var(--accent-text);
 	}
 	.done {
 		padding: 10px var(--gutter) 18px;
 	}
 	.done button {
 		width: 100%;
-		min-height: 52px;
-		border-radius: 26px;
-		background: var(--color-wine);
-		color: #fff;
-		font-weight: 700;
 	}
 	@keyframes pop {
 		from {

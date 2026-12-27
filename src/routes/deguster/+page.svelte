@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { beforeNavigate, goto } from '$app/navigation';
-	import BrandTitle from '#lib/components/BrandTitle.svelte';
+	import BandHeader from '#lib/components/BandHeader.svelte';
 	import WineGlass from '#lib/components/WineGlass.svelte';
-	import { choiceMoods, robeMoods } from '#lib/design/palettes.ts';
+	import { blackMood, paperMood } from '#lib/design/palettes.ts';
 	import { motion } from '#lib/design/tokens.ts';
 	import { createDraft } from '#lib/domain/tasting-note.ts';
 	import type { WineColor } from '#lib/domain/wine.ts';
@@ -40,23 +40,23 @@
 
 <div class="screen">
 	{#if isResuming && draft}
-		<WineGlass robe={draft.robe} mood={robeMoods[draft.color]} framing={{ x: 0.5, y: 0.47, width: 290 }} />
-		<header><BrandTitle main="Noter un vin" sub="ta fiche t’attend" /></header>
+		<BandHeader main="Noter un vin" sub="ta fiche t’attend" />
+		<div class="waiting"><WineGlass robe={draft.robe} mood={paperMood} framing={{ x: 0.5, y: 0.5, width: 270 }} /></div>
 		<div class="resume">
-			<a href="/deguster/robe">Reprendre ma fiche</a>
-			<button onclick={restart}>Recommencer</button>
+			<a class="button" href="/deguster/robe">Reprendre ma fiche</a>
+			<button class="button quiet" onclick={restart}>Recommencer</button>
 		</div>
 	{:else}
-		<header class={{ leaving: picked }}><BrandTitle main="Noter un vin" sub="lequel goûtes-tu ?" /></header>
+		<BandHeader main="Noter un vin" sub="lequel goûtes-tu ?" />
 		<div class="choices">
 			{#each choices as { color, label } (color)}
 				<button
-					class={['choice', { picked: picked === color, dropped: picked && picked !== color }]}
+					class={['choice', color, { picked: picked === color, dropped: picked && picked !== color }]}
 					onclick={() => pick(color)}
 				>
 					<WineGlass
 						robe={createDraft(color, '', '').robe}
-						mood={picked === color ? robeMoods[color] : choiceMoods[color]}
+						mood={picked === color || color === 'red' ? paperMood : blackMood}
 						framing={{ x: 0.5, y: 0.52, width: picked === color ? 250 : 166 }}
 						pourOnStart
 						isInteractive={false}
@@ -71,67 +71,86 @@
 <style>
 	.screen {
 		position: relative;
+		display: flex;
+		flex-direction: column;
 		height: calc(100svh - var(--bottom-height));
 		min-height: 500px;
 		overflow: hidden;
+		--color-paper: var(--studio);
+		background: var(--studio);
 	}
-	header {
-		position: absolute;
-		inset: 0 0 auto;
-		z-index: 1;
-		padding: calc(18px + env(safe-area-inset-top)) var(--gutter) 0;
-		pointer-events: none;
-		transition: opacity var(--motion-fast);
+	.screen > :global(header) {
+		position: relative;
+		z-index: 2;
 	}
-	header.leaving {
-		opacity: 0;
-	}
+	/* Deux pages face à face : le rouge sur papier, le blanc sur noir, tranchées en biais. */
 	.choices {
 		display: flex;
-		height: 100%;
+		flex: 1;
+		min-height: 0;
+		/* La manchette coupée en biais mord sur les pages. */
+		margin-top: -22px;
 	}
 	.choice {
 		position: relative;
 		flex: 1 1 0;
 		min-width: 0;
 		overflow: hidden;
-		transition: flex-grow var(--motion-base) var(--motion-ease-out);
+		transition:
+			flex-grow var(--motion-base) var(--motion-ease-out),
+			margin var(--motion-base) var(--motion-ease-out),
+			clip-path var(--motion-base) var(--motion-ease-out),
+			color var(--motion-base);
+	}
+	.white {
+		margin-left: -44px;
+		color: #fff;
+		clip-path: polygon(44px 0, 100% 0, 100% 100%, 0 100%);
+	}
+	.white.picked {
+		margin-left: 0;
+		color: #000;
+		clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
 	}
 	.choice.dropped {
 		flex-grow: 0.0001;
+		margin-left: 0;
 	}
 	.choice:focus-visible {
 		outline-offset: -8px;
 	}
+	.white:focus-visible {
+		/* La coupe en biais rognerait l'anneau du côté gauche. */
+		outline-offset: -52px;
+	}
 	.choice span {
 		position: absolute;
-		inset: auto 0 42px;
-		font: 400 34px/1 var(--font-display);
-		letter-spacing: -0.02em;
-		white-space: nowrap;
+		inset: auto 0 34px;
+		font: italic 800 clamp(24px, 7.400vw, 32px) / 0.95 var(--font-ui);
+		letter-spacing: -0.03em;
+		text-transform: uppercase;
 		transition: opacity var(--motion-fast);
+	}
+	/* La coupe mord sur la page rouge : chaque nom se centre sur ce qu'il reste. */
+	.red span {
+		right: 36px;
+	}
+	.white span {
+		padding-left: 24px;
 	}
 	.picked span,
 	.dropped span {
 		opacity: 0;
 	}
+	.waiting {
+		position: relative;
+		flex: 1;
+		min-height: 0;
+	}
 	.resume {
-		position: absolute;
-		inset: auto 0 0;
+		position: relative;
 		display: grid;
-		gap: 4px;
-		padding: 60px var(--gutter) 34px;
-		background: linear-gradient(transparent, var(--color-paper) 60px);
-	}
-	.resume > * {
-		display: grid;
-		place-items: center;
-		min-height: 50px;
-		border-radius: 999px;
-		font-weight: 700;
-	}
-	.resume a {
-		background: var(--color-wine);
-		color: #fff;
+		gap: 10px;
+		padding: 8px var(--gutter) 34px;
 	}
 </style>

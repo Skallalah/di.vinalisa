@@ -23,6 +23,8 @@
 	--grey-text: #5c5a58;
 	/* Le bordeaux écrit : sur fond noir, il s'éclaircit pour rester lisible. */
 	--accent-text: #651b1b;
+	/* Le blanc tel que le verre le rend : les pages qui le portent prennent ce ton, sans couture. */
+	--studio: #f4f4f4;
 }
 
 /* La planche noire : les mêmes pièces, encre et papier échangés. */

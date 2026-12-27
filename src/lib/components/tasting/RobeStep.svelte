@@ -4,7 +4,7 @@
 	import HuePicker from '#lib/components/HuePicker.svelte';
 	import ScaleSlider from '#lib/components/ScaleSlider.svelte';
 	import WineGlass from '#lib/components/WineGlass.svelte';
-	import { robeMoods } from '#lib/design/palettes.ts';
+	import { paperMood } from '#lib/design/palettes.ts';
 	import type { Scale } from '#lib/domain/robe.ts';
 	import type { NoteEditor } from '#lib/state/note-editor.ts';
 
@@ -47,7 +47,7 @@
 
 {#if draft}
 	<div class="screen" bind:clientWidth={screen.width} bind:clientHeight={screen.height}>
-		<WineGlass bind:this={glass} bind:isLive={isGlassLive} robe={draft.robe} mood={robeMoods[draft.color]} {framing} />
+		<WineGlass bind:this={glass} bind:isLive={isGlassLive} robe={draft.robe} mood={paperMood} {framing} />
 		<header bind:clientHeight={headerHeight}>
 			<TastingHeader main="La robe" sub={isGlassLive ? 'incline le verre du doigt' : 'choisis la teinte la plus proche'} />
 		</header>
@@ -59,7 +59,7 @@
 			/>
 			<div class="settings">
 				{#each settings as option (option.key)}
-					<button aria-pressed={activeKey === option.key} onclick={() => choose(option.key)}>
+					<button class="underlined" aria-pressed={activeKey === option.key} onclick={() => choose(option.key)}>
 						{option.label}
 					</button>
 				{/each}
@@ -83,6 +83,8 @@
 		/* Téléphone couché : l'écran défile au lieu de se tasser. */
 		min-height: 500px;
 		overflow: hidden;
+		--color-paper: var(--studio);
+		background: var(--studio);
 	}
 	header {
 		position: relative;
@@ -100,31 +102,11 @@
 		/* La jambe du verre passe entre les teintes, puis s'efface sous les réglages. */
 		background: linear-gradient(transparent 50px, var(--color-paper) 120px);
 	}
+	/* Un filet sépare la teinte, qui se voit, des réglages, qui se dosent. */
 	.settings {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		margin-top: 6px;
-	}
-	button {
-		position: relative;
-		min-height: 44px;
-		font-weight: 600;
-		color: var(--text-soft);
-	}
-	button::after {
-		content: '';
-		position: absolute;
-		inset: auto 22% 6px;
-		height: 3px;
-		background: var(--color-wine);
-		transform: scaleX(0) skewX(-24deg);
-		transition: transform var(--motion-base) var(--motion-ease-out);
-	}
-	button[aria-pressed='true'] {
-		color: var(--color-ink);
-		font-weight: 800;
-	}
-	button[aria-pressed='true']::after {
-		transform: skewX(-24deg);
+		margin-top: 8px;
+		border-top: 1px solid var(--grey-3);
 	}
 </style>

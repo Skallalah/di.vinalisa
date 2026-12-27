@@ -17,12 +17,12 @@
 
 <div class="picker" role="group" aria-label="Région">
 	<div class="map">
-		<FranceMap selected={value ? [value] : []} tasted={none} isDark onselect={choose} />
+		<FranceMap selected={value ? [value] : []} tasted={none} onselect={choose} />
 		<p aria-hidden="true">{value || 'Touche une région'}</p>
 	</div>
 	<div class="names" bind:this={names}>
 		{#each regionNames as name (name)}
-			<button type="button" data-region={name} aria-pressed={name === value} onclick={() => choose(name)}>{name}</button>
+			<button class="underlined" type="button" data-region={name} aria-pressed={name === value} onclick={() => choose(name)}>{name}</button>
 		{/each}
 	</div>
 </div>
@@ -31,24 +31,21 @@
 	.picker {
 		min-width: 0;
 		margin-inline: calc(-1 * var(--gutter));
-		color: #fff;
-		background:
-			radial-gradient(70% 60% at 90% 8%, var(--color-terracotta), transparent),
-			radial-gradient(60% 60% at 5% 95%, var(--color-brown), transparent), var(--color-wine);
-		/* Les bandeaux inclinés de la charte. */
-		clip-path: polygon(0 22px, 100% 0, 100% calc(100% - 22px), 0 100%);
-		padding-block: 20px 30px;
+		padding-bottom: 6px;
+		border-bottom: 1px solid var(--grey-3);
 	}
 	.map {
 		position: relative;
 		height: 320px;
 	}
+	/* Le nom choisi s'écrit comme un titre de page Région. */
 	p {
 		position: absolute;
 		left: var(--gutter);
-		bottom: 4px;
-		font: 400 46px/0.95 var(--font-display);
-		letter-spacing: -0.035em;
+		bottom: 2px;
+		font: italic 800 clamp(24px, 7vw, 32px) / 0.95 var(--font-ui);
+		letter-spacing: -0.03em;
+		text-transform: uppercase;
 		pointer-events: none;
 	}
 	.names {
@@ -59,30 +56,16 @@
 		padding-inline: calc(var(--gutter) - 12px);
 	}
 	button {
-		position: relative;
 		flex: none;
 		min-height: 48px;
 		padding-inline: 12px;
-		font-weight: 600;
 		white-space: nowrap;
 	}
 	button::after {
-		content: '';
-		position: absolute;
-		inset: auto 12px 8px;
-		height: 3px;
-		background: #fff;
-		transform: scaleX(0) skewX(-24deg);
-		transition: transform var(--motion-base) var(--motion-ease-out);
-	}
-	button[aria-pressed='true'] {
-		font-weight: 800;
-	}
-	button[aria-pressed='true']::after {
-		transform: skewX(-24deg);
+		inset-inline: 12px;
+		bottom: 8px;
 	}
 	button:focus-visible {
-		outline-color: #fff;
 		outline-offset: -4px;
 	}
 </style>

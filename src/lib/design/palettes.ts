@@ -69,8 +69,9 @@ export const paperMood: WineMood = {
 	textColor: colors.ink,
 	isDark: false
 };
+/** Sans la lueur chaude des fonds sombres : un noir franc, seul le verre accroche la lumière. */
 export const blackMood: WineMood = {
 	palette: ['#000000', '#000000', '#000000', '#000000', '#000000'],
 	textColor: '#FFFFFF',
-	isDark: true
+	isDark: false
 };

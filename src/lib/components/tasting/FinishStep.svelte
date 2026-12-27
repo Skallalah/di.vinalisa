@@ -1,10 +1,8 @@
 <script lang="ts">
 	import FinishCurve from '#lib/components/FinishCurve.svelte';
 	import FinishLength from '#lib/components/FinishLength.svelte';
-	import LivingGradient from '#lib/components/LivingGradient.svelte';
 	import TastingFooter from '#lib/components/TastingFooter.svelte';
 	import TastingHeader from '#lib/components/TastingHeader.svelte';
-	import { robeMoods } from '#lib/design/palettes.ts';
 	import { computeRobeAppearance } from '#lib/domain/robe.ts';
 	import type { NoteEditor } from '#lib/state/note-editor.ts';
 
@@ -16,7 +14,6 @@
 
 {#if draft}
 	<div class="screen">
-		<LivingGradient palette={robeMoods[draft.color].palette} />
 		<header><TastingHeader main="La longueur" sub="ce qui reste après la gorgée" /></header>
 		<div class="length"><FinishLength finish={draft.finish} /></div>
 		<div class="chart">
@@ -40,6 +37,8 @@
 		height: calc(100svh - var(--bottom-height));
 		min-height: 500px;
 		overflow: hidden;
+		--color-paper: var(--studio);
+		background: var(--studio);
 	}
 	header {
 		position: relative;
@@ -47,7 +46,10 @@
 	}
 	.length {
 		position: relative;
-		padding: clamp(18px, 4.500svh, 44px) var(--gutter) 6px;
+		margin-inline: var(--gutter);
+		padding: clamp(14px, 3svh, 34px) 0 6px;
+		border-bottom: 1px solid var(--grey-3);
+		margin-bottom: 24px;
 	}
 	.chart {
 		position: relative;

@@ -5,7 +5,7 @@
 	import TastingFooter from '#lib/components/TastingFooter.svelte';
 	import TastingHeader from '#lib/components/TastingHeader.svelte';
 	import WineGlass from '#lib/components/WineGlass.svelte';
-	import { robeMoods } from '#lib/design/palettes.ts';
+	import { paperMood } from '#lib/design/palettes.ts';
 	import { splitGrapes } from '#lib/domain/notebook.ts';
 	import type { Scale } from '#lib/domain/robe.ts';
 	import type { WineIdentity } from '#lib/domain/tasting-note.ts';
@@ -127,7 +127,7 @@
 	>
 		<WineGlass
 			robe={draft.robe}
-			mood={robeMoods[draft.color]}
+			mood={paperMood}
 			{framing}
 			fill={(draft.rating ?? 0) / 5}
 		/>
@@ -156,8 +156,10 @@
 			save();
 		}}
 	>
-		<h2>L’étiquette</h2>
-		<p>Remplis ce que tu connais.</p>
+		<div class="heading">
+			<h2>L’étiquette</h2>
+			<p>Remplis ce que tu connais.</p>
+		</div>
 		<RegionPicker value={region} onchange={chooseRegion} />
 		<div class="field">
 			<span aria-hidden="true">Appellation</span>
@@ -204,7 +206,7 @@
 		</label>
 		<div class="photo">
 			{#if draft.identity.photo}<img src={draft.identity.photo} alt="Ta bouteille" />{/if}
-			<label class="pick">
+			<label class="button quiet pick">
 				{draft.identity.photo ? 'Changer la photo' : 'Ajouter une photo'}
 				<input
 					class="visually-hidden"
@@ -241,6 +243,14 @@
 {/if}
 
 <style>
+	/* La feuille sous le verre, au même ton que lui. */
+	.stage,
+	fieldset,
+	form,
+	.error {
+		--color-paper: var(--studio);
+		background-color: var(--studio);
+	}
 	.stage {
 		position: relative;
 		height: max(360px, calc((100svh - var(--bottom-height)) * 0.68));
@@ -257,17 +267,32 @@
 		border: 0;
 		margin-top: -58px;
 		padding: 58px var(--gutter) 0;
-		background: linear-gradient(transparent, var(--color-paper) 70px);
+		background: linear-gradient(transparent, var(--color-paper) 70px) transparent;
 		pointer-events: none;
 	}
 	fieldset label {
 		position: relative;
+		isolation: isolate;
 		display: grid;
 		place-items: center;
 		width: 58px;
 		height: 66px;
 		cursor: pointer;
 		pointer-events: auto;
+	}
+	/* La note choisie se pose sur un parallélogramme bordeaux. */
+	fieldset label::before {
+		content: '';
+		position: absolute;
+		inset: 0 2px;
+		z-index: -1;
+		background: var(--color-wine);
+		clip-path: polygon(11px 0, 100% 0, calc(100% - 11px) 100%, 0 100%);
+		scale: 0;
+		transition: scale var(--motion-base) var(--motion-spring);
+	}
+	fieldset label:has(:checked)::before {
+		scale: 1;
 	}
 	fieldset input {
 		position: absolute;
@@ -278,16 +303,16 @@
 	fieldset span {
 		font: 400 42px/1 var(--font-display);
 		font-variant-numeric: lining-nums;
-		color: var(--text-soft);
+		color: var(--grey-text);
 		transition:
 			scale var(--motion-base) var(--motion-spring),
 			color var(--motion-fast);
 	}
 	fieldset input:checked + span {
-		color: var(--color-wine);
-		scale: 1.6;
+		color: #fff;
+		scale: 1.25;
 	}
-	fieldset input:focus-visible + span {
+	fieldset label:has(:focus-visible) {
 		outline: 3px solid var(--color-terracotta);
 		outline-offset: 2px;
 	}
@@ -300,20 +325,33 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 20px 18px;
-		padding: 34px var(--gutter) 30px;
+		padding: 40px var(--gutter) 30px;
 	}
 	form > :not(.half) {
 		flex-basis: 100%;
 	}
+	form > .heading {
+		flex-basis: calc(100% + 2 * var(--gutter));
+	}
 	form .error {
 		padding: 0;
 	}
-	h2 {
-		font-size: 38px;
-		letter-spacing: -0.025em;
+	/* L'étiquette s'ouvre sur un bloc noir, comme les rubriques de la fiche imprimée. */
+	.heading {
+		margin-inline: calc(-1 * var(--gutter));
+		padding: 44px var(--gutter) 26px;
+		background: #000;
+		color: #fff;
+		clip-path: polygon(0 22px, 100% 0, 100% 100%, 0 100%);
 	}
-	h2 + p {
-		margin-top: -16px;
+	h2 {
+		font: italic 800 clamp(34px, 10.500vw, 48px) / 0.95 var(--font-ui);
+		letter-spacing: -0.035em;
+		text-transform: uppercase;
+	}
+	.heading p {
+		margin-top: 6px;
+		font: italic 400 21px/1.2 var(--font-accent);
 	}
 	.field > button,
 	.field :is(input, textarea) {
@@ -327,43 +365,43 @@
 	}
 	.field i {
 		font-style: normal;
-		color: #8d817b;
+		color: var(--grey-text);
 	}
 	.grapes b {
-		padding: 5px 15px 7px;
-		border-radius: 999px;
+		padding: 4px 18px 6px;
 		background: var(--color-wine);
 		color: #fff;
 		font-weight: 400;
 		font-size: 21px;
 		line-height: 1.2;
+		clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
 	}
 	.grapes p {
 		margin-top: 8px;
 		font-size: 14px;
 	}
-	/* Le curseur glisse d'un choix à l'autre. */
+	/* Le parallélogramme glisse d'un choix à l'autre. */
 	.kinds {
 		position: relative;
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		margin-bottom: 10px;
-		border-radius: 26px;
-		background: var(--color-linen);
+		background: var(--grey-1);
 	}
 	.kinds::before {
 		content: '';
 		position: absolute;
-		inset: 4px 50% 4px 4px;
-		border-radius: 22px;
-		background: var(--color-wine);
-		transform: translateX(calc(var(--at) * (100% + 4px)));
+		inset: 0 50% 0 0;
+		background: #000;
+		clip-path: polygon(11px 0, 100% 0, calc(100% - 11px) 100%, 0 100%);
+		transform: translateX(calc(var(--at) * 100%));
 		transition: transform 420ms var(--motion-spring);
 	}
 	.kinds button {
 		position: relative;
 		min-height: 52px;
 		font-weight: 700;
+		color: var(--grey-text);
 		transition: color var(--motion-base);
 	}
 	.kinds [aria-checked='true'] {
@@ -371,8 +409,10 @@
 	}
 	.field > span {
 		display: block;
-		font-size: 14px;
-		font-weight: 700;
+		font-size: 13px;
+		font-weight: 800;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
 	}
 	.half {
 		flex: 1 1 120px;
@@ -387,7 +427,7 @@
 		min-height: 48px;
 		padding: 4px 0;
 		border: 0;
-		border-bottom: 2px solid var(--color-grey);
+		border-bottom: 1.5px solid var(--grey-3);
 		border-radius: 0;
 		background: none;
 		color: var(--color-ink);
@@ -396,10 +436,10 @@
 	}
 	.field :is(input, textarea):focus {
 		outline: 0;
-		border-color: var(--color-wine);
+		border-bottom: 3px solid var(--color-ink);
 	}
 	.field ::placeholder {
-		color: #8d817b;
+		color: var(--grey-text);
 		opacity: 1;
 	}
 	textarea {
@@ -415,21 +455,13 @@
 		width: 84px;
 		height: 112px;
 		object-fit: cover;
-		border-radius: 10px;
 	}
-	.pick,
-	.photo button {
+	.photo > button {
 		display: grid;
 		place-items: center;
 		min-height: 48px;
 		font-weight: 700;
 		cursor: pointer;
-	}
-	.pick {
-		padding-inline: 22px;
-		border-radius: 999px;
-		border: 2px solid var(--color-wine);
-		color: var(--color-wine);
 	}
 	.pick:focus-within {
 		outline: 3px solid var(--color-terracotta);
