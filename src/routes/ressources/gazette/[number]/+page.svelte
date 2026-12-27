@@ -1,7 +1,7 @@
 <script lang="ts">
 	import BottleStage from '#lib/components/BottleStage.svelte';
 	import Icon from '#lib/components/Icon.svelte';
-	import LivingGradient from '#lib/components/LivingGradient.svelte';
+	import MoodSky from '#lib/components/MoodSky.svelte';
 	import IssueCover from '#lib/components/gazette/IssueCover.svelte';
 	import WineMap from '#lib/components/guide/WineMap.svelte';
 	import WineShop from '#lib/components/library/WineShop.svelte';
@@ -45,7 +45,7 @@
 <svelte:head><title>Carnet n° {issue.number} | Di.Vinalisa</title></svelte:head>
 
 <div class="reader">
-	<LivingGradient palette={eveningMood.palette} />
+	<MoodSky mood={eveningMood} />
 	<header class={{ dark: current > 0 }}>
 		<a href="/ressources/gazette" aria-label="Fermer le carnet"><Icon name="close" /></a>
 		<ol aria-label="Pages">
@@ -122,7 +122,11 @@
 		color: #fff;
 		overflow: hidden;
 	}
-	.reader :global(:focus-visible) {
+	/* L'en-tête est noir sur la couverture, blanc ensuite : le contour de focus le suit. */
+	header :focus-visible {
+		outline-color: currentColor;
+	}
+	.pager :global(:focus-visible) {
 		outline-color: #fff;
 	}
 	header {

@@ -19,4 +19,7 @@
 		font: 600 14px/1.3 var(--font-ui);
 		clip-path: polygon(11px 0, 100% 0, calc(100% - 11px) 100%, 0 100%);
 	}
+	:global(.mood.dark) p {
+		color: #fff;
+	}
 </style>

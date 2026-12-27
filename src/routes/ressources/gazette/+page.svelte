@@ -50,7 +50,6 @@
 		flex: 0 0 78%;
 		scroll-snap-align: start;
 		container-type: inline-size;
-		view-timeline: --cover inline;
 	}
 	/* Des carnets posés sous la lampe, qu'on redresse en les prenant. */
 	.issues a {

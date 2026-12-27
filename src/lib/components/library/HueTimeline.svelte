@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { robeMoods } from '#lib/design/palettes.ts';
+	import { flatMood, robeMoods } from '#lib/design/palettes.ts';
 	import { hueNotes } from '#lib/domain/library.ts';
 	import { robeHues } from '#lib/domain/robe.ts';
 	import type { WineColor } from '#lib/domain/wine.ts';
@@ -18,7 +18,7 @@
 <div class="glass">
 	<WineGlass
 		robe={{ hue: hue.id, intensity: 4, clarity: 5, viscosity: 3 }}
-		mood={robeMoods[color]}
+		mood={flatMood(robeMoods[color])}
 		framing={{ x: 0.5, y: 0.48, width: 236 }}
 	/>
 </div>
@@ -51,7 +51,7 @@
 		height: 400px;
 		margin-inline: calc(-1 * var(--gutter));
 		overflow: hidden;
-		mask-image: linear-gradient(transparent, #000 14%, #000 82%, transparent);
+		mask-image: linear-gradient(transparent, #000 30%, #000 72%, transparent);
 	}
 	.story {
 		min-height: 214px;

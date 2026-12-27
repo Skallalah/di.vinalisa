@@ -88,6 +88,7 @@
 		scale: 0.97;
 	}
 	a:focus-visible {
+		outline-color: currentColor;
 		outline-offset: -8px;
 	}
 	.definir {

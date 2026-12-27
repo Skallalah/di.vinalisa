@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { robeMoods } from '#lib/design/palettes.ts';
+	import { flatMood, robeMoods } from '#lib/design/palettes.ts';
 	import type { Robe, Scale } from '#lib/domain/robe.ts';
 	import HuePicker from '../HuePicker.svelte';
 	import ScaleSlider from '../ScaleSlider.svelte';
@@ -14,6 +14,7 @@
 		{ key: 'viscosity', label: 'Larmes', text: 'Épaisses, lentes et nombreuses : riche en alcool ou en sucre. Fines et rapides : plus léger en alcool.', low: 'Rares', high: 'Nombreuses' }
 	] as const;
 
+	const ground = flatMood(robeMoods.red);
 	let index = $state(0);
 	let robe = $state<Robe>({ hue: 'rubis', intensity: 3, clarity: 5, viscosity: 3 });
 	let glass = $state<WineGlass>();
@@ -32,7 +33,7 @@
 </script>
 
 <div class="glass">
-	<WineGlass bind:this={glass} {robe} mood={robeMoods.red} framing={{ x: 0.5, y: 0.5, width: 262 }} />
+	<WineGlass bind:this={glass} {robe} mood={ground} framing={{ x: 0.5, y: 0.5, width: 262 }} />
 </div>
 <Steps label="Critère à observer" options={criteria.map(({ label }) => label)} value={index} onchange={choose} />
 <p aria-live="polite">{criterion.text}</p>
@@ -50,7 +51,7 @@
 		height: 420px;
 		margin-inline: calc(-1 * var(--gutter));
 		overflow: hidden;
-		mask-image: linear-gradient(transparent, #000 14%, #000 82%, transparent);
+		mask-image: linear-gradient(transparent, #000 30%, #000 72%, transparent);
 	}
 	p {
 		min-height: 62px;

@@ -83,104 +83,104 @@
 <svelte:head><title>{name} | Di.Vinalisa</title></svelte:head>
 
 <PageMood {mood}>
-<article>
-	<header>
-		<BackButton href="/regions" label="Retour à la carte" />
-		<!-- Un nom court se tient à côté du retour, comme sur une fiche de vin ; un long passe dessous. -->
-		<h1 class={{ long: name.length > 8 }} style:--letters={letters}>{name}</h1>
-	</header>
-	<div class="map">{#key name}<WineMap region={name} {wines} isDark={mood.isDark} label="Mes bouteilles sur la carte" />{/key}</div>
-	<p class="legend"><i class="full"></i>AOC goûtée<i></i>À découvrir{#if wines.some(({ appellation }) => !appellation)}<span>Sans point : AOC non précisée</span>{/if}</p>
+	<article>
+		<header>
+			<BackButton href="/regions" label="Retour à la carte" />
+			<!-- Un nom court se tient à côté du retour, comme sur une fiche de vin ; un long passe dessous. -->
+			<h1 class={{ long: name.length > 8 }} style:--letters={letters}>{name}</h1>
+		</header>
+		<div class="map">{#key name}<WineMap region={name} {wines} isDark={mood.isDark} label="Mes bouteilles sur la carte" />{/key}</div>
+		<p class="legend"><i class="full"></i>AOC goûtée<i></i>À découvrir{#if wines.some(({ appellation }) => !appellation)}<span>Sans point : AOC non précisée</span>{/if}</p>
 
-	<div class="book">
-		<div class={['tabs', { stuck: isStuck }]} role="tablist" aria-label={name} tabindex="-1" bind:this={strip} onkeydown={move}>
-			{#each tabs as { id, label } (id)}
-				<button id="onglet-{id}" role="tab" aria-selected={tab === id} aria-controls="volet" tabindex={tab === id ? 0 : -1} onclick={() => open(id)}>{label}</button>
-			{/each}
-		</div>
-		{#key `${name}/${tab}`}
-			<div class="panel" id="volet" role="tabpanel" aria-labelledby="onglet-{tab}">
-				{#if tab === 'terroir'}
-					<dl class="traits">
-						{#each traits as { icon, label, text } (label)}
-							<div>
-								<Icon name={icon} size={34} />
-								<dt>{label}</dt>
-								<dd>{#if text}{typeset(text)}{:else}<NoData />{/if}</dd>
-							</div>
-						{/each}
-					</dl>
-					<h2>En chiffres</h2>
-					{#if guide.stats}
-						<dl class="stats">
-							{#each guide.stats as { kind, value, label } (kind)}
-								<div><Icon name={statIcons[kind]} size={28} /><dd>{typeset(value)}</dd><dt>{label}</dt></div>
+		<div class="book">
+			<div class={['tabs', { stuck: isStuck }]} role="tablist" aria-label={name} tabindex="-1" bind:this={strip} onkeydown={move}>
+				{#each tabs as { id, label } (id)}
+					<button id="onglet-{id}" role="tab" aria-selected={tab === id} aria-controls="volet" tabindex={tab === id ? 0 : -1} onclick={() => open(id)}>{label}</button>
+				{/each}
+			</div>
+			{#key `${name}/${tab}`}
+				<div class="panel" id="volet" role="tabpanel" aria-labelledby="onglet-{tab}">
+					{#if tab === 'terroir'}
+						<dl class="traits">
+							{#each traits as { icon, label, text } (label)}
+								<div>
+									<Icon name={icon} size={34} />
+									<dt>{label}</dt>
+									<dd>{#if text}{typeset(text)}{:else}<NoData />{/if}</dd>
+								</div>
 							{/each}
 						</dl>
-					{:else}<NoData />{/if}
-					<h2>La production</h2>
-					{#if guide.production}<ProductionGlasses production={guide.production} />{:else}<NoData />{/if}
-					<section class="vintages">
-						<h2>Millésimes</h2>
-						{#if guide.vintages}
-							<ul aria-label="Millésimes">{#each guide.vintages as year (year)}<li>{year}</li>{/each}</ul>
+						<h2>En chiffres</h2>
+						{#if guide.stats}
+							<dl class="stats">
+								{#each guide.stats as { kind, value, label } (kind)}
+									<div><Icon name={statIcons[kind]} size={28} /><dd>{typeset(value)}</dd><dt>{label}</dt></div>
+								{/each}
+							</dl>
 						{:else}<NoData />{/if}
-					</section>
-				{:else if tab === 'aoc'}
-					<p class="count"><b>{guide.appellationCount ?? knownCount}</b> AOC<span>{tastedCount ? `${tastedCount} déjà ${tastedCount > 1 ? 'goûtées' : 'goûtée'}` : 'Aucune goûtée pour l’instant'}</span></p>
-					<AppellationBoard {groups} />
-					{#if guide.districts}
-						<h2>Ses sous-régions</h2>
-						<ul class="districts">{#each guide.districts as district (district)}<li>{district}</li>{/each}</ul>
-					{/if}
-					{#if guide.appellationShares}
-						<h2>La part de chacune</h2>
-						<ShareBars shares={guide.appellationShares} label="Part de chaque appellation" />
-					{/if}
-				{:else if tab === 'cepages'}
-					{#each guide.grapeShares ?? [] as { label, shares } (label ?? '')}
-						<h2>{label ?? 'Les cépages'}</h2>
-						<ShareBars {shares} label="Part de chaque cépage{label ? `, ${label.toLowerCase()}` : ''}" {colorOf} {hrefOf} />
-					{/each}
-					{#each guide.grapes as { area, names, note } (area ?? '')}
-						<h2>{area ?? 'Les cépages'}</h2>
-						<ul class="grapes">
-							{#each names as grape (grape)}<li><a href={hrefOf(grape)}><i style:background={colorOf(grape)}></i>{grape}</a></li>{/each}
-						</ul>
-						{#if note}<p class="note">{note}</p>{/if}
-					{/each}
-					{#if !guide.grapeShares && !guide.grapes.length}<h2>Les cépages</h2><NoData />{/if}
-				{:else if tab === 'bouteilles'}
-					<h2>Mes bouteilles</h2>
-					{#if wines.length}
-						<WineShelf {wines} label="Mes bouteilles de la région" />
+						<h2>La production</h2>
+						{#if guide.production}<ProductionGlasses production={guide.production} />{:else}<NoData />{/if}
+						<section class="vintages">
+							<h2>Millésimes</h2>
+							{#if guide.vintages}
+								<ul aria-label="Millésimes">{#each guide.vintages as year (year)}<li>{year}</li>{/each}</ul>
+							{:else}<NoData />{/if}
+						</section>
+					{:else if tab === 'aoc'}
+						<p class="count"><b>{guide.appellationCount ?? knownCount}</b> AOC<span>{tastedCount ? `${tastedCount} déjà ${tastedCount > 1 ? 'goûtées' : 'goûtée'}` : 'Aucune goûtée pour l’instant'}</span></p>
+						<AppellationBoard {groups} />
+						{#if guide.districts}
+							<h2>Ses sous-régions</h2>
+							<ul class="districts">{#each guide.districts as district (district)}<li>{district}</li>{/each}</ul>
+						{/if}
+						{#if guide.appellationShares}
+							<h2>La part de chacune</h2>
+							<ShareBars shares={guide.appellationShares} label="Part de chaque appellation" />
+						{/if}
+					{:else if tab === 'cepages'}
+						{#each guide.grapeShares ?? [] as { label, shares } (label ?? '')}
+							<h2>{label ?? 'Les cépages'}</h2>
+							<ShareBars {shares} label="Part de chaque cépage{label ? `, ${label.toLowerCase()}` : ''}" {colorOf} {hrefOf} />
+						{/each}
+						{#each guide.grapes as { area, names, note } (area ?? '')}
+							<h2>{area ?? 'Les cépages'}</h2>
+							<ul class="grapes">
+								{#each names as grape (grape)}<li><a href={hrefOf(grape)}><i style:background={colorOf(grape)}></i>{grape}</a></li>{/each}
+							</ul>
+							{#if note}<p class="note">{note}</p>{/if}
+						{/each}
+						{#if !guide.grapeShares && !guide.grapes.length}<h2>Les cépages</h2><NoData />{/if}
+					{:else if tab === 'bouteilles'}
+						<h2>Mes bouteilles</h2>
+						{#if wines.length}
+							<WineShelf {wines} label="Mes bouteilles de la région" />
+						{:else}
+							<p class="note">Aucune bouteille d’ici pour l’instant.</p>
+							<a class="action" href="/deguster">Noter un vin</a>
+						{/if}
 					{:else}
-						<p class="note">Aucune bouteille d’ici pour l’instant.</p>
-						<a class="action" href="/deguster">Noter un vin</a>
+						<h2>Mes arômes</h2>
+						{#if aromas.length}
+							<ul class="aromas" aria-label="Mes arômes">
+								{#each aromas.slice(0, 6) as { id, label, count } (label)}
+									<li>
+										<AromaTile {id} {label} colorHex={id ? findAroma(id)!.colorHex : customColor(label)} isChosen={false} />
+										<span>{count} fois</span>
+									</li>
+								{/each}
+							</ul>
+						{:else}
+							<p class="note">Note un vin de cette région : ses arômes se rangeront ici.</p>
+							<a class="action" href="/deguster">Noter un vin</a>
+						{/if}
 					{/if}
-				{:else}
-					<h2>Mes arômes</h2>
-					{#if aromas.length}
-						<ul class="aromas" aria-label="Mes arômes">
-							{#each aromas.slice(0, 6) as { id, label, count } (label)}
-								<li>
-									<AromaTile {id} {label} colorHex={id ? findAroma(id)!.colorHex : customColor(label)} isChosen={false} />
-									<span>{count} fois</span>
-								</li>
-							{/each}
-						</ul>
-					{:else}
-						<p class="note">Note un vin de cette région : ses arômes se rangeront ici.</p>
-						<a class="action" href="/deguster">Noter un vin</a>
-					{/if}
-				{/if}
-				{#if guide.source && tab !== 'bouteilles' && tab !== 'reperes'}<p class="source">Source : {guide.source}</p>{/if}
-			</div>
-		{/key}
-	</div>
+					{#if guide.source && tab !== 'bouteilles' && tab !== 'reperes'}<p class="source">Source : {guide.source}</p>{/if}
+				</div>
+			{/key}
+		</div>
 
-	<a class="next" href="/regions/{regionSlug(next)}"><span>Région suivante</span><strong>{next}</strong><Icon name="next" /></a>
-</article>
+		<a class="next" href="/regions/{regionSlug(next)}"><span>Région suivante</span><strong>{next}</strong><Icon name="next" /></a>
+	</article>
 </PageMood>
 
 <style>
@@ -246,9 +246,9 @@
 	.tabs::before {
 		content: '';
 		position: absolute;
-		inset: 0 0 -18px;
+		inset: 0 0 -34px;
 		z-index: -1;
-		background: linear-gradient(var(--solid) calc(100% - 22px), transparent);
+		background: linear-gradient(var(--solid) calc(100% - 42px), transparent);
 		opacity: 0;
 		pointer-events: none;
 	}

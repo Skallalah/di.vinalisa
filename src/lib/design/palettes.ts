@@ -80,3 +80,12 @@ export function moodOfWines(wines: readonly { type: WineType }[], fallback: Wine
 	const [main] = [...counts].sort((a, b) => b[1] - a[1]);
 	return main ? wineMoods[main[0]] : fallback;
 }
+
+/**
+ * La même ambiance, en aplat. Un verre posé au milieu d'une page ne peut pas aligner ses taches
+ * sur celles du fond : un fond uni, fondu sur les bords, ne laisse pas de couture.
+ */
+export function flatMood(mood: WineMood): WineMood {
+	const [ground] = mood.palette;
+	return { ...mood, palette: [ground, ground, ground, ground, ground] };
+}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { robeMoods } from '#lib/design/palettes.ts';
+	import { flatMood, robeMoods } from '#lib/design/palettes.ts';
 	import { typeset } from '#lib/domain/format.ts';
 	import { winemaking, type WineStyle } from '#lib/domain/library.ts';
 	import type { Robe } from '#lib/domain/robe.ts';
@@ -12,6 +12,8 @@
 		{ id: 'white', label: 'Blanc' },
 		{ id: 'rose', label: 'Rosé' }
 	];
+	/** Le fond de la fiche, celui de la rubrique Définir. */
+	const ground = flatMood(robeMoods.white);
 	let styleIndex = $state(0);
 	let index = $state(0);
 	const recipe = $derived(winemaking[styles[styleIndex].id]);
@@ -23,7 +25,7 @@
 <div class="glass">
 	<WineGlass
 		{robe}
-		mood={robeMoods[styles[styleIndex].id === 'white' ? 'white' : 'red']}
+		mood={ground}
 		framing={{ x: 0.5, y: 0.48, width: 220 }}
 		fill={step.intensity ? 1 : 0}
 	/>
@@ -55,7 +57,7 @@
 		height: 360px;
 		margin-inline: calc(-1 * var(--gutter));
 		overflow: hidden;
-		mask-image: linear-gradient(transparent, #000 12%, #000 82%, transparent);
+		mask-image: linear-gradient(transparent, #000 30%, #000 72%, transparent);
 	}
 	.story {
 		min-height: 214px;

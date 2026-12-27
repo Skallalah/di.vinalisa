@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { WineMood } from '#lib/design/palettes.ts';
-	import LivingGradient from './LivingGradient.svelte';
+	import MoodSky from './MoodSky.svelte';
 
 	/**
 	 * Une page dans une seule ambiance : le dégradé vivant reste derrière le contenu pendant qu'il défile.
@@ -12,7 +12,7 @@
 </script>
 
 <div class={['mood', { dark: mood.isDark }]} style:color={mood.textColor} style:--ground={mood.palette[0]} data-band={band}>
-	<div class="sky"><LivingGradient palette={mood.palette} /></div>
+	<div class="sky"><MoodSky {mood} /></div>
 	{@render children()}
 </div>
 
@@ -37,6 +37,8 @@
 		--solid: color-mix(in srgb, var(--ground) 74%, #1e0206);
 		--accent: #fff;
 		--on-accent: var(--color-wine);
+		/* Sur le bordeaux, le rouge d'un verre doit s'éclaircir pour se voir. */
+		--wine-fill: #c4574f;
 		--veil: rgb(255 255 255 / 0.12);
 		--rule: rgb(255 255 255 / 0.22);
 		--text-soft: rgb(255 255 255 / 0.86);
@@ -51,12 +53,5 @@
 		width: min(100%, var(--page-width));
 		translate: -50%;
 		pointer-events: none;
-	}
-	/* Un voile léger : le texte blanc reste lisible sur la tache la plus claire. */
-	.dark .sky::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: rgb(30 2 6 / 0.26);
 	}
 </style>

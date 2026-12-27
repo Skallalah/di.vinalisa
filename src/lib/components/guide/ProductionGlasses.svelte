@@ -5,7 +5,7 @@
 	let { production }: { production: NonNullable<RegionGuide['production']> } = $props();
 
 	const styles: Record<BottleStyle, { name: string; color: string }> = {
-		red: { name: 'Rouge', color: '#651B1B' },
+		red: { name: 'Rouge', color: 'var(--wine-fill, #651B1B)' },
 		white: { name: 'Blanc', color: '#DCC56B' },
 		rose: { name: 'Rosé', color: '#E3A19A' },
 		sparkling: { name: 'Effervescent', color: '#EBDCA0' },
@@ -21,7 +21,7 @@
 			<svg viewBox="0 0 48 62" aria-hidden="true">
 				<clipPath id="{uid}-{style}"><path d={bowl} /></clipPath>
 				<g clip-path="url(#{uid}-{style})">
-					<rect x="6" y={33 - (percent / 100) * 29} width="36" height="30" fill={styles[style].color} />
+					<rect x="6" y={33 - (percent / 100) * 29} width="36" height="30" style:fill={styles[style].color} />
 					{#if style === 'sparkling'}
 						<g fill="#fff"><circle cx="19" cy="24" r="1.100" /><circle cx="25" cy="18" r="1.300" /><circle cx="29" cy="25" r="1" /><circle cx="23" cy="29" r="1" /></g>
 					{/if}

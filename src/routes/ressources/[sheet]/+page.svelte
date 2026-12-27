@@ -30,38 +30,38 @@
 <svelte:head><title>{sheet.title} | Di.Vinalisa</title></svelte:head>
 
 <PageMood {mood}>
-{#key sheet.slug}
-	<article>
-		<PlainHeader title={sheet.title} lead={sheet.lead} back="/ressources/rubrique/{section.slug}" backLabel="Retour à {section.title}" />
-		<div class="body">
-			{#each sheet.paragraphs as paragraph (paragraph)}<p class="text">{typeset(paragraph)}</p>{/each}
-			{#if sheet.exhibit === 'robe'}<RobeLesson />
-			{:else if sheet.exhibit === 'hues-red'}<HueTimeline color="red" />
-			{:else if sheet.exhibit === 'hues-white'}<HueTimeline color="white" />
-			{:else if sheet.exhibit === 'aromas'}<AromaLesson />
-			{:else if sheet.exhibit === 'palate'}<PalateLesson />
-			{:else if sheet.exhibit === 'winemaking'}<Winemaking />
-			{:else if sheet.exhibit === 'hierarchy'}<AppellationLevels />
-			{:else if sheet.exhibit === 'bottle'}<BottleAnatomy />
-			{:else if sheet.exhibit === 'corks'}<Corks />
-			{:else if sheet.exhibit === 'map'}<RegionLesson />
-			{:else if sheet.exhibit === 'vineyard'}<Vineyard />
-			{:else if sheet.exhibit === 'production'}<Production />
-			{:else if sheet.exhibit === 'ranking'}<Ranking />
-			{:else if sheet.exhibit === 'timeline'}<Timeline />
-			{:else if sheet.exhibit === 'anecdotes'}<Anecdotes />
-			{:else if sheet.exhibit === 'shop'}<WineShop />
-			{/if}
-			{#if sheet.takeaway}<aside>{typeset(sheet.takeaway)}</aside>{/if}
-			<p class="source">Source : {sheet.source}</p>
-		</div>
-		<a class="next" href={next ? `/ressources/${next.slug}` : `/ressources/rubrique/${section.slug}`}>
-			<span>{next ? 'Fiche suivante' : 'Tu as tout lu'}</span>
-			<strong>{next ? next.title : `Revenir à ${section.title}`}</strong>
-			<Icon name="next" />
-		</a>
-	</article>
-{/key}
+	{#key sheet.slug}
+		<article>
+			<PlainHeader title={sheet.title} lead={sheet.lead} back="/ressources/rubrique/{section.slug}" backLabel="Retour à {section.title}" />
+			<div class="body">
+				{#each sheet.paragraphs as paragraph (paragraph)}<p class="text">{typeset(paragraph)}</p>{/each}
+				{#if sheet.exhibit === 'robe'}<RobeLesson />
+				{:else if sheet.exhibit === 'hues-red'}<HueTimeline color="red" />
+				{:else if sheet.exhibit === 'hues-white'}<HueTimeline color="white" />
+				{:else if sheet.exhibit === 'aromas'}<AromaLesson />
+				{:else if sheet.exhibit === 'palate'}<PalateLesson />
+				{:else if sheet.exhibit === 'winemaking'}<Winemaking />
+				{:else if sheet.exhibit === 'hierarchy'}<AppellationLevels />
+				{:else if sheet.exhibit === 'bottle'}<BottleAnatomy />
+				{:else if sheet.exhibit === 'corks'}<Corks />
+				{:else if sheet.exhibit === 'map'}<RegionLesson />
+				{:else if sheet.exhibit === 'vineyard'}<Vineyard />
+				{:else if sheet.exhibit === 'production'}<Production />
+				{:else if sheet.exhibit === 'ranking'}<Ranking />
+				{:else if sheet.exhibit === 'timeline'}<Timeline />
+				{:else if sheet.exhibit === 'anecdotes'}<Anecdotes />
+				{:else if sheet.exhibit === 'shop'}<WineShop />
+				{/if}
+				{#if sheet.takeaway}<aside>{typeset(sheet.takeaway)}</aside>{/if}
+				<p class="source">Source : {sheet.source}</p>
+			</div>
+			<a class="next" href={next ? `/ressources/${next.slug}` : `/ressources/rubrique/${section.slug}`}>
+				<span>{next ? 'Fiche suivante' : 'Tu as tout lu'}</span>
+				<strong>{next ? next.title : `Revenir à ${section.title}`}</strong>
+				<Icon name="next" />
+			</a>
+		</article>
+	{/key}
 </PageMood>
 
 <style>

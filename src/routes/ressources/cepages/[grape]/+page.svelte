@@ -12,15 +12,15 @@
 <svelte:head><title>{grape.name} | Di.Vinalisa</title></svelte:head>
 
 <PageMood mood={wineMoods[grape.color]}>
-{#key grape.slug}
-	<PlainHeader title={grape.name} lead={grape.profile?.lead ?? `Un raisin ${grape.color === 'red' ? 'noir' : 'blanc'}.`} back="/ressources/cepages" backLabel="Retour aux cépages" />
-	{#if grape.profile}
-		<img src="/grapes/{grape.slug}.webp" alt="Une grappe de {grape.name}" />
-		<p>{grape.profile.rank}</p>
-	{/if}
-	<div class="body"><GrapeLesson {grape} /></div>
-	{#if grape.profile}<p class="source">Source : publications Di.Vinalisa, p. {grape.color === 'white' ? '20 et 27' : '41 et 47'}</p>{/if}
-{/key}
+	{#key grape.slug}
+		<PlainHeader title={grape.name} lead={grape.profile?.lead ?? `Un raisin ${grape.color === 'red' ? 'noir' : 'blanc'}.`} back="/ressources/cepages" backLabel="Retour aux cépages" />
+		{#if grape.profile}
+			<img src="/grapes/{grape.slug}.webp" alt="Une grappe de {grape.name}" />
+			<p>{grape.profile.rank}</p>
+		{/if}
+		<div class="body"><GrapeLesson {grape} /></div>
+		{#if grape.profile}<p class="source">Source : publications Di.Vinalisa, p. {grape.color === 'white' ? '20 et 27' : '41 et 47'}</p>{/if}
+	{/key}
 </PageMood>
 
 <style>

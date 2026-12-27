@@ -19,18 +19,18 @@
 
 <!-- La couleur du raisin choisi donne son ambiance à la page. -->
 <PageMood mood={color ? wineMoods.white : wineMoods.red}>
-<PlainHeader isIndex title="Les cépages" lead="deux portraits, les autres à venir" back="/ressources/rubrique/decouvrir" backLabel="Retour à Découvrir" />
-<ul class="portraits">
-	{#each documented as { slug, name } (slug)}
-		<li><a href="/ressources/cepages/{slug}"><img src="/grapes/{slug}.webp" alt="" /><strong>{name}</strong></a></li>
-	{/each}
-</ul>
-<div class="others">
-	<Steps label="Couleur du raisin" options={['Raisins noirs', 'Raisins blancs']} value={color} onchange={(next) => (color = lastColor = next)} />
-	<ul aria-label="Les autres cépages">
-		{#each others as { slug, name } (slug)}<li><a href="/ressources/cepages/{slug}">{name}</a></li>{/each}
+	<PlainHeader isIndex title="Les cépages" lead="deux portraits, les autres à venir" back="/ressources/rubrique/decouvrir" backLabel="Retour à Découvrir" />
+	<ul class="portraits">
+		{#each documented as { slug, name } (slug)}
+			<li><a href="/ressources/cepages/{slug}"><img src="/grapes/{slug}.webp" alt="" /><strong>{name}</strong></a></li>
+		{/each}
 	</ul>
-</div>
+	<div class="others">
+		<Steps label="Couleur du raisin" options={['Raisins noirs', 'Raisins blancs']} value={color} onchange={(next) => (color = lastColor = next)} />
+		<ul aria-label="Les autres cépages">
+			{#each others as { slug, name } (slug)}<li><a href="/ressources/cepages/{slug}">{name}</a></li>{/each}
+		</ul>
+	</div>
 </PageMood>
 
 <style>
