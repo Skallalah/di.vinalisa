@@ -34,3 +34,10 @@ export function describeGuests(names: readonly string[]) {
 	if (!others.length) return `avec ${first}`;
 	return others.length === 1 ? `avec ${first} et ${others[0]}` : `avec ${first} et ${others.length} autres`;
 }
+
+/** Espaces insécables du français : ni « : » ni « » » ne commencent une ligne. */
+export const typeset = (text: string) =>
+	text
+		.replace(/ (?=[:;?!»%])/g, '\u00a0')
+		.replace(/« /g, '«\u00a0')
+		.replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0');
