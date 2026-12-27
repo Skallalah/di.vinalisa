@@ -7,7 +7,7 @@
 
 <svelte:head><title>Mes premiers amis | Di.Vinalisa</title></svelte:head>
 
-<PageMood universe="share">
+<PageMood universe="account">
 	<header>
 		<BrandTitle main="Mes amis" sub="pour suivre leurs dégustations" />
 		<p>Personnes fictives, pour la démonstration</p>

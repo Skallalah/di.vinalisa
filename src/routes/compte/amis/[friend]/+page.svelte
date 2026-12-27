@@ -26,7 +26,7 @@
 
 <svelte:head><title>{friend.name} | Di.Vinalisa</title></svelte:head>
 
-<PageMood universe="share">
+<PageMood universe="account">
 	<header>
 		<BackButton href="/compte/amis" label="Mes amis" />
 		<Avatar name={friend.name} size={104} />

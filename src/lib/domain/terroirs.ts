@@ -1,4 +1,5 @@
-import type { RegionName } from './regions.ts';
+import { regionNames, type RegionName } from './regions.ts';
+import { subRegions } from './sub-regions.ts';
 import { regionIgps, tableWine } from './wine-label.ts';
 import type { WineColor } from './wine.ts';
 
@@ -129,12 +130,20 @@ export interface SuggestionGroup {
 
 const knownTerroir = (region: string): Terroir | undefined => terroirs[region as RegionName];
 
+/** Les appellations courantes d'abord, puis les autres AOC de la carte. */
+function knownAppellations(region: RegionName) {
+	const plain = (name: string) => name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '');
+	const common = terroirs[region].appellations;
+	const seen = new Set(common.map(plain));
+	return [...common, ...subRegions[region].flatMap(({ appellations }) => appellations.filter((name) => !seen.has(plain(name))))];
+}
+
 export function suggestAppellations(region: string): SuggestionGroup[] {
 	const terroir = knownTerroir(region);
 	const others = (igps: readonly string[]) => ({ label: 'IGP et Vin de France', options: [tableWine, ...igps.map((name) => `IGP ${name}`)] });
-	if (terroir) return [{ label: region, options: terroir.appellations }, others(regionIgps[region as RegionName])];
+	if (terroir) return [{ label: region, options: knownAppellations(region as RegionName) }, others(regionIgps[region as RegionName])];
 	return [
-		...Object.entries(terroirs).map(([label, { appellations }]) => ({ label, options: appellations })),
+		...regionNames.map((label) => ({ label, options: knownAppellations(label) })),
 		others(Object.values(regionIgps).flat())
 	];
 }

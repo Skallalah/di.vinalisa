@@ -71,6 +71,6 @@ it('les grains s’emboîtent : chaque rang en a un de plus ou un de moins, la g
 });
 it('les sous-régions les plus avancées d’abord, les appellations régionales à la fin', () => {
 	const titles = sortGroups(computeRegionProgress('Loire', tastedWines).groups).map(({ title }) => title);
-	expect(titles.slice(0, 2)).toEqual(['Touraine', 'Centre-Loire']);
+	expect(titles.slice(0, 2)).toEqual(['Centre-Loire', 'Touraine']);
 	expect(titles.at(-1)).toBe('Appellations régionales');
 });

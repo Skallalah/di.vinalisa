@@ -98,7 +98,7 @@ test('le bandeau de la Gazette est noir, sans photo, avec son logo au milieu', a
 	// Au milieu de ce qu'on en voit, sous le bord incliné.
 	expect(Math.abs(frame.y + 8 + (frame.height - 8) / 2 - (logo.y + logo.height / 2))).toBeLessThan(4);
 	expect(logo.width).toBeLessThan(frame.width * 0.6);
-	await expect(page.getByRole('main').locator('header')).toHaveCSS('background-image', /radial-gradient/);
+	await expect(page.getByRole('main').locator('header')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
 });
 
 test('le quiz se compose, se joue jusqu’au score, et nourrit la progression', async ({ page }) => {

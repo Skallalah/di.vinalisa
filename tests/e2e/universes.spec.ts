@@ -5,11 +5,12 @@ import { test } from './app.ts';
 const paper = 'rgb(248, 247, 245)';
 const wine = 'rgb(101, 27, 27)';
 const linen = 'rgb(237, 231, 224)';
+const pink = 'rgb(230, 189, 182)';
 const brown = 'rgb(139, 104, 88)';
 const pages: [string, string][] = [
-	['/regions', paper],
-	['/regions/loire', paper],
-	['/regions/provence', paper],
+	['/regions', pink],
+	['/regions/loire', pink],
+	['/regions/provence', pink],
 	['/ressources/rubrique/apprendre', paper],
 	['/ressources/vinification', paper],
 	['/deguster', 'rgb(245, 234, 227)'],
@@ -17,14 +18,14 @@ const pages: [string, string][] = [
 	['/ressources/cepages/pinot-noir', wine],
 	['/ressources/observer-la-robe', wine],
 	['/ressources/trouver-une-bouteille', brown],
-	['/compte', paper],
-	['/compte/niveau', paper],
-	['/compte/capsules', paper],
+	['/compte', linen],
+	['/compte/niveau', linen],
+	['/compte/capsules', linen],
 	['/compte/degustations', 'rgb(0, 0, 0)'],
 	['/compte/amis', linen],
-	['/actus', linen],
-	['/actus/hugo-bandol', linen],
-	['/actus/camille-cheverny', linen],
+	['/actus', wine],
+	['/actus/hugo-bandol', wine],
+	['/actus/camille-cheverny', wine],
 	['/collection', brown],
 	['/collection/creisses', brown],
 	['/collection/arbois', brown],
@@ -35,12 +36,12 @@ const pages: [string, string][] = [
 	['/soiree/organiser', 'rgb(0, 0, 0)']
 ];
 
-test('le fond dit la catégorie, jamais le type de vin', async ({ page }) => {
-	for (const [path, color] of pages) {
+for (const [path, color] of pages) {
+	test(`${path} : le fond dit la catégorie, jamais le type de vin`, async ({ page }) => {
 		await page.goto(path);
-		await expect(page.locator('main .gradient').first(), path).toHaveCSS('background-color', color);
-	}
-});
+		await expect(page.locator('main .gradient').first()).toHaveCSS('background-color', color);
+	});
+}
 
 test('changer de région dans la collection ne change pas la couleur de la page', async ({ page }) => {
 	await page.goto('/collection');
@@ -54,6 +55,7 @@ test('changer de région dans la collection ne change pas la couleur de la page'
 
 test('la production d’une région se lit dans de vrais verres, déjà servis et immobiles', async ({ page }) => {
 	await page.goto('/regions/provence');
+	await page.getByRole('tab', { name: 'Terroir' }).click();
 	const list = page.getByRole('list', { name: 'Ce que la région produit' });
 	await list.scrollIntoViewIfNeeded();
 	await expect(list.getByRole('listitem')).toHaveCount(3);

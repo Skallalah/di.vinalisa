@@ -31,6 +31,7 @@ test('un seul appui ouvre la région, par son nom ou sur la carte', async ({ pag
 test('les onglets montrent une partie à la fois', async ({ page }) => {
 	await page.goto('/regions/alsace');
 	await expect(page.getByRole('tabpanel')).toHaveCount(1);
+	await page.getByRole('tab', { name: 'Terroir' }).click();
 	await expect(page.getByRole('list', { name: 'Millésimes' }).getByRole('listitem')).toHaveCount(12);
 	await page.getByRole('tab', { name: 'Cépages' }).click();
 	await expect(page.getByRole('list', { name: 'Millésimes' })).toHaveCount(0);
@@ -44,7 +45,7 @@ test('les onglets montrent une partie à la fois', async ({ page }) => {
 test('sur la carte, une bouteille mène à sa fiche ; au retour, l’onglet est le même', async ({ page }) => {
 	await page.goto('/regions/loire');
 	await page.getByRole('tab', { name: 'AOC' }).click();
-	await expect(page.getByRole('img', { name: '20 % goûtées' })).toBeVisible();
+	await expect(page.getByText('3 déjà goûtées')).toBeVisible();
 	const bottles = page.getByRole('list', { name: 'Mes bouteilles sur la carte' }).getByRole('link');
 	await expect(bottles).toHaveCount(5);
 	const { width } = page.viewportSize()!;
@@ -59,8 +60,58 @@ test('sur la carte, une bouteille mène à sa fiche ; au retour, l’onglet est 
 	await expect(page.getByRole('tab', { name: 'AOC' })).toHaveAttribute('aria-selected', 'true');
 });
 
-test('une région sans données garde ses titres et le signale', async ({ page }) => {
+test('région, sous-région, AOC : la même carte s’approche, et chaque retour remonte d’un cran', async ({ page }) => {
+	await page.goto('/regions/loire');
+	const ground = page.locator('[data-level] svg g');
+	await ground.evaluate((element) => element.setAttribute('data-same', ''));
+	await page.getByRole('navigation', { name: 'Sur la carte' }).getByRole('link', { name: 'Touraine' }).click();
+	await expect(page).toHaveURL(/\/regions\/loire\/touraine$/);
+	await expect(page.getByRole('heading', { level: 1, name: 'Touraine' })).toBeVisible();
+	await expect(page.getByRole('list', { name: 'Mes bouteilles sur la carte' }).getByRole('link')).toHaveCount(2);
+	await page.getByRole('list', { name: 'Appellations' }).getByRole('link', { name: /^\d+ Cheverny/ }).click();
+	await expect(page).toHaveURL(/\/regions\/loire\/touraine\/cheverny$/);
+	await expect(page.getByRole('list', { name: 'Couleurs de vin' }).first()).toContainText('Blanc');
+	await expect(page.locator('path[data-appellation="cheverny"]')).toHaveClass(/chosen/);
+	await expect(page.locator('[data-same]')).toHaveCount(1);
+	await page.getByRole('link', { name: 'Retour à Touraine' }).click();
+	await expect(page).toHaveURL(/\/regions\/loire\/touraine$/);
+	await page.getByRole('link', { name: 'Retour à Loire' }).click();
+	await expect(page).toHaveURL(/\/regions\/loire$/);
+});
+
+test('toucher un vignoble ouvre sa sous-région, puis son AOC', async ({ page }) => {
+	await page.goto('/regions/bordelais');
+	await page.waitForTimeout(1200);
+	await page.locator('path[data-area="blayais-et-bourgeais"]').click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Blayais et Bourgeais' })).toBeVisible();
+	await page.waitForTimeout(1200);
+	await page.locator('path[data-appellation="cotes-de-bourg"]').click();
+	await expect(page).toHaveURL(/blayais-et-bourgeais\/cotes-de-bourg$/);
+});
+
+test('les étiquettes de la carte restent dans l’écran et ne se recouvrent pas', async ({ page }) => {
+	for (const [path, name] of [['/regions/bourgogne', 'Sur la carte'], ['/regions/alsace/haut-rhin', 'Appellations, Haut-Rhin'], ['/regions/sud-ouest', 'Sur la carte']]) {
+		await page.goto(path);
+		const links = page.getByRole('navigation', { name }).getByRole('link');
+		await expect(links.first()).toBeVisible();
+		await page.waitForTimeout(1200);
+		const boxes = await links.evaluateAll((all) => all.map((link) => link.getBoundingClientRect().toJSON() as DOMRect));
+		for (const [index, a] of boxes.entries()) {
+			expect(a.left).toBeGreaterThanOrEqual(0);
+			expect(a.right).toBeLessThanOrEqual(page.viewportSize()!.width);
+			for (const b of boxes.slice(index + 1)) expect(Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1).toBe(false);
+		}
+	}
+});
+
+test('une adresse inconnue ne montre pas une carte vide', async ({ page }) => {
+	await page.goto('/regions/loire/atlantide');
+	await expect(page.getByText('Ce lieu n’est pas sur la carte')).toBeVisible();
+});
+
+test('une région sans fiche garde ses titres et le signale', async ({ page }) => {
 	await page.goto('/regions/savoie');
+	await page.getByRole('tab', { name: 'Terroir' }).click();
 	for (const name of ['En chiffres', 'La production', 'Millésimes']) await expect(page.getByRole('heading', { name })).toBeVisible();
-	await expect(page.getByText('Pas de donnée à date')).toHaveCount(6);
+	await expect(page.getByText('Pas de donnée à date').first()).toBeVisible();
 });

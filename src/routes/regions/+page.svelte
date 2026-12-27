@@ -14,7 +14,7 @@
 
 <svelte:head><title>Régions | Di.Vinalisa</title></svelte:head>
 
-<PageMood universe="learn">
+<PageMood universe="regions">
 	<div class="screen">
 		<header><BrandTitle main="La carte des régions" sub="françaises" /></header>
 		<div class="map"><CountryMap {tasted} onopen={(name) => goto(link(`/regions/${regionSlug(name)}`))} /></div>

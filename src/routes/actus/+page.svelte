@@ -72,10 +72,6 @@
 	header {
 		position: relative;
 		padding: calc(26px + env(safe-area-inset-top)) var(--gutter) 40px;
-		/* Le bandeau bordeaux met le nom de la page en valeur ; le reste garde le beige de Partager. */
-		--title: #fff;
-		background: var(--color-wine);
-		color: #fff;
 	}
 	header a {
 		position: absolute;
@@ -97,7 +93,7 @@
 	/* Des bandeaux inclinés, chacun recouvrant un peu le précédent. */
 	li {
 		--slant: 20px;
-		--band: #e4dbd1;
+		--band: #7a2626;
 		background: var(--band);
 		position: relative;
 		margin-top: calc(-1 * var(--slant));
@@ -105,9 +101,9 @@
 		clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
 		view-timeline: --bottle-light block;
 	}
-	/* Deux nuances du même beige : assez pour lire chaque bandeau, sans changer de couleur. */
+	/* Deux nuances du même bordeaux : assez pour lire chaque bandeau, sans changer de couleur. */
 	li.mirrored {
-		--band: #f3eee8;
+		--band: #571515;
 		clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 100%);
 	}
 	/* Les bandeaux ont une hauteur fixe : si un texte s'y replace au retour, la page ne doit pas glisser pour le suivre. */
@@ -193,6 +189,14 @@
 		height: 330px;
 		rotate: 13deg;
 		transform-origin: 50% 40%;
+	}
+	/* Une lumière derrière la bouteille la détache du bordeaux. */
+	.bottle::before {
+		content: '';
+		position: absolute;
+		inset: -12% -150%;
+		z-index: -1;
+		background: radial-gradient(closest-side, rgb(236 178 168 / 0.62), rgb(182 106 99 / 0.26) 52%, transparent);
 	}
 	.prints {
 		position: absolute;

@@ -35,6 +35,7 @@ test('sans WebGL, les verres de production gardent leur niveau', async ({ page }
 		} as typeof getContext;
 	});
 	await page.goto('/regions/provence');
+	await page.getByRole('tab', { name: 'Terroir' }).click();
 	const levels = page.getByRole('list', { name: 'Ce que la région produit' }).locator('svg rect');
 	await expect(levels).toHaveCount(3);
 	const [red, white, rose] = await levels.evaluateAll((all) => all.map((rect) => Number(rect.getAttribute('y'))));

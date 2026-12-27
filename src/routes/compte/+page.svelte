@@ -33,7 +33,7 @@
 <svelte:head><title>Mon compte | Di.Vinalisa</title></svelte:head>
 
 <PageMood universe="account">
-	<div class="head">
+	<div>
 		<div class="title">
 			<BrandTitle main="Mon compte" />
 			<a href={link('/actus')} aria-label="Retour aux actus"><Icon name="close" /></a>
@@ -77,10 +77,7 @@
 </PageMood>
 
 <style>
-	/* Trois parties, trois fonds : le chapeau sur le lin, les succès sur le papier, les dégustations dans le noir de la Gazette. */
-	.head {
-		background: var(--color-linen);
-	}
+	/* Tout sur le beige ; seules les dégustations finissent dans le noir de la Gazette. */
 	.last {
 		--accent: #fff;
 		--rule: rgb(255 255 255 / 0.3);

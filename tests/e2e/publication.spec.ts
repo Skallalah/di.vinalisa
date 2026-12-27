@@ -3,7 +3,7 @@ import { test } from './app.ts';
 
 /** GitHub Pages sert le site dans un dossier : un lien ou une image qui l'oublie tombe dans le vide. */
 const pages = [
-	'/actus', '/actus/soiree-loire', '/collection', '/collection/arbois', '/regions', '/regions/loire', '/ressources', '/ressources/quiz', '/ressources/quiz/partie', '/ressources/quiz/progression',
+	'/actus', '/actus/soiree-loire', '/collection', '/collection/arbois', '/regions', '/regions/loire', '/regions/loire/touraine', '/regions/loire/touraine/cheverny', '/regions/loire/aoc/cremant-de-loire', '/ressources', '/ressources/quiz', '/ressources/quiz/partie', '/ressources/quiz/progression',
 	'/ressources/rubrique/apprendre', '/ressources/rubrique/deguster', '/ressources/rubrique/boire', '/ressources/gazette', '/ressources/gazette/3', '/ressources/gazette/numero/2',
 	'/ressources/bouteille', '/ressources/anecdotes', '/ressources/savoirs-inutiles', '/ressources/trouver-une-bouteille', '/ressources/nouveaux-lieux',
 	'/ressources/cepages', '/ressources/cepages/chardonnay', '/compte', '/compte/niveau', '/compte/capsules', '/compte/degustations', '/compte/amis',

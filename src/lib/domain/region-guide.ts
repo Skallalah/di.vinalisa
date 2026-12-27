@@ -1,6 +1,7 @@
 import { findAroma } from './aromas.ts';
 import { appellationKey, normalizeRegion } from './collection.ts';
 import { regionNames, type RegionName } from './regions.ts';
+import { subRegions } from './sub-regions.ts';
 import type { TastingNote } from './tasting-note.ts';
 import { terroirs } from './terroirs.ts';
 import { wineLabel } from './wine-label.ts';
@@ -296,7 +297,7 @@ export function appellationGroups(region: RegionName, wines: readonly Wine[]): A
 		return { ...rest, appellations, tastedCount, percent: Math.round((tastedCount / appellations.length) * 100) };
 	};
 	const named = regionGuides[region].appellations.map(({ area, names, note }) => group(collect(names), { area, note, isOther: false }));
-	const others = collect([...terroirs[region].appellations, ...written.values()]);
+	const others = collect([...terroirs[region].appellations, ...subRegions[region].flatMap(({ appellations }) => appellations), ...written.values()]);
 	return others.length ? [...named, group(others, { area: named.length ? 'Autres appellations' : undefined, isOther: true })] : named;
 }
 

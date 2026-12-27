@@ -6,7 +6,7 @@
 
 <svelte:head><title>Mes amis | Di.Vinalisa</title></svelte:head>
 
-<PageMood universe="share">
+<PageMood universe="account">
 	<PlainHeader title="Mes amis" lead="Fictifs, pour la démonstration" back="/compte" backLabel="Mon compte" isIndex />
 	<FriendFinder />
 </PageMood>
