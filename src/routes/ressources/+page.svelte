@@ -12,8 +12,8 @@
 	/** Le sommaire est la légende de l'app : une catégorie de la charte par bandeau, dans sa couleur exacte. */
 	const bands: readonly { slug: string; href: string; title: string; subtitle: string; universe: Universe }[] = [
 		...sections.map(({ slug, title, subtitle, universe }) => ({ slug, title, subtitle, universe, href: `/ressources/rubrique/${slug}` })),
-		{ slug: 'quiz', title: 'Quiz', subtitle: 'cinq questions sur tes bouteilles', universe: 'quiz', href: '/ressources/quiz' },
-		{ slug: 'gazette', title: 'La Gazette', subtitle: 'les dégustations, racontées', universe: 'gazette', href: '/ressources/gazette' }
+		{ slug: 'quiz', title: 'Quiz', subtitle: 'choisis tes thèmes', universe: 'quiz', href: '/ressources/quiz' },
+		{ slug: 'gazette', title: 'La Gazette', subtitle: 'carnets et numéros', universe: 'gazette', href: '/ressources/gazette' }
 	];
 	const wine = findWine('creisses')!;
 	const mystery = findWine('arbois')!;
@@ -37,7 +37,7 @@
 					{#if slug === 'apprendre'}<img class="glass" src={link('/robes/rubis.webp')} alt="" />
 					{:else if slug === 'deguster'}<img class="grape" src={link('/grapes/pinot-noir.webp')} alt="" />
 					{:else if slug === 'boire'}<div class="bottle"><BottleStage {wine} /></div>
-					{:else if slug === 'fun-facts'}<b>{typeset(anecdotes[0].figure)}</b>
+					{:else if slug === 'fun-facts'}<b>{typeset(anecdotes[0].date)}</b>
 					{:else if slug === 'quiz'}<div class="bottle hidden"><BottleStage wine={mystery} /></div>{/if}
 				</div>
 				{#if slug === 'gazette'}<GazetteLogo />

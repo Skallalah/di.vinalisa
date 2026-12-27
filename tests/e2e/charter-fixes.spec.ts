@@ -2,7 +2,7 @@ import { expect } from '@playwright/test';
 import { test } from './app.ts';
 
 test('répondre au quiz ne déplace rien : le verdict et la suite restent à portée', async ({ page }) => {
-	await page.goto('/ressources/quiz');
+	await page.goto('/ressources/quiz/partie?themes=bottles');
 	const bottle = page.locator('.bottle');
 	await expect(bottle.locator('img')).toBeVisible();
 	const height = () => bottle.locator('img').evaluate((img) => (img as HTMLElement).offsetHeight);

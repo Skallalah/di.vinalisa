@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { appellationLevels, appellationRules } from '#lib/domain/library.ts';
+	import { link } from '#lib/paths.ts';
 	import Drawing from '../Drawing.svelte';
 
-	/** Les règles, les trois niveaux du plus large au plus précis, puis les autres produits concernés. */
+	/** Les règles, la hiérarchie en trois bouteilles qui montent, puis les autres produits concernés. */
+	const bottles = ['aoc-regionale', 'aoc-communale', 'aoc-cru'];
 </script>
 
 <h2>Ses critères</h2>
@@ -10,7 +12,8 @@
 <h2>Du plus large au plus précis</h2>
 <ol>
 	{#each appellationLevels as { name, text, example }, index (name)}
-		<li style:--inset="{index * 9}%">
+		<li style:--rise="{(2 - index) * 46}px">
+			<img src={link(`/bottles/${bottles[index]}.webp`)} alt="" />
 			<h3>{name}</h3>
 			<p>{text}</p>
 			<p class="example">{example}</p>
@@ -43,34 +46,42 @@
 		font-weight: 600;
 		line-height: 1.2;
 	}
+	/* La hiérarchie des infographies : trois bouteilles, chacune plus haute que la précédente. */
 	ol {
 		display: grid;
-		gap: 4px;
-	}
-	/* Trois bandeaux qui se resserrent : l'aire, elle aussi, devient plus petite. */
-	ol li {
-		margin-inline: var(--inset);
-		padding: 18px 20px 20px;
-		background: var(--color-linen);
+		grid-template-columns: repeat(3, 1fr);
+		gap: 12px;
+		margin-inline: calc(-1 * var(--gutter));
+		padding: 26px 16px 28px;
+		background: linear-gradient(to top right, transparent calc(50% - 1px), rgb(139 104 88 / 0.14) 50%) var(--color-linen);
 		text-align: center;
 	}
-	ol li:nth-child(2) {
-		background: #d9c4b8;
+	ol li {
+		display: grid;
+		justify-items: center;
+		align-content: start;
+		padding-top: var(--rise);
 	}
-	ol li:nth-child(3) {
-		background: var(--color-wine);
-		color: #fff;
+	ol img {
+		width: auto;
+		height: 230px;
+		margin-bottom: 16px;
 	}
 	h3 {
-		font: 400 27px/1.05 var(--font-display);
+		font: 400 25px/1.05 var(--font-display);
 		letter-spacing: -0.025em;
+	}
+	ol h3 {
+		font-size: 20px;
+		color: var(--color-wine);
 	}
 	ol p {
 		margin-top: 5px;
+		font-size: 14px;
 		line-height: 1.3;
 	}
 	.example {
-		font: italic 400 17px/1.2 var(--font-accent);
+		font: italic 400 16px/1.2 var(--font-accent);
 	}
 	.others {
 		margin: 14px calc(-1 * var(--gutter)) 0;

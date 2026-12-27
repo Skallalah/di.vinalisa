@@ -53,3 +53,13 @@ Prises dans des banques libres (`static/actus`). Les mentions CC BY et CC BY-SA 
 Les icônes d'arômes sont dessinées pour l'app, dans les teintes de la charte (`src/lib/design/aroma-drawings.ts`).
 
 `static/drawings`, `static/robes/couchees` et `static/publications-di-vinalisa.pdf` : infographies Di.Vinalisa, fournies par Lenny.
+
+# Gazettes, fiches et lieux
+
+| Fichiers | Origine |
+| --- | --- |
+| `static/gazette/photos` | Photos des deux Gazettes et des trois carnets, fournies par Lenny. Les personnes sont d'accord pour paraître (confirmé par Lenny le 27 décembre 2026) |
+| `static/bottles/{vieille-ferme,guigal,cremant-loire,cremant-alsace,pouilly-fuisse}` | Découpées dans la Gazette n° 2 et dans la charte Di.Vinalisa |
+| `static/bottles/{aoc-*,anatomie}` | Infographies Di.Vinalisa « Hiérarchie des AOC » et « La bouteille » |
+
+Fond de la carte des lieux : [OpenFreeMap](https://openfreemap.org), © OpenMapTiles, données © OpenStreetMap. La mention s'affiche sur la carte.

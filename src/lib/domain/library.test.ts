@@ -21,17 +21,18 @@ it('les rubriques suivent les catégories de la charte, chacune dans son univers
 	]);
 });
 it('Apprendre se lit en trois parties : définir, produire, découvrir le vignoble', () => {
-	const [learn, taste, drink] = sections;
+	const [learn, taste, drink, facts] = sections;
 	expect(learn.parts.map(({ title, sheets }) => [title, sheets.map(({ slug }) => slug)])).toEqual([
-		['Définir un vin', ['cepage', 'region-viticole', 'domaine', 'aoc', 'cru']],
+		['Définir un vin', ['cepage', 'region-viticole', 'domaine', 'aoc', 'cru', 'bouteille', 'bouchon']],
 		['Produire un vin', ['vinification']],
-		['Découvrir le vignoble français', ['vignoble-francais']]
+		['Découvrir le vignoble français', ['vignoble-francais', 'cepages-les-plus-plantes', 'dates-cles']]
 	]);
 	expect(sheetsOf(taste).map(({ slug }) => slug)).toEqual(['observer-la-robe', 'sentir-les-aromes', 'gouter-le-vin']);
-	expect(sheetsOf(drink).map(({ slug }) => slug)).toEqual(['bouteille', 'bouchon', 'julhes-saint-martin']);
+	expect(sheetsOf(drink).map(({ slug }) => slug)).toEqual(['trouver-une-bouteille', 'nouveaux-lieux']);
+	expect(sheetsOf(facts).map(({ slug }) => slug)).toEqual(['anecdotes', 'savoirs-inutiles']);
 });
-it('chaque fiche d’Apprendre porte son dessin, chaque étape de la vinification aussi', () => {
-	const names = [...sheetsOf(sections[0]).map(({ drawing }) => drawing), ...Object.values(winemaking).flatMap(({ steps }) => steps.flatMap(({ drawings }) => drawings))];
+it('chaque fiche d’Apprendre, de Boire et des Fun Facts porte son dessin, chaque étape de la vinification aussi', () => {
+	const names = [...[sections[0], sections[2], sections[3]].flatMap(sheetsOf).map(({ drawing }) => drawing), ...Object.values(winemaking).flatMap(({ steps }) => steps.flatMap(({ drawings }) => drawings))];
 	for (const name of names) expect(existsSync(`static/drawings/${name}.webp`), name).toBe(true);
 });
 it('chaque arôme de l’app a son dessin', () => {

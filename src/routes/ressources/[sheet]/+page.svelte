@@ -6,7 +6,7 @@
 	import AromaSheet from '#lib/components/library/AromaSheet.svelte';
 	import BottleAnatomy from '#lib/components/library/BottleAnatomy.svelte';
 	import Corks from '#lib/components/library/Corks.svelte';
-	import Definition from '#lib/components/library/Definition.svelte';
+	import DefinitionHead from '#lib/components/library/DefinitionHead.svelte';
 	import GrapeTraits from '#lib/components/library/GrapeTraits.svelte';
 	import PalateSheet from '#lib/components/library/PalateSheet.svelte';
 	import Ranking from '#lib/components/library/Ranking.svelte';
@@ -15,7 +15,10 @@
 	import Timeline from '#lib/components/library/Timeline.svelte';
 	import Vineyard from '#lib/components/library/Vineyard.svelte';
 	import Winemaking from '#lib/components/library/Winemaking.svelte';
-	import WineShop from '#lib/components/library/WineShop.svelte';
+	import UselessFacts from '#lib/components/library/UselessFacts.svelte';
+	import Recommendations from '#lib/components/library/Recommendations.svelte';
+	import Places from '#lib/components/library/Places.svelte';
+	import Aside from '#lib/components/library/Aside.svelte';
 	import { typeset } from '#lib/domain/format.ts';
 	import type { SheetExhibit } from '#lib/domain/library.ts';
 	import type { Component } from 'svelte';
@@ -38,8 +41,14 @@
 		ranking: Ranking,
 		timeline: Timeline,
 		anecdotes: Anecdotes,
-		shop: WineShop
+		'useless-facts': UselessFacts,
+		recommendations: Recommendations,
+		places: Places
 	};
+	/** L'infographie montre déjà l'objet dessiné. */
+	const framed: readonly SheetExhibit[] = ['bottle', 'corks', 'ranking', 'timeline'];
+	const back = $derived(`/ressources/rubrique/${section.slug}`);
+	const backLabel = $derived(`Retour à ${section.title}`);
 	const Exhibit = $derived(sheet.exhibit && exhibits[sheet.exhibit]);
 </script>
 
@@ -48,16 +57,14 @@
 <PageMood universe={section.universe}>
 	{#key sheet.slug}
 		<article>
-			<PlainHeader
-				title={sheet.title}
-				lead={sheet.lead}
-				drawing={sheet.drawing}
-				back="/ressources/rubrique/{section.slug}"
-				backLabel="Retour à {section.title}"
-			/>
-			<div class="body">
-				{#if sheet.definition}<Definition text={sheet.definition} />{/if}
+			{#if sheet.definition}
+				<DefinitionHead {sheet} {back} {backLabel} />
+			{:else}
+				<PlainHeader title={sheet.title} lead={sheet.lead} drawing={section.slug === 'apprendre' && !framed.includes(sheet.exhibit!) ? sheet.drawing : undefined} {back} {backLabel} />
+			{/if}
+			<div class={{ body: true, defined: sheet.definition }}>
 				{#each sheet.paragraphs as paragraph (paragraph)}<p class="text">{typeset(paragraph)}</p>{/each}
+				{#if sheet.aside}<Aside text={sheet.aside} />{/if}
 				{#if Exhibit}<Exhibit />{/if}
 			</div>
 		</article>
@@ -72,6 +79,9 @@
 		display: grid;
 		gap: 18px;
 		padding: 0 var(--gutter) 44px;
+	}
+	.defined {
+		padding-top: 28px;
 	}
 	.body > :global(*) {
 		min-width: 0;

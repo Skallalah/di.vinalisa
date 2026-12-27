@@ -41,3 +41,7 @@ export const typeset = (text: string) =>
 		.replace(/ (?=[:;?!»%])/g, '\u00a0')
 		.replace(/« /g, '«\u00a0')
 		.replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0');
+
+/** Les mots en gras des infographies, écrits **ainsi**. */
+export const emphasize = (text: string) =>
+	text.split('**').flatMap((part, index) => (part ? [{ text: part, isStrong: index % 2 === 1 }] : []));

@@ -1,71 +1,61 @@
 <script lang="ts">
 	import { anecdotes } from '#lib/domain/anecdotes.ts';
 	import { typeset } from '#lib/domain/format.ts';
-	import Icon from '../Icon.svelte';
+	import Drawing from '../Drawing.svelte';
+	import RichText from '../RichText.svelte';
 
-	/** Une histoire à la fois. */
-	let index = $state(0);
-	const story = $derived(anecdotes[index]);
-	const go = (step: number) => (index = (index + step + anecdotes.length) % anecdotes.length);
+	/** Les infographies « Anecdotes », l'une sous l'autre : un portrait, un titre, une date, l'histoire. */
 </script>
 
-<div class="story" aria-live="polite">
-	{#key index}
-		<div>
-			<b>{typeset(story.figure)}</b>
-			<h2>{typeset(story.title)}</h2>
-			<p>{typeset(story.text)}</p>
-		</div>
-	{/key}
-</div>
-<div class="controls">
-	<button aria-label="Anecdote précédente" onclick={() => go(-1)}><Icon name="back" /></button>
-	<span>{index + 1} sur {anecdotes.length}</span>
-	<button aria-label="Anecdote suivante" onclick={() => go(1)}><Icon name="next" /></button>
-</div>
+<ol>
+	{#each anecdotes as { date, title, drawing, text } (date)}
+		<li>
+			<Drawing name={drawing} size={138} />
+			<div class="head"><h2>{typeset(title)}</h2><b>{typeset(date)}</b></div>
+			<div class="text"><RichText {text} /></div>
+		</li>
+	{/each}
+</ol>
 
 <style>
-	.story {
-		min-height: 330px;
+	ol {
+		display: grid;
+		gap: 16px;
+		margin-inline: calc(12px - var(--gutter));
 	}
-	.story > div {
-		animation: turn var(--motion-slow) var(--motion-ease-out);
+	li {
+		display: grid;
+		grid-template-columns: 138px 1fr;
+		align-items: center;
+		gap: 22px 14px;
+		padding: 28px 20px 26px;
+		background: var(--color-linen);
+		color: var(--color-wine);
+	}
+	li > :global(i) {
+		color: var(--color-ink);
+	}
+	.head {
+		text-align: center;
+	}
+	h2 {
+		font-size: 19px;
+		line-height: 1.12;
+		letter-spacing: -0.015em;
+		text-transform: uppercase;
+		color: #9c4d46;
 	}
 	b {
 		display: block;
-		font: 400 clamp(76px, 23vw, 108px)/0.95 var(--font-display);
-		letter-spacing: -0.06em;
+		margin-top: 10px;
+		font: 400 44px/0.95 var(--font-display);
+		letter-spacing: -0.04em;
 		font-variant-numeric: lining-nums;
 		white-space: nowrap;
-		color: var(--accent);
 	}
-	h2 {
-		margin: 16px 0 10px;
-		font-size: 31px;
-		letter-spacing: -0.03em;
-	}
-	p {
-		font-size: 18px;
-	}
-	.controls {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		font-weight: 700;
-	}
-	button {
-		display: grid;
-		place-items: center;
-		width: 54px;
-		height: 54px;
-		border-radius: 50%;
-		background: var(--accent);
-		color: var(--on-accent);
-	}
-	@keyframes turn {
-		from {
-			opacity: 0;
-			transform: translateX(26px);
-		}
+	.text {
+		grid-column: 1 / -1;
+		font-size: 17px;
+		line-height: 1.45;
 	}
 </style>

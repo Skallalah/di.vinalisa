@@ -1,5 +1,5 @@
 import { computeBadges, type PlayedEvening } from './badges.ts';
-import { issues } from './gazette.ts';
+import { booklets } from './booklets.ts';
 import type { TastingNote } from './tasting-note.ts';
 import type { Wine } from './wine.ts';
 
@@ -42,7 +42,7 @@ export function computeExperience(wines: readonly Wine[], notes: readonly Tastin
 		// Une capsule à un seul palier vaut de l'or : les derniers paliers sont toujours les plus précieux.
 		.flatMap(({ steps, level }) => capsulePoints.slice(-steps.length).slice(0, level))
 		.reduce((sum, value) => sum + value, 0);
-	return capsules + (issues.length + evenings.length) * points.tasting + notes.length * points.note;
+	return capsules + (booklets.length + evenings.length) * points.tasting + notes.length * points.note;
 }
 
 export function findFormat(experience: number) {

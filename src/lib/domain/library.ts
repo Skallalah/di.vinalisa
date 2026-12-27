@@ -6,14 +6,16 @@ import type { WineColor } from './wine.ts';
 /** Le contenu propre à une fiche, en plus de son texte. */
 export type SheetExhibit =
 	| 'grape-traits' | 'map' | 'appellation' | 'winemaking' | 'vineyard' | 'robe' | 'aromas' | 'palate' | 'bottle' | 'corks'
-	| 'ranking' | 'timeline' | 'anecdotes' | 'shop';
+	| 'ranking' | 'timeline' | 'anecdotes' | 'useless-facts' | 'recommendations' | 'places';
 
 /** Un pictogramme des infographies Di.Vinalisa, dans `static/drawings`. */
 export type DrawingName =
 	| 'grappe' | 'france' | 'domaine' | 'appellation' | 'cru' | 'chai' | 'autres-produits'
 	| 'panier' | 'fouloir' | 'cuve' | 'barrique' | 'pressoir' | 'futs' | 'filtre' | 'bouteilles' | 'thermometre'
 	| 'liege' | 'synthetique' | 'verre-bouchon' | 'capsule'
-	| 'sens' | 'calendrier' | 'resistance' | 'climat';
+	| 'sens' | 'calendrier' | 'resistance' | 'climat'
+	| 'philippe-le-hardi' | 'henri-iv' | 'dom-perignon' | 'napoleon' | 'alexandre-ii' | 'italie' | 'richesse' | 'rat' | 'sante'
+	| 'bouteille-champagne' | 'bouteille-provence' | 'bouteille-alsace' | 'bouteille-bordelais' | 'bouteille-rhone' | 'bouteille-bourgogne';
 
 export interface Sheet {
 	slug: string;
@@ -22,7 +24,11 @@ export interface Sheet {
 	drawing?: DrawingName;
 	/** Le sens du mot, tel que publié, dans le bandeau brun des infographies. */
 	definition?: string;
+	/** Sous le mot défini, comme dans un dictionnaire. */
+	gender?: 'nom masculin' | 'nom féminin';
 	paragraphs: readonly string[];
+	/** La remarque au sourire de la Gazette n° 1. */
+	aside?: string;
 	exhibit?: SheetExhibit;
 }
 export interface Part {
@@ -52,35 +58,52 @@ export const sections: readonly Section[] = [
 				sheets: [
 					{
 						slug: 'cepage', title: 'Cépage', lead: 'La variété de vigne.', drawing: 'grappe', exhibit: 'grape-traits',
+						gender: 'nom masculin',
 						definition: 'Variété de vigne cultivée pour produire du raisin destiné à la vinification.',
-						paragraphs: ['Un même cépage pousse dans plusieurs régions. Son expression change avec le climat, le sol et la vinification.']
+						paragraphs: [
+							'Il donne au raisin, donc au vin, ses saveurs et ses arômes. Le Chardonnay donne souvent des blancs ronds et beurrés, le Cabernet Sauvignon des rouges tanniques et structurés.',
+							'Un même cépage pousse dans plusieurs régions. Son expression change avec le climat, le sol et la vinification.'
+						],
+						aside: '« Plus de Chardonnay, mais du Chablis » n’a aucun sens : le Chablis est une AOC de Bourgogne, faite avec du Chardonnay.'
 					},
 					{
 						slug: 'region-viticole', title: 'Région viticole', lead: 'Le territoire où poussent les vignes.', drawing: 'france', exhibit: 'map',
+						gender: 'nom féminin',
 						definition: 'Zone géographique où la culture de la vigne est particulièrement développée et réputée.',
-						paragraphs: ['Chacune a son climat, ses sols et ses cépages.']
+						paragraphs: [
+							'Chacune a son climat, ses sols et ses cépages, qui font le style de ses vins.',
+							'La Bourgogne est célèbre pour ses Pinot noir et ses Chardonnay, le Bordelais pour ses assemblages de Merlot et de Cabernet Sauvignon.'
+						]
 					},
 					{
 						slug: 'domaine', title: 'Domaine', lead: 'L’exploitation du producteur.', drawing: 'domaine',
+						gender: 'nom masculin',
 						definition: 'Exploitation viticole : le lieu où le raisin est cultivé, récolté et souvent vinifié.',
 						paragraphs: [
 							'C’est l’ensemble des parcelles de vignes d’un producteur.',
-							'Selon l’emplacement de ses parcelles, un domaine peut produire des vins sous plusieurs appellations.'
+							'Selon l’emplacement de ses parcelles, un domaine peut produire des vins sous plusieurs appellations : « Chablis » pour ses vignes en zone chablisienne, « Bourgogne » pour les autres.'
 						]
 					},
 					{
 						slug: 'aoc', title: 'AOC', lead: 'Appellation d’origine contrôlée.', drawing: 'appellation', exhibit: 'appellation',
+						gender: 'nom féminin',
 						definition: 'Désignation par son origine géographique d’un produit élaboré selon des règles définies.',
-						paragraphs: []
+						paragraphs: [
+							'Elle garantit l’origine d’un vin et des règles de production strictes. Un « Champagne » suit celles de la région de Champagne.'
+						],
+						aside: 'Ce label existe pour bien d’autres produits, comme le fromage. Pour le vin, certaines AOC sont devenues très réputées, comme la Romanée-Conti.'
 					},
 					{
 						slug: 'cru', title: 'Cru', lead: 'Un terroir très précis.', drawing: 'cru',
+						gender: 'nom masculin',
 						definition: 'Parcelle, ou climat, reconnue pour sa qualité exceptionnelle au sein d’une commune ou d’une AOC.',
 						paragraphs: [
 							'Un Premier Cru vient d’une parcelle de grande qualité, juste en dessous du Grand Cru.',
 							'Le Grand Cru est le sommet de la hiérarchie.'
 						]
-					}
+					},
+					{ slug: 'bouteille', title: 'La bouteille', lead: 'Ses parties, ses formes et ses tailles.', drawing: 'bouteille-bordelais', exhibit: 'bottle', paragraphs: [] },
+					{ slug: 'bouchon', title: 'Le bouchon', lead: 'Quatre façons de fermer une bouteille.', drawing: 'liege', exhibit: 'corks', paragraphs: [] }
 				]
 			},
 			{
@@ -88,6 +111,7 @@ export const sections: readonly Section[] = [
 				sheets: [
 					{
 						slug: 'vinification', title: 'Vinification', lead: 'Du raisin au vin.', drawing: 'chai', exhibit: 'winemaking',
+						gender: 'nom féminin',
 						definition: 'Processus de fabrication du vin, depuis la récolte du raisin jusqu’à sa mise en bouteille.',
 						paragraphs: []
 					}
@@ -99,7 +123,9 @@ export const sections: readonly Section[] = [
 					{
 						slug: 'vignoble-francais', title: 'Le vignoble français', lead: 'Ses chiffres, sa production, ses cépages.', drawing: 'bouteilles', exhibit: 'vineyard',
 						paragraphs: []
-					}
+					},
+					{ slug: 'cepages-les-plus-plantes', title: 'Les dix premiers cépages', lead: 'En France et dans le monde.', drawing: 'grappe', exhibit: 'ranking', paragraphs: [] },
+					{ slug: 'dates-cles', title: 'Les dates clés', lead: 'Cinq mille ans de vigne.', drawing: 'calendrier', exhibit: 'timeline', paragraphs: [] }
 				]
 			}
 		]
@@ -128,9 +154,8 @@ export const sections: readonly Section[] = [
 		parts: [
 			{
 				sheets: [
-					{ slug: 'bouteille', title: 'La bouteille', lead: 'De la bague au fond, du Piccolo au Nabuchodonosor.', exhibit: 'bottle', paragraphs: [] },
-					{ slug: 'bouchon', title: 'Le bouchon', lead: 'Quatre façons de fermer une bouteille.', exhibit: 'corks', paragraphs: [] },
-					{ slug: 'julhes-saint-martin', title: 'Julhès Saint-Martin', lead: 'Le caviste des trois dégustations.', exhibit: 'shop', paragraphs: [] }
+					{ slug: 'trouver-une-bouteille', title: 'Trouver une bouteille', lead: 'Celles que je recommande, selon ton budget.', drawing: 'panier', exhibit: 'recommendations', paragraphs: [] },
+					{ slug: 'nouveaux-lieux', title: 'Découvrir de nouveaux lieux', lead: 'Cavistes et bars à vin, sur la carte.', drawing: 'appellation', exhibit: 'places', paragraphs: [] }
 				]
 			}
 		]
@@ -143,9 +168,8 @@ export const sections: readonly Section[] = [
 		parts: [
 			{
 				sheets: [
-					{ slug: 'anecdotes', title: 'À raconter', lead: 'Anecdotes et savoir inutile.', exhibit: 'anecdotes', paragraphs: [] },
-					{ slug: 'cepages-les-plus-plantes', title: 'Les dix premiers cépages', lead: 'En France et dans le monde.', exhibit: 'ranking', paragraphs: [] },
-					{ slug: 'dates-cles', title: 'Les dates clés', lead: 'Cinq mille ans de vigne.', exhibit: 'timeline', paragraphs: [] }
+					{ slug: 'anecdotes', title: 'Anecdotes', lead: 'Des rois, un moine et un tsar.', drawing: 'henri-iv', exhibit: 'anecdotes', paragraphs: [] },
+					{ slug: 'savoirs-inutiles', title: 'Savoirs inutiles', lead: 'À placer au bon moment.', drawing: 'italie', exhibit: 'useless-facts', paragraphs: [] }
 				]
 			}
 		]
@@ -355,6 +379,16 @@ export const bottleParts = [
 	{ name: 'Le fût', height: 0.66 },
 	{ name: 'Le fond', height: 0.97 }
 ] as const;
+
+/** Les bouteilles qui se reconnaissent à leur silhouette, dans l'ordre de l'infographie. */
+export const bottleShapes: readonly { region: RegionName; name: string; drawing: DrawingName }[] = [
+	{ region: 'Champagne', name: 'Champagne', drawing: 'bouteille-champagne' },
+	{ region: 'Provence', name: 'Provence', drawing: 'bouteille-provence' },
+	{ region: 'Alsace', name: 'Alsace', drawing: 'bouteille-alsace' },
+	{ region: 'Bordelais', name: 'Bordeaux', drawing: 'bouteille-bordelais' },
+	{ region: 'Rhône', name: 'Rhône', drawing: 'bouteille-rhone' },
+	{ region: 'Bourgogne', name: 'Bourgogne', drawing: 'bouteille-bourgogne' }
+];
 
 /** Les formats, du plus petit au plus grand. */
 export const bottleSizes = [

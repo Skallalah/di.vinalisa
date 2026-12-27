@@ -1,15 +1,15 @@
 <script lang="ts">
-	import type { GazetteIssue } from '#lib/domain/gazette.ts';
+	import type { Booklet } from '#lib/domain/booklets.ts';
 	import { link } from '#lib/paths.ts';
 
 	/** La couverture d'un carnet, composée comme l'original. Remplit son parent. */
-	let { issue }: { issue: GazetteIssue } = $props();
+	let { booklet }: { booklet: Booklet } = $props();
 </script>
 
 <div class="cover">
 	<h2>Carnet de dégustation</h2>
-	<p>{issue.date}<i></i>N° {issue.number}</p>
-	<img src={link(issue.photo ?? '/gazette/nature-morte.jpg')} alt="" />
+	<p>{booklet.date}<i></i>N° {booklet.number}</p>
+	<img src={link(booklet.photo ?? '/gazette/nature-morte.jpg')} alt="" />
 	<ul>
 		<li>Les régions des vins</li>
 		<li>Les vins dégustés</li>

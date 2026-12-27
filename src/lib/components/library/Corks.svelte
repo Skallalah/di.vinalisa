@@ -3,50 +3,64 @@
 	import { typeset } from '#lib/domain/format.ts';
 	import Drawing from '../Drawing.svelte';
 	import Icon from '../Icon.svelte';
+	import InfographicCard from './InfographicCard.svelte';
 
-	/** Les quatre bouchons de l'infographie : leurs forces, puis leur faiblesse. */
+	/** L'infographie « Le bouchon » : quatre bouchons, ce qu'ils font bien, ce qu'ils font moins bien. */
 </script>
 
-{#each corks as { name, drawing, pros, cons } (name)}
-	<section>
-		<Drawing name={drawing} size={92} />
-		<div>
-			<h2>{name}</h2>
-			<ul>
-				{#each pros as text (text)}<li><Icon name="check" size={20} />{typeset(text)}</li>{/each}
-				{#each cons as text (text)}<li><Icon name="minus" size={20} />{typeset(text)}</li>{/each}
-			</ul>
-		</div>
-	</section>
-{/each}
+<InfographicCard title="Quatre bouchons">
+	<ul class="corks">
+		{#each corks as { name, drawing, pros, cons } (name)}
+			<li>
+				<h3>{name}</h3>
+				<Drawing name={drawing} size={92} />
+				{#each [{ icon: 'thumbUp', label: 'Pour', texts: pros }, { icon: 'thumbDown', label: 'Contre', texts: cons }] as const as { icon, label, texts } (label)}
+					<div>
+						<span role="img" aria-label={label}><Icon name={icon} size={26} /></span>
+						<ul>{#each texts as text (text)}<li>{typeset(text)}</li>{/each}</ul>
+					</div>
+				{/each}
+			</li>
+		{/each}
+	</ul>
+</InfographicCard>
 
 <style>
-	section {
+	.corks {
 		display: grid;
-		grid-template-columns: 92px 1fr;
-		align-items: center;
-		gap: 20px;
-		padding: 20px 18px;
-		background: var(--color-linen);
-		color: var(--color-ink);
+		grid-template-columns: 1fr 1fr;
+		gap: 34px 12px;
+		margin-top: 26px;
 	}
-	h2 {
-		font: 400 30px/1 var(--font-display);
-		letter-spacing: -0.03em;
+	.corks > li {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+	}
+	h3 {
+		font-size: 21px;
+		letter-spacing: -0.01em;
+		text-transform: uppercase;
 		color: var(--color-wine);
 	}
-	ul {
+	div {
+		width: 100%;
 		display: grid;
-		gap: 7px;
-		margin-top: 10px;
+		grid-template-columns: 26px 1fr;
+		align-items: center;
+		gap: 6px;
 	}
-	li {
+	div ul {
 		display: grid;
-		grid-template-columns: 20px 1fr;
-		gap: 9px;
-		line-height: 1.28;
-	}
-	li :global(svg) {
-		color: var(--color-brown);
+		gap: 5px;
+		align-self: stretch;
+		align-content: center;
+		padding: 9px 10px;
+		background: #cfcbc7;
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 1.24;
+		hyphens: auto;
 	}
 </style>

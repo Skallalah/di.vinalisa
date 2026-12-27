@@ -1,115 +1,145 @@
 <script lang="ts">
-	import { bottleParts, bottleSizes } from '#lib/domain/library.ts';
-	import { findWine } from '#lib/domain/tasted-wines.ts';
-	import BottleStage from '../BottleStage.svelte';
-	import Steps from './Steps.svelte';
+	import { bottleParts, bottleShapes, bottleSizes } from '#lib/domain/library.ts';
+	import { link } from '#lib/paths.ts';
+	import Drawing from '../Drawing.svelte';
+	import InfographicCard from './InfographicCard.svelte';
+	import RegionMiniMap from './RegionMiniMap.svelte';
 
-	/** Une vraie bouteille, dont chaque partie se nomme au toucher. */
-	const wine = findWine('creisses')!;
-	let index = $state(2);
-	let view = $state(0);
-	let size = $state(4);
-	const standard = 0.75;
-	/** Une bouteille huit fois plus grande est deux fois plus haute. */
-	const heightOf = (liters: number) => Math.cbrt(liters / 15) * 100;
-	const equivalent = $derived(bottleSizes[size].liters / standard);
+	/** Les trois infographies « La bouteille » : ses parties, ses formes, ses tailles. */
 	const amount = new Intl.NumberFormat('fr-FR');
+	/** Une bouteille huit fois plus grande est deux fois plus haute. */
+	const heightOf = (liters: number) => Math.cbrt(liters / bottleSizes[bottleSizes.length - 1].liters) * 210;
 </script>
 
-<Steps label="Regarder la bouteille" options={['Ses parties', 'Ses tailles']} value={view} onchange={(next) => (view = next)} />
-{#if view === 0}
-	<div class="stage">
-		<div class="bottle"><BottleStage {wine} /></div>
-		{#each bottleParts as { name, height }, position (name)}
-			<button aria-pressed={position === index} style:top="{height * 100}%" onclick={() => (index = position)}>
-				<i></i><span>{name}</span>
-			</button>
+<InfographicCard title="Ses parties">
+	<div class="anatomy">
+		<img src={link('/bottles/anatomie.webp')} alt="Une bouteille de vin à l’étiquette vierge" width="275" height="1100" />
+		<ul>
+			{#each bottleParts as { name, height }, index (name)}<li class={{ right: index % 2 }} style:top="{height * 100}%">{name}</li>{/each}
+		</ul>
+	</div>
+</InfographicCard>
+
+<InfographicCard title="Ses formes" sub="par région">
+	<ul class="shapes">
+		{#each bottleShapes as { region, name, drawing } (region)}
+			<li>
+				<Drawing name={drawing} size={118} />
+				<span><strong>{name}</strong><RegionMiniMap {region} size={82} /></span>
+			</li>
 		{/each}
-	</div>
-{:else}
-	<div class="sizes">
-		<div class="big" style:height="{heightOf(bottleSizes[size].liters)}%"><BottleStage {wine} /></div>
-		<div class="usual" style:height="{heightOf(standard)}%"><BottleStage {wine} /></div>
-	</div>
-	<div class="name" aria-live="polite">
-		<h2>{bottleSizes[size].name}</h2>
-		<p>{amount.format(bottleSizes[size].liters)} L{equivalent > 1 ? `, soit ${amount.format(equivalent)} bouteilles` : ''}</p>
-	</div>
-	<input type="range" min="0" max={bottleSizes.length - 1} bind:value={size} aria-label="Taille de la bouteille" aria-valuetext={bottleSizes[size].name} />
-{/if}
+	</ul>
+</InfographicCard>
+
+<InfographicCard title="Ses tailles" sub="du Piccolo au Nabuchodonosor">
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex : une rangée qui défile se parcourt aussi au clavier. -->
+	<ol tabindex="0" aria-label="Les tailles, de la plus petite à la plus grande">
+		{#each bottleSizes as { name, liters } (name)}
+			<li><b>{amount.format(liters)} L</b><i style:height="{heightOf(liters)}px" style:--shape="url({link('/bottles/anatomie.webp')})"></i><span>{name}</span></li>
+		{/each}
+	</ol>
+</InfographicCard>
 
 <style>
-	.sizes {
+	.anatomy {
 		position: relative;
-		display: flex;
-		align-items: flex-end;
-		justify-content: center;
-		gap: 18%;
-		height: min(430px, 42svh);
+		width: fit-content;
+		margin: 26px auto 4px;
 	}
-	.big {
-		transition: height var(--motion-slow) var(--motion-spring);
+	img {
+		width: auto;
+		height: 460px;
 	}
-	.usual {
-		opacity: 0.32;
-	}
-	.name {
-		text-align: center;
-	}
-	h2 {
-		font-size: 42px;
-		letter-spacing: -0.04em;
-	}
-	input {
-		width: 100%;
-		height: 44px;
-		accent-color: var(--accent);
-	}
-	.stage {
-		position: relative;
-		height: min(560px, 66svh);
-		margin-block: 10px;
-	}
-	.bottle {
+	.anatomy li {
 		position: absolute;
-		inset: 0 58% 0 0;
-	}
-	button {
-		position: absolute;
-		left: 21%;
-		right: 0;
+		right: calc(100% - 22px);
 		display: flex;
 		align-items: center;
-		gap: 12px;
-		min-height: 48px;
-		text-align: left;
-		transform: translateY(-50%);
+		gap: 10px;
+		font: italic 400 21px/1 var(--font-accent);
+		white-space: nowrap;
+		translate: 0 -50%;
 	}
-	i {
-		flex: 0 0 32%;
-		height: 2px;
-		background: currentColor;
-		transform-origin: 0 50%;
-		transition: scale var(--motion-base) var(--motion-ease-out);
-	}
-	i::before {
+	/* Le trait touche le verre : plus long au col, plus court au fût. */
+	.anatomy li::after {
 		content: '';
-		display: block;
-		width: 12px;
-		height: 12px;
-		border: 2px solid #fff;
-		border-radius: 50%;
-		background: var(--accent);
-		translate: -6px -5px;
+		width: 52px;
+		height: 1.500px;
+		background: currentColor;
 	}
-	span {
-		font: 400 30px/1 var(--font-display);
-		letter-spacing: -0.03em;
-		transform-origin: 0 50%;
-		transition: scale var(--motion-slow) var(--motion-spring), color var(--motion-base);
+	.anatomy li:nth-child(1)::after,
+	.anatomy li:nth-child(2)::after {
+		width: 66px;
 	}
-	[aria-pressed='true'] span {
-		color: var(--accent);
-		scale: 1.28;
+	.anatomy li:nth-child(5)::after {
+		width: 40px;
+	}
+	.anatomy li:nth-child(1) {
+		right: calc(100% - 38px);
+	}
+	.anatomy li:nth-child(5) {
+		right: calc(100% - 8px);
+	}
+	.anatomy .right {
+		right: auto;
+		left: calc(100% - 38px);
+		flex-direction: row-reverse;
+	}
+	.anatomy .right:nth-child(4) {
+		left: calc(100% - 4px);
+	}
+	.anatomy .right:nth-child(4)::after {
+		width: 32px;
+	}
+	.shapes {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 26px 4px;
+		margin-top: 24px;
+	}
+	.shapes li {
+		display: flex;
+		align-items: center;
+	}
+	.shapes li > :global(i) {
+		width: 46px;
+	}
+	.shapes span {
+		display: grid;
+		justify-items: center;
+		gap: 6px;
+		flex: 1;
+	}
+	.shapes strong {
+		font: italic 800 17px/1 var(--font-ui);
+		letter-spacing: -0.02em;
+		text-transform: uppercase;
+		color: var(--color-wine);
+	}
+	ol {
+		display: flex;
+		align-items: flex-end;
+		gap: 18px;
+		margin: 20px -14px 0;
+		padding: 0 22px 4px;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	ol li {
+		flex: none;
+		display: grid;
+		justify-items: center;
+		gap: 9px;
+	}
+	ol i {
+		aspect-ratio: 0.25;
+		background: #000;
+		mask: var(--shape) center / 100% 100% no-repeat;
+	}
+	b {
+		font-weight: 800;
+	}
+	ol span {
+		font: 400 18px/1 var(--font-display);
 	}
 </style>

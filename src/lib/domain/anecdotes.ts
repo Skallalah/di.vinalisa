@@ -1,12 +1,54 @@
-/** Les infographies « Anecdotes » et « Savoir inutile » de Di.Vinalisa. */
-export const anecdotes = [
-	{ figure: '1395', title: 'Le « vil gamay »', text: 'Philippe le Hardi, duc de Bourgogne, interdit la culture du gamay au profit du pinot noir. Il l’estimait grossier et nuisible aux vins de son duché.' },
-	{ figure: '1553', title: 'Henri IV et le Jurançon', text: 'À sa naissance, son grand-père Henri d’Albret lui fait goûter quelques gouttes de Jurançon, convaincu de renforcer ainsi sa santé.' },
-	{ figure: 'Fin 17e', title: 'Dom Pérignon chassait les bulles', text: 'Il n’a pas inventé le champagne. Il cherchait même à éviter les bulles, un défaut à l’époque. Son génie : l’assemblage et la vinification.' },
-	{ figure: '1801', title: 'Napoléon et son Chambertin', text: 'Il ne partait jamais en campagne sans lui et le buvait chaque jour, coupé à l’eau. Après l’Égypte, des bouteilles sont revenues intactes.' },
-	{ figure: '1876', title: 'Une bouteille en cristal', text: 'La maison Louis Roederer crée pour le tsar Alexandre II une bouteille translucide à fond plat, pour prévenir poison et explosif.' },
-	{ figure: '50 %', title: 'Trois pays, la moitié du vin', text: 'L’Italie, la France et l’Espagne produisent 48, 44 et 39 millions d’hectolitres par an.' },
-	{ figure: '400', title: 'L’Italie, championne de la diversité', text: 'C’est le nombre de cépages que l’on y retrouve, au moins : un record mondial.' },
-	{ figure: '1 M€', title: 'Côte-Rôtie, des haillons à la richesse', text: 'Dans les années 1950, ce vignoble ne valait presque rien. Aujourd’hui, un hectare dépasse le million d’euros.' },
-	{ figure: '1 300', title: 'Peu d’élus', text: 'Sur plus de 10 000 cépages dans le monde, seuls 1 300 servent à faire du vin.' }
-] as const;
+import type { DrawingName } from './library.ts';
+
+/** Les infographies « Anecdotes » de Di.Vinalisa. Les mots entre ** sont en gras, comme sur les originales. */
+export const anecdotes: readonly { date: string; title: string; drawing: DrawingName; text: string }[] = [
+	{
+		date: '1395', title: 'Philippe le Hardi et son vil gamay', drawing: 'philippe-le-hardi',
+		text: '**Philippe le Hardi**, duc de Bourgogne, interdit la culture du « **vil gamay** » en Bourgogne au profit du pinot noir, estimant que ce cépage grossier nuisait à la qualité des vins de son duché.'
+	},
+	{
+		date: '1553', title: 'Henri IV, ambassadeur du Jurançon', drawing: 'henri-iv',
+		text: 'À la naissance d’**Henri IV**, son grand-père Henri d’Albret lui fait goûter quelques gouttes de **Jurançon**, convaincu de renforcer ainsi sa santé. Ce rituel singulier, entre superstition et tradition béarnaise, marquera les débuts de la **réputation épicurienne** du roi.'
+	},
+	{
+		date: 'Fin 17e', title: 'Dom Pérignon : le moine qui voulait chasser les bulles !', drawing: 'dom-perignon',
+		text: 'Contrairement à la légende, **Dom Pérignon n’a pas inventé le champagne** ! Il cherchait même à **éviter les bulles**, considérées à l’époque comme un défaut ! Son génie : avoir perfectionné les **techniques d’assemblage** et la **vinification**.'
+	},
+	{
+		date: '1801', title: 'Napoléon, jamais sans son Chambertin !', drawing: 'napoleon',
+		text: '**Napoléon** ne partait jamais en campagne militaire sans son **Chambertin**, qu’il buvait chaque jour… coupé à l’eau ! Même après la campagne d’Égypte, des bouteilles étaient revenues intactes, preuve du potentiel de garde de ce vin !'
+	},
+	{
+		date: '1876', title: 'Une bouteille en cristal pour le souverain !', drawing: 'alexandre-ii',
+		text: 'La maison **Louis Roederer** crée spécialement pour le tsar **Alexandre II** une bouteille de champagne en cristal translucide et à fond plat, conçue pour prévenir tout risque d’empoisonnement ou de dissimulation d’explosif.'
+	}
+];
+
+/** Ce que montre le haut de l'infographie. */
+export type FactPicture =
+	| { kind: 'bars'; unit: string; bars: readonly { name: string; value: number }[] }
+	| { kind: 'drawing'; drawing: DrawingName; title: string; word: string }
+	| { kind: 'shares'; rows: readonly { count: number; percent: number }[] };
+
+/** Les infographies « Savoir inutile ». */
+export const uselessFacts: readonly { picture: FactPicture; text: string }[] = [
+	{
+		picture: {
+			kind: 'bars', unit: 'En millions d’hectolitres par an',
+			bars: [{ name: 'Italie', value: 48 }, { name: 'France', value: 44 }, { name: 'Espagne', value: 39 }]
+		},
+		text: 'L’**Italie**, la **France** et l’**Espagne** représentent **50 %** de la production mondiale de vin !'
+	},
+	{
+		picture: { kind: 'drawing', drawing: 'italie', title: 'L’Italie, championne de la diversité !', word: 'Italie' },
+		text: 'L’**Italie** détient le record mondial de diversité viticole. C’est pas moins de **400 cépages** que l’on peut retrouver à travers le pays !'
+	},
+	{
+		picture: { kind: 'drawing', drawing: 'richesse', title: 'From rags to riches', word: 'Côte-Rôtie' },
+		text: 'Dans les **années 1950**, le vignoble de **Côte-Rôtie**, situé au nord de la vallée du Rhône, ne valait presque rien. Aujourd’hui, le prix d’un hectare dépasse le **million d’euros**.'
+	},
+	{
+		picture: { kind: 'shares', rows: [{ count: 13, percent: 35 }, { count: 33, percent: 50 }] },
+		text: 'Dans le monde, on compte plus de **10 000 cépages**, mais seulement **1 300** sont utilisés pour produire du vin. **13 cépages couvrent 35 %** des surfaces plantées, et **33 en représentent la moitié**.'
+	}
+];

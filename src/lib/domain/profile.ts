@@ -1,6 +1,6 @@
 import type { EveningResult } from './evening.ts';
 import { formatDay } from './format.ts';
-import { issues } from './gazette.ts';
+import { booklets } from './booklets.ts';
 import type { Wine } from './wine.ts';
 
 /** Ce que la personne dit d'elle. Tout est facultatif et reste sur son téléphone. */
@@ -45,7 +45,7 @@ export function findTastings(evenings: readonly EveningResult[]): AttendedTastin
 			detail: role === 'host' ? 'Tu recevais' : `${ordinal(rank)}, ${points} points`,
 			wines: []
 		})),
-		...issues.map(({ number, date, guestCount, wines }) => ({
+		...booklets.map(({ number, date, guestCount, wines }) => ({
 			id: `gazette-${number}`,
 			title: `Dégustation n° ${number}`,
 			date,

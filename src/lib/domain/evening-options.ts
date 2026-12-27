@@ -5,7 +5,7 @@ import { seededRandom, shuffle } from './seeded-random.ts';
 import type { Wine, WineColor } from './wine.ts';
 
 /** Des cépages assez connus pour qu'un pari ait du sens. */
-const famousGrapes: Record<WineColor, readonly string[]> = {
+export const famousGrapes: Record<WineColor, readonly string[]> = {
 	red: ['Pinot noir', 'Syrah', 'Merlot', 'Cabernet franc', 'Cabernet Sauvignon', 'Gamay', 'Grenache', 'Mourvèdre', 'Malbec'],
 	white: ['Chardonnay', 'Sauvignon blanc', 'Chenin blanc', 'Riesling', 'Viognier', 'Sémillon', 'Gewurztraminer', 'Savagnin']
 };

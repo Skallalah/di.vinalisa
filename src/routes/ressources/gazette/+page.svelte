@@ -1,88 +1,65 @@
 <script lang="ts">
 	import BackButton from '#lib/components/BackButton.svelte';
-	import BrandTitle from '#lib/components/BrandTitle.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
-	import IssueCover from '#lib/components/gazette/IssueCover.svelte';
-	import { concept, issues } from '#lib/domain/gazette.ts';
-	import { typeset } from '#lib/domain/format.ts';
+	import BookletCover from '#lib/components/gazette/BookletCover.svelte';
+	import GazetteLogo from '#lib/components/gazette/GazetteLogo.svelte';
+	import MagazineCover from '#lib/components/gazette/MagazineCover.svelte';
+	import Pile from '#lib/components/gazette/Pile.svelte';
+	import { booklets, type Booklet } from '#lib/domain/booklets.ts';
+	import { magazines, type Magazine } from '#lib/domain/magazines.ts';
 	import { link } from '#lib/paths.ts';
+	import type { Snapshot } from './$types';
+
+	let areBookletsOpen = $state(false);
+	let areMagazinesOpen = $state(false);
+	/** Au retour d'un carnet, sa pile est restée ouverte. */
+	export const snapshot: Snapshot<[boolean, boolean]> = {
+		capture: () => [areBookletsOpen, areMagazinesOpen],
+		restore: (open) => ([areBookletsOpen, areMagazinesOpen] = open)
+	};
 </script>
 
 <svelte:head><title>La Gazette | Di.Vinalisa</title></svelte:head>
 
+{#snippet booklet(item: Booklet)}
+	<a href={link(`/ressources/gazette/${item.number}`)} aria-label="Carnet de dégustation numéro {item.number}, {item.date}"><BookletCover booklet={item} /></a>
+{/snippet}
+{#snippet magazine(item: Magazine)}
+	<a href={link(`/ressources/gazette/numero/${item.number}`)} aria-label="La Gazette numéro {item.number}, {item.date}"><MagazineCover magazine={item} /></a>
+{/snippet}
+
 <PageMood universe="gazette" band="gazette">
 	<header>
 		<BackButton href="/ressources" label="Retour aux ressources" />
-		<BrandTitle main="La Gazette" />
+		<h1><GazetteLogo /></h1>
 	</header>
-	<ul class="issues" aria-label="Numéros">
-		{#each issues as issue (issue.number)}
-			<li>
-				<a href={link(`/ressources/gazette/${issue.number}`)} aria-label="Carnet de dégustation numéro {issue.number}, {issue.date}"><IssueCover {issue} /></a>
-			</li>
-		{/each}
-	</ul>
-	<section>
-		<h2>Le concept</h2>
-		<dl>
-			{#each concept as { title, text } (title)}<div><dt>{typeset(title)}</dt><dd>{typeset(text)}</dd></div>{/each}
-		</dl>
-	</section>
+	<Pile title="Carnets de dégustation" items={booklets} keyOf={({ number }) => number} bind:isOpen={areBookletsOpen} cover={booklet} />
+	<Pile title="Numéros de la Gazette" items={magazines} keyOf={({ number }) => number} bind:isOpen={areMagazinesOpen} cover={magazine} />
 </PageMood>
 
 <style>
 	header {
-		padding: calc(14px + env(safe-area-inset-top)) var(--gutter) 12px;
+		padding: calc(14px + env(safe-area-inset-top)) var(--gutter) 30px;
 	}
 	header :global(a) {
-		margin: 0 0 26px -10px;
+		margin-left: -10px;
 	}
-	.issues {
-		display: flex;
-		gap: 20px;
-		padding: 20px var(--gutter) 40px;
-		overflow-x: auto;
-		scroll-padding-inline: var(--gutter);
-		scroll-snap-type: x mandatory;
-		scrollbar-width: none;
+	h1 {
+		display: grid;
+		justify-content: center;
+		margin-top: 14px;
 	}
-	.issues li {
-		flex: 0 0 78%;
-		scroll-snap-align: start;
-		container-type: inline-size;
+	h1 :global(.logo) {
+		font-size: clamp(44px, 14vw, 62px);
 	}
-	/* Des carnets posés sous la lampe, qu'on redresse en les prenant. */
-	.issues a {
+	a {
 		display: block;
 		aspect-ratio: 0.707;
-		box-shadow: 0 26px 40px -18px rgb(0 0 0 / 0.75);
-		rotate: -1.500deg;
-		transition: rotate var(--motion-slow) var(--motion-spring), scale var(--motion-base) var(--motion-ease-out);
+		container-type: inline-size;
+		box-shadow: 0 18px 34px -14px #000, 0 0 0 1px rgb(0 0 0 / 0.16);
+		transition: scale var(--motion-base) var(--motion-ease-out);
 	}
-	.issues li:nth-child(even) a {
-		rotate: 1.500deg;
-	}
-	.issues a:active {
-		rotate: 0deg;
+	a:active {
 		scale: 1.02;
-	}
-	section {
-		padding: 16px var(--gutter) 56px;
-	}
-	h2 {
-		font-size: 46px;
-		letter-spacing: -0.04em;
-	}
-	dl {
-		display: grid;
-		gap: 30px;
-		margin-top: 28px;
-	}
-	dt {
-		font: italic 400 25px/1.15 var(--font-accent);
-	}
-	dd {
-		margin-top: 6px;
-		color: var(--text-soft);
 	}
 </style>

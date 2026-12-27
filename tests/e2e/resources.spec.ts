@@ -4,7 +4,7 @@ import { test } from './app.ts';
 test('chaque fiche s’ouvre depuis sa rubrique, sans source, ni citation, ni fiche suivante', async ({ page }) => {
 	const errors: string[] = [];
 	page.on('pageerror', ({ message }) => errors.push(message));
-	for (const [title, count] of [['Apprendre', 7], ['Déguster', 4], ['Boire', 4], ['Fun Facts', 3]] as const) {
+	for (const [title, count] of [['Apprendre', 11], ['Déguster', 4], ['Boire', 3], ['Fun Facts', 2]] as const) {
 		await page.goto('/ressources');
 		await page.getByRole('navigation', { name: 'Rubriques' }).getByRole('link', { name: title }).click();
 		await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
@@ -97,61 +97,162 @@ test('le bandeau de la Gazette est noir, sans photo, avec son logo au milieu', a
 	expect(Math.abs(frame.x + frame.width / 2 - (logo.x + logo.width / 2))).toBeLessThan(2);
 });
 
-test('le quiz se joue jusqu’au score, une seule réponse par question', async ({ page }) => {
-	await page.goto('/ressources/quiz');
+test('le quiz se compose, se joue jusqu’au score, et nourrit la progression', async ({ page }) => {
+	await page.goto('/ressources/quiz/progression');
+	await expect(page.getByText(/après ton premier quiz/)).toBeVisible();
+	await page.getByRole('link', { name: 'Choisir un quiz' }).click();
+	await expect(page.getByRole('button', { name: 'Tout mélanger' })).toBeVisible();
+	await page.getByRole('button', { name: /^Les régions/ }).click();
+	await page.getByRole('button', { name: 'Lancer le quiz' }).click();
+	let mistakes = 0;
 	for (let i = 1; i <= 5; i++) {
 		await expect(page.getByText(`Question ${i} sur 5`)).toBeVisible();
-		const options = page.getByRole('listitem').getByRole('button');
+		const options = page.getByRole('main').getByRole('listitem').getByRole('button');
 		await expect(options).toHaveCount(4);
 		await options.first().click();
 		await options.last().click({ force: true });
-		await expect(page.locator('.wrong')).toHaveCount(await page.getByText('Bien vu').count() ? 0 : 1);
+		const wrong = (await page.getByText('Bien vu').count()) ? 0 : 1;
+		await expect(page.locator('.wrong')).toHaveCount(wrong);
+		mistakes += wrong;
 		await page.getByRole('button', { name: i === 5 ? 'Voir mon score' : 'Suivante' }).click();
 	}
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^[0-5]\s*sur 5$/);
-	await page.getByRole('button', { name: 'Rejouer' }).click();
-	await expect(page.getByText('Question 1 sur 5')).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(new RegExp(`^${5 - mistakes}\\s*sur 5$`));
+	await page.getByRole('link', { name: 'Voir ma progression' }).click();
+	await expect(page.getByText(`${5 - mistakes} sur 5`).first()).toBeVisible();
+	await expect(page.getByText('Pas encore joué')).toHaveCount(3);
+	// Les réponses survivent à la fermeture de l'app.
+	await page.reload();
+	await expect(page.getByRole('listitem').filter({ hasText: '/5' })).toHaveCount(1);
+	await expect(page.getByRole('link', { name: 'Rejouer mes erreurs' })).toHaveCount(mistakes ? 1 : 0);
 });
 
-test('un carnet se feuillette, et se rouvre à la même page', async ({ page }) => {
+test('rejouer ses erreurs ne repose que les questions ratées', async ({ page }) => {
+	await page.goto('/ressources/quiz/partie?themes=markers&n=1');
+	const options = page.getByRole('main').getByRole('listitem').getByRole('button');
+	// Une seule question par partie : on recommence jusqu'à se tromper.
+	for (;;) {
+		await options.first().click();
+		if (await page.locator('.wrong').count()) break;
+		await page.getByRole('button', { name: 'Voir mon score' }).click();
+		await page.getByRole('button', { name: 'Rejouer' }).click();
+	}
+	const missed = await page.getByRole('heading', { level: 1 }).textContent();
+	await page.goto('/ressources/quiz/progression');
+	await page.getByRole('link', { name: 'Rejouer mes erreurs' }).click();
+	await expect(page.getByText('Question 1 sur 1')).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(missed!);
+});
+
+test('chaque thème de quiz tient sur l’écran, réponses comprises', async ({ page }) => {
+	const bar = page.getByRole('navigation', { name: 'Navigation principale' });
+	for (const theme of ['bottles', 'regions', 'markers', 'resources']) {
+		await page.goto(`/ressources/quiz/partie?themes=${theme}&n=20`);
+		// Un thème peut compter moins de vingt questions : le compteur le dit dès la première.
+		const count = Number((await page.getByText(/^Question 1 sur/).textContent())!.split(' ').at(-1));
+		expect(count, theme).toBeGreaterThanOrEqual(10);
+		for (let i = 0; i < count; i++) {
+			const options = page.getByRole('main').getByRole('listitem').getByRole('button');
+			await options.first().click();
+			const next = page.getByRole('button', { name: /^(Suivante|Voir mon score)$/ });
+			const [box, limit] = [(await next.boundingBox())!, (await bar.boundingBox())!];
+			expect(box.y + box.height, `${theme} : ${await page.getByRole('heading', { level: 1 }).textContent()}`).toBeLessThanOrEqual(limit.y + 1);
+			await next.click();
+		}
+	}
+});
+
+test('les piles de la Gazette s’ouvrent au toucher et le restent au retour', async ({ page }) => {
 	await page.goto('/ressources/gazette');
+	await expect(page.getByRole('heading', { level: 1 })).toContainText(/La Gazette/i);
+	await expect(page.getByText(/concept/i)).toHaveCount(0);
+	const pile = page.getByRole('button', { name: /^Carnets de dégustation/ });
+	await expect(pile).toHaveAttribute('aria-expanded', 'false');
+	const covers = page.getByRole('main').locator('ul[aria-label="Carnets de dégustation"]');
+	await expect(covers).toHaveJSProperty('inert', true);
+	await page.locator('.whole').first().click();
+	await expect(pile).toHaveAttribute('aria-expanded', 'true');
+	await expect(covers).toHaveJSProperty('inert', false);
+	await expect(page.getByRole('link', { name: /Carnet de dégustation numéro/ })).toHaveCount(3);
 	await page.getByRole('link', { name: /numéro 3, Décembre 2026/ }).click();
-	const pages = page.getByRole('list', { name: 'Pages' }).getByRole('button');
-	await expect(pages).toHaveCount(9);
-	await pages.nth(1).click();
-	await expect(page.getByText('7 convives')).toBeInViewport({ ratio: 0.9 });
-	await pages.nth(3).click();
-	await expect(pages.nth(3)).toHaveAttribute('aria-current', 'page');
-	await expect(page.getByRole('heading', { level: 3, name: 'Arbois' })).toBeInViewport({ ratio: 0.9 });
-	await expect(page.getByRole('img', { name: 'Coup de cœur de la soirée' }).first()).toBeInViewport();
+	await expect(page.getByRole('heading', { level: 1, name: 'Dégustation n° 3' })).toBeVisible();
+	await page.goBack();
+	await expect(pile).toHaveAttribute('aria-expanded', 'true');
+	await page.getByRole('button', { name: /^Numéros de la Gazette/ }).click();
+	await page.getByRole('link', { name: /La Gazette numéro 2/ }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Les régions viticoles' })).toBeVisible();
+	await expect(page.getByRole('list', { name: 'La reco du rat' }).getByRole('listitem').first()).toBeAttached();
+});
+
+test('un carnet donne les participants, le classement, les bouteilles puis toutes les photos', async ({ page }) => {
+	for (const [number, best, photos] of [[1, 'Mes préférées', 7], [2, 'Le classement', 2], [3, 'Le classement', 7]] as const) {
+		await page.goto(`/ressources/gazette/${number}`);
+		await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText('Participants');
+		await expect(page.getByRole('list', { name: best })).toBeVisible();
+		await expect(page.getByRole('heading', { level: 2 }).last()).toHaveText('Galerie');
+		const gallery = page.getByRole('list', { name: 'Photos de la dégustation' });
+		await expect(gallery.getByRole('img')).toHaveCount(photos);
+		await gallery.scrollIntoViewIfNeeded();
+		await gallery.evaluate((row) => row.scrollTo({ left: row.scrollWidth, behavior: 'instant' }));
+		await expect(gallery.getByRole('img').last()).toBeInViewport({ ratio: 0.5 });
+		expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+	}
 	await page.getByRole('link', { name: 'Voir la fiche de Arbois' }).click();
 	await expect(page).toHaveURL(/\/collection\/arbois$/);
-	await page.goBack();
-	await expect(pages.nth(3)).toHaveAttribute('aria-current', 'page');
 });
 
-test('aucune page d’un carnet ne déborde ni ne coupe son texte', async ({ page }) => {
-	for (const number of [1, 2, 3]) {
-		await page.goto(`/ressources/gazette/${number}`);
-		await expect(page.getByRole('list', { name: 'Pages' })).toBeVisible();
-		const cut = await page.evaluate(() =>
-			[...document.querySelectorAll<HTMLElement>('.pager > section')].flatMap((section, index) => {
-				const frame = section.getBoundingClientRect();
-				return [...section.querySelectorAll<HTMLElement>('h2, h3, dd, .price, .words a, .evening li, .regions > p, nav a')]
-					.filter((node) => !node.closest('.shop'))
-					.filter((node) => {
-						const box = node.getBoundingClientRect();
-						return box.right > frame.right + 1 || box.left < frame.left - 1 || box.bottom > frame.bottom || box.top < frame.top;
-					})
-					.map((node) => `${index}: ${node.textContent}`);
-			})
-		);
-		expect(cut).toEqual([]);
+test('un participant qui a son compte sur ce téléphone mène à son profil', async ({ page }) => {
+	await page.goto('/ressources/gazette/2');
+	const guests = page.locator('.guests');
+	await expect(guests.getByRole('link')).toHaveCount(0);
+	await page.addInitScript(() => {
+		localStorage.setItem('divinalisa.session.v1', 'member');
+		localStorage.setItem('divinalisa.profile.v1', JSON.stringify({ name: 'Lenny Test' }));
+	});
+	await page.reload();
+	await expect(guests.getByRole('link')).toHaveText(['Lenny']);
+	await expect(guests.getByRole('link')).toHaveAttribute('href', '/di.vinalisa/compte');
+});
+
+test('les bouteilles recommandées sont rangées en trois gammes, avec prix et lieu', async ({ page }) => {
+	await page.goto('/ressources/trouver-une-bouteille');
+	for (const shelf of ['Les bouteilles de rat', 'Les bouteilles sympa', 'Les très bonnes bouteilles']) {
+		const cards = page.getByRole('list', { name: shelf }).getByRole('listitem');
+		await expect(cards.first()).toContainText('€');
 	}
+	await page.getByRole('link', { name: /Rasteau/ }).first().click();
+	await expect(page).toHaveURL(/\/collection\/rasteau/);
+});
+
+test('un lieu s’ouvre depuis la carte comme depuis la liste', async ({ page }) => {
+	await page.goto('/ressources/julhes-saint-martin');
+	await expect(page).toHaveURL(/\/ressources\/nouveaux-lieux$/);
+	const map = page.getByRole('region', { name: 'Carte des lieux' });
+	await map.getByRole('button', { name: 'Julhès Saint-Martin' }).click();
+	const sheet = page.getByRole('dialog', { name: 'Julhès Saint-Martin' });
+	await expect(sheet).toContainText('59 rue du Faubourg Saint-Martin');
+	await expect(sheet).toContainText('Horaires');
+	await expect(sheet.getByRole('link', { name: 'Y aller' })).toHaveAttribute('href', /google\.com\/maps/);
+	await page.keyboard.press('Escape');
+	await expect(sheet).toBeHidden();
+	await page.getByRole('button', { name: 'Toute la France' }).click();
+	await expect(page.getByRole('button', { name: 'Toute la France' })).toHaveCount(0);
+	await page.getByRole('list', { name: 'Cavistes' }).getByRole('button').click();
+	await expect(sheet).toBeVisible();
+	await page.keyboard.press('Escape');
+	await page.getByRole('button', { name: 'Bars à vin' }).click();
+	await expect(page.getByText(/Pas encore de bar à vin/)).toBeVisible();
+	await expect(map.getByRole('button', { name: 'Julhès Saint-Martin' })).toHaveCount(0);
+});
+
+test('sans internet, la carte le dit et les adresses restent', async ({ page }) => {
+	await page.route('https://tiles.openfreemap.org/**', (route) => route.abort());
+	await page.goto('/ressources/nouveaux-lieux');
+	await expect(page.getByText(/La carte a besoin d’internet/)).toBeVisible();
+	await expect(page.getByRole('list', { name: 'Cavistes' }).getByRole('button')).toBeVisible();
 });
 
 test('la bouteille du quiz se tient au centre de l’écran', async ({ page }) => {
-	await page.goto('/ressources/quiz');
+	await page.goto('/ressources/quiz/partie?themes=bottles');
 	const image = page.locator('[data-bottle] img').first();
 	await image.evaluate((node: HTMLImageElement) => node.decode());
 	await page.waitForTimeout(900);

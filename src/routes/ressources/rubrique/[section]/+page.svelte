@@ -18,7 +18,7 @@
 		if (section.slug === 'deguster')
 			return [...own, { title: 'Découvrir les cépages', links: [{ href: '/ressources/cepages', title: 'Les cépages', lead: 'Leurs régions, leurs sols et leurs arômes.' }] }];
 		if (section.slug === 'boire')
-			return [{ title: undefined, links: [{ href: '/collection', title: 'Mes bouteilles', lead: 'Tout ce que tu as goûté, rangé par région ou par cépage.' }, ...own[0].links] }];
+			return [{ title: undefined, links: [{ href: '/collection', title: 'Retour sur les bouteilles goûtées', lead: 'Rangées par région ou par cépage.', drawing: 'bouteilles' as const }, ...own[0].links] }];
 		return own;
 	});
 </script>
