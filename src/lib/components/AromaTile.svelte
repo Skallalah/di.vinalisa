@@ -1,26 +1,16 @@
-<script lang="ts" module>
-	const inks = ['#8E3436', '#B66A63', '#8B6858', '#6B4B3E', '#757575'];
-
-	/** Un arôme écrit à la main garde toujours la même couleur. */
-	export const customColor = (label: string) =>
-		inks[[...label].reduce((sum, letter) => sum + letter.codePointAt(0)!, 0) % inks.length];
-</script>
-
 <script lang="ts">
 	import { motion } from '#lib/design/tokens.ts';
-	import { link } from '#lib/paths.ts';
+	import AromaIcon from './AromaIcon.svelte';
 
-	/** Un arôme en image. `id` absent : arôme écrit à la main. Se choisit avec `ontoggle`. */
+	/** Un arôme et son dessin. `id` absent : arôme écrit à la main, sous son initiale. Se choisit avec `ontoggle`. */
 	let {
 		id,
 		label,
-		colorHex,
 		isChosen,
 		ontoggle
 	}: {
 		id?: string;
 		label: string;
-		colorHex: string;
 		isChosen: boolean;
 		ontoggle?: () => void;
 	} = $props();
@@ -68,7 +58,7 @@
 {#snippet content()}
 	<span class="picture" bind:this={picture}>
 		{#if id}
-			<img src={link(`/aromas/${id}.png`)} alt="" width="256" height="256" draggable="false" />
+			<AromaIcon {id} />
 		{:else}
 			<b class="letter">{label.charAt(0)}</b>
 		{/if}
@@ -77,9 +67,9 @@
 {/snippet}
 
 {#if ontoggle}
-	<button class="tile" aria-pressed={isChosen} style:--aroma={colorHex} onclick={toggle}>{@render content()}</button>
+	<button class="tile" aria-pressed={isChosen} onclick={toggle}>{@render content()}</button>
 {:else}
-	<span class="tile chosen" style:--aroma={colorHex}>{@render content()}</span>
+	<span class="tile chosen">{@render content()}</span>
 {/if}
 
 <style>
@@ -98,18 +88,21 @@
 		display: grid;
 		width: var(--icon-size, 56px);
 		aspect-ratio: 1;
-		transition: scale var(--motion-base) var(--motion-spring);
+		transition: color var(--motion-base), scale var(--motion-base) var(--motion-spring);
 	}
-	/* L'arôme choisi repose sur une flaque de sa couleur. */
+	/* L'arôme choisi repose sur une tache de lin, le papier des infographies : son trait passe au noir. */
 	.picture::before {
 		content: '';
 		position: absolute;
 		inset: -9%;
 		border-radius: 47% 53% 58% 42% / 52% 44% 56% 48%;
-		background: radial-gradient(circle at 32% 26%, color-mix(in oklab, var(--aroma), #fff 62%), color-mix(in oklab, var(--aroma), #fff 18%));
-		box-shadow: 0 10px 20px -8px var(--aroma);
+		background: var(--color-linen);
 		scale: 0;
 		transition: scale var(--motion-base) var(--motion-spring);
+	}
+	.chosen .picture,
+	[aria-pressed='true'] .picture {
+		color: var(--color-ink);
 	}
 	.chosen .picture::before,
 	[aria-pressed='true'] .picture::before {
@@ -128,19 +121,10 @@
 	[aria-pressed='true'] .picture {
 		scale: 0.94;
 	}
-	img {
-		padding: 7%;
-		filter: drop-shadow(0 5px 5px rgb(60 25 15 / 0.22));
-	}
 	.letter {
 		display: grid;
 		place-items: center;
-		border-radius: 50% 50% 50% 8%;
-		rotate: -8deg;
-		font: 400 calc(var(--icon-size, 56px) * 0.58) / 1 var(--font-display);
-		color: #fff;
-		background: radial-gradient(circle at 32% 24%, color-mix(in oklab, var(--aroma), #fff 38%), var(--aroma) 62%);
-		scale: 0.8;
+		font: italic 400 calc(var(--icon-size, 56px) * 0.7) / 1 var(--font-display);
 	}
 	.label {
 		position: relative;

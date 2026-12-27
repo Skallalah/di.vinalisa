@@ -21,7 +21,7 @@
 	const isIn = (path: string) => pathIn(page.url).startsWith(path);
 	/** Une seule chose à reprendre à la fois : la soirée, où d'autres attendent, passe avant la fiche. */
 	const banner = $derived.by(() => {
-		if (isIn('/soiree') || isIn('/deguster')) return undefined;
+		if (isIn('/soiree') || isIn('/deguster') || isIn('/bienvenue')) return undefined;
 		if (eveningState.current) return { href: '/soiree', label: 'Reprendre la soirée', color: '#B66A63' };
 		const draft = draftState.current;
 		if (!draft) return undefined;
@@ -57,9 +57,9 @@
 
 <main class={{ 'with-banner': banner }}>{@render children()}</main>
 {#if banner}<ResumeBanner {...banner} />{/if}
-<TabBar />
+{#if !isIn('/bienvenue')}<TabBar />{/if}
 <EveningClock />
-{#if !isIn('/deguster') && !isIn('/soiree')}<RewardReveal />{/if}
+{#if !isIn('/deguster') && !isIn('/soiree') && !isIn('/bienvenue')}<RewardReveal />{/if}
 
 <style>
 	main {

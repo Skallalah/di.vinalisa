@@ -23,7 +23,9 @@ export interface EveningActivity extends BaseActivity {
 	kind: 'evening';
 	title: string;
 	photos: readonly ActivityPhoto[];
-	/** Les amis identifiés, en plus de la personne qui reçoit. */
+	/** Qui a organisé la dégustation : la personne de l'actu, ou quelqu'un chez qui elle était. */
+	host: string;
+	/** Les personnes identifiées, en plus de l'hôte. */
 	guests: readonly string[];
 	wineIds: readonly string[];
 }
@@ -44,7 +46,7 @@ export type Activity = BottleActivity | EveningActivity | PlaceActivity;
 
 export const activities: readonly Activity[] = [
 	{
-		id: 'soiree-loire', kind: 'evening', friend: 'Manon L.', date: '2026-12-23',
+		id: 'soiree-loire', kind: 'evening', friend: 'Manon L.', host: 'Manon L.', date: '2026-12-23',
 		title: 'Autour de la Loire',
 		comment: 'Trois blancs, un crémant, et personne d’accord sur le gagnant.',
 		photos: [
@@ -95,7 +97,7 @@ export const activities: readonly Activity[] = [
 		guests: []
 	},
 	{
-		id: 'soiree-aveugle', kind: 'evening', friend: 'Inès B.', date: '2026-12-12',
+		id: 'soiree-aveugle', kind: 'evening', friend: 'Hugo T.', host: 'Inès B.', date: '2026-12-12',
 		title: 'Rouges à l’aveugle',
 		comment: 'Le Petit Sauvage a piégé tout le monde.',
 		photos: [
@@ -109,3 +111,16 @@ export const activities: readonly Activity[] = [
 ];
 
 export const findActivity = (id: string) => activities.find((activity) => activity.id === id);
+
+/** Tout le monde sur place, la personne qui reçoit en premier. */
+export function peopleAt(activity: Activity): string[] {
+	if (activity.kind === 'bottle') return [activity.friend];
+	const first = activity.kind === 'evening' ? activity.host : activity.friend;
+	return [...new Set([first, ...activity.guests])];
+}
+
+/** Ce qu'une personne a fait dans une actu, à lire après son nom. */
+export function actionOf(activity: Activity, person = activity.friend): string {
+	if (activity.kind === 'evening') return person === activity.host ? 'a organisé une dégustation' : 'a participé à une dégustation';
+	return activity.kind === 'bottle' ? 'a goûté' : 'a visité';
+}

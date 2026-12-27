@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { cleanUsername, type Profile } from '#lib/domain/profile.ts';
 	import { shrinkPhoto } from '#lib/photo.ts';
+	import { goto } from '$app/navigation';
+	import { link } from '#lib/paths.ts';
+	import { sessionState } from '#lib/state/session.svelte.ts';
 	import { profileState } from '#lib/state/profile.svelte.ts';
 	import Avatar from '../Avatar.svelte';
 	import BottomSheet from '../BottomSheet.svelte';
@@ -20,6 +23,12 @@
 		draft = { ...profileState.current };
 		problem = '';
 		sheet.open();
+	}
+	/** Vers le portail : pour partir, ou pour se créer enfin un compte. */
+	function leave(close: () => void) {
+		sessionState.signOut();
+		close();
+		goto(link('/bienvenue'));
 	}
 	async function pickPhoto(input: HTMLInputElement) {
 		const [file] = input.files ?? [];
@@ -68,6 +77,7 @@
 			{/each}
 			{#if problem}<p role="alert">{problem}</p>{/if}
 			<button>Enregistrer</button>
+			<button type="button" class="leave" onclick={() => leave(close)}>{sessionState.current === 'member' ? 'Me déconnecter' : 'Créer mon compte'}</button>
 		</form>
 	{/snippet}
 </BottomSheet>
@@ -126,5 +136,11 @@
 		background: var(--accent);
 		color: var(--on-accent);
 		font-weight: 700;
+	}
+	.leave {
+		min-height: 44px;
+		margin-top: -8px;
+		background: none;
+		color: var(--accent);
 	}
 </style>

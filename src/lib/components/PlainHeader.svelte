@@ -1,25 +1,29 @@
 <script lang="ts">
 	import { typeset } from '#lib/domain/format.ts';
+	import type { DrawingName } from '#lib/domain/library.ts';
 	import BackButton from './BackButton.svelte';
 	import BrandTitle from './BrandTitle.svelte';
+	import Drawing from './Drawing.svelte';
 
 	/**
 	 * L'en-tête des pages à lire : un retour, un titre, une phrase. Rien d'autre.
-	 * Un sommaire porte le titre signature ; une fiche, son nom en grand.
+	 * Un sommaire porte le titre signature ; une fiche, son nom en grand, et son dessin s'il existe.
 	 */
 	let {
 		title,
 		lead,
 		back,
 		backLabel,
+		drawing,
 		isIndex = false
-	}: { title: string; lead?: string; back: string; backLabel: string; isIndex?: boolean } = $props();
+	}: { title: string; lead?: string; drawing?: DrawingName; back: string; backLabel: string; isIndex?: boolean } = $props();
 
 	const letters = $derived(Math.max(...title.split(/[\s-]/).map((word) => word.length), 6));
 </script>
 
 <header>
 	<BackButton href={back} label={backLabel} />
+	{#if drawing}<div class="drawing"><Drawing name={drawing} size={128} /></div>{/if}
 	<div class="words">
 		{#if isIndex}
 			<BrandTitle main={title} sub={lead && typeset(lead)} />
@@ -32,10 +36,20 @@
 
 <style>
 	header {
+		position: relative;
 		padding: calc(14px + env(safe-area-inset-top)) var(--gutter) 30px;
 	}
 	header :global(a) {
 		margin: 0 0 26px -10px;
+	}
+	/* À droite du retour, comme sur les infographies « Définition ». */
+	.drawing {
+		position: absolute;
+		top: calc(14px + env(safe-area-inset-top));
+		right: var(--gutter);
+	}
+	header:has(.drawing) .words {
+		padding-top: 62px;
 	}
 	.words {
 		animation: arrive var(--motion-slow) var(--motion-ease-out);

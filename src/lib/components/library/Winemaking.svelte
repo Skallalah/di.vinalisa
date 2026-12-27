@@ -1,115 +1,105 @@
-<script lang="ts">
-	import { flatMood, universes } from '#lib/design/universes.ts';
-	import { typeset } from '#lib/domain/format.ts';
-	import { winemaking, type WineStyle } from '#lib/domain/library.ts';
-	import type { Robe } from '#lib/domain/robe.ts';
-	import WineGlass from '../WineGlass.svelte';
-	import Steps from './Steps.svelte';
-
-	/** Du raisin à la bouteille : le jus prend sa couleur dans le verre, étape après étape. */
-	const styles: readonly { id: WineStyle; label: string }[] = [
-		{ id: 'red', label: 'Rouge' },
-		{ id: 'white', label: 'Blanc' },
-		{ id: 'rose', label: 'Rosé' }
-	];
-	/** Le fond de la fiche, celui de la rubrique Apprendre. */
-	const ground = flatMood(universes.learn);
-	let styleIndex = $state(0);
-	let index = $state(0);
-	const recipe = $derived(winemaking[styles[styleIndex].id]);
-	const step = $derived(recipe.steps[index]);
-	const robe = $derived<Robe>({ hue: recipe.hue, intensity: step.intensity ?? 1, clarity: index < 3 ? 2 : 5, viscosity: 2 });
+<script lang="ts" module>
+	/** On retrouve la couleur choisie en revenant sur la fiche. */
+	let lastStyle = 0;
 </script>
 
-<Steps label="Couleur du vin" options={styles.map(({ label }) => label)} value={styleIndex} onchange={(next) => (styleIndex = next)} />
-<div class="glass">
-	<WineGlass
-		{robe}
-		mood={ground}
-		framing={{ x: 0.5, y: 0.48, width: 220 }}
-		fill={step.intensity ? 1 : 0}
-	/>
-</div>
-<div class="story" aria-live="polite">
-	{#key step.title}
-		<div>
-			<h2>{step.title}</h2>
-			<p>{typeset(step.text)}</p>
-		</div>
-	{/key}
-</div>
-<ol aria-label="Étapes">
-	{#each recipe.steps as { title }, position (title)}
-		<li class={{ done: position <= index }}>
-			<button aria-label="Étape {position + 1} : {title}" aria-current={position === index ? 'step' : undefined} onclick={() => (index = position)}>
-				{position + 1}
-			</button>
+<script lang="ts">
+	import { typeset } from '#lib/domain/format.ts';
+	import { winemaking, type WineStyle } from '#lib/domain/library.ts';
+	import Drawing from '../Drawing.svelte';
+	import Steps from './Steps.svelte';
+
+	/** L'infographie de la vinification, de haut en bas : une étape, une flèche, l'étape suivante. */
+	const styles: readonly { id: WineStyle; label: string; title: string }[] = [
+		{ id: 'red', label: 'Rouge', title: 'des vins rouges' },
+		{ id: 'white', label: 'Blanc', title: 'des vins blancs' },
+		{ id: 'rose', label: 'Rosé', title: 'des vins rosés' }
+	];
+	let index = $state(lastStyle);
+	const { arrow, steps } = $derived(winemaking[styles[index].id]);
+</script>
+
+<Steps label="Couleur du vin" options={styles.map(({ label }) => label)} value={index} onchange={(next) => (index = lastStyle = next)} />
+<ol aria-label="Étapes" style:--arrow={arrow}>
+	{#each steps as { title, drawings, text, stages } (title)}
+		<li class={{ long: stages }}>
+			<div class="drawings">
+				{#each drawings as name (name)}<Drawing {name} size={drawings.length > 1 ? 62 : 96} />{/each}
+			</div>
+			<div class="words">
+				<h2>{title}</h2>
+				{#if text}<p>{typeset(text)}</p>{/if}
+				{#if stages}
+					<ul>
+						{#each stages as { name, formula } (name)}<li><strong>{name}</strong>{#if formula}<span>{formula}</span>{/if}</li>{/each}
+					</ul>
+				{/if}
+			</div>
 		</li>
 	{/each}
 </ol>
-<button class="next" onclick={() => (index = (index + 1) % recipe.steps.length)}>
-	{index === recipe.steps.length - 1 ? 'Revoir depuis la vendange' : 'Étape suivante'}
-</button>
 
 <style>
-	.glass {
-		position: relative;
-		height: 360px;
-		margin-inline: calc(-1 * var(--gutter));
-		overflow: hidden;
-		mask-image: linear-gradient(transparent, #000 30%, #000 72%, transparent);
-	}
-	.story {
-		min-height: 214px;
-	}
-	.story > div {
-		animation: slide var(--motion-slow) var(--motion-ease-out);
-	}
-	h2 {
-		font-size: clamp(38px, 11.500vw, 54px);
-		line-height: 0.95;
-		letter-spacing: -0.04em;
-	}
-	p {
-		margin-top: 12px;
-		font-size: 18px;
-		line-height: 1.45;
-	}
 	ol {
 		display: grid;
-		grid-auto-flow: column;
-		grid-auto-columns: 1fr;
-		gap: 3px;
+		margin-inline: calc(-1 * var(--gutter));
 	}
-	ol button {
-		width: 100%;
-		min-height: 46px;
-		background: var(--veil);
-		font-weight: 800;
-		clip-path: polygon(22% 0, 100% 0, 78% 100%, 0 100%);
-		transition: background-color var(--motion-base), color var(--motion-base);
+	ol > li {
+		position: relative;
+		display: grid;
+		grid-template-columns: 128px 1fr;
+		align-items: center;
+		gap: 18px;
+		min-height: 150px;
+		padding: 30px var(--gutter) 34px;
 	}
-	.done button {
-		background: var(--accent);
-		color: var(--on-accent);
+	/* Les étapes longues reposent sur le bandeau gris des infographies. */
+	.long {
+		background: #dedbd7;
 	}
-	[aria-current='step'] {
-		text-decoration: underline 3px;
-		text-underline-offset: 4px;
+	/* La flèche a la couleur du vin. */
+	ol > li:not(:last-child)::after {
+		content: '';
+		position: absolute;
+		z-index: 1;
+		left: 50%;
+		bottom: -11px;
+		width: 104px;
+		height: 22px;
+		translate: -50%;
+		background: var(--arrow);
+		clip-path: polygon(0 0, 100% 0, 50% 100%);
 	}
-	.next {
-		justify-self: center;
-		min-height: 54px;
-		padding-inline: 30px;
-		border-radius: 999px;
-		background: var(--accent);
-		color: var(--on-accent);
-		font-weight: 800;
+	.drawings {
+		display: flex;
+		justify-content: center;
+		align-items: flex-end;
+		gap: 4px;
+		color: #3b332f;
 	}
-	@keyframes slide {
-		from {
-			opacity: 0;
-			transform: translateX(34px);
-		}
+	h2 {
+		font: 400 26px/1.05 var(--font-display);
+		letter-spacing: -0.025em;
+		color: #6f4f41;
+	}
+	p {
+		margin-top: 8px;
+		font-size: 16px;
+		line-height: 1.36;
+	}
+	ul {
+		display: grid;
+		gap: 9px;
+		margin-top: 10px;
+	}
+	strong {
+		display: block;
+		font: 500 18px/1.2 var(--font-display);
+	}
+	span {
+		display: block;
+		margin-top: 2px;
+		font-size: 15px;
+		line-height: 1.3;
 	}
 </style>

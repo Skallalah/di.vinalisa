@@ -10,7 +10,7 @@
 </script>
 
 <script lang="ts">
-	import AromaTile, { customColor } from '#lib/components/AromaTile.svelte';
+	import AromaTile from '#lib/components/AromaTile.svelte';
 	import BackButton from '#lib/components/BackButton.svelte';
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
 	import NoData from '#lib/components/NoData.svelte';
@@ -162,7 +162,7 @@
 							<ul class="aromas" aria-label="Mes arômes">
 								{#each aromas.slice(0, 6) as { id, label, count } (label)}
 									<li>
-										<AromaTile {id} {label} colorHex={id ? findAroma(id)!.colorHex : customColor(label)} isChosen={false} />
+										<AromaTile {id} {label} isChosen={false} />
 										<span>{count} fois</span>
 									</li>
 								{/each}

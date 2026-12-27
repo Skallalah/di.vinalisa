@@ -8,7 +8,7 @@
 	import { computeRobeAppearance, robeHues } from '#lib/domain/robe.ts';
 	import type { TastingNote } from '#lib/domain/tasting-note.ts';
 	import { draftState } from '#lib/state/draft.svelte.ts';
-	import AromaTile, { customColor } from './AromaTile.svelte';
+	import AromaTile from './AromaTile.svelte';
 	import FinishCurve from './FinishCurve.svelte';
 	import FinishLength from './FinishLength.svelte';
 	import Icon from './Icon.svelte';
@@ -24,7 +24,7 @@
 	const wine = $derived(noteToWine(note));
 	const aromas = $derived([
 		...findAromas(note.aromas),
-		...note.customAromas.map((label) => ({ id: undefined, label, colorHex: customColor(label) }))
+		...note.customAromas.map((label) => ({ id: undefined, label }))
 	]);
 	const hue = $derived(robeHues[note.color].find((option) => option.id === note.robe.hue));
 	const outcome = $derived(page.state.saveOutcome);

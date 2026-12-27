@@ -10,9 +10,9 @@
 	import Steps from '#lib/components/library/Steps.svelte';
 	import { computeBadges } from '#lib/domain/badges.ts';
 	import { computeExperience, findFormat } from '#lib/domain/experience.ts';
-	import { friends } from '#lib/domain/friends.ts';
 	import { findTastings } from '#lib/domain/profile.ts';
 	import { computeProgress, grapeProgress } from '#lib/domain/progress.ts';
+	import { friendsState } from '#lib/state/friends.svelte.ts';
 	import { eveningHistory } from '#lib/state/evening-history.svelte.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
 	import { link } from '#lib/paths.ts';
@@ -43,7 +43,7 @@
 			stats={[
 				{ count: tastings.length, label: plural(tastings.length, 'dégustation'), href: '/compte/degustations' },
 				{ count: wines.length, label: plural(wines.length, 'bouteille'), href: '/collection' },
-				{ count: friends.length, label: plural(friends.length, 'ami'), href: '/compte/amis' }
+				{ count: friendsState.current.length, label: plural(friendsState.current.length, 'ami'), href: '/compte/amis' }
 			]}
 		/>
 	</div>

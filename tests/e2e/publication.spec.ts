@@ -6,7 +6,7 @@ const pages = [
 	'/actus', '/actus/soiree-loire', '/collection', '/collection/arbois', '/regions', '/regions/loire', '/ressources', '/ressources/quiz',
 	'/ressources/rubrique/apprendre', '/ressources/rubrique/deguster', '/ressources/rubrique/boire', '/ressources/gazette', '/ressources/gazette/3',
 	'/ressources/cepages', '/ressources/cepages/chardonnay', '/compte', '/compte/niveau', '/compte/capsules', '/compte/degustations', '/compte/amis',
-	'/compte/amis/hugo-t', '/deguster', '/soiree/organiser', '/soiree/rejoindre'
+	'/compte/amis/hugo-t', '/bienvenue/amis', '/ressources/cepage', '/ressources/vinification', '/ressources/observer-la-robe', '/deguster', '/soiree/organiser', '/soiree/rejoindre'
 ];
 
 for (const path of pages) {
@@ -22,7 +22,9 @@ for (const path of pages) {
 		});
 		await page.goto(path);
 		await page.waitForLoadState('networkidle');
-		const links = await page.locator('a[href]').evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).pathname));
+		const links = await page.locator('a[href]').evaluateAll((all) =>
+			all.map((a) => a as HTMLAnchorElement).filter((a) => a.origin === location.origin).map((a) => a.pathname)
+		);
 		expect(links.length).toBeGreaterThan(0);
 		expect([...lost, ...links.filter((link) => !link.startsWith(folder))]).toEqual([]);
 	});

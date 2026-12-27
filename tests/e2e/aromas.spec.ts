@@ -43,11 +43,11 @@ test('on écrit un arôme qui n’est pas proposé, puis on le retire', async ({
 	await expect(truffle).toHaveCount(0);
 });
 
-test('chaque arôme a son image', async ({ page }) => {
+test('chaque arôme a son dessin, au trait, dans les tons de la charte', async ({ page }) => {
 	await page.goto('/deguster');
 	await page.getByRole('button', { name: 'Vin rouge' }).click();
 	await page.getByRole('link', { name: 'Étape 4, Les arômes' }).click();
-	const images = page.getByRole('main').locator('button img');
+	const images = page.getByRole('main').locator('button [data-aroma]');
 	await expect(images).toHaveCount(15);
-	await expect.poll(() => images.evaluateAll((all) => all.every((image) => (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
+	await expect(page.getByRole('main').locator('button img')).toHaveCount(0);
 });

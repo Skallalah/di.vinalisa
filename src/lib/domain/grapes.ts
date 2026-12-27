@@ -33,14 +33,40 @@ function collectGrapes(): GrapeEntry[] {
 export const grapes: readonly GrapeEntry[] = collectGrapes();
 export const findGrape = (slug: string) => grapes.find((grape) => grape.slug === slug);
 
-/** Les régions dont la fiche cite ce cépage, la plus grande part d'abord. */
-export function regionsGrowing(grape: string): { region: RegionName; percent?: number }[] {
+export interface GrowingRegion {
+	region: RegionName;
+	percent?: number;
+	/** Parmi quels cépages se compte sa part, quand la région sépare rouges et blancs. */
+	among?: string;
+}
+
+/** Les régions où pousse ce cépage, la plus grande part d'abord. */
+export function regionsGrowing(grape: string): GrowingRegion[] {
+	const cited = grapeProfiles[grape]?.regions ?? [];
 	return regionNames
-		.flatMap((region): { region: RegionName; percent?: number }[] => {
+		.flatMap((region): GrowingRegion[] => {
 			const { grapes, grapeShares = [] } = regionGuides[region];
-			const share = grapeShares.flatMap(({ shares }) => shares).find(({ name }) => name === grape);
-			if (share) return [{ region, percent: share.percent }];
-			return grapes.some(({ names }) => names.includes(grape)) ? [{ region }] : [];
+			for (const { label, shares } of grapeShares) {
+				const share = shares.find(({ name }) => name === grape);
+				if (share) return [{ region, percent: share.percent, among: label }];
+			}
+			return cited.includes(region) || grapes.some(({ names }) => names.includes(grape)) ? [{ region }] : [];
 		})
 		.sort((a, b) => (b.percent ?? 0) - (a.percent ?? 0));
+}
+
+/** Certains sols ne sont publiés que pour un cépage : ils ne disent rien des autres. */
+function regionSoils(region: RegionName): string | undefined {
+	const { soils } = regionGuides[region];
+	return soils?.includes('à propos d') ? undefined : soils?.replace(/\.$/, '');
+}
+
+/** Ce que l'on sait d'un cépage dans une région. Une information absente reste absente. */
+export function describeGrapeIn({ name, profile }: GrapeEntry, region: RegionName) {
+	return {
+		...regionsGrowing(name).find((growing) => growing.region === region),
+		region,
+		soils: profile?.soils[region] ?? regionSoils(region),
+		climate: profile?.climates.find(({ regions }) => regions.includes(region))
+	};
 }

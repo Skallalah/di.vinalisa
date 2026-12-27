@@ -25,6 +25,8 @@ test('démarre sans crypto.randomUUID ni stockage', async ({ page }) => {
 		Storage.prototype.removeItem = blocked;
 	});
 	await page.goto('/deguster');
+	// Rien n'est retenu : le portail s'ouvre, puis rend la page demandée.
+	await page.getByRole('button', { name: 'Entrer sans compte' }).click();
 	await page.getByRole('button', { name: 'Vin blanc' }).click();
 	await expect(page.getByRole('radio', { name: 'Jaune pâle' })).toBeChecked();
 });

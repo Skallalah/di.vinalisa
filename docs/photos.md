@@ -50,4 +50,6 @@ Prises dans des banques libres (`static/actus`). Les mentions CC BY et CC BY-SA 
 
 # Icônes des arômes
 
-`static/aromas` : Fluent Emoji 3D de Microsoft, licence MIT (`static/aromas/LICENSE.txt`).
+Les icônes d'arômes sont dessinées pour l'app, dans les teintes de la charte (`src/lib/design/aroma-drawings.ts`).
+
+`static/drawings`, `static/robes/couchees` et `static/publications-di-vinalisa.pdf` : infographies Di.Vinalisa, fournies par Lenny.

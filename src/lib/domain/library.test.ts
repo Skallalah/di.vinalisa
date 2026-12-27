@@ -1,19 +1,16 @@
+import { existsSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { findSection, findSheet, nextSheet, sections, sheets } from './library.ts';
+import { aromaDrawings } from '../design/aroma-drawings.ts';
+import { aromaFamilies } from './aromas.ts';
+import { findSection, findSheet, grapeProfiles, sections, sheets, sheetsOf, winemaking } from './library.ts';
 
-it('chaque fiche a une adresse unique et une source', () => {
+it('chaque fiche a une adresse unique et un contenu', () => {
 	expect(new Set(sheets.map(({ slug }) => slug)).size).toBe(sheets.length);
 	for (const sheet of sheets) {
-		expect(sheet.source).toBeTruthy();
 		expect(sheet.paragraphs.length + Number(!!sheet.exhibit), sheet.slug).toBeGreaterThan(0);
 		expect(findSheet(sheet.slug)).toBe(sheet);
 	}
 	expect(findSection('fun-facts')).toBe(sections[3]);
-});
-it('on enchaîne les fiches d’une même rubrique, puis on y revient', () => {
-	const [first] = sections;
-	expect(nextSheet(first.sheets[0].slug)).toBe(first.sheets[1]);
-	expect(nextSheet(first.sheets.at(-1)!.slug)).toBeUndefined();
 });
 it('les rubriques suivent les catégories de la charte, chacune dans son univers', () => {
 	expect(sections.map(({ title, universe }) => [title, universe])).toEqual([
@@ -22,9 +19,25 @@ it('les rubriques suivent les catégories de la charte, chacune dans son univers
 		['Boire', 'drink'],
 		['Fun Facts', 'curiosity']
 	]);
-	const sectionOf = (slug: string) => sections.find((section) => section.sheets.some((sheet) => sheet.slug === slug))?.title;
-	expect(sectionOf('vignoble-francais')).toBe('Apprendre');
-	expect(sectionOf('robe-des-rouges')).toBe('Déguster');
-	expect(sectionOf('julhes-saint-martin')).toBe('Boire');
-	expect(sectionOf('anecdotes')).toBe('Fun Facts');
+});
+it('Apprendre se lit en trois parties : définir, produire, découvrir le vignoble', () => {
+	const [learn, taste, drink] = sections;
+	expect(learn.parts.map(({ title, sheets }) => [title, sheets.map(({ slug }) => slug)])).toEqual([
+		['Définir un vin', ['cepage', 'region-viticole', 'domaine', 'aoc', 'cru']],
+		['Produire un vin', ['vinification']],
+		['Découvrir le vignoble français', ['vignoble-francais']]
+	]);
+	expect(sheetsOf(taste).map(({ slug }) => slug)).toEqual(['observer-la-robe', 'sentir-les-aromes', 'gouter-le-vin']);
+	expect(sheetsOf(drink).map(({ slug }) => slug)).toEqual(['bouteille', 'bouchon', 'julhes-saint-martin']);
+});
+it('chaque fiche d’Apprendre porte son dessin, chaque étape de la vinification aussi', () => {
+	const names = [...sheetsOf(sections[0]).map(({ drawing }) => drawing), ...Object.values(winemaking).flatMap(({ steps }) => steps.flatMap(({ drawings }) => drawings))];
+	for (const name of names) expect(existsSync(`static/drawings/${name}.webp`), name).toBe(true);
+});
+it('chaque arôme de l’app a son dessin', () => {
+	const ids = [
+		...aromaFamilies.flatMap(({ aromas }) => aromas.map(({ id }) => id)),
+		...Object.values(grapeProfiles).flatMap(({ climates }) => climates.flatMap(({ aromas }) => aromas.map(({ id }) => id)))
+	];
+	for (const id of ids) expect(aromaDrawings, id).toHaveProperty(id);
 });

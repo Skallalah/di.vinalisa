@@ -18,7 +18,7 @@
 <svelte:head><title>Les cépages | Di.Vinalisa</title></svelte:head>
 
 <PageMood universe="taste">
-	<PlainHeader isIndex title="Les cépages" lead="deux portraits, les autres à venir" back="/ressources/rubrique/deguster" backLabel="Retour à Déguster" />
+	<PlainHeader isIndex title="Les cépages" lead="leurs régions et leurs arômes" back="/ressources/rubrique/deguster" backLabel="Retour à Déguster" />
 	<ul class="portraits">
 		{#each documented as { slug, name } (slug)}
 			<li><a href={link(`/ressources/cepages/${slug}`)}><img src={link(`/grapes/${slug}.webp`)} alt="" /><strong>{name}</strong></a></li>

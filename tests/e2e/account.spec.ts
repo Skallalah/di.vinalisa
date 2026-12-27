@@ -171,7 +171,7 @@ test('mes chiffres et mes amis mènent à ce qu’ils comptent', async ({ page }
 	await expect(page.getByRole('heading', { level: 1, name: 'Mes dégustations' })).toBeVisible();
 	await expect(page.getByRole('link', { name: /Dégustation n° 3/ })).toHaveAttribute('href', '/di.vinalisa/ressources/gazette/3');
 	await page.goto('/compte');
-	await infos.getByRole('link', { name: /5\s*amis/ }).click();
+	await infos.getByRole('link', { name: /3\s*amis/ }).click();
 	await page.getByRole('link', { name: /Hugo T\./ }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Hugo T.' })).toBeVisible();
 	await page.getByRole('link', { name: /A goûté.*Bandol/ }).click();

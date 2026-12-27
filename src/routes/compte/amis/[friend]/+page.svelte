@@ -4,21 +4,23 @@
 	import BottleStage from '#lib/components/BottleStage.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
-	import type { Activity } from '#lib/domain/activity.ts';
+	import AddFriendButton from '#lib/components/friends/AddFriendButton.svelte';
+	import { actionOf, type Activity } from '#lib/domain/activity.ts';
 	import { formatDay } from '#lib/domain/format.ts';
 	import { findWine } from '#lib/domain/tasted-wines.ts';
 	import type { PageProps } from './$types';
 	import { link } from '#lib/paths.ts';
 
-	/** Un ami : ce qu'on a goûté tous les deux, et ses dernières actus. */
+	/** Une personne, à ajouter ou déjà amie : ce qu'on a goûté tous les deux, et ses dernières actus. */
 	let { data }: PageProps = $props();
 	const friend = $derived(data.friend);
 
 	const titleOf = (activity: Activity) =>
 		activity.kind === 'bottle' ? findWine(activity.wineId)?.title : activity.kind === 'evening' ? activity.title : activity.name;
 	const roleIn = (activity: Activity) => {
-		if (activity.friend !== friend.name) return `Avec ${activity.friend}`;
-		return { bottle: 'A goûté', evening: 'A reçu', place: 'A visité' }[activity.kind];
+		if (activity.kind === 'place' && activity.friend !== friend.name) return `Avec ${activity.friend}`;
+		const action = actionOf(activity, friend.name);
+		return action.charAt(0).toUpperCase() + action.slice(1);
 	};
 </script>
 
@@ -29,6 +31,7 @@
 		<BackButton href="/compte/amis" label="Mes amis" />
 		<Avatar name={friend.name} size={104} />
 		<h1>{friend.name}</h1>
+		<AddFriendButton person={friend} />
 	</header>
 	<section>
 		<h2>Vous avez goûté tous les deux</h2>

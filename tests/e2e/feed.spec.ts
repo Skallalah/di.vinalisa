@@ -5,7 +5,7 @@ test('le fil montre soirées, bouteilles et lieux en petit', async ({ page }) =>
 	await page.goto('/actus');
 	const items = page.getByRole('main').getByRole('listitem');
 	await expect(items).toHaveCount(7);
-	for (const text of ['a reçu', 'a goûté', 'a visité']) await expect(items.filter({ hasText: text }).first()).toBeVisible();
+	for (const text of ['a organisé une dégustation', 'a participé à une dégustation', 'a goûté', 'a visité']) await expect(items.filter({ hasText: text }).first()).toBeVisible();
 	for (const item of await items.all()) expect((await item.boundingBox())!.height).toBeLessThanOrEqual(200);
 });
 
@@ -23,7 +23,8 @@ test('une soirée s’ouvre en grand avec ses photos, ses amis et ses vins', asy
 test('une bouteille s’ouvre en grand, le retour ramène au même endroit', async ({ page }) => {
 	await page.goto('/actus');
 	const bandol = page.getByRole('link', { name: /Bandol/ });
-	await bandol.scrollIntoViewIfNeeded();
+	// Au milieu de l'écran : sinon le clic fait encore défiler la page, après la mesure.
+	await bandol.evaluate((link) => link.scrollIntoView({ block: 'center' }));
 	const before = await page.evaluate(() => scrollY);
 	await bandol.click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Bandol' })).toBeVisible();
@@ -40,4 +41,31 @@ test('un lieu s’ouvre, une adresse inconnue ramène au fil', async ({ page }) 
 	await page.goto('/actus/inconnue');
 	await page.getByRole('link', { name: 'Voir les actus' }).click();
 	await expect(page).toHaveURL(/\/actus$/);
+});
+
+test('le bandeau des actus est rouge', async ({ page }) => {
+	await page.goto('/actus');
+	const header = page.locator('main header');
+	await expect(header).toHaveCSS('background-color', 'rgb(101, 27, 27)');
+	await expect(header.getByRole('heading', { level: 1 })).toHaveCSS('color', 'rgb(255, 255, 255)');
+});
+
+test('toucher le nom d’une personne ouvre sa page, où on l’ajoute en ami', async ({ page }) => {
+	await page.goto('/actus');
+	await page.getByRole('link', { name: 'Hugo T.', exact: true }).first().click();
+	await expect(page).toHaveURL(/\/compte\/amis\/hugo-t$/);
+	await page.getByRole('button', { name: 'Ajouter Hugo T.' }).click();
+	await page.reload();
+	await page.getByRole('button', { name: 'Retirer Hugo T. de mes amis' }).click();
+	await expect(page.getByRole('button', { name: 'Ajouter Hugo T.' })).toBeVisible();
+	await page.goBack();
+	await expect(page).toHaveURL(/\/actus$/);
+});
+
+test('depuis une dégustation, on ajoute une personne rencontrée', async ({ page }) => {
+	await page.goto('/actus/soiree-loire');
+	const people = page.getByRole('list', { name: 'Personnes présentes' });
+	await expect(people.getByRole('button')).toHaveCount(2);
+	await people.getByRole('button', { name: 'Ajouter Inès B.' }).click();
+	await expect(people.getByRole('button', { name: 'Ajouter Inès B.' })).toHaveCount(0);
 });

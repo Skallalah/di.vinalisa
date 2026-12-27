@@ -1,70 +1,91 @@
 <script lang="ts">
-	import { appellationLevels } from '#lib/domain/library.ts';
+	import { appellationLevels, appellationRules } from '#lib/domain/library.ts';
+	import Drawing from '../Drawing.svelte';
 
-	/** Trois niveaux emboîtés : plus on monte, plus l'aire se resserre. */
-	let level = $state(0);
-	/** La même teinte, de plus en plus dense à mesure que l'aire se resserre. */
-	const colors = ['rgb(101 27 27 / 0.12)', 'rgb(101 27 27 / 0.34)', '#651B1B'];
+	/** Les règles, les trois niveaux du plus large au plus précis, puis les autres produits concernés. */
 </script>
 
-<div class="areas" role="group" aria-label="Niveau d’appellation">
-	{#each appellationLevels as { name }, index (name)}
-		<button
-			aria-pressed={index === level}
-			style:background={colors[index]}
-			style:color={index === 2 ? '#fff' : '#000'}
-			style:--inset="{index * 25}%"
-			onclick={() => (level = index)}
-		>
-			{name}
-		</button>
+<h2>Ses critères</h2>
+<ul class="rules">{#each appellationRules as rule (rule)}<li>{rule}</li>{/each}</ul>
+<h2>Du plus large au plus précis</h2>
+<ol>
+	{#each appellationLevels as { name, text, example }, index (name)}
+		<li style:--inset="{index * 9}%">
+			<h3>{name}</h3>
+			<p>{text}</p>
+			<p class="example">{example}</p>
+		</li>
 	{/each}
-</div>
-<div class="text" aria-live="polite">
-	<p>{appellationLevels[level].text}</p>
-	<span>{appellationLevels[level].example}</span>
+</ol>
+<div class="others">
+	<h3>Autres produits concernés</h3>
+	<i><Drawing name="autres-produits" size={300} /></i>
 </div>
 
 <style>
-	.areas {
-		position: relative;
-		width: min(100%, 390px);
-		aspect-ratio: 1;
-		margin-inline: auto;
+	h2 {
+		margin-top: 16px;
+		font-size: 34px;
+		letter-spacing: -0.035em;
+		color: var(--title);
 	}
-	button {
-		position: absolute;
-		left: 50%;
-		bottom: 0;
-		width: calc(100% - var(--inset) * 1.1);
-		aspect-ratio: 1;
+	.rules {
 		display: grid;
-		justify-items: center;
-		align-content: start;
-		padding-top: 21px;
-		border-radius: 50%;
-		font-weight: 700;
-		transform: translateX(-50%);
-		transform-origin: 50% 100%;
-		transition: transform var(--motion-slow) var(--motion-spring);
+		grid-template-columns: 1fr 1fr;
+		column-gap: 20px;
 	}
-	[aria-pressed='true'] {
-		text-decoration: underline 3px;
-		text-underline-offset: 6px;
-		transform: translateX(-50%) scale(1.045);
-	}
-	.text {
-		min-height: 104px;
-		text-align: center;
-	}
-	span {
-		color: var(--text-soft);
+	.rules li {
+		display: grid;
+		align-items: center;
+		min-height: 54px;
+		padding-block: 8px;
+		border-top: 1px solid var(--rule);
 		font-weight: 600;
+		line-height: 1.2;
 	}
-	p {
-		font: 400 27px/1.15 var(--font-display);
-		letter-spacing: -0.02em;
+	ol {
+		display: grid;
+		gap: 4px;
+	}
+	/* Trois bandeaux qui se resserrent : l'aire, elle aussi, devient plus petite. */
+	ol li {
+		margin-inline: var(--inset);
+		padding: 18px 20px 20px;
+		background: var(--color-linen);
 		text-align: center;
-		text-wrap: balance;
+	}
+	ol li:nth-child(2) {
+		background: #d9c4b8;
+	}
+	ol li:nth-child(3) {
+		background: var(--color-wine);
+		color: #fff;
+	}
+	h3 {
+		font: 400 27px/1.05 var(--font-display);
+		letter-spacing: -0.025em;
+	}
+	ol p {
+		margin-top: 5px;
+		line-height: 1.3;
+	}
+	.example {
+		font: italic 400 17px/1.2 var(--font-accent);
+	}
+	.others {
+		margin: 14px calc(-1 * var(--gutter)) 0;
+		padding: 20px var(--gutter);
+		background: #d8d5d1;
+		text-align: center;
+	}
+	.others h3 {
+		font-size: 22px;
+	}
+	/* Quatre dessins sur une même ligne : le carré est coupé à leur hauteur. */
+	i {
+		display: grid;
+		place-content: center;
+		height: 92px;
+		overflow: hidden;
 	}
 </style>

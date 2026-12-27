@@ -4,7 +4,8 @@
 	import BrandTitle from '#lib/components/BrandTitle.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
-	import { activities } from '#lib/domain/activity.ts';
+	import { actionOf, activities, peopleAt } from '#lib/domain/activity.ts';
+	import { personSlug } from '#lib/domain/friends.ts';
 	import { describeGuests, formatDay } from '#lib/domain/format.ts';
 	import { findWine } from '#lib/domain/tasted-wines.ts';
 	import { link } from '#lib/paths.ts';
@@ -32,23 +33,26 @@
 			{#if activity.kind === 'place'}
 				<img class="scenery" src={link(activity.photos[0].path)} alt="" decoding="async" />
 			{/if}
-			<a href={link(`/actus/${activity.id}`)}>
+			<div class="card">
 				<div class="story">
 					<p class="who">
 						<Avatar name={activity.friend} size={26} />
-						<span><strong>{activity.friend}</strong> {activity.kind === 'bottle' ? 'a goûté' : activity.kind === 'evening' ? 'a reçu' : 'a visité'}</span>
+						<span><a href={link(`/compte/amis/${personSlug(activity.friend)}`)}>{activity.friend}</a> {actionOf(activity)}</span>
 					</p>
-					<h2>{activity.kind === 'bottle' ? wine?.title : activity.kind === 'evening' ? activity.title : activity.name}</h2>
-					{#if activity.kind === 'bottle'}
-						<p class="quote">{activity.comment}</p>
-					{:else if activity.kind === 'evening'}
-						<p class="guests">
-							<span class="faces">{#each activity.guests as guest (guest)}<Avatar name={guest} size={28} />{/each}</span>
-							{describeGuests(activity.guests)}
-						</p>
-					{:else}
-						<p>{activity.placeType}, {activity.city}</p>
-					{/if}
+					<!-- Le lien couvre tout le bandeau ; le nom, au-dessus, garde le sien. -->
+					<a class="open" href={link(`/actus/${activity.id}`)}>
+						<h2>{activity.kind === 'bottle' ? wine?.title : activity.kind === 'evening' ? activity.title : activity.name}</h2>
+						{#if activity.kind === 'bottle'}
+							<p class="quote">{activity.comment}</p>
+						{:else if activity.kind === 'evening'}
+							<p class="guests">
+								<span class="faces">{#each peopleAt(activity).filter((name) => name !== activity.friend) as guest (guest)}<Avatar name={guest} size={28} />{/each}</span>
+								{describeGuests(peopleAt(activity).filter((name) => name !== activity.friend))}
+							</p>
+						{:else}
+							<p>{activity.placeType}, {activity.city}</p>
+						{/if}
+					</a>
 				</div>
 				{#if wine}
 					<div class="bottle"><BottleStage {wine} /></div>
@@ -58,7 +62,7 @@
 					</div>
 				{/if}
 				<time datetime={activity.date}>{formatDay(activity.date)}</time>
-			</a>
+			</div>
 		</li>
 	{/each}
 </ol>
@@ -67,7 +71,11 @@
 <style>
 	header {
 		position: relative;
-		padding: calc(26px + env(safe-area-inset-top)) var(--gutter) 34px;
+		padding: calc(26px + env(safe-area-inset-top)) var(--gutter) 40px;
+		/* Le bandeau bordeaux met le nom de la page en valeur ; le reste garde le beige de Partager. */
+		--title: #fff;
+		background: var(--color-wine);
+		color: #fff;
 	}
 	header a {
 		position: absolute;
@@ -78,8 +86,8 @@
 		width: 48px;
 		height: 48px;
 		border-radius: 50%;
-		background: var(--accent);
-		color: var(--on-accent);
+		background: #fff;
+		color: var(--color-wine);
 	}
 	header p {
 		margin-top: 8px;
@@ -102,21 +110,46 @@
 		--band: #f3eee8;
 		clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 100%);
 	}
-	li > a {
+	/* Les bandeaux ont une hauteur fixe : si un texte s'y replace au retour, la page ne doit pas glisser pour le suivre. */
+	ol {
+		overflow-anchor: none;
+	}
+	.card {
 		position: relative;
-		display: block;
-		height: 188px;
+		height: 199px;
 		transition: scale var(--motion-base) var(--motion-ease-out);
 	}
-	li > a:active {
+	.card:has(.open:active) {
 		scale: 0.97;
 	}
 	.story {
-		position: absolute;
-		z-index: 1;
-		top: 34px;
-		left: var(--gutter);
 		width: 54%;
+		padding-top: 30px;
+		margin-left: var(--gutter);
+	}
+	.open > * {
+		position: relative;
+		z-index: 1;
+	}
+	.open::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+	.open:focus-visible {
+		outline: 0;
+	}
+	.card:has(.open:focus-visible) {
+		outline: 3px solid var(--color-terracotta);
+		outline-offset: -8px;
+	}
+	.who a {
+		position: relative;
+		z-index: 3;
+		padding-block: 12px;
+		font-weight: 800;
+		text-decoration: underline 1px;
+		text-underline-offset: 3px;
 	}
 	.who {
 		display: flex;
@@ -128,7 +161,7 @@
 	h2 {
 		color: var(--title);
 		margin: 7px 0 6px;
-		font-size: 34px;
+		font-size: 32px;
 		line-height: 0.95;
 		letter-spacing: -0.035em;
 	}
@@ -136,11 +169,11 @@
 		font: italic 400 17px/1.2 var(--font-accent);
 		text-wrap: pretty;
 	}
-	.story > p:last-child {
+	.open p {
 		font-size: 15px;
 		font-weight: 600;
 	}
-	.story > .quote:last-child {
+	.open .quote {
 		font-size: 17px;
 		font-weight: 400;
 	}
@@ -217,7 +250,7 @@
 		--title: #fff;
 		color: #fff;
 	}
-	.place > a {
+	.place .card {
 		background: linear-gradient(80deg, rgb(0 0 0 / 0.88) 18%, rgb(0 0 0 / 0.5) 58%, rgb(0 0 0 / 0.25));
 	}
 	.place .story {

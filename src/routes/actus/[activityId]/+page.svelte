@@ -10,7 +10,10 @@
 	import BottleStage from '#lib/components/BottleStage.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
-	import { findActivity } from '#lib/domain/activity.ts';
+	import AddFriendButton from '#lib/components/friends/AddFriendButton.svelte';
+	import { actionOf, findActivity, peopleAt } from '#lib/domain/activity.ts';
+	import { personSlug } from '#lib/domain/friends.ts';
+	import { friendsState } from '#lib/state/friends.svelte.ts';
 	import { describeWine, formatDay } from '#lib/domain/format.ts';
 	import { findWine } from '#lib/domain/tasted-wines.ts';
 	import { link } from '#lib/paths.ts';
@@ -21,7 +24,7 @@
 			(id) => findWine(id) ?? []
 		)
 	);
-	const people = $derived(activity && activity.kind !== 'bottle' ? [activity.friend, ...activity.guests] : []);
+	const people = $derived(activity && activity.kind !== 'bottle' ? peopleAt(activity) : []);
 	let shownPhoto = $state(0);
 
 	afterNavigate(({ from, type }) => {
@@ -51,7 +54,7 @@
 				<div class="bottle"><BottleStage wine={wines[0]} /></div>
 				<div class="story">
 					<Avatar name={activity.friend} size={54} />
-					<p><strong>{activity.friend}</strong> a goûté</p>
+					<p>{@render person(activity.friend)} {actionOf(activity)}</p>
 					<h1>{wines[0].title}</h1>
 					<blockquote>{activity.comment}</blockquote>
 					<p class="rating"><b>{activity.rating}</b> sur 5</p>
@@ -78,8 +81,8 @@
 				</div>
 				<div class="heading">
 					<p>
-						<strong>{activity.friend}</strong>
-						{activity.kind === 'evening' ? 'a reçu' : 'a visité'}, <time datetime={activity.date}>{formatDay(activity.date)}</time>
+						{@render person(activity.friend)}
+						{actionOf(activity)}, <time datetime={activity.date}>{formatDay(activity.date)}</time>
 					</p>
 					<h1>{activity.kind === 'evening' ? activity.title : activity.name}</h1>
 				</div>
@@ -91,12 +94,15 @@
 				{/if}
 				<blockquote>{activity.comment}</blockquote>
 				<h2>{activity.kind === 'evening' ? 'Autour de la table' : 'Sur place'}</h2>
-				<ul class="people">
-					{#each people as person, at (person)}
+				<ul class="people" aria-label="Personnes présentes">
+					{#each people as name, at (name)}
 						<li>
-							<Avatar name={person} size={68} />
-							<strong>{person}</strong>
-							{#if at === 0 && activity.kind === 'evening'}<span>reçoit</span>{/if}
+							<a href={link(`/compte/amis/${personSlug(name)}`)}>
+								<Avatar {name} size={68} />
+								<strong>{name}</strong>
+							</a>
+							{#if at === 0 && activity.kind === 'evening'}<span>organise</span>{/if}
+							{#if !friendsState.has(personSlug(name))}<AddFriendButton person={{ name, slug: personSlug(name) }} />{/if}
 						</li>
 					{/each}
 				</ul>
@@ -119,7 +125,15 @@
 	</PageMood>
 {/if}
 
+{#snippet person(name: string)}<a class="person" href={link(`/compte/amis/${personSlug(name)}`)}>{name}</a>{/snippet}
+
 <style>
+	/* Le nom mène à la personne, où on l'ajoute en ami. */
+	.person {
+		font-weight: 800;
+		text-decoration: underline 1px;
+		text-underline-offset: 3px;
+	}
 	article {
 		position: relative;
 		overflow: clip;
@@ -299,6 +313,11 @@
 		align-content: start;
 		gap: 2px;
 		font-size: 14px;
+	}
+	.people li > a {
+		display: grid;
+		justify-items: center;
+		gap: 8px;
 	}
 	.people strong {
 		margin-top: 6px;

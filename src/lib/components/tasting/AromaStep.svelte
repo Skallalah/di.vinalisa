@@ -1,5 +1,5 @@
 <script lang="ts">
-	import AromaTile, { customColor } from '#lib/components/AromaTile.svelte';
+	import AromaTile from '#lib/components/AromaTile.svelte';
 	import BottomSheet from '#lib/components/BottomSheet.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
@@ -40,7 +40,7 @@
 					{/each}
 					{#if family === aromaFamilies.at(-1)}
 						{#each draft.customAromas as label (label)}
-							<AromaTile {label} colorHex={customColor(label)} isChosen ontoggle={() => editor.removeCustomAroma(label)} />
+							<AromaTile {label} isChosen ontoggle={() => editor.removeCustomAroma(label)} />
 						{/each}
 						<button class="other" onclick={() => otherSheet?.open()}>
 							<span><Icon name="plus" size={28} /></span>

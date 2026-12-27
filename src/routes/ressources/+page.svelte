@@ -1,6 +1,7 @@
 <script lang="ts">
 	import BottleStage from '#lib/components/BottleStage.svelte';
 	import BrandTitle from '#lib/components/BrandTitle.svelte';
+	import GazetteLogo from '#lib/components/gazette/GazetteLogo.svelte';
 	import { universes, type Universe } from '#lib/design/universes.ts';
 	import { anecdotes } from '#lib/domain/anecdotes.ts';
 	import { typeset } from '#lib/domain/format.ts';
@@ -37,10 +38,10 @@
 					{:else if slug === 'deguster'}<img class="grape" src={link('/grapes/pinot-noir.webp')} alt="" />
 					{:else if slug === 'boire'}<div class="bottle"><BottleStage {wine} /></div>
 					{:else if slug === 'fun-facts'}<b>{typeset(anecdotes[0].figure)}</b>
-					{:else if slug === 'quiz'}<div class="bottle hidden"><BottleStage wine={mystery} /></div>
-					{:else}<img class="scenery" src={link('/gazette/degustation-3.jpg')} alt="" decoding="async" />{/if}
+					{:else if slug === 'quiz'}<div class="bottle hidden"><BottleStage wine={mystery} /></div>{/if}
 				</div>
-				<strong>{title}</strong><span>{subtitle}</span>
+				{#if slug === 'gazette'}<GazetteLogo />
+				{:else}<strong>{title}</strong><span>{subtitle}</span>{/if}
 			</a>
 		{/each}
 	</nav>
@@ -98,17 +99,17 @@
 		outline-color: currentColor;
 		outline-offset: -8px;
 	}
-	strong,
-	span {
+	a > strong,
+	a > span {
 		position: relative;
 		z-index: 1;
 	}
-	strong {
+	a > strong {
 		font: 400 clamp(32px, 10vw, 44px) / 0.95 var(--font-display);
 		letter-spacing: -0.04em;
 		color: var(--title);
 	}
-	span {
+	a > span {
 		margin-top: 4px;
 		font: italic 400 17px/1.15 var(--font-accent);
 	}
@@ -156,32 +157,22 @@
 		font-variant-numeric: lining-nums;
 		color: rgb(255 255 255 / 0.38);
 	}
+	/* Le noir et le logo suffisent : c'est l'autre support, pas une rubrique de plus. */
 	.gazette {
-		/* La photo passe derrière le bandeau de reprise, le texte reste au-dessus. */
+		align-items: center;
+		background: #000;
+		/* Le noir passe derrière le bandeau de reprise, le logo reste au-dessus. */
 		padding-bottom: calc(var(--bottom-height) - var(--tab-bar-height));
-	}
-	.scenery {
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		object-position: 50% 62%;
-	}
-	.gazette .visual::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(80deg, #000 34%, rgb(0 0 0 / 0.62) 62%, rgb(0 0 0 / 0.2));
 	}
 	@media (max-height: 720px) {
 		header {
 			padding-top: calc(16px + env(safe-area-inset-top));
 			padding-bottom: 8px;
 		}
-		strong {
+		a > strong {
 			font-size: 29px;
 		}
-		span {
+		a > span {
 			margin-top: 1px;
 			font-size: 15px;
 		}

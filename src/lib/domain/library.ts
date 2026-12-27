@@ -1,21 +1,34 @@
 import type { Universe } from '../design/universes.ts';
+import type { RegionName } from './regions.ts';
 import type { RobeHue, Scale } from './robe.ts';
 import type { WineColor } from './wine.ts';
 
-/** L'expérience propre à une fiche, en plus de son texte. */
+/** Le contenu propre à une fiche, en plus de son texte. */
 export type SheetExhibit =
-	| 'robe' | 'hues-red' | 'hues-white' | 'aromas' | 'palate' | 'winemaking' | 'hierarchy' | 'bottle' | 'corks' | 'map'
-	| 'vineyard' | 'production' | 'ranking' | 'timeline' | 'anecdotes' | 'shop';
+	| 'grape-traits' | 'map' | 'appellation' | 'winemaking' | 'vineyard' | 'robe' | 'aromas' | 'palate' | 'bottle' | 'corks'
+	| 'ranking' | 'timeline' | 'anecdotes' | 'shop';
+
+/** Un pictogramme des infographies Di.Vinalisa, dans `static/drawings`. */
+export type DrawingName =
+	| 'grappe' | 'france' | 'domaine' | 'appellation' | 'cru' | 'chai' | 'autres-produits'
+	| 'panier' | 'fouloir' | 'cuve' | 'barrique' | 'pressoir' | 'futs' | 'filtre' | 'bouteilles' | 'thermometre'
+	| 'liege' | 'synthetique' | 'verre-bouchon' | 'capsule'
+	| 'sens' | 'calendrier' | 'resistance' | 'climat';
 
 export interface Sheet {
 	slug: string;
 	title: string;
 	lead: string;
+	drawing?: DrawingName;
+	/** Le sens du mot, tel que publié, dans le bandeau brun des infographies. */
+	definition?: string;
 	paragraphs: readonly string[];
-	/** La phrase à garder en tête. */
-	takeaway?: string;
-	source: string;
 	exhibit?: SheetExhibit;
+}
+export interface Part {
+	/** Absent quand la rubrique n'a qu'une partie. */
+	title?: string;
+	sheets: readonly Sheet[];
 }
 export interface Section {
 	slug: string;
@@ -23,7 +36,7 @@ export interface Section {
 	subtitle: string;
 	/** Sa catégorie dans la charte, qui décide de la couleur de ses pages. */
 	universe: Universe;
-	sheets: readonly Sheet[];
+	parts: readonly Part[];
 }
 
 /** La bibliothèque éditoriale, d'après les infographies Di.Vinalisa et la Gazette. */
@@ -33,73 +46,61 @@ export const sections: readonly Section[] = [
 		title: 'Apprendre',
 		subtitle: 'notions et théorie',
 		universe: 'learn',
-		sheets: [
+		parts: [
 			{
-				slug: 'cepage', title: 'Cépage', lead: 'La variété de vigne.',
-				paragraphs: [
-					'Le cépage est la variété de vigne cultivée. Il donne au raisin, donc au vin, ses saveurs et ses arômes.',
-					'Un même cépage pousse dans plusieurs régions. Son expression change avec le climat, le sol et la vinification.'
-				],
-				takeaway: 'Le Chablis est une AOC de Bourgogne. Le Chardonnay est le cépage avec lequel on le fait.',
-				source: 'La Gazette, p. 6 ; publications Di.Vinalisa, p. 8 et 9'
+				title: 'Définir un vin',
+				sheets: [
+					{
+						slug: 'cepage', title: 'Cépage', lead: 'La variété de vigne.', drawing: 'grappe', exhibit: 'grape-traits',
+						definition: 'Variété de vigne cultivée pour produire du raisin destiné à la vinification.',
+						paragraphs: ['Un même cépage pousse dans plusieurs régions. Son expression change avec le climat, le sol et la vinification.']
+					},
+					{
+						slug: 'region-viticole', title: 'Région viticole', lead: 'Le territoire où poussent les vignes.', drawing: 'france', exhibit: 'map',
+						definition: 'Zone géographique où la culture de la vigne est particulièrement développée et réputée.',
+						paragraphs: ['Chacune a son climat, ses sols et ses cépages.']
+					},
+					{
+						slug: 'domaine', title: 'Domaine', lead: 'L’exploitation du producteur.', drawing: 'domaine',
+						definition: 'Exploitation viticole : le lieu où le raisin est cultivé, récolté et souvent vinifié.',
+						paragraphs: [
+							'C’est l’ensemble des parcelles de vignes d’un producteur.',
+							'Selon l’emplacement de ses parcelles, un domaine peut produire des vins sous plusieurs appellations.'
+						]
+					},
+					{
+						slug: 'aoc', title: 'AOC', lead: 'Appellation d’origine contrôlée.', drawing: 'appellation', exhibit: 'appellation',
+						definition: 'Désignation par son origine géographique d’un produit élaboré selon des règles définies.',
+						paragraphs: []
+					},
+					{
+						slug: 'cru', title: 'Cru', lead: 'Un terroir très précis.', drawing: 'cru',
+						definition: 'Parcelle, ou climat, reconnue pour sa qualité exceptionnelle au sein d’une commune ou d’une AOC.',
+						paragraphs: [
+							'Un Premier Cru vient d’une parcelle de grande qualité, juste en dessous du Grand Cru.',
+							'Le Grand Cru est le sommet de la hiérarchie.'
+						]
+					}
+				]
 			},
 			{
-				slug: 'region-viticole', title: 'Région viticole', lead: 'Le territoire où poussent les vignes.', exhibit: 'map',
-				paragraphs: ['Une zone où la culture de la vigne est développée et réputée. Chacune a son climat, ses sols et ses cépages.'],
-				takeaway: 'La Bourgogne pour ses Pinot noir et Chardonnay, le Bordelais pour ses assemblages de Merlot et de Cabernet Sauvignon.',
-				source: 'La Gazette, p. 5 et 6'
+				title: 'Produire un vin',
+				sheets: [
+					{
+						slug: 'vinification', title: 'Vinification', lead: 'Du raisin au vin.', drawing: 'chai', exhibit: 'winemaking',
+						definition: 'Processus de fabrication du vin, depuis la récolte du raisin jusqu’à sa mise en bouteille.',
+						paragraphs: []
+					}
+				]
 			},
 			{
-				slug: 'domaine', title: 'Domaine', lead: 'L’exploitation du producteur.',
-				paragraphs: [
-					'Le lieu où le raisin est cultivé, récolté et souvent vinifié : l’ensemble des parcelles d’un producteur.',
-					'Selon l’emplacement de ses parcelles, un domaine peut produire des vins sous plusieurs appellations.'
-				],
-				takeaway: 'En Bourgogne, un même domaine peut proposer un Chablis et un Bourgogne.',
-				source: 'La Gazette, p. 6'
-			},
-			{
-				slug: 'aoc', title: 'AOC', lead: 'L’origine et les règles de production.', exhibit: 'hierarchy',
-				paragraphs: [
-					'L’appellation d’origine contrôlée garantit l’origine d’un produit et le respect de règles strictes : cépages, modes de culture, densité, taille, rendement, richesse des raisins.'
-				],
-				takeaway: 'L’AOC existe aussi pour d’autres produits, comme le fromage.',
-				source: 'La Gazette, p. 7 ; publications Di.Vinalisa, p. 37 à 40'
-			},
-			{
-				slug: 'cru', title: 'Cru', lead: 'Un terroir très précis.',
-				paragraphs: [
-					'Un cru est une parcelle, ou un climat, reconnue pour sa qualité exceptionnelle au sein d’une commune ou d’une AOC.',
-					'Un Premier Cru vient d’une parcelle de grande qualité, juste en dessous du Grand Cru. Le Grand Cru est le sommet de la hiérarchie.'
-				],
-				takeaway: 'Sol, climat, exposition et savoir-faire : un cru réunit les quatre.',
-				source: 'La Gazette, p. 7'
-			},
-			{
-				slug: 'vinification', title: 'Vinification', lead: 'Du raisin au vin.', exhibit: 'winemaking',
-				paragraphs: ['Le processus de fabrication du vin, de la récolte du raisin à la mise en bouteille.'],
-				takeaway: 'Le rouge fermente avec les peaux. Le blanc en est séparé avant.',
-				source: 'Publications Di.Vinalisa, p. 21 à 24'
-			},
-			{
-				slug: 'bouteille', title: 'La bouteille', lead: 'De la bague au fond, du Piccolo au Nabuchodonosor.', exhibit: 'bottle',
-				paragraphs: [],
-				source: 'Publications Di.Vinalisa, p. 26 et 43 à 45'
-			},
-			{
-				slug: 'bouchon', title: 'Le bouchon', lead: 'Quatre façons de fermer une bouteille.', exhibit: 'corks',
-				paragraphs: [],
-				source: 'Publications Di.Vinalisa, p. 48'
-			},
-			{
-				slug: 'vignoble-francais', title: 'Le vignoble français', lead: 'Dix régions en quelques chiffres.', exhibit: 'vineyard',
-				paragraphs: [],
-				source: 'Publications Di.Vinalisa, p. 3 et 4'
-			},
-			{
-				slug: 'production-francaise', title: 'La production française', lead: 'Ce que deviennent les vins.', exhibit: 'production',
-				paragraphs: [],
-				source: 'Publications Di.Vinalisa, p. 5'
+				title: 'Découvrir le vignoble français',
+				sheets: [
+					{
+						slug: 'vignoble-francais', title: 'Le vignoble français', lead: 'Ses chiffres, sa production, ses cépages.', drawing: 'bouteilles', exhibit: 'vineyard',
+						paragraphs: []
+					}
+				]
 			}
 		]
 	},
@@ -108,33 +109,14 @@ export const sections: readonly Section[] = [
 		title: 'Déguster',
 		subtitle: 'robe, nez et bouche',
 		universe: 'taste',
-		sheets: [
+		parts: [
 			{
-				slug: 'observer-la-robe', title: 'Observer la robe', lead: 'Teinte, intensité, limpidité et larmes.', exhibit: 'robe',
-				paragraphs: [],
-				takeaway: 'Le Pinot noir de Bourgogne a une robe claire. La Syrah du Rhône, une robe intense.',
-				source: 'Publications Di.Vinalisa, p. 2'
-			},
-			{
-				slug: 'robe-des-rouges', title: 'La robe des rouges', lead: 'Du pourpre au tuilé.', exhibit: 'hues-red',
-				paragraphs: [],
-				source: 'Publications Di.Vinalisa, p. 12 ; La Gazette, p. 13'
-			},
-			{
-				slug: 'robe-des-blancs', title: 'La robe des blancs', lead: 'De l’argenté à l’ambré.', exhibit: 'hues-white',
-				paragraphs: [],
-				source: 'Publications Di.Vinalisa, p. 34 ; La Gazette, p. 12'
-			},
-			{
-				slug: 'nez-et-aromes', title: 'Le nez et les arômes', lead: 'Reconnaître les familles aromatiques.', exhibit: 'aromas',
-				paragraphs: ['Sens le vin sans le faire tourner, puis après une légère rotation.'],
-				takeaway: 'Dis d’abord « fruits rouges », puis « cerise » si tu la reconnais.',
-				source: 'La Gazette, p. 8 et 9'
-			},
-			{
-				slug: 'bouche-et-longueur', title: 'La bouche et la longueur', lead: 'Décrire la structure et la finale.', exhibit: 'palate',
-				paragraphs: ['La longueur est le temps pendant lequel les arômes restent perceptibles après avoir avalé ou recraché.'],
-				source: 'La Gazette, p. 8 et 9'
+				title: 'Apprendre à déguster',
+				sheets: [
+					{ slug: 'observer-la-robe', title: 'Observer la robe', lead: 'Couleur, limpidité et larmes.', exhibit: 'robe', paragraphs: [] },
+					{ slug: 'sentir-les-aromes', title: 'Sentir les arômes', lead: 'Fruits, fleurs, minéraux et les autres.', exhibit: 'aromas', paragraphs: [] },
+					{ slug: 'gouter-le-vin', title: 'Goûter le vin', lead: 'Sa structure, puis sa longueur.', exhibit: 'palate', paragraphs: [] }
+				]
 			}
 		]
 	},
@@ -143,11 +125,13 @@ export const sections: readonly Section[] = [
 		title: 'Boire',
 		subtitle: 'reco et découvertes',
 		universe: 'drink',
-		sheets: [
+		parts: [
 			{
-				slug: 'julhes-saint-martin', title: 'Julhès Saint-Martin', lead: 'Le caviste des trois dégustations.', exhibit: 'shop',
-				paragraphs: [],
-				source: 'Carnets de dégustation n° 1 à 3'
+				sheets: [
+					{ slug: 'bouteille', title: 'La bouteille', lead: 'De la bague au fond, du Piccolo au Nabuchodonosor.', exhibit: 'bottle', paragraphs: [] },
+					{ slug: 'bouchon', title: 'Le bouchon', lead: 'Quatre façons de fermer une bouteille.', exhibit: 'corks', paragraphs: [] },
+					{ slug: 'julhes-saint-martin', title: 'Julhès Saint-Martin', lead: 'Le caviste des trois dégustations.', exhibit: 'shop', paragraphs: [] }
+				]
 			}
 		]
 	},
@@ -156,35 +140,61 @@ export const sections: readonly Section[] = [
 		title: 'Fun Facts',
 		subtitle: 'anecdotes et infos insolites',
 		universe: 'curiosity',
-		sheets: [
+		parts: [
 			{
-				slug: 'anecdotes', title: 'À raconter', lead: 'Anecdotes et savoir inutile.', exhibit: 'anecdotes',
-				paragraphs: [],
-				source: 'Publications Di.Vinalisa, Anecdotes et Savoir inutile'
-			},
-			{
-				slug: 'cepages-les-plus-plantes', title: 'Les dix premiers cépages', lead: 'En France et dans le monde.', exhibit: 'ranking',
-				paragraphs: [],
-				takeaway: 'Treize cépages couvrent 35 % des surfaces plantées dans le monde.',
-				source: 'Publications Di.Vinalisa, p. 10, 11 et 46'
-			},
-			{
-				slug: 'dates-cles', title: 'Les dates clés', lead: 'Cinq mille ans de vigne.', exhibit: 'timeline',
-				paragraphs: [],
-				source: 'Publications Di.Vinalisa, p. 6'
+				sheets: [
+					{ slug: 'anecdotes', title: 'À raconter', lead: 'Anecdotes et savoir inutile.', exhibit: 'anecdotes', paragraphs: [] },
+					{ slug: 'cepages-les-plus-plantes', title: 'Les dix premiers cépages', lead: 'En France et dans le monde.', exhibit: 'ranking', paragraphs: [] },
+					{ slug: 'dates-cles', title: 'Les dates clés', lead: 'Cinq mille ans de vigne.', exhibit: 'timeline', paragraphs: [] }
+				]
 			}
 		]
 	}
 ];
 
-export const sheets: readonly Sheet[] = sections.flatMap((section) => section.sheets);
+export const sheetsOf = ({ parts }: Section): readonly Sheet[] => parts.flatMap(({ sheets }) => sheets);
+export const sheets: readonly Sheet[] = sections.flatMap(sheetsOf);
 export const findSheet = (slug: string) => sheets.find((sheet) => sheet.slug === slug);
 export const findSection = (slug: string) => sections.find((section) => section.slug === slug);
-/** La fiche suivante de la même rubrique. */
-export function nextSheet(slug: string): Sheet | undefined {
-	const siblings = sections.find((section) => section.sheets.some((sheet) => sheet.slug === slug))?.sheets ?? [];
-	return siblings[siblings.findIndex((sheet) => sheet.slug === slug) + 1];
-}
+
+/** Ce qui distingue un cépage d'un autre. */
+export const grapeTraits: readonly { label: string; drawing: DrawingName }[] = [
+	{ label: 'Les arômes', drawing: 'sens' },
+	{ label: 'La date de maturité', drawing: 'calendrier' },
+	{ label: 'La résistance aux maladies et parasites', drawing: 'resistance' },
+	{ label: 'La morphologie', drawing: 'grappe' },
+	{ label: 'L’adaptation au climat', drawing: 'climat' }
+];
+
+/** Ce que les règles d'une AOC fixent. */
+export const appellationRules = [
+	'Cépages', 'Modes de culture', 'Densité de plantation', 'Taille', 'Rendement maximal', 'Richesse minimale et maximale des raisins'
+] as const;
+
+/** La robe, ses trois critères. */
+export const robeCriteria = [
+	{
+		title: 'La couleur', text: 'Teinte du vin, son intensité et ses reflets.',
+		cases: [
+			{ label: 'Selon l’âge', text: 'Un rouge va du violet au tuilé. Un blanc, du vert pâle à l’ambré.' },
+			{ label: 'Selon le cépage et la région', text: 'Pinot noir de Bourgogne : robe claire. Syrah du Rhône : robe intense.' }
+		]
+	},
+	{
+		title: 'La limpidité', text: 'Clarté du vin, présence ou non de particules en suspension.',
+		cases: [
+			{ label: 'Limpide', text: 'Bien filtré, stable.' },
+			{ label: 'Trouble', text: 'Vin naturel ou non filtré, fermentation mal maîtrisée ou instabilité microbienne.' }
+		]
+	},
+	{
+		title: 'Les larmes', text: 'Traînées qui descendent le long du verre après rotation : la consistance du vin.',
+		cases: [
+			{ label: 'Épaisses, lentes et nombreuses', text: 'Riche en alcool ou en sucre, comme un liquoreux ou un rouge corsé.' },
+			{ label: 'Fines et rapides', text: 'Plus léger en alcool.' }
+		]
+	}
+] as const;
 
 export const hueNotes: Record<RobeHue, { age: string; examples: readonly string[] }> = {
 	pourpre: { age: '1 à 2 ans', examples: ['Cahors (Malbec)', 'Rhône nord (Syrah)', 'Madiran (Tannat)', 'Languedoc (jeunes Carignan, Grenache)'] },
@@ -202,43 +212,43 @@ export interface GrapeProfile {
 	lead: string;
 	/** Sa place parmi les cépages les plus plantés. */
 	rank: string;
-	soils: readonly string[];
+	/** Les sols publiés pour ce cépage, par région. */
+	soils: Partial<Record<RegionName, string>>;
 	traits: readonly { label: string; value: Scale }[];
 	/** Régions citées, à montrer sur la carte. */
-	regions: readonly string[];
-	/** Ce que le climat change, du plus frais au plus chaud. */
-	climates: readonly { label: string; style?: string; aromas: readonly { label: string; image: string }[] }[];
+	regions: readonly RegionName[];
+	/** Ce que le climat change, du plus frais au plus chaud, et les régions citées pour chacun. */
+	climates: readonly { label: string; style?: string; regions: readonly RegionName[]; aromas: readonly { id: string; label: string }[] }[];
 }
-const at = (name: string) => `/aromas/${name}.png`;
 
 export const grapeProfiles: Record<string, GrapeProfile> = {
 	Chardonnay: {
 		color: 'white',
 		lead: 'Il s’adapte à de nombreux climats et sols, et donne des vins très différents.',
 		rank: '5e cépage le plus cultivé, au monde comme en France',
-		soils: ['Calcaro-marneux en Bourgogne', 'Crayeux en Champagne', 'Calcaire dans le Languedoc'],
+		soils: { Bourgogne: 'Calcaro-marneux', Champagne: 'Crayeux', 'Languedoc-Roussillon': 'Calcaire' },
 		traits: [{ label: 'Acidité', value: 4 }, { label: 'Alcool', value: 4 }, { label: 'Fruit', value: 4 }],
 		regions: ['Bourgogne', 'Champagne', 'Jura', 'Languedoc-Roussillon'],
 		climates: [
 			{
-				label: 'Climat frais',
+				label: 'Climat frais', regions: ['Champagne'],
 				aromas: [
-					{ label: 'Citron', image: at('citron') }, { label: 'Pomme verte', image: at('pomme-verte') },
-					{ label: 'Fleurs blanches', image: at('fleurs-blanches') }, { label: 'Notes iodées', image: at('huitre') }
+					{ id: 'citron', label: 'Citron' }, { id: 'pomme-verte', label: 'Pomme verte' },
+					{ id: 'fleurs-blanches', label: 'Fleurs blanches' }, { id: 'huitre', label: 'Notes iodées' }
 				]
 			},
 			{
-				label: 'Climat tempéré', style: 'Des vins tendus, frais, minéraux.',
+				label: 'Climat tempéré', regions: ['Bourgogne'], style: 'Des vins tendus, frais, minéraux.',
 				aromas: [
-					{ label: 'Poire', image: at('poire') }, { label: 'Pêche', image: at('peche') }, { label: 'Noisette', image: at('noisette') },
-					{ label: 'Beurre', image: at('beurre') }, { label: 'Miel', image: at('miel') }, { label: 'Brioche', image: at('brioche') }
+					{ id: 'poire', label: 'Poire' }, { id: 'peche', label: 'Pêche' }, { id: 'noisette', label: 'Noisette' },
+					{ id: 'beurre', label: 'Beurre' }, { id: 'miel', label: 'Miel' }, { id: 'brioche', label: 'Brioche' }
 				]
 			},
 			{
-				label: 'Climat chaud', style: 'Des vins plus riches, plus ronds.',
+				label: 'Climat chaud', regions: ['Languedoc-Roussillon'], style: 'Des vins plus riches, plus ronds.',
 				aromas: [
-					{ label: 'Ananas', image: at('ananas') }, { label: 'Melon', image: at('melon') },
-					{ label: 'Mangue', image: at('mangue') }, { label: 'Vanille', image: at('vanille') }
+					{ id: 'ananas', label: 'Ananas' }, { id: 'melon', label: 'Melon' },
+					{ id: 'mangue', label: 'Mangue' }, { id: 'vanille', label: 'Vanille' }
 				]
 			}
 		]
@@ -247,28 +257,28 @@ export const grapeProfiles: Record<string, GrapeProfile> = {
 		color: 'red',
 		lead: 'De grands rouges en Bourgogne, des blancs de noirs et des assemblages en Champagne.',
 		rank: '9e cépage le plus cultivé en France',
-		soils: ['Calcaro-marneux en Bourgogne', 'Crayeux en Champagne', 'Silex en Loire'],
+		soils: { Bourgogne: 'Calcaro-marneux', Champagne: 'Crayeux', Loire: 'Silex' },
 		traits: [{ label: 'Acidité', value: 5 }, { label: 'Alcool', value: 3 }, { label: 'Fruit', value: 4 }, { label: 'Tanins', value: 2 }],
 		regions: ['Bourgogne', 'Champagne', 'Alsace', 'Loire', 'Jura', 'Languedoc-Roussillon'],
 		climates: [
 			{
-				label: 'Climat frais', style: 'Des vins fins, sur les fruits rouges frais.',
+				label: 'Climat frais', regions: ['Champagne', 'Bourgogne'], style: 'Des vins fins, sur les fruits rouges frais.',
 				aromas: [
-					{ label: 'Framboise, fraise, cerise', image: at('fruits-rouges') }, { label: 'Violette', image: at('violette') },
-					{ label: 'Champignon, truffe', image: at('champignon') }
+					{ id: 'fruits-rouges', label: 'Framboise, fraise, cerise' }, { id: 'violette', label: 'Violette' },
+					{ id: 'champignon', label: 'Champignon, truffe' }
 				]
 			},
 			{
-				label: 'Climat tempéré', style: 'Des rouges légers, frais, gourmands.',
+				label: 'Climat tempéré', regions: ['Alsace'], style: 'Des rouges légers, frais, gourmands.',
 				aromas: [
-					{ label: 'Framboise, fraise, cerise', image: at('fruits-rouges') }, { label: 'Rose', image: at('rose') },
-					{ label: 'Cassis', image: at('fruits-noirs') }
+					{ id: 'fruits-rouges', label: 'Framboise, fraise, cerise' }, { id: 'rose', label: 'Rose' },
+					{ id: 'fruits-noirs', label: 'Cassis' }
 				]
 			},
 			{
-				label: 'Climat chaud',
+				label: 'Climat chaud', regions: ['Languedoc-Roussillon'],
 				aromas: [
-					{ label: 'Cerise noire, mûre, prune', image: at('fruits-noirs') }, { label: 'Boisé', image: at('boise') }
+					{ id: 'fruits-noirs', label: 'Cerise noire, mûre, prune' }, { id: 'boise', label: 'Boisé' }
 				]
 			}
 		]
@@ -278,50 +288,61 @@ export const grapeProfiles: Record<string, GrapeProfile> = {
 export type WineStyle = 'red' | 'white' | 'rose';
 export interface WinemakingStep {
 	title: string;
-	text: string;
-	/** Force de la couleur du jus à cette étape. Absente : le raisin n'a pas encore donné de jus. */
-	intensity?: Scale;
+	drawings: readonly DrawingName[];
+	text?: string;
+	/** Les étapes longues, en bandeau gris : ce qui s'y passe. */
+	stages?: readonly { name: string; formula?: string }[];
 }
-const harvest: WinemakingStep = { title: 'Vendange et tri', text: 'On récolte le raisin et on ne garde que les bonnes baies.' };
-/** Les étapes communes, une fois le vin à sa couleur. */
-const ending = (intensity: Scale): readonly WinemakingStep[] => [
+const harvest: WinemakingStep = { title: 'Vendange et tri', drawings: ['panier'] };
+const alcoholic = { name: 'Fermentation alcoolique', formula: 'Levures + sucres → éthanol + gaz carbonique' };
+const ending: readonly WinemakingStep[] = [
 	{
-		title: 'Élevage',
-		text: 'Des bactéries transforment l’acide malique en acide lactique : c’est la fermentation malolactique. Le soutirage sépare ensuite le vin de ses dépôts.',
-		intensity
+		title: 'Élevage', drawings: ['futs'],
+		stages: [{ name: 'Fermentation malolactique', formula: 'Bactéries lactiques + acide malique → acide lactique + gaz carbonique' }, { name: 'Soutirage' }]
 	},
-	{ title: 'Collage et filtration', text: 'On agglomère les particules instables, puis le vin passe à travers un filtre.', intensity },
-	{ title: 'Mise en bouteille', text: 'Le vin quitte la cave.', intensity }
+	{
+		title: 'Collage et filtration', drawings: ['filtre'],
+		text: 'Ajout d’agents naturels pour agglomérer et éliminer les particules instables, puis passage du vin à travers un support pour retirer les dernières particules fines.'
+	},
+	{ title: 'Mise en bouteille', drawings: ['bouteilles'] }
 ];
-export const winemaking: Record<WineStyle, { hue: RobeHue; steps: readonly WinemakingStep[] }> = {
+/** `arrow` : la couleur des flèches, celle du vin dans les infographies. */
+export const winemaking: Record<WineStyle, { arrow: string; steps: readonly WinemakingStep[] }> = {
 	red: {
-		hue: 'grenat',
+		arrow: '#651B1B',
 		steps: [
 			harvest,
-			{ title: 'Foulage', text: 'Les baies éclatent. Le jus se libère et reste au contact des peaux.', intensity: 1 },
-			{ title: 'Cuvaison', text: 'Le jus macère et fermente avec les peaux, qui lui donnent sa couleur. On les mélange par pigeage ou remontage.', intensity: 4 },
-			{ title: 'Pressurage ou écoulage', text: 'On sépare le vin de goutte du marc, puis on presse le marc.', intensity: 5 },
-			...ending(5)
+			{ title: 'Foulage', drawings: ['fouloir'], text: 'Éclatement des baies de raisin pour libérer le jus, tout en gardant les peaux en contact (et parfois les rafles).' },
+			{ title: 'Cuvaison', drawings: ['cuve', 'barrique'], stages: [{ name: 'Macération' }, alcoholic, { name: 'Pigeage ou remontage' }] },
+			{
+				title: 'Pressurage ou écoulage', drawings: ['barrique', 'pressoir'],
+				text: 'Séparation du vin de goutte (liquide) du marc après fermentation, puis extraction du jus restant contenu dans le marc.'
+			},
+			...ending
 		]
 	},
 	white: {
-		hue: 'jaune-pale',
+		arrow: '#B5A55A',
 		steps: [
 			harvest,
-			{ title: 'Pressurage rapide', text: 'On presse les grappes entières, vite, pour que la peau ne colore pas le jus.', intensity: 3 },
-			{ title: 'Débourbage', text: 'Entre 5 et 10 °C pendant 12 à 24 heures, les particules solides sont éliminées.', intensity: 3 },
-			{ title: 'Fermentation', text: 'Les levures transforment les sucres en éthanol et en gaz carbonique.', intensity: 4 },
-			...ending(4)
+			{ title: 'Pressurage rapide', drawings: ['pressoir'], text: 'Presse des grappes entières, pour éviter toute coloration du jus par la peau.' },
+			{
+				title: 'Débourbage', drawings: ['thermometre'],
+				text: 'De 12 à 24 heures entre 5 et 10 °C : clarification du moût en éliminant les particules solides (bourbes), pour un vin plus fin et plus stable.'
+			},
+			{ title: 'Fermentation', drawings: ['cuve', 'barrique'], stages: [alcoholic, { name: 'Pigeage ou remontage' }] },
+			...ending
 		]
 	},
 	rose: {
-		hue: 'rubis',
+		arrow: '#B66A63',
 		steps: [
 			harvest,
-			{ title: 'Foulage', text: 'Les baies éclatent, le jus touche les peaux.', intensity: 1 },
-			{ title: 'Pressurage ou saignée', text: 'Soit un pressurage lent, soit quelques heures de macération avant de prélever le jus.', intensity: 1 },
-			{ title: 'Fermentation', text: 'Le jus, déjà rosé, fermente sans les peaux.', intensity: 1 },
-			...ending(1)
+			{ title: 'Foulage', drawings: ['fouloir'], text: 'Éclatement des baies de raisin pour libérer le jus, tout en gardant les peaux en contact.' },
+			{ title: 'Pressurage lent', drawings: ['pressoir'], text: 'Pour permettre la coloration du jus : c’est le rosé de pressurage direct.' },
+			{ title: 'Ou macération et pressurage', drawings: ['barrique'], text: 'Macération pendant quelques heures, puis prélèvement du jus : c’est le rosé de saignée.' },
+			{ title: 'Fermentation', drawings: ['cuve', 'barrique'], stages: [alcoholic, { name: 'Pigeage ou remontage' }] },
+			...ending
 		]
 	}
 };
@@ -351,11 +372,11 @@ export const bottleSizes = [
 ] as const;
 
 export const corks = [
-	{ name: 'Liège', pros: ['Léger, imperméable, élastique', 'Laisse respirer le vin'], cons: ['Risque de goût de bouchon et de variation gustative'] },
-	{ name: 'Synthétique', pros: ['Ne se délite pas à l’ouverture', 'Évite le goût de bouchon'], cons: ['Ne résiste pas bien au vieillissement'] },
-	{ name: 'Verre', pros: ['Refermable et hermétique', 'Préserve la fraîcheur'], cons: ['Rare et cher, surtout présent en Allemagne, en Alsace et en Autriche'] },
+	{ name: 'Liège', drawing: 'liege', pros: ['Léger, imperméable, élastique', 'Laisse respirer le vin'], cons: ['Risque de goût de bouchon et de variation gustative'] },
+	{ name: 'Synthétique', drawing: 'synthetique', pros: ['Ne se délite pas à l’ouverture', 'Évite le goût de bouchon'], cons: ['Ne résiste pas bien au vieillissement'] },
+	{ name: 'Verre', drawing: 'verre-bouchon', pros: ['Refermable et hermétique', 'Préserve la fraîcheur'], cons: ['Rare et cher, surtout présent en Allemagne, en Alsace et en Autriche'] },
 	{
-		name: 'Aluminium',
+		name: 'Aluminium', drawing: 'capsule',
 		pros: ['Refermable et hermétique', 'Garantit un vieillissement régulier d’une bouteille à l’autre'],
 		cons: ['Peu de recul pour les vins de garde']
 	}

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
-import { activities, findActivity } from './activity.ts';
+import { activities, actionOf, findActivity, peopleAt } from './activity.ts';
 import { tastedWines } from './tasted-wines.ts';
 
 it('mêle soirées, bouteilles et lieux, du plus récent au plus ancien', () => {
@@ -15,4 +15,15 @@ it('ne cite que des vins et des photos qui existent', () => {
 		for (const id of wineIds) expect(tastedWines.map((wine) => wine.id)).toContain(id);
 		for (const photo of activity.kind === 'bottle' ? [] : activity.photos) expect(existsSync(`static${photo.path}`)).toBe(true);
 	}
+});
+it('dit si la personne a organisé la dégustation ou si elle y a participé', () => {
+	const loire = findActivity('soiree-loire')!;
+	expect(actionOf(loire)).toBe('a organisé une dégustation');
+	expect(actionOf(loire, 'Hugo T.')).toBe('a participé à une dégustation');
+	expect(new Set(activities.filter(({ kind }) => kind === 'evening').map((activity) => actionOf(activity)))).toEqual(
+		new Set(['a organisé une dégustation', 'a participé à une dégustation'])
+	);
+});
+it('cite chaque convive une seule fois, la personne qui organise en premier', () => {
+	expect(peopleAt(findActivity('soiree-aveugle')!)).toEqual(['Inès B.', 'Hugo T.', 'Manon L.']);
 });

@@ -1,28 +1,31 @@
 import { expect } from '@playwright/test';
 import { test } from './app.ts';
 
-test('chaque rubrique se lit de sa première fiche à la dernière', async ({ page }) => {
+test('chaque fiche s’ouvre depuis sa rubrique, sans source, ni citation, ni fiche suivante', async ({ page }) => {
 	const errors: string[] = [];
 	page.on('pageerror', ({ message }) => errors.push(message));
-	for (const [title, first, count] of [['Apprendre', 'Cépage', 10], ['Déguster', 'Observer la robe', 5], ['Boire', 'Julhès', 1], ['Fun Facts', 'À raconter', 3]] as const) {
+	for (const [title, count] of [['Apprendre', 7], ['Déguster', 4], ['Boire', 4], ['Fun Facts', 3]] as const) {
 		await page.goto('/ressources');
 		await page.getByRole('navigation', { name: 'Rubriques' }).getByRole('link', { name: title }).click();
 		await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
-		await page.getByRole('link', { name: new RegExp(`^${first}`) }).click();
-		const titles = new Set<string>();
-		for (let i = 0; i < count; i++) {
-			await expect(page.getByText(/^Source/)).toBeAttached();
-			titles.add((await page.getByRole('heading', { level: 1 }).textContent())!);
-			const width = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-			expect(width, [...titles].at(-1)).toBeLessThanOrEqual(0);
-			const url = page.url();
-			await page.getByRole('link', { name: /^(Fiche suivante|Tu as tout lu)/ }).dispatchEvent('click');
-			await expect(page).not.toHaveURL(url);
+		const links = page.getByRole('main').getByRole('list').getByRole('link');
+		await expect(links).toHaveCount(count);
+		for (const href of await links.evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).pathname))) {
+			await page.goto(href.replace('/di.vinalisa', ''));
+			await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+			await expect(page.getByText(/^Source|Fiche suivante|Tu as tout lu/)).toHaveCount(0);
+			expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), href).toBeLessThanOrEqual(0);
 		}
-		expect(titles.size).toBe(count);
-		await expect(page).toHaveURL(/\/ressources\/rubrique\//);
 	}
 	expect(errors).toEqual([]);
+});
+
+test('Apprendre se lit en trois parties et mène au PDF des publications', async ({ page, request, baseURL }) => {
+	await page.goto('/ressources/rubrique/apprendre');
+	await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText(['Définir un vin', 'Produire un vin', 'Découvrir le vignoble français']);
+	const href = await page.getByRole('link', { name: /publications/ }).getAttribute('href');
+	const file = await request.get(new URL(href!, baseURL).href);
+	expect(file.headers()['content-type']).toContain('pdf');
 });
 
 test('les six rubriques tiennent sur un seul écran', async ({ page }) => {
@@ -32,34 +35,66 @@ test('les six rubriques tiennent sur un seul écran', async ({ page }) => {
 	expect(gazette.y + gazette.height).toBeLessThanOrEqual(bar.y);
 });
 
-test('deux cépages ont leur portrait, les autres gardent leurs titres et l’absence de données', async ({ page }) => {
+test('toucher une région approche la carte du cépage et donne sa part, ses sols et ses arômes', async ({ page }) => {
 	await page.goto('/ressources/cepages');
 	await page.getByRole('link', { name: 'Chardonnay' }).click();
-	await expect(page.getByRole('list', { name: 'Arômes, climat frais' })).toContainText('Citron');
-	await expect(page.getByText('Pas de donnée à date')).toHaveCount(0);
-	await page.getByRole('link', { name: 'Retour aux cépages' }).click();
+	const map = page.getByRole('group', { name: 'Où pousse le Chardonnay' });
+	const shape = map.locator('svg').first();
+	const before = (await shape.boundingBox())!.width;
+	await map.getByRole('button', { name: /^Champagne/ }).click();
+	await expect.poll(async () => (await shape.boundingBox())!.width).toBeGreaterThan(before * 1.05);
+	const region = page.getByRole('region', { name: 'Le Chardonnay, Champagne' });
+	await expect(region).toContainText('30 %');
+	await expect(region).toContainText('Crayeux');
+	await expect(page.getByRole('list', { name: 'Arômes, Champagne' })).toContainText('Citron');
+	await expect(page.getByRole('list', { name: 'Arômes, Champagne' })).not.toContainText('Ananas');
+	await map.getByRole('button', { name: 'Toute la France' }).click();
+	await expect(region).toHaveCount(0);
+	await expect(page.getByRole('list', { name: 'Arômes, climat chaud' })).toContainText('Ananas');
+});
+
+test('un cépage sans portrait garde ses titres et l’absence de données', async ({ page }) => {
+	await page.goto('/ressources/cepages');
 	await page.getByRole('button', { name: 'Raisins blancs' }).click();
 	await page.getByRole('link', { name: 'Riesling' }).click();
-	await expect(page.getByRole('heading', { name: 'Ses arômes' })).toBeVisible();
-	await expect(page.getByText('Pas de donnée à date')).toHaveCount(3);
-	await expect(page.getByRole('list', { name: 'Régions' })).toContainText('Alsace');
+	await expect(page.getByRole('heading', { name: 'Les arômes' })).toBeVisible();
+	await expect(page.getByText('Pas de donnée à date')).toHaveCount(2);
+	await page.getByRole('button', { name: /^Alsace/ }).click();
+	await expect(page.getByRole('region', { name: 'Le Riesling, Alsace' })).toContainText('21 %');
 });
 
-test('la robe évolue avec le temps', async ({ page }) => {
-	await page.goto('/ressources/robe-des-rouges');
-	await expect(page.getByRole('heading', { name: 'Pourpre' })).toBeVisible();
-	const slider = page.getByRole('slider', { name: 'Évolution de la robe' });
-	await slider.fill('3');
-	await expect(page.getByRole('heading', { name: 'Tuilé' })).toBeVisible();
-	await expect(slider).toHaveAttribute('aria-valuetext', 'Tuilé, plus de 15 ans');
+test('les fiches de dégustation se lisent d’un trait, sans rien à manipuler', async ({ page }) => {
+	for (const [sheet, texts] of [
+		['observer-la-robe', ['Limpidité', 'Larmes', 'Pourpre', 'Tuilé', 'Argenté', 'Ambré', '8 à 15 ans']],
+		['sentir-les-aromes', ['Fruits', 'Fleurs', 'Minéraux', 'Silex', 'Vanille']],
+		['gouter-le-vin', ['Corps', 'Alcool', 'Acidité', 'secondes']]
+	] as const) {
+		await page.goto(`/ressources/${sheet}`);
+		for (const text of texts) await expect(page.getByRole('main').getByText(text).first(), text).toBeAttached();
+		await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
+		await expect(page.getByRole('main').getByRole('slider')).toHaveCount(0);
+		await expect(page.locator('canvas')).toHaveCount(0);
+	}
 });
 
-test('la vinification se suit étape par étape, dans les trois couleurs', async ({ page }) => {
+test('la vinification se lit comme l’infographie, dans les trois couleurs, sans verre', async ({ page }) => {
 	await page.goto('/ressources/vinification');
-	await page.getByRole('button', { name: 'Étape suivante' }).click();
-	await expect(page.getByRole('heading', { name: 'Foulage' })).toBeVisible();
+	const steps = page.getByRole('list', { name: 'Étapes' });
+	await expect(steps.getByRole('heading', { name: 'Foulage' })).toBeVisible();
+	await expect(steps.getByRole('heading', { name: 'Mise en bouteille' })).toBeAttached();
 	await page.getByRole('button', { name: 'Blanc' }).click();
-	await expect(page.getByRole('heading', { name: 'Pressurage rapide' })).toBeVisible();
+	await expect(steps.getByRole('heading', { name: 'Pressurage rapide' })).toBeVisible();
+	await expect(steps.getByRole('heading', { name: 'Foulage' })).toHaveCount(0);
+	await expect(page.locator('main canvas')).toHaveCount(0);
+});
+
+test('le bandeau de la Gazette est noir, sans photo, avec son logo au milieu', async ({ page }) => {
+	await page.goto('/ressources');
+	const band = page.getByRole('link', { name: /^La Gazette/ });
+	await expect(band).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+	await expect(band.locator('img')).toHaveCount(0);
+	const [frame, logo] = [(await band.boundingBox())!, (await band.locator('.logo').boundingBox())!];
+	expect(Math.abs(frame.x + frame.width / 2 - (logo.x + logo.width / 2))).toBeLessThan(2);
 });
 
 test('le quiz se joue jusqu’au score, une seule réponse par question', async ({ page }) => {

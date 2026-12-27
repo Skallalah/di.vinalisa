@@ -19,13 +19,12 @@
 			<p>{grape.profile.rank}</p>
 		{/if}
 		<div class="body"><GrapeLesson {grape} /></div>
-		{#if grape.profile}<p class="source">Source : publications Di.Vinalisa, p. {grape.color === 'white' ? '20 et 27' : '41 et 47'}</p>{/if}
 	{/key}
 </PageMood>
 
 <style>
 	img {
-		height: min(300px, 36svh);
+		height: min(250px, 30svh);
 		margin-inline: auto;
 		object-fit: contain;
 		animation: hang var(--motion-reveal) var(--motion-spring);
@@ -44,13 +43,6 @@
 	}
 	.body > :global(*) {
 		min-width: 0;
-	}
-	.source {
-		padding-bottom: 28px;
-		font-size: 13px;
-		font-weight: 500;
-		text-align: left;
-		color: var(--text-soft);
 	}
 	@keyframes hang {
 		from {
