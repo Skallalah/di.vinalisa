@@ -4,8 +4,9 @@
 	import { completionShade, regionalTitle, sortGroups, type RegionProgress } from '#lib/domain/progress.ts';
 	import type { RegionName } from '#lib/domain/regions.ts';
 	import { landPath, mapSize, regionShapes } from '#lib/map/france.ts';
+	import { followFingers } from '#lib/map/follow-fingers.ts';
 	import { groupPlace } from '#lib/map/group-places.ts';
-	import { approachRegion, moveView, showCountry, withoutOverlap, type Grip, type MapView } from '#lib/map/map-view.ts';
+	import { approachRegion, moveView, showCountry, withoutOverlap, type MapView } from '#lib/map/map-view.ts';
 	import { regionLabels, type RegionLabel } from '#lib/map/region-labels.ts';
 
 	/**
@@ -16,7 +17,6 @@
 
 	/** Au-delà de ce grossissement, il y a la place pour les sous-régions. */
 	const groupZoom = 2.2;
-	const fingerSlop = 6;
 	/** Avec un chiffre au-dessus du nom, l'Est est trop serré : la Bourgogne passe à l'ouest de ses vignes. */
 	const labels = regionLabels.map((label): RegionLabel => {
 		if (label.name === 'Bourgogne') return { ...label, x: 376, y: 240, align: 'end' };
@@ -81,58 +81,20 @@
 		if (from) frame.querySelector<HTMLElement>(`[data-label="${from}"]`)?.focus({ preventScroll: true });
 	}
 
-	/** Safari zoome toute la page si le geste n'est pas retenu, ce qu'un écouteur passif ne permet pas. */
-	function followFingers(node: HTMLElement) {
-		let grip: Grip | undefined;
-		let fingers = 0;
-		const read = (touches: TouchList): Grip => {
-			const { left, top } = node.getBoundingClientRect();
-			const [a, b = a] = [...touches];
-			return {
-				x: (a.clientX + b.clientX) / 2 - left,
-				y: (a.clientY + b.clientY) / 2 - top,
-				spread: Math.max(Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), 1)
-			};
-		};
-		const hold = ({ touches }: TouchEvent) => {
-			fingers = touches.length;
-			grip = fingers ? read(touches) : undefined;
-			// Revenue à sa taille, la carte rend le doigt à la page.
-			if (!fingers && held && held.scale < country.scale * 1.05) held = undefined;
-		};
-		const move = (event: TouchEvent) => {
-			const { touches } = event;
-			// Un seul doigt fait défiler la page, sauf quand la carte est zoomée.
-			if (!grip || touches.length !== fingers || (fingers < 2 && !held)) return;
-			event.preventDefault();
-			const next = read(touches);
-			if (fingers < 2 && isGliding && Math.hypot(next.x - grip.x, next.y - grip.y) < fingerSlop) return;
-			const from = view;
+	const fingers = followFingers({
+		isHeld: () => !!held,
+		isGliding: () => isGliding,
+		onmove(from, to) {
+			const start = view;
 			isGliding = false;
 			selected = undefined;
-			held = moveView(from, grip, next, box);
-			grip = next;
-		};
-		// Le pavé tactile d'un ordinateur envoie son pincement comme une molette avec Ctrl.
-		const wheel = (event: WheelEvent) => {
-			if (!event.ctrlKey) return;
-			event.preventDefault();
-			const { left, top } = node.getBoundingClientRect();
-			const at = { x: event.clientX - left, y: event.clientY - top, spread: 1 };
-			const next = moveView(view, at, { ...at, spread: Math.exp(-event.deltaY / 100) }, box);
-			isGliding = false;
-			selected = undefined;
-			held = next.scale < country.scale * 1.05 ? undefined : next;
-		};
-		const events = new AbortController();
-		const options = { passive: false, signal: events.signal };
-		node.addEventListener('touchstart', hold, options);
-		node.addEventListener('touchmove', move, options);
-		node.addEventListener('touchend', hold, options);
-		node.addEventListener('touchcancel', hold, options);
-		node.addEventListener('wheel', wheel, options);
-		return () => events.abort();
-	}
+			held = moveView(start, from, to, box);
+		},
+		// Revenue à sa taille, la carte rend le doigt à la page.
+		onrelease() {
+			if (held && held.scale < country.scale * 1.05) held = undefined;
+		}
+	});
 </script>
 
 <div
@@ -142,7 +104,7 @@
 	bind:this={frame}
 	bind:clientWidth={box.width}
 	bind:clientHeight={box.height}
-	{@attach followFingers}
+	{@attach fingers}
 >
 	<div class="ground">
 		<svg

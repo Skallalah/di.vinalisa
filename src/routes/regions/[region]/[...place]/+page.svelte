@@ -31,13 +31,14 @@
 	import { regionAromas, regionSlug, winesOf, type StatKind } from '#lib/domain/region-guide.ts';
 	import { regionNames } from '#lib/domain/regions.ts';
 	import type { Wine } from '#lib/domain/wine.ts';
+	import { landPath, regionShapes } from '#lib/map/france.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
 	import type { PageProps, Snapshot } from './$types';
 	import { link } from '#lib/paths.ts';
 
 	let { data }: PageProps = $props();
 
-	const { name, guide, atlas, place } = $derived(data);
+	const { name, guide, atlas, ground, place } = $derived(data);
 	const isRegion = $derived(place.kind === 'region');
 	const root = $derived(placeHref(name, { kind: 'region' }));
 	const steps = $derived(stepsTo(name, place));
@@ -101,6 +102,10 @@
 	/** La taille du nom suit son plus long mot, et sa longueur entière. */
 	const letters = $derived(Math.max(...title.split(/[\s-]/).map((word) => word.length), 6));
 
+	/** La feuille recouvre le bas de la carte de cette hauteur. */
+	const overlap = 34;
+	let headerHeight = $state(120);
+	let isHeld = $state(false);
 	let tab = $state<Tab>('aoc');
 	let strip: HTMLElement;
 	let isStuck = $state(false);
@@ -136,7 +141,7 @@
 		const entry = entryOf(grape);
 		return entry && link(`/ressources/cepages/${entry.slug}`);
 	};
-	const kinds = { regional: 'Appellation régionale', area: 'Appellation sous-régionale', local: 'Appellation locale', 'grand-cru': 'Grand cru' };
+	const kinds = { regional: 'Appellation régionale', area: 'Appellation sous-régionale', local: 'Appellation locale', 'grand-cru': 'Grand cru', cru: 'Cru' };
 	const kind = $derived(
 		place.kind === 'region'
 			? undefined
@@ -159,7 +164,8 @@
 
 <PageMood universe="regions">
 	<article>
-		<header>
+		<div class="stage" style:--overlap="{overlap}px">
+		<header bind:clientHeight={headerHeight}>
 			<BackButton href={parent?.href ?? '/regions'} label={parent ? `Retour à ${parent.name}` : 'Retour à la carte'} />
 			{#if parent}
 				<nav class="steps" aria-label="Où je suis">
@@ -167,11 +173,20 @@
 				</nav>
 			{/if}
 			<!-- Un nom court se tient à côté du retour, comme sur une fiche de vin ; un long passe dessous. -->
-			<h1 class={{ long: title.length > 8, longer: title.length > 17 || !isRegion }} style:--letters={letters}>{title}</h1>
+			<h1 class={{ away: isHeld, long: title.length > 7, longer: title.length > 17 || !isRegion }} style:--letters={letters}>{title}</h1>
+			<!-- Où l'on est dans la France, d'un coup d'œil ; la toucher y ramène. -->
+			<a class="locator" href={link('/regions')} aria-label="Toute la France">
+				<svg viewBox="28 -4 520 532" aria-hidden="true">
+					<path d={landPath} />
+					<path class="here" d={regionShapes.find((shape) => shape.name === name)!.path} />
+				</svg>
+			</a>
 		</header>
-		<div class="map">
-			{#key name}<AtlasMap {atlas} {place} wines={regionWines} tasted={new Set(tasted.keys())} {root} onopen={(path) => goto(link(`${root}/${path}`), { reset: false })} />{/key}
+		{#key name}
+			<AtlasMap region={name} {atlas} {ground} {place} wines={regionWines} tasted={new Set(tasted.keys())} {root} cover={{ top: headerHeight, bottom: overlap }} bind:isHeld onopen={(path) => goto(link(`${root}/${path}`), { reset: false })} />
+		{/key}
 		</div>
+		<div class="sheet" style:--overlap="{overlap}px">
 		{#if place.kind !== 'appellation'}<p class="legend"><i class="full"></i>AOC goûtée<i></i>À découvrir{#if isRegion && regionWines.some(({ appellation }) => !appellation)}<span>Sans point : AOC non précisée</span>{/if}</p>{/if}
 
 		<section class="card" aria-label="En bref">
@@ -283,19 +298,36 @@
 			{/key}
 			<p class="source">
 				{#if isRegion && guide.source}Fiche : {guide.source}.{/if}
-				{#if name === 'Loire'}Carte et textes : « Trouver la Loire », Di.Vinalisa ; Auvergne d’après l’INAO.{:else}Contours simplifiés d’après l’INAO, novembre 2026.{/if}
+				{#if name === 'Loire'}Textes : « Trouver la Loire », Di.Vinalisa. {/if}Vignes et contours simplifiés d’après l’INAO, novembre 2026. Communes et départements : IGN.
 				Terroirs et surfaces : Wikipédia (CC BY-SA). Cours d’eau : Sandre. Une carte pour se repérer, pas un document officiel.
 			</p>
 		</div>
 
 		<a class="next" href={link(`/regions/${regionSlug(nextRegion)}`)}><span>Région suivante</span><strong>{nextRegion}</strong><Icon name="next" /></a>
+		</div>
 	</article>
 </PageMood>
 
 <style>
-	header {
+	/* La carte occupe tout le haut de l'écran, titre compris : elle ne s'arrête nulle part. */
+	.stage {
 		position: relative;
+		height: clamp(440px, 66svh, 600px);
+	}
+	/* Le reste glisse dessus, comme une feuille au bord oblique. */
+	.sheet {
+		position: relative;
+		z-index: 3;
+		margin-top: calc(-1 * var(--overlap));
+		padding-top: calc(var(--overlap) + 4px);
+		background: var(--solid);
+		clip-path: polygon(0 var(--overlap), 100% 0, 100% 100%, 0 100%);
+	}
+	header {
+		position: absolute;
+		inset: 0 0 auto;
 		z-index: 2;
+		pointer-events: none;
 		display: grid;
 		justify-items: center;
 		padding: calc(14px + env(safe-area-inset-top)) var(--gutter) 4px;
@@ -311,6 +343,13 @@
 		line-height: 0.92;
 		letter-spacing: -0.045em;
 		text-align: center;
+	}
+	/* La carte prise en main, le titre s'efface devant elle. */
+	h1 {
+		transition: opacity var(--motion-base);
+	}
+	h1.away {
+		opacity: 0;
 	}
 	h1.long {
 		margin-top: 10px;
@@ -343,12 +382,24 @@
 		padding-left: 9px;
 		opacity: 0.5;
 	}
-	.map {
-		position: relative;
-		height: clamp(310px, 47svh, 430px);
+	header :global(a) {
+		pointer-events: auto;
 	}
-	.map + .card {
-		padding-top: 18px;
+	.locator {
+		position: absolute;
+		top: calc(12px + env(safe-area-inset-top));
+		right: 14px;
+		width: 54px;
+	}
+	.locator path {
+		fill: #fff;
+		stroke: #b98a84;
+		stroke-width: 7;
+		stroke-linejoin: round;
+	}
+	.locator .here {
+		fill: var(--color-wine);
+		stroke: var(--color-wine);
 	}
 	/* L'essentiel du lieu, toujours sous la carte, à chaque niveau. */
 	.card {

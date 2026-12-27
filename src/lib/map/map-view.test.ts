@@ -1,8 +1,8 @@
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { computeProgress, regionalTitle } from '../domain/progress.ts';
 import { regionShapes } from './france.ts';
 import { groupPlace } from './group-places.ts';
-import { approachRegion, moveView, showCountry, withoutOverlap } from './map-view.ts';
+import { approachRegion, moveView, showCountry, withoutOverlap, moveWithin } from './map-view.ts';
 
 const box = { width: 393, height: 420 };
 const at = (view: { x: number; y: number; scale: number }, [x, y]: readonly [number, number]) => [view.x + x * view.scale, view.y + y * view.scale];
@@ -64,4 +64,21 @@ it('deux étiquettes ne se recouvrent jamais, la première passe', () => {
 	const label = (x: number) => ({ left: x, top: 0, right: x + 50, bottom: 30 });
 	const labels = [label(0), label(40), label(60)];
 	expect(withoutOverlap(labels)).toEqual([labels[0], labels[2]]);
+});
+
+describe('s’approcher d’un lieu avec les doigts', () => {
+	const limits = { box: { width: 400, height: 500 }, bounds: [0, 0, 1000, 1000] as const, farthest: 0.4, closest: 10 };
+	const at = (x: number, y: number, spread = 100) => ({ x, y, spread });
+	it('le point sous les doigts reste sous les doigts', () => {
+		const view = moveWithin({ x: -100, y: -100, scale: 1 }, at(200, 200), at(210, 220, 200), limits);
+		expect(view.scale).toBe(2);
+		expect((210 - view.x) / view.scale).toBeCloseTo(300);
+		expect((220 - view.y) / view.scale).toBeCloseTo(300);
+	});
+	it('on ne sort ni de la France, ni des limites du zoom', () => {
+		expect(moveWithin({ x: 0, y: 0, scale: 1 }, at(200, 200), at(200, 200, 1), limits).scale).toBe(0.4);
+		expect(moveWithin({ x: 0, y: 0, scale: 1 }, at(200, 200), at(200, 200, 1e5), limits).scale).toBe(10);
+		const far = moveWithin({ x: 0, y: 0, scale: 1 }, at(200, 200), at(9000, 200), limits);
+		expect((200 - far.x) / far.scale).toBe(0);
+	});
 });

@@ -55,14 +55,14 @@ test('chaque région porte son pourcentage ; la toucher la range à gauche de se
 	await page.goto('/compte');
 	const map = page.getByRole('group', { name: 'Carte de ma progression' });
 	await expect(map.getByRole('button')).toHaveCount(12);
-	const loire = map.getByRole('button', { name: 'Loire, 5 % des appellations, 3 sur 66' });
-	await expect(loire).toContainText(/5\s%/);
+	const loire = map.getByRole('button', { name: 'Loire, 4 % des appellations, 3 sur 67' });
+	await expect(loire).toContainText(/4\s%/);
 	await loire.focus();
 	await page.keyboard.press('Enter');
 	const panel = map.getByRole('region', { name: 'Loire' });
-	await expect(panel.getByText('3 appellations sur 66')).toBeVisible();
+	await expect(panel.getByText('3 appellations sur 67')).toBeVisible();
 	await expect(panel.getByRole('listitem')).toHaveText([
-		/Centre-Loire\s*13\s%/, /Touraine\s*10\s%/, /Pays nantais\s*0\s%/, /Anjou et Saumur\s*0\s%/, /Auvergne\s*0\s%/, /Appellations régionales\s*0\s%/
+		/Centre-Loire\s*13\s%/, /Touraine\s*10\s%/, /Pays nantais\s*0\s%/, /Anjou et Saumur\s*0\s%/, /Haut-Poitou\s*0\s%/, /Auvergne\s*0\s%/, /Appellations régionales\s*0\s%/
 	]);
 	// La région s'arrête là où ses chiffres commencent.
 	const left = (await panel.boundingBox())!.x;

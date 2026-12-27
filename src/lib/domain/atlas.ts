@@ -29,7 +29,7 @@ export interface Appellation extends Partial<Pick<Outline, 'anchor' | 'box' | 'p
 	/** Sa sous-région. Absente pour une appellation qui couvre toute la région. */
 	area?: string;
 	/** `area` : elle couvre l'essentiel de sa sous-région. */
-	level: 'regional' | 'area' | 'local' | 'grand-cru';
+	level: 'regional' | 'area' | 'local' | 'grand-cru' | 'cru';
 	/** L'AOC que ce cru complète : « Alsace Grand Cru » pour Brand. */
 	within?: string;
 	wines?: readonly WineShare[];
@@ -45,11 +45,28 @@ export interface Atlas {
 	/** Combien de mètres vaut une unité. */
 	unit: number;
 	box: Bounds;
-	land: string;
+	/** Le coin de la carte dans la France entière, en kilomètres. */
+	origin: Point;
+	/** Les affluents de la région ; les fleuves sont sur le fond commun. */
 	rivers: string;
 	cities: readonly { name: string; at: Point }[];
 	areas: readonly Area[];
 	appellations: readonly Appellation[];
+}
+
+/** La France entière et ses voisins, en kilomètres. */
+export interface Ground {
+	box: Bounds;
+	france: string;
+	abroad: string;
+	departments: string;
+	rivers: string;
+}
+/** Ce que l'on découvre en s'approchant d'une sous-région, dans le repère de la carte de sa région. */
+export interface AtlasDetails {
+	/** Les vraies vignes de chaque AOC. */
+	vines: Readonly<Record<string, string>>;
+	villages: readonly { name: string; at: Point }[];
 }
 
 export type Place =
@@ -58,7 +75,7 @@ export type Place =
 	| { kind: 'appellation'; area?: Area; appellation: Appellation };
 
 /** Le dossier des appellations qui n'ont pas de sous-région. */
-const regionalFolder = 'aoc';
+export const regionalFolder = 'aoc';
 
 export function findPlace(atlas: Atlas, path: string): Place | undefined {
 	const [folder, slug] = path.split('/').filter(Boolean);
@@ -175,10 +192,11 @@ export function appellationLists(atlas: Atlas, area?: Area): AppellationList[] {
 	// Une zone sans AOC à elle, comme la Montagne de Reims, porte celles de toute la région.
 	const own = local.length ? local : atlas.appellations.filter(({ level }) => level === 'regional');
 	const pick = (level: Appellation['level']) => own.filter((entry) => entry.level === level);
-	const crus = own.some(({ within }) => within);
+	const areCrus = own.some(({ level, within }) => within && level === 'local');
 	return [
-		{ title: crus ? (atlas.name === 'Alsace' ? 'Grands crus' : 'Crus') : undefined, isNumbered: true, entries: alongTheRoad(pick('local')) },
+		{ title: areCrus ? (atlas.name === 'Alsace' ? 'Grands crus' : 'Crus') : undefined, isNumbered: true, entries: alongTheRoad(pick('local')) },
 		{ title: 'Grands crus', isNumbered: false, entries: alongTheRoad(pick('grand-cru')) },
+		{ title: 'Crus', isNumbered: false, entries: alongTheRoad(pick('cru')) },
 		{ title: 'Dans toute la sous-région', isNumbered: false, entries: pick('area') },
 		{ title: 'Dans toute la région', isNumbered: false, entries: pick('regional') }
 	].filter(({ entries }) => entries.length);
@@ -210,6 +228,12 @@ export function frameBox([left, top, right, bottom]: Bounds, view: Size, margin:
 		x: view.width / 2 - ((left + right) / 2) * scale,
 		y: margin.top + height / 2 - ((top + bottom) / 2) * scale
 	};
+}
+
+/** Un cadre du fond commun, dans le repère d'une région. */
+export function groundBox({ origin: [x, y], unit }: Pick<Atlas, 'origin' | 'unit'>, [left, top, right, bottom]: Bounds): Bounds {
+	const scale = 1000 / unit;
+	return [(left - x) * scale, (top - y) * scale, (right - x) * scale, (bottom - y) * scale];
 }
 
 export const toScreen = ([x, y]: Point, frame: Frame) => ({ x: x * frame.scale + frame.x, y: y * frame.scale + frame.y });

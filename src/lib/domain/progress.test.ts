@@ -22,7 +22,7 @@ it('une IGP et un Vin de France valent chacun une AOC', () => {
 });
 it('une région se range par sous-régions ; le reste va dans les appellations régionales', () => {
 	const { groups } = computeRegionProgress('Loire', [wine('Loire', { appellation: 'Chinon' }), wine('Loire', { appellation: 'Clos Inconnu' })]);
-	expect(groups.map(({ title }) => title)).toEqual(['Pays nantais', 'Anjou et Saumur', 'Touraine', 'Centre-Loire', 'Auvergne', 'Appellations régionales']);
+	expect(groups.map(({ title }) => title)).toEqual(['Pays nantais', 'Anjou et Saumur', 'Touraine', 'Centre-Loire', 'Haut-Poitou', 'Auvergne', 'Appellations régionales']);
 	expect(groups[2]).toMatchObject({ tastedCount: 1 });
 	expect(groups[2].appellations.map(({ name }) => name)).toContain('Coteaux du Vendômois');
 	expect(groups.at(-1)!.appellations.map(({ name }) => name)).toEqual(expect.arrayContaining(['Crémant de Loire', 'Clos Inconnu', 'IGP Val de Loire', 'Vin de France']));

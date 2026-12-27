@@ -55,3 +55,24 @@ export function withoutOverlap<Label extends LabelBox>(labels: readonly Label[])
 	}
 	return kept;
 }
+
+export interface Limits {
+	box: Box;
+	/** Ce que l'on peut regarder : le milieu de l'écran n'en sort pas. */
+	bounds: readonly [number, number, number, number];
+	farthest: number;
+	closest: number;
+}
+
+/** Le même geste sur une carte qui n'a pas de bord : la France entière reste toujours à portée de doigts. */
+export function moveWithin(view: MapView, from: Grip, to: Grip, { box, bounds: [left, top, right, bottom], farthest, closest }: Limits): MapView {
+	const scale = clamp(view.scale * (to.spread / from.spread), farthest, closest);
+	const ratio = scale / view.scale;
+	const follow = (offset: number, start: number, end: number, low: number, high: number, middle: number) =>
+		middle - clamp((middle - (end - (start - offset) * ratio)) / scale, low, high) * scale;
+	return {
+		scale,
+		x: follow(view.x, from.x, to.x, left, right, box.width / 2),
+		y: follow(view.y, from.y, to.y, top, bottom, box.height / 2)
+	};
+}

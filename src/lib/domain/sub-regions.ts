@@ -111,6 +111,7 @@ export const subRegions: Record<RegionName, readonly { name: string; appellation
 			name: 'Centre-Loire',
 			appellations: ['Sancerre', 'Pouilly-Fumé', 'Pouilly-sur-Loire', 'Menetou-Salon', 'Quincy', 'Reuilly', 'Coteaux du Giennois', 'Châteaumeillant']
 		},
+		{ name: 'Haut-Poitou', appellations: ['Haut-Poitou'] },
 		{ name: 'Auvergne', appellations: ['Saint-Pourçain', 'Côtes d’Auvergne', 'Côte roannaise', 'Côtes du Forez'] }
 	],
 	Provence: [

@@ -27,7 +27,13 @@ Une donnée inconnue s'affiche « Pas de donnée à date ».
 
 `scripts/atlas/trace.py` écrit `src/lib/map/atlas/*.json`, une carte par région, chargée à l'ouverture.
 
-- Loire : contours, textes et cépages du fichier « Trouver la Loire » ; Auvergne ajoutée d'après l'INAO.
+- Loire : textes et cépages du fichier « Trouver la Loire » ; contours refaits d'après l'INAO, Haut-Poitou et Auvergne compris.
+- Contour d'une AOC : ses communes, là où les vignes ne sont pas loin, comme sur les cartes d'éditeur données en modèle.
+- `src/lib/map/ground.json` : la France entière, ses départements, ses fleuves et ses voisins, la même sous les douze cartes. Rien n'est coupé.
+- `src/lib/map/atlas/details/` : les vraies vignes et les villages d'une sous-région, chargés quand on s'en approche.
+
+La carte occupe tout le haut de l'écran, titre compris ; le reste glisse dessus. On arrive de la France entière.
+Deux doigts zooment : de près, les noms des AOC, leurs vignes et leurs villages ; de loin, la France. « Recentrer » ramène au lieu.
 - Autres régions : contours simplifiés d'après l'INAO (licence ouverte, novembre 2026).
 - Climat, sols, surfaces, parts de production : encadrés de Wikipédia (CC BY-SA).
 - Cours d'eau : Sandre ; côtes : GSHHG.

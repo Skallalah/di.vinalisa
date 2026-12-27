@@ -8,7 +8,8 @@ const centers: Readonly<Record<string, readonly [number, number]>> = {
 	'Côte des Bars': [379, 179],
 	'Alpes-Maritimes': [486, 408],
 	'Alpes-de-Haute-Provence': [430, 407],
-	Bugey: [423, 299]
+	Bugey: [423, 299],
+	'Haut-Poitou': [219, 248]
 };
 
 /** Le milieu d'une sous-région sur la carte. */

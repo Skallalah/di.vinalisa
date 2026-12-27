@@ -1,16 +1,17 @@
 """
 Trace les cartes des régions (src/lib/map/atlas/*.json).
 
+  python -I scripts/atlas/trace.py DONNEES fond
   python -I scripts/atlas/trace.py DONNEES [region...]
 
 DONNEES contient, hors du dépôt : la délimitation parcellaire des AOC viticoles et les aires géographiques de
 l'INAO (licence ouverte), les cours d'eau Carthage du Sandre, le trait de côte GSHHG, Corine Land Cover et les
 communes. Les contours sont ceux des parcelles, regroupés et arrondis : une carte pour se repérer, pas un acte.
-La Loire reprend tels quels les tracés et les textes de la carte « Trouver la Loire » de Di.Vinalisa.
+La Loire reprend les textes de la carte « Trouver la Loire » de Di.Vinalisa.
 """
 import csv, glob, json, os, pickle, re, sys, unicodedata, warnings
 from collections import Counter, defaultdict
-import shapefile
+import shapefile, shapely
 from pyproj import Transformer
 from shapely import make_valid
 from shapely.geometry import MultiPolygon, Point, Polygon, box, shape
@@ -54,7 +55,7 @@ ALIAS = {
     'muscat de frontignan': 'Muscat de Frontignan ou Frontignan ou Vin de Frontignan', 'languedoc': 'Languedoc (Rouge et Rosé)',
     'hermitage': "Hermitage ou Ermitage ou l'Hermitage ou l'Ermitage", 'crozes hermitage': 'Crozes-Hermitage ou Crozes-Ermitage',
     'rasteau': 'Rasteau Vin Tranquille', 'vin de savoie': 'Vin de Savoie ou Savoie', 'cremant de savoie': 'Vin de Savoie ou Savoie',
-    'macon': 'Mâcon', 'entraygues le fel': 'Entraygues - Le Fel', 'banyuls grand cru': 'Banyuls',
+    'macon': 'Mâcon', 'coteaux du layon 1er cru chaume': 'Coteaux du Layon premier cru Chaume', 'entraygues le fel': 'Entraygues - Le Fel', 'banyuls grand cru': 'Banyuls',
 }
 SOUS = {key(n) for n in (
     'Médoc', 'Haut-Médoc', 'Graves', 'Graves supérieures', 'Blaye', 'Côtes de Bourg', 'Entre-deux-Mers', 'Premières Côtes de Bordeaux',
@@ -127,6 +128,7 @@ def commune_shapes(codes):
 def find_shape(name):
     k = key(name)
     if ALIAS.get(k) in records: return parcels(ALIAS[k]), 'parcelles', ALIAS[k]
+    if k == 'fiefs vendeens': return unary_union([parcels(d) for d in records if key(d).startswith(k + ' ')]), 'parcelles', None
     if k in denoms: return parcels(denoms[k]), 'parcelles', denoms[k]
     if k in rows and (found := commune_shapes(rows[k])): return unary_union([g for _, g in found]), 'communes', None
     return None, None, None
@@ -265,7 +267,7 @@ def line_of(g):
     text = ''
     for part in getattr(g, 'geoms', [g]):
         if part.geom_type == 'LineString' and len(part.coords) > 1:
-            text += 'M' + 'L'.join(f'{x:.1f} {y:.1f}'.replace('.0', '') for x, y in part.coords)
+            text += 'M' + 'L'.join(f'{round(x, 2):g} {round(y, 2):g}' for x, y in part.coords)
     return text
 
 
@@ -281,6 +283,38 @@ def blob(g, radius):
     biggest = max(p.area for p in parts)
     g = MultiPolygon([Polygon(p.exterior, [i for i in p.interiors if Polygon(i).area > (2.4 * radius) ** 2]) for p in parts if p.area > biggest * .012])
     return make_valid(g.simplify(radius / 2.8))
+
+
+def terroir(geometry, denoms, size):
+    """Le terroir d'une appellation : ses communes, là où les vignes ne sont pas loin. C'est la forme que donnent les cartes d'éditeur."""
+    reach = min(2200, max(120, size * .1))
+    near = blob(geometry, reach / 3).buffer(reach * .75, quad_segs=3)
+    codes = {insee for denom in denoms for _, insee in records[denom]}
+    shapes = commune_shapes(codes)
+    if len(shapes) >= len(codes) * .9 and shapes:
+        # Une commune absente de la liste a fusionné avec une autre : ses vignes gardent leur propre contour.
+        near = near.intersection(unary_union([*(c for _, c in shapes), geometry.buffer(reach / 3)]).buffer(60))
+    round_ = reach / 7
+    near = near.buffer(-round_, quad_segs=2).buffer(2 * round_, quad_segs=2).buffer(-round_, quad_segs=2).simplify(max(12, reach / 20))
+    near = near.intersection(shore())
+    parts = polygons(near); biggest = max(p.area for p in parts)
+    return unary_union([Polygon(p.exterior, [i for i in p.interiors if Polygon(i).area > reach ** 2]) for p in parts if p.area > biggest * .01])
+
+
+def tidy_vines(g, size):
+    """Les vraies vignes, au plus près : ce que la carte montre quand on s'approche."""
+    grain = max(16, size / 420)
+    g = g.buffer(grain, quad_segs=1).buffer(-grain, quad_segs=1).simplify(grain)
+    return unary_union([Polygon(p.exterior, [i for i in p.interiors if Polygon(i).area > (6 * grain) ** 2]) for p in polygons(g) if p.area > (3.2 * grain) ** 2])
+
+
+_halls = None
+def town_halls():
+    """Code de commune : son nom, sa population et la place de sa mairie."""
+    global _halls
+    if _halls is None:
+        _halls = {c['code']: (c['nom'], c.get('population', 0), c['mairie']['coordinates']) for path in glob.glob(f'{DATA}/base/com/*.json') for c in json.load(open(path)) if c.get('mairie')}
+    return _halls
 
 
 def anchor_of(g):
@@ -306,21 +340,56 @@ def rivers():
     return _rivers
 
 
-_land = None
-def land():
-    global _land
-    if _land is None:
-        frame = box(-6, 41, 10, 52)
-        shore = shapefile.Reader(glob.glob(f'{DATA}/base/gshhg/*L1.shp')[0])
-        _land = [make_valid(shape(s.__geo_interface__)).intersection(frame) for s in shore.iterShapes(bbox=[-6, 41, 10, 52]) if True]
-    return _land
+# Les grands cours d'eau sont sur le fond commun, plus épais que les autres.
+MAIN_RIVERS = {key(n) for n in ('La Loire', 'La Loire Fleuve', 'La Seine', 'La Garonne', 'la Gironde', 'La Dordogne', 'Le Rhône', 'La Saône', 'Le Rhin', 'Rhin')}
+GROUND_TOP = 7.2e6
 
 
-def towns(wanted):
+_shore = None
+def shore():
+    """La terre ferme : un vignoble ne déborde ni sur la mer ni sur l'estuaire."""
+    global _shore
+    if _shore is None:
+        lambert = Transformer.from_crs(4326, 2154, always_xy=True).transform
+        reader = shapefile.Reader(glob.glob(f'{DATA}/base/gshhg/*L1.shp')[0]); frame = box(-6, 41, 10, 52)
+        _shore = unary_union([make_valid(transform(lambert, make_valid(shape(s.__geo_interface__)).intersection(frame))) for s in reader.iterShapes(bbox=[-6, 41, 10, 52])])
+        shapely.prepare(_shore)
+    return _shore
+
+
+def trace_ground():
+    """La France entière, ses départements et ses voisins, en kilomètres : la même sous toutes les cartes, donc jamais coupée."""
+    lambert = Transformer.from_crs(4326, 2154, always_xy=True).transform
+    frame = box(-9, 39, 13, 54)
+    shore = shapefile.Reader(glob.glob(f'{DATA}/base/gshhg/*L1.shp')[0])
+    land = unary_union([make_valid(transform(lambert, make_valid(shape(s.__geo_interface__)).intersection(frame).segmentize(.2))) for s in shore.iterShapes(bbox=[-9, 39, 13, 54])])
+    departments = [make_valid(transform(lambert, shape(f['geometry']))) for f in features(f'{DATA}/base/dep.geojson')]
+    country = unary_union([d.buffer(30) for d in departments])
+    # La côte vient d'une source, la frontière de l'autre : un écart de quelques centaines de mètres n'est pas un pays.
+    outside = land.difference(country)
+    abroad = outside.buffer(-1500).buffer(1500).intersection(outside)
+    france = land.difference(abroad)
+    france = unary_union([p for p in polygons(france) if p.area > 3e5 and p.distance(country) < 100])
+    place = lambda g: transform(lambda x, y, z=None: (x / 1000, (GROUND_TOP - y) / 1000), g)
+    borders = unary_union([d.boundary for d in departments]).intersection(france.buffer(-2500))
+    from shapely.ops import linemerge
+    main = defaultdict(list)
+    for n, g in rivers():
+        if key(n) in MAIN_RIVERS: main[key(n)].append(g)
+    return dict(box=[round(v) for v in place(france).bounds], france=path_of(place(france.simplify(170)), 2, False),
+                abroad=path_of(place(unary_union([p for p in polygons(abroad) if p.area > 2e7]).simplify(1200)), 1, False),
+                departments=line_of(place(linemerge(borders).simplify(700))), rivers=''.join(line_of(place(g.simplify(70))) for gs in main.values() for g in gs))
+
+
+def towns(wanted, departments):
     path = f'{DATA}/base/towns.json'; known = json.load(open(path)) if os.path.exists(path) else {}
-    missing = [n for n in wanted if n not in known]
-    if missing: print('villes sans coordonnées :', missing)
-    return [(n, known[n]) for n in wanted if n in known]
+    found = []
+    for name in wanted:
+        if name in known: found.append((name, known[name])); continue
+        same = [(population, code[:2] in departments, at) for code, (n, population, at) in town_halls().items() if key(n) == key(name)]
+        if same: found.append((name, max(same, key=lambda t: (t[1], t[0]))[2]))
+        else: print('ville inconnue :', name)
+    return found
 
 
 def nearest_area(areas, code, centre):
@@ -330,7 +399,6 @@ def nearest_area(areas, code, centre):
 
 
 def trace(region):
-    if region == 'Loire': return trace_loire()
     plan = config[region]; entries = names[region]
     texts = dict(plan.get('texts', {})); areas = []
     for entry in entries:
@@ -340,12 +408,21 @@ def trace(region):
         if area['name'] not in areas: areas.append(area['name'])
     order = [a['name'] for a in plan.get('areas', [])]; areas.sort(key=lambda a: order.index(a) if a in order else 99)
 
+    known, area_facts = loire_model() if region == 'Loire' else ({}, {})
+    texts.update({name: text for name, (text, _) in area_facts.items()})
     raw = []
     for entry in entries:
+        if entry['key'] == 'quarts de chaume grand cru': continue
         geometry, source, denom = find_shape(entry['name'])
         if geometry is None: print(region, '| sans contour :', entry['name'])
         level = 'local' if entry['key'] in ('arbois', 'chateau chalon', 'l etoile', 'seyssel') else 'regional' if not entry['sub'] else 'grand-cru' if entry['key'] in GRANDS else 'area' if entry['key'] in SOUS else 'local'
-        raw.append(dict(name=TITLES.get(entry['key'], entry['name']), area=entry['sub'], level=level, geometry=geometry, source=source, facts=facts(region, entry['name'], denom)))
+        raw.append(dict(name=TITLES.get(entry['key'], entry['name']), area=entry['sub'], level=level, geometry=geometry, source=source, denom=denom, facts=facts(region, entry['name'], denom)))
+        if told := known.get(entry['key']):
+            item = raw[-1]; item['level'] = 'area' if entry['key'] in ('anjou villages', 'coteaux de saumur') else told['level']
+            wines = item['facts'].get('wines', [])
+            # Les couleurs du fichier l'emportent ; on n'y ajoute que des parts qui parlent des mêmes vins.
+            keeps = wines and 'percent' in wines[0] and {w['style'] for w in wines} == {w['style'] for w in told['wines']}
+            item['facts'].update({k: v for k, v in dict(grapes=told['grapes'], note=told['note'], wines=wines if keeps else told['wines']).items() if v})
     # Les crus et lieux qui complètent le nom d'une AOC : « Alsace grand cru Brand », « Vin de Savoie Apremont ».
     for area in plan.get('areas', []):
         if 'crus' not in area: continue
@@ -355,9 +432,17 @@ def trace(region):
             if geometry.is_empty: continue
             name = denom[len(area['crus']) + 1:].split(' ou ')[0]
             parent = 'Alsace Grand Cru' if region == 'Alsace' else 'Vin de Savoie'
-            raw.append(dict(name=name, area=area['name'], level='local', within=parent, geometry=geometry, source='parcelles', facts=facts(region, parent, denom)))
+            raw.append(dict(name=name, area=area['name'], level='local', within=parent, geometry=geometry, source='parcelles', denom=denom, facts=facts(region, parent, denom)))
             raw[-1]['facts'] = {k: v for k, v in raw[-1]['facts'].items() if k not in ('surface', 'grapes')}
             raw[-1]['facts']['wines'] = wines_of('', denom)
+    # Les crus d'une AOC de la Loire ou d'ailleurs : « Fiefs Vendéens Brem », « Côtes d'Auvergne Boudes ».
+    for cru in plan.get('crus', []):
+        parent = next(i for i in raw if key(i['name']) == key(cru['of']))
+        for denom in sorted(records):
+            if not key(denom).startswith(key(cru['prefix']) + ' ') or key(denom) in {key(i['denom'] or '') for i in raw}: continue
+            name = denom[len(cru['prefix']) + 1:].split(' ou ')[0].strip().replace("'", '’')
+            raw.append(dict(name=name, area=parent['area'], level='cru', within=parent['name'], geometry=parcels(denom), source='parcelles', denom=denom,
+                            facts={'wines': wines_of('', denom) or parent['facts'].get('wines', [])}))
     grounds = {}
     if region == 'Champagne':
         lambert = Transformer.from_crs(4326, 2154, always_xy=True).transform
@@ -386,105 +471,89 @@ def trace(region):
     x0, y0, x1, y1 = everything.bounds; scale = 1000 / max(x1 - x0, y1 - y0)
     place = lambda g: transform(lambda x, y, z=None: ((x - x0) * scale, (y1 - y) * scale), g)
 
-    area_size = {}
-    for area in areas:
-        parts = [grounds[area]] if area in grounds else [i['geometry'] for i in raw if i['area'] == area]
-        area_size[area] = extent(unary_union([box(*p.bounds) for p in parts])) if parts else whole
+    for item in raw:
+        denoms_of = [d for d in records if key(d).startswith('fiefs vendeens ')] if key(item['name']) == 'fiefs vendeens' else [item['denom']] if item.get('denom') else []
+        if item['level'] in ('area', 'local') and not item.get('within') and denoms_of and region != 'Champagne':
+            item['outline'] = terroir(item['geometry'], denoms_of, extent(item['geometry']))
     drawn_areas = []; taken = Polygon()
     for area in areas:
         parts = [grounds[area]] if area in grounds else [i['geometry'] for i in raw if i['area'] == area]
         if area == 'Savoie': parts = [i['geometry'] for i in raw if i['area'] == area or i['name'] == 'Vin de Savoie']
         if region == 'Alsace': parts += [parcels('Alsace', next(a for a in plan['areas'] if a['name'] == area)['departments'])]
-        g = blob(unary_union(parts), max(350, whole * .006))
+        shapes = [i['outline'] for i in raw if i['area'] == area and 'outline' in i]
+        g = make_valid(unary_union(shapes).buffer(300).buffer(-300).simplify(60)) if shapes and area not in grounds and region != 'Alsace' else blob(unary_union(parts), min(1500, max(350, whole * .006)))
+        g = make_valid(g.intersection(shore()))
         g = make_valid(g.difference(taken.buffer(120))); taken = taken.union(g)
         g = unary_union([p for p in polygons(g) if p.area > 4e5] or polygons(g))
-        drawn_areas.append(dict(slug=slug(area), name=area, text=texts.get(area), box=box_of(place(g)), anchor=anchor_of(place(g)), path=path_of(place(g))))
-    drawn = []
+        drawn_areas.append(dict(slug=slug(area), name=area, text=texts.get(area), **({'grapes': area_facts[area][1]} if area in area_facts else {}), box=box_of(place(g)), anchor=anchor_of(place(g)), path=path_of(place(g))))
+    drawn = []; vines = {}
     for item in raw:
-        size = extent(item['geometry']); around = area_size.get(item['area'], whole)
-        radius = whole * .006 if item['level'] == 'regional' else 30 if item['level'] == 'grand-cru' else min(around * .008, max(45, size * .035))
-        g = place(blob(item['geometry'], radius))
+        size = extent(item['geometry'])
+        if 'outline' in item: g = item['outline']
+        else: g = blob(item['geometry'], min(2000, whole * .006) if item['level'] == 'regional' else 30 if item['level'] == 'grand-cru' else 220)
+        # Une commune va parfois jusqu'au milieu de l'estuaire ; la vigne s'arrête à la rive.
+        g = make_valid(g.intersection(shore()))
+        if item['level'] not in ('regional', 'area') and item['source'] == 'parcelles':
+            vines.setdefault(slug(item['area'] or 'aoc'), {})[slug(item['name'])] = path_of(place(tidy_vines(item['geometry'], size)), 2)
+        g = place(g)
         drawn.append({k: v for k, v in dict(slug=slug(item['name']), name=item['name'], area=slug(item['area']) if item['area'] else None, level=item['level'],
-                     within=item.get('within'), **item['facts'], box=box_of(g), anchor=anchor_of(g), path=path_of(g, 2 if extent(g) < 60 else 1, item['level'] != 'regional')).items() if v is not None})
+                     within=item.get('within'), **item['facts'], box=box_of(g), anchor=anchor_of(g), path=path_of(g, 2 if extent(g) < 60 else 1)).items() if v is not None})
     for item in unplaced:
         drawn.append({k: v for k, v in dict(slug=slug(item['name']), name=item['name'], area=slug(item['area']) if item['area'] else None, level=item['level'], **item['facts']).items() if v is not None})
-    view = box(-420, -420, (x1 - x0) * scale + 420, (y1 - y0) * scale + 420)
+    wanted = {key(n) for n in plan['rivers']} - MAIN_RIVERS
+    near = box(x0, y0, x1, y1).buffer(9e4)
+    water = [place(g.simplify(60)) for n, g in rivers() if key(n) in wanted and g.intersects(near)]
+    departments = {i[:2] for item in raw if item.get('denom') for _, i in records[item['denom']]}
     lambert = Transformer.from_crs(4326, 2154, always_xy=True).transform
-    corner = transform(to_degrees.transform, transform(lambda x, y: (x / scale + x0, y1 - y / scale), view)).buffer(.2)
-    ground = [place(transform(lambert, g.intersection(corner).simplify(.0008))).intersection(view) for g in land() if g.intersects(corner)]
-    ground = [p for g in ground for p in polygons(g) if p.area > 6]
-    wanted = {key(n) for n in plan['rivers']}
-    water = [place(g).intersection(view).simplify(.5) for n, g in rivers() if key(n) in wanted]
-    spots = [{'name': n, 'at': [round(v, 1) for v in place(Point(*lambert(*p))).coords[0][:2]]} for n, p in towns(plan['cities'])]
-    return dict(name=region, unit=round(1 / scale), box=[0, 0, round((x1 - x0) * scale, 1), round((y1 - y0) * scale, 1)],
-                land=path_of(unary_union(ground), 1, False), rivers=''.join(line_of(g) for g in water if not g.is_empty), cities=spots, areas=drawn_areas, appellations=drawn)
+    at = lambda p: [round(v, 2) for v in place(Point(*lambert(*p))).coords[0][:2]]
+    spots = [{'name': n, 'at': at(p)} for n, p in towns(plan['cities'], departments)]
+    villages = defaultdict(dict)
+    for item in raw:
+        if item['level'] in ('regional', 'area') or not item.get('denom'): continue
+        for name, _, p in sorted((town_halls()[c] for c in {i for _, i in records[item['denom']]} if c in town_halls()), key=lambda t: -t[1])[:14]: villages[slug(item['area'] or 'aoc')][name] = at(p)
+    details = {area: dict(vines={k: v for k, v in vines.get(area, {}).items() if v}, villages=[{'name': n, 'at': p} for n, p in villages[area].items()]) for area in {*vines, *villages}}
+    return dict(name=region, unit=round(1 / scale, 3), box=[0, 0, round((x1 - x0) * scale, 1), round((y1 - y0) * scale, 1)],
+                origin=[round(x0 / 1000, 4), round((GROUND_TOP - y1) / 1000, 4)],
+                rivers=''.join(line_of(g) for g in water if not g.is_empty), cities=spots, areas=drawn_areas, appellations=drawn), details
 
 
-def trace_loire():
-    page = open(glob.glob(f'{DATA}/../zips/infos/**/*.html', recursive=True)[0]).read()
-    start = page.index('D={"W"') + 2
-    model, _ = json.JSONDecoder().raw_decode(page[start:])
-    typo = lambda t: re.sub(r"(\w)'", r'\1’', t or '')
-    style = {'blanc': 'white', 'rouge': 'red', 'rosé': 'rose', 'effervescent': 'sparkling', 'moelleux': 'sweet'}
-    rename = {'quarts de chaume grand cru': 'Quarts de Chaume', 'anjou villages brissac': 'Anjou Brissac'}
-    official = {e['key']: e for e in names['Loire']}
-    area_names = {'nantais': 'Pays nantais', 'anjou': 'Anjou et Saumur', 'touraine': 'Touraine', 'centre': 'Centre-Loire'}
-    square = lambda b: [round(v, 2) for v in (b[0], b[1], b[0] + b[2], b[1] + b[3])]
-    def soft(d):
-        """Les mêmes contours, aux coins arrondis comme ceux des autres régions."""
-        shapes = [[tuple(map(float, pair)) for pair in re.findall(r'(-?\d+\.?\d*),(-?\d+\.?\d*)', ring)] for ring in (d if isinstance(d, str) else ''.join(d)).split('M')]
-        return MultiPolygon([Polygon(rounded(Polygon(ring).exterior, 1)) for ring in shapes if len(ring) > 3])
-    areas = [dict(slug=slug(area_names[s['id']]), name=area_names[s['id']], text=typo(s['desc']), grapes=grapes_of(s['grapes']), box=square(s['bbox']),
-                  anchor=anchor_of(soft(s['d'])), path=path_of(soft(s['d']), 1)) for s in model['subs']]
-    by_id = {a['id']: a for a in model['aocs']}; drawn = []; seen = set()
-    def add(**item): drawn.append({k: v for k, v in item.items() if v not in (None, '', [])})
-    for a in model['aocs']:
-        k = rename.get(key(a['name']), a['name']); entry = official.get(key(k))
-        if not entry: print('Loire | hors liste :', a['name'])
-        name = entry['name'] if entry else typo(a['name']); seen.add(key(name))
-        known = facts('Loire', name, None); known.pop('grapes', None)
-        styles = [style[t] for t in a['types']]
-        percents = known.pop('wines', [])
-        wines = percents if {w['style'] for w in percents} == set(styles) and 'percent' in percents[0] else [{'style': s} for s in ORDER if s in styles]
-        outline = a.get('d') or by_id[a['same']]['d']
-        xs = [float(v) for v in re.findall(r'-?\d+\.?\d*', outline if isinstance(outline, str) else ''.join(outline))]
-        add(slug=slug(name), name=name, area=slug(area_names[a['sub']]) if a.get('sub') in area_names and a['level'] != 'x' else None,
-            level={'régionale': 'area', 'sous-régionale': 'area', 'locale': 'local'}[a['level']], wines=wines, grapes=grapes_of(a['grapes']), note=typo(a['note']), **known,
-            box=[min(xs[::2]), min(xs[1::2]), max(xs[::2]), max(xs[1::2])], anchor=[round(v, 1) for v in a['anchor']], path=path_of(soft(outline), 1))
-    # L'Auvergne n'est pas sur la carte d'origine : on l'ajoute dans le même repère.
-    into = lambda x, y, z=None: (lambda lon, lat: (136.035 * lon + .00723 * lat + 374.2156, -.01056 * lon - 199.9968 * lat + 9609.874))(*to_degrees.transform(x, y))
-    parts = []
-    for name in (e['name'] for e in names['Loire'] if e['sub'] == 'Auvergne'):
-        geometry, _, denom = find_shape(name); parts.append(geometry); seen.add(key(name))
-        g = transform(into, blob(geometry, 420))
-        add(slug=slug(name), name=name, area='auvergne', level='local', **facts('Loire', name, denom), box=box_of(g), anchor=anchor_of(g), path=path_of(g, 2))
-    g = transform(into, blob(unary_union(parts), 1500))
-    areas.append(dict(slug='auvergne', name='Auvergne', text=config['Loire']['texts']['Auvergne'], box=box_of(g), anchor=anchor_of(g), path=path_of(g)))
-    print('Loire | absentes :', [e['name'] for e in names['Loire'] if e['key'] not in seen])
-    for name in ('Crémant de Loire', 'Rosé de Loire'):
-        drawn.append(dict(slug=slug(name), name=name, level='regional', **facts('Loire', name, denoms.get(key(name)))))
-    height = round(g.bounds[3] + 14)
-    wanted = {key(n) for n in config['Loire']['rivers']}
-    water = [transform(into, r).intersection(box(-420, -420, 1270, height + 420)).simplify(.4) for n, r in rivers() if key(n) in wanted]
-    spots = [{'name': c['n'], 'at': [round(v, 1) for v in c['p']]} for c in model['cities']]
-    for n, p in towns(['Clermont-Ferrand', 'Moulins', 'Roanne']): spots.append({'name': n, 'at': [round(136.035 * p[0] + .00723 * p[1] + 374.2156, 1), round(-.01056 * p[0] - 199.9968 * p[1] + 9609.874, 1)]})
-    view = box(-420, -420, 1270, height + 420); degrees = lambda x, y, z=None: (136.035 * x + .00723 * y + 374.2156, -.01056 * x - 199.9968 * y + 9609.874)
-    ground = [transform(degrees, g.simplify(.003)).intersection(view) for g in land()]
-    ground = [p for g in ground for p in polygons(g) if p.area > 6]
-    return dict(name='Loire', unit=556, box=[20, 8, 830, height], land=path_of(unary_union(ground), 1, False), rivers=''.join(line_of(w) for w in water if not w.is_empty),
-                cities=spots, areas=areas, appellations=drawn)
+_loire = None
+def loire_model():
+    """« Trouver la Loire » de Di.Vinalisa : ses textes, ses cépages et ses notes. Ses formes, schématiques, laissent la place aux vraies."""
+    global _loire
+    if _loire is None:
+        page = open(glob.glob(f'{DATA}/../zips/infos/**/*.html', recursive=True)[0]).read()
+        model, _ = json.JSONDecoder().raw_decode(page[page.index('D={"W"') + 2:])
+        typo = lambda t: re.sub(r"(\w)'", r'\1’', t or '')
+        style = {'blanc': 'white', 'rouge': 'red', 'rosé': 'rose', 'effervescent': 'sparkling', 'moelleux': 'sweet'}
+        rename = {'quarts de chaume grand cru': 'quarts de chaume', 'gros plant du pays nantais': 'gros plant du pays nantais'}
+        found = {}
+        for a in model['aocs']:
+            styles = {style[t] for t in a['types']}
+            found[rename.get(key(a['name']), key(a['name']))] = dict(
+                level='local' if a['level'] == 'locale' else 'area', grapes=grapes_of(a['grapes']), note=typo(a['note']), wines=[{'style': s} for s in ORDER if s in styles])
+        area_names = {'nantais': 'Pays nantais', 'anjou': 'Anjou et Saumur', 'touraine': 'Touraine', 'centre': 'Centre-Loire'}
+        _loire = found, {area_names[s['id']]: (typo(s['desc']), grapes_of(s['grapes'])) for s in model['subs']}
+    return _loire
 
 
-os.makedirs(OUT, exist_ok=True)
+os.makedirs(f'{OUT}/details', exist_ok=True)
+
+
+def write(path, content):
+    json.dump(content, open(f'{OUT}/{path}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    return f'{os.path.getsize(f"{OUT}/{path}.json") // 1024} ko'
+
+
+if sys.argv[2:] == ['fond']:
+    print('fond', write('../ground', trace_ground())); sys.exit()
 for region in sys.argv[2:] or list(config):
-    atlas = trace(region)
+    atlas, details = trace(region)
     # Une sous-région dont toutes les AOC sont larges : ce sont elles que la carte numérote.
     for area in atlas['areas']:
         own = [a for a in atlas['appellations'] if a.get('area') == area['slug'] and 'within' not in a]
         if not any(a['level'] == 'local' for a in own):
             for a in own:
                 if a['level'] == 'area': a['level'] = 'local'
-    path = f'{OUT}/{slug(region)}.json'
-    json.dump(atlas, open(path, 'w'), ensure_ascii=False, separators=(',', ':'))
-    print(region, f'{os.path.getsize(path) // 1024} ko', len(atlas['areas']), 'sous-régions,', len(atlas['appellations']), 'appellations', atlas['box'])
+    print(region, write(slug(region), atlas), '+', [write(f'details/{slug(region)}.{area}', content) for area, content in details.items()], len(atlas['areas']), 'sous-régions,', len(atlas['appellations']), 'appellations', atlas['box'], flush=True)
     pickle.dump(cache, open(CACHE, 'wb'))

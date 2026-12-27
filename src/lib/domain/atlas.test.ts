@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { loadAtlas } from '../map/atlas.ts';
-import { appellationLists, areaFacts, bottlesIn, findPlace, frameBox, placeHref, placeLabels, regionFacts, spreadLabels, standBottles, stepsTo, type Atlas } from './atlas.ts';
+import { loadAtlas, loadDetails, loadGround } from '../map/atlas.ts';
+import { appellationLists, areaFacts, bottlesIn, findPlace, frameBox, groundBox, placeHref, placeLabels, regionFacts, spreadLabels, standBottles, stepsTo, type Atlas } from './atlas.ts';
 import { appellationKey } from './collection.ts';
 import { regionGuides } from './region-guide.ts';
 import { regionNames, type RegionName } from './regions.ts';
@@ -82,6 +82,40 @@ describe('les AOC à lister', () => {
 	});
 	it('une zone de Champagne sans AOC à elle montre celles de la région', () => {
 		expect(appellationLists(atlases.Champagne, areaOf('Champagne', 'montagne-de-reims')).flatMap(({ entries }) => entries.map(({ name }) => name))).toContain('Champagne');
+	});
+});
+
+describe('la France entière sous chaque carte', () => {
+	it('chaque région tient dans la France, à sa place', async () => {
+		const ground = await loadGround();
+		const [left, top, right, bottom] = ground.box;
+		for (const name of regionNames) {
+			const box = groundBox(atlases[name], ground.box);
+			const [x0, y0, x1, y1] = atlases[name].box;
+			expect(x0 > box[0] - 1 && y0 > box[1] - 1 && x1 < box[2] + 1 && y1 < box[3] + 1, name).toBe(true);
+			// La même France, à l'échelle de chaque carte.
+			expect((box[2] - box[0]) * atlases[name].unit).toBeCloseTo((right - left) * 1000, 0);
+			expect((box[3] - box[1]) * atlases[name].unit).toBeCloseTo((bottom - top) * 1000, 0);
+		}
+	});
+	it('de près, une AOC montre ses vraies vignes et ses villages', async () => {
+		const details = (await loadDetails('Loire', 'touraine'))!;
+		expect(details.vines.vouvray).toMatch(/^M/);
+		expect(details.villages.map(({ name }) => name)).toContain('Vouvray');
+		expect(await loadDetails('Champagne', 'montagne-de-reims')).toBeUndefined();
+	});
+});
+
+describe('les crus d’une AOC', () => {
+	it('se listent après les AOC numérotées de leur sous-région', () => {
+		const area = loire.areas.find(({ slug }) => slug === 'pays-nantais')!;
+		const [numbered, ...others] = appellationLists(loire, area);
+		expect(numbered).toMatchObject({ isNumbered: true, title: undefined });
+		expect(numbered.entries.map(({ name }) => name)).toContain('Fiefs vendéens');
+		expect(others.find(({ title }) => title === 'Crus')!.entries.map(({ name }) => name)).toEqual(expect.arrayContaining(['Clisson', 'Brem']));
+	});
+	it('ceux d’Alsace restent numérotés : ils sont la carte', () => {
+		expect(appellationLists(atlases.Alsace, atlases.Alsace.areas[0])[0]).toMatchObject({ isNumbered: true, title: 'Grands crus' });
 	});
 });
 

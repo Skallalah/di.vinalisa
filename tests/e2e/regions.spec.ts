@@ -62,7 +62,7 @@ test('sur la carte, une bouteille mène à sa fiche ; au retour, l’onglet est 
 
 test('région, sous-région, AOC : la même carte s’approche, et chaque retour remonte d’un cran', async ({ page }) => {
 	await page.goto('/regions/loire');
-	const ground = page.locator('[data-level] svg g');
+	const ground = page.locator('[data-level] svg.ground > g');
 	await ground.evaluate((element) => element.setAttribute('data-same', ''));
 	await page.getByRole('navigation', { name: 'Sur la carte' }).getByRole('link', { name: 'Touraine' }).click();
 	await expect(page).toHaveURL(/\/regions\/loire\/touraine$/);
@@ -80,12 +80,26 @@ test('région, sous-région, AOC : la même carte s’approche, et chaque retour
 });
 
 test('toucher un vignoble ouvre sa sous-région, puis son AOC', async ({ page }) => {
+	/** Un doigt se pose sur la couleur, pas sur l'étiquette : un point du vignoble que rien ne recouvre. */
+	const touch = async (selector: string) => {
+		const spot = await page.locator(selector).evaluate((path) => {
+			const { left, top, width, height } = path.getBoundingClientRect();
+			for (let row = 1; row < 20; row++)
+				for (let column = 1; column < 20; column++) {
+					const [x, y] = [Math.round(left + (width * column) / 20), Math.round(top + (height * row) / 20)];
+					const around = [[0, 0], [-4, 0], [4, 0], [0, -4], [0, 4]];
+					if (around.every(([across, down]) => document.elementFromPoint(x + across, y + down) === path)) return { x, y };
+				}
+		});
+		expect(spot, selector).toBeDefined();
+		await page.touchscreen.tap(spot!.x, spot!.y);
+	};
 	await page.goto('/regions/bordelais');
 	await page.waitForTimeout(1200);
-	await page.locator('path[data-area="blayais-et-bourgeais"]').click();
+	await touch('path[data-area="blayais-et-bourgeais"]');
 	await expect(page.getByRole('heading', { level: 1, name: 'Blayais et Bourgeais' })).toBeVisible();
 	await page.waitForTimeout(1200);
-	await page.locator('path[data-appellation="cotes-de-bourg"]').click();
+	await touch('path[data-appellation="cotes-de-bourg"]');
 	await expect(page).toHaveURL(/blayais-et-bourgeais\/cotes-de-bourg$/);
 });
 
@@ -102,6 +116,38 @@ test('les étiquettes de la carte restent dans l’écran et ne se recouvrent pa
 			for (const b of boxes.slice(index + 1)) expect(Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1).toBe(false);
 		}
 	}
+});
+
+test('la carte se prend en main : de près les noms des AOC, de loin la France entière', async ({ page }) => {
+	await page.goto('/regions/loire');
+	const atlas = page.locator('[data-level]');
+	await expect(atlas).toHaveAttribute('data-detail', 'home');
+	await page.waitForTimeout(1200);
+	const zoom = (ratio: number) =>
+		atlas.evaluate((element, deltaY) => {
+			const { left, top, width, height } = element.getBoundingClientRect();
+			element.dispatchEvent(new WheelEvent('wheel', { ctrlKey: true, deltaY, clientX: left + width / 2, clientY: top + height / 2, cancelable: true }));
+		}, -100 * Math.log(ratio));
+	await zoom(3);
+	await expect(atlas).toHaveAttribute('data-detail', 'near');
+	await expect(page.locator('path[data-appellation="vouvray"]')).toHaveCount(1);
+	await page.getByRole('button', { name: 'Recentrer' }).click();
+	await expect(atlas).toHaveAttribute('data-detail', 'home');
+	await zoom(0.01);
+	await expect(atlas).toHaveAttribute('data-detail', 'far');
+	await page.waitForTimeout(1200);
+	const country = (await page.locator('path.france').boundingBox())!;
+	const { width } = page.viewportSize()!;
+	expect(country.x).toBeGreaterThanOrEqual(0);
+	expect(country.x + country.width).toBeLessThanOrEqual(width);
+	expect(country.y).toBeGreaterThanOrEqual(0);
+});
+
+test('une AOC montre ses vraies vignes ; la petite France ramène aux régions', async ({ page }) => {
+	await page.goto('/regions/loire/touraine/vouvray');
+	await expect(page.locator('path[data-vine="vouvray"]')).toHaveCount(1);
+	await page.getByRole('link', { name: 'Toute la France' }).click();
+	await expect(page).toHaveURL(/\/regions$/);
 });
 
 test('une adresse inconnue ne montre pas une carte vide', async ({ page }) => {
