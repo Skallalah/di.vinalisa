@@ -68,7 +68,7 @@
 		padding-inline: var(--gutter);
 	}
 	h1 {
-		font-size: min(calc(150vw / var(--letters)), 124px);
+		font-size: min(calc(min(100vw, var(--page-width)) * 1.5 / var(--letters)), 124px);
 		line-height: 0.9;
 		letter-spacing: -0.045em;
 		white-space: nowrap;

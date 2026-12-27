@@ -32,8 +32,8 @@
 	let press: { x: number; y: number } | undefined;
 
 	const framing = $derived.by(() => {
-		const width = Math.min((stage.height - 116) / 1.2, stage.width * 0.66);
-		return { x: 0.5, y: (108 + width * 0.73) / stage.height, width };
+		const width = Math.min((stage.height - 132) / 1.2, stage.width * 0.66);
+		return { x: 0.5, y: (124 + width * 0.73) / stage.height, width };
 	});
 
 	const region = $derived(draft?.identity.region ?? '');

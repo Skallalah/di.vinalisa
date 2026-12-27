@@ -57,7 +57,7 @@
 					<WineGlass
 						robe={createDraft(color, '', '').robe}
 						mood={picked === color || color === 'red' ? paperMood : blackMood}
-						framing={{ x: 0.5, y: 0.52, width: picked === color ? 250 : 166 }}
+						framing={{ x: 0.5, y: 0.48, width: picked === color ? 250 : 166 }}
 						pourOnStart
 						isInteractive={false}
 					/>
