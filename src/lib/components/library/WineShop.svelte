@@ -16,9 +16,10 @@
 	img {
 		width: calc(100% + 2 * var(--gutter));
 		max-width: none;
-		height: 230px;
+		height: 250px;
 		margin-inline: calc(-1 * var(--gutter));
 		object-fit: cover;
+		clip-path: polygon(0 18px, 100% 0, 100% calc(100% - 18px), 0 100%);
 	}
 	h2 {
 		margin-top: 10px;

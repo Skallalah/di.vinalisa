@@ -11,13 +11,16 @@
 
 <script lang="ts">
 	import AromaTile, { customColor } from '#lib/components/AromaTile.svelte';
+	import BackButton from '#lib/components/BackButton.svelte';
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
 	import NoData from '#lib/components/NoData.svelte';
+	import PageMood from '#lib/components/PageMood.svelte';
 	import AppellationBoard from '#lib/components/guide/AppellationBoard.svelte';
 	import ProductionGlasses from '#lib/components/guide/ProductionGlasses.svelte';
 	import ShareBars from '#lib/components/guide/ShareBars.svelte';
 	import WineMap from '#lib/components/guide/WineMap.svelte';
 	import WineShelf from '#lib/components/guide/WineShelf.svelte';
+	import { moodOfWines, robeMoods } from '#lib/design/palettes.ts';
 	import { findAroma } from '#lib/domain/aromas.ts';
 	import { typeset } from '#lib/domain/format.ts';
 	import { grapes } from '#lib/domain/grapes.ts';
@@ -30,6 +33,10 @@
 
 	const { name, guide } = $derived(data);
 	const wines = $derived(winesOf(name, notebookState.wines));
+	/** Une région jamais goûtée reste dans une lumière neutre, en retrait. */
+	const mood = $derived(moodOfWines(wines, robeMoods.white));
+	/** Le plus long mot du nom décide de sa taille. */
+	const letters = $derived(Math.max(...name.split(/[\s-]/).map((word) => word.length), 6));
 	const aromas = $derived(regionAromas(name, notebookState.notes));
 	const groups = $derived(appellationGroups(name, notebookState.wines));
 	const tastedCount = $derived(groups.reduce((sum, group) => sum + group.tastedCount, 0));
@@ -44,6 +51,8 @@
 
 	let tab = $state<Tab>('terroir');
 	let strip: HTMLElement;
+	let isStuck = $state(false);
+	const checkStuck = () => (isStuck = strip.getBoundingClientRect().top <= 0);
 	/** Au retour d'une bouteille, on retrouve l'onglet où on l'avait touchée. */
 	export const snapshot: Snapshot<Tab> = { capture: () => tab, restore: (value) => (tab = value) };
 
@@ -62,7 +71,7 @@
 	const entryOf = (grape: string) => grapes.find((entry) => entry.name === grape);
 	const colorOf = (grape: string) => {
 		const entry = entryOf(grape);
-		return !entry ? '#b5b2af' : entry.color === 'red' ? 'var(--color-wine)' : '#cdb350';
+		return !entry ? '#b5b2af' : entry.color === 'red' ? 'var(--accent)' : '#cdb350';
 	};
 	const hrefOf = (grape: string) => {
 		const entry = entryOf(grape);
@@ -70,18 +79,21 @@
 	};
 </script>
 
+<svelte:window onscroll={checkStuck} />
 <svelte:head><title>{name} | Di.Vinalisa</title></svelte:head>
 
+<PageMood {mood}>
 <article>
 	<header>
-		<a href="/regions" aria-label="Retour à la carte"><Icon name="back" /></a>
-		<h1 class={{ long: name.length > 12 }}>{name}</h1>
+		<BackButton href="/regions" label="Retour à la carte" />
+		<!-- Un nom court se tient à côté du retour, comme sur une fiche de vin ; un long passe dessous. -->
+		<h1 class={{ long: name.length > 8 }} style:--letters={letters}>{name}</h1>
 	</header>
-	<div class="map">{#key name}<WineMap region={name} {wines} label="Mes bouteilles sur la carte" />{/key}</div>
+	<div class="map">{#key name}<WineMap region={name} {wines} isDark={mood.isDark} label="Mes bouteilles sur la carte" />{/key}</div>
 	<p class="legend"><i class="full"></i>AOC goûtée<i></i>À découvrir{#if wines.some(({ appellation }) => !appellation)}<span>Sans point : AOC non précisée</span>{/if}</p>
 
 	<div class="book">
-		<div class="tabs" role="tablist" aria-label={name} tabindex="-1" bind:this={strip} onkeydown={move}>
+		<div class={['tabs', { stuck: isStuck }]} role="tablist" aria-label={name} tabindex="-1" bind:this={strip} onkeydown={move}>
 			{#each tabs as { id, label } (id)}
 				<button id="onglet-{id}" role="tab" aria-selected={tab === id} aria-controls="volet" tabindex={tab === id ? 0 : -1} onclick={() => open(id)}>{label}</button>
 			{/each}
@@ -112,7 +124,7 @@
 						<h2>Millésimes</h2>
 						{#if guide.vintages}
 							<ul aria-label="Millésimes">{#each guide.vintages as year (year)}<li>{year}</li>{/each}</ul>
-						{:else}<NoData isDark />{/if}
+						{:else}<NoData />{/if}
 					</section>
 				{:else if tab === 'aoc'}
 					<p class="count"><b>{guide.appellationCount ?? knownCount}</b> AOC<span>{tastedCount ? `${tastedCount} déjà ${tastedCount > 1 ? 'goûtées' : 'goûtée'}` : 'Aucune goûtée pour l’instant'}</span></p>
@@ -169,37 +181,34 @@
 
 	<a class="next" href="/regions/{regionSlug(next)}"><span>Région suivante</span><strong>{next}</strong><Icon name="next" /></a>
 </article>
+</PageMood>
 
 <style>
-	article {
-		background: #fff;
-	}
 	header {
 		position: relative;
 		z-index: 2;
 		display: grid;
-		grid-template-columns: 44px 1fr 44px;
-		align-items: center;
-		padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+		justify-items: center;
+		padding: calc(14px + env(safe-area-inset-top)) var(--gutter) 4px;
 	}
-	header a {
-		display: grid;
-		place-items: center;
-		height: 44px;
+	header :global(a) {
+		justify-self: start;
+		margin-left: -10px;
 	}
 	h1 {
-		font: italic 800 34px/1 var(--font-ui);
-		letter-spacing: -0.03em;
+		margin-top: -4px;
+		font-size: min(84px, (min(100vw, var(--page-width)) - 2 * var(--gutter)) / (var(--letters) * 0.5));
+		line-height: 0.92;
+		letter-spacing: -0.045em;
 		text-align: center;
-		text-transform: uppercase;
 	}
 	h1.long {
-		font-size: clamp(20px, 6vw, 26px);
-		white-space: nowrap;
+		margin-top: 10px;
+		font-size: min(62px, (min(100vw, var(--page-width)) - 2 * var(--gutter)) / (var(--letters) * 0.5));
 	}
 	.map {
 		position: relative;
-		height: clamp(290px, 43svh, 400px);
+		height: clamp(280px, 42svh, 390px);
 	}
 	.legend {
 		position: relative;
@@ -207,68 +216,94 @@
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: center;
-		padding: 0 12px 12px;
+		padding: 4px 12px 18px;
 		font-size: 12.500px;
 		font-weight: 600;
-		color: #5c5a58;
+		color: var(--text-soft);
 	}
 	.legend i {
 		width: 8px;
 		height: 8px;
 		margin: 0 6px 0 14px;
-		border: 1.2px solid var(--color-wine);
+		border: 1.2px solid var(--accent);
 		border-radius: 50%;
 	}
 	.legend .full {
-		background: var(--color-wine);
+		background: var(--accent);
 	}
 	.legend span {
 		margin-left: 14px;
 	}
+	/* Un seul onglet souligné d'un trait oblique, comme dans la dégustation ; aucun aplat. */
 	.tabs {
 		position: sticky;
 		top: 0;
 		z-index: 5;
 		display: flex;
-		padding-top: env(safe-area-inset-top);
-		background: #ecebe9;
+		padding: env(safe-area-inset-top) 8px 0;
+	}
+	/* Le fond n'apparaît que sous les onglets : le contenu s'efface en passant derrière. */
+	.tabs::before {
+		content: '';
+		position: absolute;
+		inset: 0 0 -18px;
+		z-index: -1;
+		background: linear-gradient(var(--solid) calc(100% - 22px), transparent);
+		opacity: 0;
+		pointer-events: none;
+	}
+	.stuck::before {
+		opacity: 1;
 	}
 	.tabs button {
+		position: relative;
 		flex: 1 1 auto;
-		min-height: 50px;
+		min-height: 52px;
 		padding-inline: 4px;
-		font-size: 14.500px;
-		font-weight: 700;
-		color: #5c5a58;
-		transition: background-color var(--motion-base), color var(--motion-base);
+		font-size: 15px;
+		font-weight: 600;
+		transition: scale var(--motion-base) var(--motion-spring);
+	}
+	.tabs button:active {
+		scale: 0.94;
+	}
+	.tabs button::after {
+		content: '';
+		position: absolute;
+		inset: auto 12px 8px;
+		height: 3px;
+		background: currentColor;
+		transform: scaleX(0) skewX(-24deg);
+		transition: transform var(--motion-base) var(--motion-ease-out);
 	}
 	.tabs [aria-selected='true'] {
-		background: #000;
-		color: #fff;
-		clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+		font-weight: 800;
+	}
+	.tabs [aria-selected='true']::after {
+		transform: skewX(-24deg);
 	}
 	.panel {
 		display: grid;
-		gap: 18px;
+		gap: 22px;
 		min-height: 46svh;
 		align-content: start;
-		padding: 30px var(--gutter) 40px;
+		padding: 34px var(--gutter) 46px;
 		animation: turn var(--motion-base) var(--motion-ease-out);
 	}
 	.panel > :global(*) {
 		min-width: 0;
 	}
 	h2 {
-		margin-top: 14px;
-		font-size: 31px;
-		letter-spacing: -0.03em;
+		margin-top: 30px;
+		font-size: 36px;
+		letter-spacing: -0.035em;
 	}
 	h2:first-child {
 		margin-top: 0;
 	}
 	.traits {
 		display: grid;
-		gap: 24px;
+		gap: 30px;
 	}
 	.traits div {
 		display: grid;
@@ -277,20 +312,20 @@
 	}
 	.traits :global(svg:first-child) {
 		grid-row: 1 / 3;
-		color: var(--color-wine);
+		color: var(--accent);
 	}
 	.traits dt {
-		font: 400 25px/1.1 var(--font-display);
-		letter-spacing: -0.02em;
+		font: 400 27px/1.1 var(--font-display);
+		letter-spacing: -0.025em;
 	}
 	.traits dd {
-		margin-top: 5px;
-		line-height: 1.4;
+		margin-top: 6px;
+		line-height: 1.45;
 	}
 	.stats {
 		display: grid;
 		grid-template-columns: repeat(6, 1fr);
-		gap: 24px 4px;
+		gap: 30px 4px;
 	}
 	.stats div {
 		grid-column: span 2;
@@ -302,12 +337,12 @@
 		grid-column: 2 / span 2;
 	}
 	.stats :global(svg) {
-		color: var(--color-wine);
+		color: var(--accent);
 	}
 	.stats dd {
-		margin-top: 7px;
-		font: 400 27px/1 var(--font-display);
-		letter-spacing: -0.03em;
+		margin-top: 8px;
+		font: 400 31px/1 var(--font-display);
+		letter-spacing: -0.035em;
 		font-variant-numeric: lining-nums;
 		white-space: nowrap;
 	}
@@ -317,20 +352,22 @@
 		font-weight: 600;
 		line-height: 1.2;
 	}
+	/* Les millésimes, en blanc sur noir : une bande inclinée pleine largeur. */
 	.vintages {
+		--veil: rgb(255 255 255 / 0.13);
+		--text-soft: rgb(255 255 255 / 0.82);
 		display: grid;
-		gap: 18px;
-		margin: 14px calc(-1 * var(--gutter)) 0;
-		padding: 34px var(--gutter) 38px;
+		gap: 22px;
+		margin: 26px calc(-1 * var(--gutter)) 0;
+		padding: 52px var(--gutter) 54px;
 		background: #000;
 		color: #fff;
+		clip-path: polygon(0 22px, 100% 0, 100% calc(100% - 22px), 0 100%);
 	}
 	.vintages h2 {
 		margin: 0;
-		font-size: 34px;
-		letter-spacing: 0.02em;
+		font-size: 42px;
 		text-align: center;
-		text-transform: uppercase;
 	}
 	.vintages > :global(p) {
 		justify-self: center;
@@ -338,37 +375,37 @@
 	.vintages ul {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		gap: 10px;
-		font: 400 27px/1.15 var(--font-display);
+		gap: 14px 10px;
+		font: 400 28px/1.15 var(--font-display);
 		font-variant-numeric: lining-nums tabular-nums;
 		text-align: center;
 	}
 	.count {
-		font: 400 25px/1 var(--font-display);
+		font: 400 27px/1 var(--font-display);
 	}
 	.count b {
-		font: 400 62px/0.8 var(--font-display);
-		letter-spacing: -0.05em;
+		font: 400 108px/0.8 var(--font-display);
+		letter-spacing: -0.06em;
 		font-variant-numeric: lining-nums;
 	}
 	.count span {
 		display: block;
-		margin-top: 12px;
-		font: 700 16px/1.2 var(--font-ui);
-		color: var(--color-wine);
+		margin-top: 14px;
+		font: italic 400 22px/1.2 var(--font-accent);
+		color: var(--text-soft);
 	}
 	.districts li {
-		padding-block: 9px;
-		border-bottom: 1px solid #dddbd8;
-		font: 400 21px/1.2 var(--font-display);
+		padding-block: 11px;
+		border-bottom: 1px solid var(--rule);
+		font: 400 22px/1.2 var(--font-display);
 	}
 	.grapes a {
 		display: flex;
 		align-items: center;
 		gap: 12px;
-		min-height: 46px;
-		border-bottom: 1px solid #dddbd8;
-		font: 400 21px/1.1 var(--font-display);
+		min-height: 52px;
+		border-bottom: 1px solid var(--rule);
+		font: 400 23px/1.1 var(--font-display);
 	}
 	.grapes i {
 		width: 13px;
@@ -382,22 +419,22 @@
 		justify-self: start;
 		padding: 14px 26px;
 		border-radius: 999px;
-		background: #000;
-		color: #fff;
+		background: var(--accent);
+		color: var(--on-accent);
 		font-weight: 800;
 	}
 	.aromas {
-		--icon-size: 74px;
+		--icon-size: 82px;
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		gap: 18px 6px;
+		gap: 26px 6px;
 		text-align: center;
 	}
 	.aromas span {
 		font-size: 13px;
 	}
 	.source {
-		margin-top: 10px;
+		margin-top: 14px;
 		font-size: 13px;
 		color: var(--text-soft);
 	}
@@ -405,18 +442,17 @@
 		display: grid;
 		grid-template-columns: 1fr auto;
 		align-items: center;
-		padding: 18px var(--gutter) 22px;
-		border-top: 1px solid #dddbd8;
+		padding: 24px var(--gutter) 30px;
+		border-top: 1px solid var(--rule);
 	}
 	.next span {
-		font-size: 14px;
-		font-weight: 600;
+		font: italic 400 17px/1.2 var(--font-accent);
 		color: var(--text-soft);
 	}
 	.next strong {
 		grid-row: 2;
-		font: 400 30px/1.05 var(--font-display);
-		letter-spacing: -0.03em;
+		font: 400 40px/1.05 var(--font-display);
+		letter-spacing: -0.035em;
 	}
 	.next :global(svg) {
 		grid-area: 1 / 2 / 3 / 3;

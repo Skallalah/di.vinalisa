@@ -4,8 +4,10 @@
 </script>
 
 <script lang="ts">
+	import PageMood from '#lib/components/PageMood.svelte';
 	import PlainHeader from '#lib/components/PlainHeader.svelte';
 	import Steps from '#lib/components/library/Steps.svelte';
+	import { wineMoods } from '#lib/design/palettes.ts';
 	import { grapes } from '#lib/domain/grapes.ts';
 
 	const documented = grapes.filter(({ profile }) => profile);
@@ -15,7 +17,9 @@
 
 <svelte:head><title>Les cépages | Di.Vinalisa</title></svelte:head>
 
-<PlainHeader title="Les cépages" lead="deux portraits, les autres à venir" back="/ressources/rubrique/decouvrir" backLabel="Retour à Découvrir" />
+<!-- La couleur du raisin choisi donne son ambiance à la page. -->
+<PageMood mood={color ? wineMoods.white : wineMoods.red}>
+<PlainHeader isIndex title="Les cépages" lead="deux portraits, les autres à venir" back="/ressources/rubrique/decouvrir" backLabel="Retour à Découvrir" />
 <ul class="portraits">
 	{#each documented as { slug, name } (slug)}
 		<li><a href="/ressources/cepages/{slug}"><img src="/grapes/{slug}.webp" alt="" /><strong>{name}</strong></a></li>
@@ -27,6 +31,7 @@
 		{#each others as { slug, name } (slug)}<li><a href="/ressources/cepages/{slug}">{name}</a></li>{/each}
 	</ul>
 </div>
+</PageMood>
 
 <style>
 	.portraits {
@@ -39,7 +44,7 @@
 		display: grid;
 		justify-items: center;
 		padding: 18px 10px 20px;
-		background: #ecebe9;
+		background: var(--veil);
 		clip-path: polygon(0 16px, 100% 0, 100% calc(100% - 16px), 0 100%);
 	}
 	img {
@@ -69,8 +74,8 @@
 		align-items: center;
 		height: 100%;
 		min-height: 48px;
-		border-bottom: 1px solid #dddbd8;
+		border-bottom: 1px solid var(--rule);
 		font: 400 18.500px/1.15 var(--font-display);
-		color: #5f5c5a;
+		color: var(--text-soft);
 	}
 </style>

@@ -37,7 +37,7 @@
 		letter-spacing: -0.06em;
 		font-variant-numeric: lining-nums;
 		white-space: nowrap;
-		color: var(--color-wine);
+		color: var(--accent);
 	}
 	h2 {
 		margin: 16px 0 10px;
@@ -59,8 +59,8 @@
 		width: 54px;
 		height: 54px;
 		border-radius: 50%;
-		background: #000;
-		color: #fff;
+		background: var(--accent);
+		color: var(--on-accent);
 	}
 	@keyframes turn {
 		from {

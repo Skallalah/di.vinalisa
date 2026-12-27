@@ -32,11 +32,11 @@
 		letter-spacing: -0.012em;
 	}
 	li :global(svg) {
-		color: var(--color-wine);
+		color: var(--accent);
 	}
 	.con {
 		padding-top: 20px;
-		border-top: 1px solid #dddbd8;
+		border-top: 1px solid var(--rule);
 		color: var(--text-soft);
 	}
 	@keyframes turn {

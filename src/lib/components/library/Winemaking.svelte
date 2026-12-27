@@ -82,14 +82,14 @@
 	ol button {
 		width: 100%;
 		min-height: 46px;
-		background: var(--color-linen);
+		background: var(--veil);
 		font-weight: 800;
 		clip-path: polygon(22% 0, 100% 0, 78% 100%, 0 100%);
 		transition: background-color var(--motion-base), color var(--motion-base);
 	}
 	.done button {
-		background: var(--color-wine);
-		color: #fff;
+		background: var(--accent);
+		color: var(--on-accent);
 	}
 	[aria-current='step'] {
 		text-decoration: underline 3px;
@@ -100,8 +100,8 @@
 		min-height: 54px;
 		padding-inline: 30px;
 		border-radius: 999px;
-		background: var(--color-ink);
-		color: #fff;
+		background: var(--accent);
+		color: var(--on-accent);
 		font-weight: 800;
 	}
 	@keyframes slide {

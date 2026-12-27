@@ -98,7 +98,7 @@
 		width: 46px;
 		aspect-ratio: 1;
 		border-radius: 50%;
-		background: conic-gradient(var(--color-wine) var(--part), #dddbd8 0);
+		background: conic-gradient(var(--accent) var(--part), var(--rule) 0);
 	}
 	ul {
 		display: grid;
@@ -110,8 +110,8 @@
 		align-items: center;
 		min-height: 50px;
 		padding: 7px 18px;
-		background: #efeeec;
-		color: #5f5c5a;
+		background: var(--veil);
+		color: var(--text-soft);
 		font-size: 14.500px;
 		font-weight: 600;
 		line-height: 1.15;
@@ -124,8 +124,9 @@
 		gap: 2px;
 		min-height: 104px;
 		padding: 0 24px 0 26px;
-		background: var(--color-wine);
-		color: #fff;
+		background: var(--accent);
+		color: var(--on-accent);
+		box-shadow: 0 14px 30px -18px rgb(30 4 8 / 0.7);
 	}
 	.tasted div {
 		flex: 1;

@@ -5,7 +5,7 @@
 	let {
 		shares,
 		label,
-		colorOf = () => 'var(--color-wine)',
+		colorOf = () => 'var(--accent)',
 		hrefOf = () => undefined
 	}: { shares: readonly Share[]; label: string; colorOf?: (name: string) => string; hrefOf?: (name: string) => string | undefined } = $props();
 
@@ -38,7 +38,7 @@
 	}
 	a.name {
 		text-decoration: underline 1px;
-		text-decoration-color: #b5b2af;
+		text-decoration-color: var(--rule);
 		text-underline-offset: 5px;
 	}
 	b {

@@ -18,7 +18,7 @@
 
 <style>
 	li {
-		border-bottom: 1px solid #dddbd8;
+		border-bottom: 1px solid var(--rule);
 		animation: rise var(--motion-base) var(--delay) var(--motion-ease-out) backwards;
 	}
 	a {
@@ -32,7 +32,7 @@
 	b {
 		font: 400 31px/1 var(--font-display);
 		font-variant-numeric: lining-nums;
-		color: var(--color-wine);
+		color: var(--accent);
 	}
 	@keyframes rise {
 		from {

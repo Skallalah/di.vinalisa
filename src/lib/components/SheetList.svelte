@@ -7,41 +7,47 @@
 </script>
 
 <ul>
-	{#each links as { href, title, lead } (href)}
-		<li><a {href}><strong>{title}</strong><span>{typeset(lead)}</span><Icon name="next" size={20} /></a></li>
+	{#each links as { href, title, lead }, index (href)}
+		<li style:--order={index}><a {href}><strong>{title}</strong><span>{typeset(lead)}</span><Icon name="next" size={22} /></a></li>
 	{/each}
 </ul>
 
 <style>
-	li {
-		border-top: 1px solid #dddbd8;
+	ul {
+		padding-inline: var(--gutter);
 	}
-	li:last-child {
-		border-bottom: 1px solid #dddbd8;
+	li {
+		border-top: 1px solid var(--rule);
+		animation: arrive var(--motion-slow) calc(var(--order) * 55ms) var(--motion-ease-out) backwards;
 	}
 	a {
 		display: grid;
 		grid-template-columns: 1fr auto;
 		align-items: center;
-		gap: 1px 14px;
-		padding: 15px var(--gutter) 16px;
-		transition: background-color var(--motion-fast);
+		gap: 3px 16px;
+		padding-block: 20px 22px;
+		transition: translate var(--motion-base) var(--motion-ease-out);
 	}
 	a:active {
-		background: #ecebe9;
+		translate: 8px;
 	}
 	strong {
-		font: 400 26px/1.1 var(--font-display);
-		letter-spacing: -0.022em;
+		font: 400 30px/1.02 var(--font-display);
+		letter-spacing: -0.03em;
 	}
 	span {
 		grid-row: 2;
-		font-size: 15px;
-		line-height: 1.3;
+		font: italic 400 17px/1.25 var(--font-accent);
 		color: var(--text-soft);
 	}
 	a :global(svg) {
 		grid-area: 1 / 2 / 3 / 3;
-		color: var(--color-wine);
+		color: var(--accent);
+	}
+	@keyframes arrive {
+		from {
+			opacity: 0;
+			transform: translateY(18px);
+		}
 	}
 </style>

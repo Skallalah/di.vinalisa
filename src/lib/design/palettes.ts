@@ -62,3 +62,21 @@ export const eveningMood: WineMood = {
 	textColor: '#FFFFFF',
 	isDark: true
 };
+
+/**
+ * L'ambiance d'une rubrique des Ressources, gardée de son bandeau jusqu'à sa dernière fiche.
+ * Définir et Déguster restent clairs : on y juge un vin dans un verre.
+ */
+export const sectionMoods: Record<string, WineMood> = {
+	definir: robeMoods.white,
+	deguster: robeMoods.red,
+	decouvrir: wineMoods.red
+};
+
+/** Le type le plus présent parmi des vins donne son ambiance à la page qui les réunit. */
+export function moodOfWines(wines: readonly { type: WineType }[], fallback: WineMood): WineMood {
+	const counts = new Map<WineType, number>();
+	for (const { type } of wines) counts.set(type, (counts.get(type) ?? 0) + 1);
+	const [main] = [...counts].sort((a, b) => b[1] - a[1]);
+	return main ? wineMoods[main[0]] : fallback;
+}

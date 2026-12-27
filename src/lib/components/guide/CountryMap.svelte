@@ -69,14 +69,17 @@
 		width: 100%;
 		height: 100%;
 	}
+	svg {
+		filter: drop-shadow(0 18px 22px rgb(70 30 10 / 0.16));
+	}
 	.land {
-		fill: #fff;
-		stroke: #000;
+		fill: rgb(255 255 255 / 0.72);
+		stroke: rgb(60 25 15 / 0.55);
 		stroke-width: 1.1;
 		stroke-linejoin: round;
 	}
 	.region {
-		fill: #c9c7c5;
+		fill: rgb(139 104 88 / 0.3);
 		fill-rule: evenodd;
 		transition: fill var(--motion-fast);
 	}
@@ -103,8 +106,8 @@
 		letter-spacing: 0.01em;
 		text-transform: uppercase;
 		white-space: nowrap;
-		color: #5c5a58;
-		text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff;
+		color: #5e443b;
+		text-shadow: 0 0 3px #fbf7f2, 0 0 3px #fbf7f2, 0 0 5px #fbf7f2;
 		transform: translateY(-50%);
 	}
 	a.tasted {

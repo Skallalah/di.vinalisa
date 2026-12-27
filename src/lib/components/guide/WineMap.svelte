@@ -66,25 +66,29 @@
 
 <style>
 	.map {
-		--land: #fff;
-		--line: #b5b2af;
-		--vine: #e3e1de;
-		--chosen: #cfa9a3;
+		--land: rgb(255 255 255 / 0.5);
+		--line: rgb(60 25 15 / 0.34);
+		--vine: rgb(60 25 15 / 0.11);
+		--chosen: rgb(101 27 27 / 0.32);
 		--mark: var(--color-wine);
+		--pin: #fff;
 		position: absolute;
 		inset: 0;
 		overflow: hidden;
 	}
 	.dark {
-		--land: #111;
-		--line: #6e6b69;
-		--vine: #2c2a29;
-		--chosen: #6f3230;
+		--land: rgb(255 255 255 / 0.07);
+		--line: rgb(255 255 255 / 0.4);
+		--vine: rgb(255 255 255 / 0.11);
+		--chosen: rgb(255 255 255 / 0.3);
 		--mark: #fff;
+		--pin: transparent;
 	}
+	/* La terre se fond en haut et en bas : aucune arête franche sur le dégradé. */
 	svg {
 		position: absolute;
 		inset: 0;
+		mask-image: linear-gradient(transparent, #000 12%, #000 84%, transparent);
 	}
 	g {
 		transform-origin: 0 0;
@@ -111,7 +115,7 @@
 		opacity: 1;
 	}
 	.pin {
-		fill: #fff;
+		fill: var(--pin);
 		stroke: var(--mark);
 		stroke-width: 1.2;
 	}

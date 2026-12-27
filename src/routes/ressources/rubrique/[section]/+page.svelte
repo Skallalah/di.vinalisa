@@ -1,6 +1,8 @@
 <script lang="ts">
+	import PageMood from '#lib/components/PageMood.svelte';
 	import PlainHeader from '#lib/components/PlainHeader.svelte';
 	import SheetList from '#lib/components/SheetList.svelte';
+	import { sectionMoods } from '#lib/design/palettes.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -19,9 +21,11 @@
 
 <svelte:head><title>{section.title} | Di.Vinalisa</title></svelte:head>
 
-<PlainHeader title={section.title} lead={section.subtitle} back="/ressources" backLabel="Retour aux ressources" />
-<SheetList {links} />
-<div></div>
+<PageMood mood={sectionMoods[section.slug]} band={section.slug}>
+	<PlainHeader title={section.title} lead={section.subtitle} back="/ressources" backLabel="Retour aux ressources" isIndex />
+	<SheetList {links} />
+	<div></div>
+</PageMood>
 
 <style>
 	div {

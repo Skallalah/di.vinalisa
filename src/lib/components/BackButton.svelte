@@ -1,0 +1,27 @@
+<script lang="ts">
+	import Icon from './Icon.svelte';
+
+	/** Le retour, dans une pastille : noire sur le clair, fumée sur le sombre. */
+	let { href, label }: { href: string; label: string } = $props();
+</script>
+
+<a {href} aria-label={label}><Icon name="back" /></a>
+
+<style>
+	a {
+		display: grid;
+		place-items: center;
+		width: 46px;
+		height: 46px;
+		border-radius: 50%;
+		background: var(--back-ground, var(--color-ink));
+		color: #fff;
+		transition: scale var(--motion-base) var(--motion-spring);
+	}
+	a:active {
+		scale: 0.9;
+	}
+	:global(.mood.dark) a {
+		--back-ground: rgb(0 0 0 / 0.32);
+	}
+</style>

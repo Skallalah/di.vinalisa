@@ -1,9 +1,11 @@
 <script lang="ts">
 	import BottleStage from '#lib/components/BottleStage.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import LivingGradient from '#lib/components/LivingGradient.svelte';
 	import IssueCover from '#lib/components/gazette/IssueCover.svelte';
 	import WineMap from '#lib/components/guide/WineMap.svelte';
 	import WineShop from '#lib/components/library/WineShop.svelte';
+	import { eveningMood } from '#lib/design/palettes.ts';
 	import { formatGrapes, formatPrice } from '#lib/domain/format.ts';
 	import { wineGroups } from '#lib/domain/gazette.ts';
 	import type { Wine } from '#lib/domain/wine.ts';
@@ -43,6 +45,7 @@
 <svelte:head><title>Carnet n° {issue.number} | Di.Vinalisa</title></svelte:head>
 
 <div class="reader">
+	<LivingGradient palette={eveningMood.palette} />
 	<header class={{ dark: current > 0 }}>
 		<a href="/ressources/gazette" aria-label="Fermer le carnet"><Icon name="close" /></a>
 		<ol aria-label="Pages">
@@ -116,8 +119,11 @@
 		height: calc(100svh - var(--tab-bar-height));
 		min-height: 520px;
 		margin-bottom: calc(-1 * (var(--bottom-height) - var(--tab-bar-height)));
-		background: #000;
 		color: #fff;
+		overflow: hidden;
+	}
+	.reader :global(:focus-visible) {
+		outline-color: #fff;
 	}
 	header {
 		position: absolute;
@@ -164,6 +170,7 @@
 		opacity: 1;
 	}
 	.pager {
+		position: relative;
 		display: flex;
 		height: 100%;
 		overflow: auto hidden;
@@ -207,6 +214,9 @@
 		flex-direction: column;
 		gap: 20px;
 	}
+	.evening img {
+		clip-path: polygon(0 18px, 100% 0, 100% calc(100% - 18px), 0 100%);
+	}
 	.evening img,
 	.lineup {
 		flex: 0 1 auto;
@@ -246,7 +256,7 @@
 		font-size: inherit;
 	}
 	.evening ol span {
-		color: rgb(255 255 255 / 0.7);
+		color: rgb(255 255 255 / 0.8);
 	}
 	.evening li {
 		display: flex;
@@ -276,6 +286,13 @@
 		position: absolute;
 		inset: calc(112px + env(safe-area-inset-top)) auto calc(26px + var(--bottom-height) - var(--tab-bar-height)) 0;
 		width: 45%;
+	}
+	/* La lumière d'une lampe derrière chaque bouteille. */
+	.bottle::before {
+		content: '';
+		position: absolute;
+		inset: 0 -45%;
+		background: radial-gradient(closest-side, rgb(255 206 170 / 0.24), transparent);
 	}
 	.bottle > :global(*) {
 		position: absolute;
@@ -325,7 +342,7 @@
 	}
 	dt {
 		font-size: 13px;
-		color: rgb(255 255 255 / 0.66);
+		color: rgb(255 255 255 / 0.8);
 	}
 	dd {
 		font-weight: 600;

@@ -28,7 +28,7 @@
 	}
 	i {
 		height: 30px;
-		background: var(--color-wine);
+		background: var(--accent);
 		clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
 	}
 	.bubbles {

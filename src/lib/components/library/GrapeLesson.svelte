@@ -91,10 +91,10 @@
 		width: 16px;
 		height: 16px;
 		border-radius: 50%;
-		background: #dddbd8;
+		background: var(--rule);
 	}
 	i.on {
-		background: var(--color-wine);
+		background: var(--accent);
 	}
 	.climate p {
 		margin-top: 12px;
@@ -126,7 +126,7 @@
 		display: grid;
 		align-items: center;
 		min-height: 48px;
-		border-bottom: 1px solid #dddbd8;
+		border-bottom: 1px solid var(--rule);
 		font: 400 21px/1.2 var(--font-display);
 	}
 	.lines a {
@@ -137,7 +137,7 @@
 	}
 	b {
 		font: 700 16px/1 var(--font-ui);
-		color: var(--color-wine);
+		color: var(--text-soft);
 	}
 	@keyframes pop {
 		from {

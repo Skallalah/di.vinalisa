@@ -99,7 +99,7 @@
 		height: 12px;
 		border: 2px solid #fff;
 		border-radius: 50%;
-		background: var(--color-wine);
+		background: var(--accent);
 		translate: -6px -5px;
 	}
 	span {
@@ -109,7 +109,7 @@
 		transition: scale var(--motion-slow) var(--motion-spring), color var(--motion-base);
 	}
 	[aria-pressed='true'] span {
-		color: var(--color-wine);
+		color: var(--accent);
 		scale: 1.28;
 	}
 </style>

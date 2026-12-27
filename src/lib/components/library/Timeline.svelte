@@ -11,7 +11,7 @@
 
 <style>
 	ol {
-		border-left: 1.500px solid #000;
+		border-left: 1.500px solid var(--rule);
 	}
 	li {
 		position: relative;
@@ -28,12 +28,12 @@
 		width: 12px;
 		height: 12px;
 		border-radius: 50%;
-		background: var(--color-wine);
-		box-shadow: 0 0 0 4px var(--color-paper);
+		background: var(--accent);
+		box-shadow: 0 0 0 4px var(--solid);
 	}
 	span {
 		font-weight: 700;
-		color: var(--color-wine);
+		color: var(--text-soft);
 	}
 	h2 {
 		margin-block: 2px 6px;

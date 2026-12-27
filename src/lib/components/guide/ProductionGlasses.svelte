@@ -26,7 +26,7 @@
 						<g fill="#fff"><circle cx="19" cy="24" r="1.100" /><circle cx="25" cy="18" r="1.300" /><circle cx="29" cy="25" r="1" /><circle cx="23" cy="29" r="1" /></g>
 					{/if}
 				</g>
-				<path d="{bowl}M24 33v24M14 57.500h20" fill="none" stroke="#000" stroke-width="1.300" stroke-linecap="round" />
+				<path d="{bowl}M24 33v24M14 57.500h20" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linecap="round" />
 			</svg>
 			<b>{percent} %</b>
 			<span>{label ?? styles[style].name}</span>

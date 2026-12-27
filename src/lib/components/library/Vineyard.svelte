@@ -8,7 +8,7 @@
 	{#each vineyardFigures as { value, label } (label)}<div><dd>{typeset(value)}</dd><dt>{label}</dt></div>{/each}
 </dl>
 <h2>Ses cépages</h2>
-<ShareBars shares={vineyardGrapes} label="Cépages du vignoble français" colorOf={(name) => (name === 'Autres' ? '#b5b2af' : 'var(--color-wine)')} />
+<ShareBars shares={vineyardGrapes} label="Cépages du vignoble français" colorOf={(name) => (name === 'Autres' ? 'rgb(255 255 255 / 0.45)' : 'var(--accent)')} />
 
 <style>
 	div {
@@ -16,14 +16,14 @@
 		grid-template-columns: 52% 1fr;
 		align-items: baseline;
 		padding-block: 14px;
-		border-bottom: 1px solid #dddbd8;
+		border-bottom: 1px solid var(--rule);
 	}
 	dd {
 		font: 400 44px/1 var(--font-display);
 		letter-spacing: -0.045em;
 		font-variant-numeric: lining-nums;
 		white-space: nowrap;
-		color: var(--color-wine);
+		color: var(--accent);
 	}
 	dt {
 		order: 2;

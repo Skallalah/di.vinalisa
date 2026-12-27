@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Icon from '#lib/components/Icon.svelte';
+	import PageMood from '#lib/components/PageMood.svelte';
 	import PlainHeader from '#lib/components/PlainHeader.svelte';
 	import Anecdotes from '#lib/components/library/Anecdotes.svelte';
 	import AppellationLevels from '#lib/components/library/AppellationLevels.svelte';
@@ -16,15 +17,19 @@
 	import Vineyard from '#lib/components/library/Vineyard.svelte';
 	import Winemaking from '#lib/components/library/Winemaking.svelte';
 	import WineShop from '#lib/components/library/WineShop.svelte';
+	import { robeMoods, sectionMoods } from '#lib/design/palettes.ts';
 	import { typeset } from '#lib/domain/format.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	const { sheet, section, next } = $derived(data);
+	/** La robe des blancs se juge sur son propre fond : la page le prend aussi. */
+	const mood = $derived(sheet.exhibit === 'hues-white' ? robeMoods.white : sectionMoods[section.slug]);
 </script>
 
 <svelte:head><title>{sheet.title} | Di.Vinalisa</title></svelte:head>
 
+<PageMood {mood}>
 {#key sheet.slug}
 	<article>
 		<PlainHeader title={sheet.title} lead={sheet.lead} back="/ressources/rubrique/{section.slug}" backLabel="Retour à {section.title}" />
@@ -57,6 +62,7 @@
 		</a>
 	</article>
 {/key}
+</PageMood>
 
 <style>
 	article {
@@ -78,10 +84,10 @@
 	aside {
 		margin-top: 12px;
 		padding-top: 22px;
-		border-top: 1px solid #dddbd8;
+		border-top: 1px solid var(--rule);
 		font: italic 400 25px/1.2 var(--font-accent);
 		text-wrap: balance;
-		color: var(--color-wine);
+		color: var(--accent);
 	}
 	.source {
 		margin-top: 8px;
@@ -92,8 +98,8 @@
 		display: grid;
 		grid-template-columns: 1fr auto;
 		align-items: center;
-		padding: 18px var(--gutter) 22px;
-		border-top: 1px solid #dddbd8;
+		padding: 22px var(--gutter) 28px;
+		border-top: 1px solid var(--rule);
 	}
 	.next span {
 		font-size: 14px;

@@ -3,7 +3,8 @@
 
 	/** Trois niveaux emboîtés : plus on monte, plus l'aire se resserre. */
 	let level = $state(0);
-	const colors = ['#e4e2df', '#a9a6a3', '#000'];
+	/** La même teinte, de plus en plus dense à mesure que l'aire se resserre. */
+	const colors = ['rgb(101 27 27 / 0.12)', 'rgb(101 27 27 / 0.34)', '#651B1B'];
 </script>
 
 <div class="areas" role="group" aria-label="Niveau d’appellation">
