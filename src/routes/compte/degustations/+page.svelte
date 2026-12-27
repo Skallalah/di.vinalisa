@@ -10,7 +10,7 @@
 
 <svelte:head><title>Mes dégustations | Di.Vinalisa</title></svelte:head>
 
-<PageMood universe="account">
+<PageMood universe="gazette">
 	<PlainHeader title="Mes dégustations" back="/compte" backLabel="Mon compte" isIndex />
 	<ul>
 		{#each tastings as tasting (tasting.id)}<li><TastingRow {tasting} height={150} /></li>{/each}

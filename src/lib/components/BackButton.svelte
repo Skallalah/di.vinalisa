@@ -24,4 +24,8 @@
 	:global(.mood.dark) a {
 		--back-ground: rgb(0 0 0 / 0.32);
 	}
+	/* Sur le noir, la fumée ne se voit plus. */
+	:global(.mood[data-universe='gazette']) a {
+		--back-ground: rgb(255 255 255 / 0.16);
+	}
 </style>

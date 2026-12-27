@@ -1,6 +1,6 @@
 import { appellationKey, normalizeGrape } from './collection.ts';
 import { grapes, type GrapeEntry } from './grapes.ts';
-import { appellationGroups, winesOf, type AppellationGroup } from './region-guide.ts';
+import { appellationGroups, regionSlug, winesOf, type AppellationGroup } from './region-guide.ts';
 import { regionNames, type RegionName } from './regions.ts';
 import { subRegions } from './sub-regions.ts';
 import { regionIgps, tableWine, wineLabel } from './wine-label.ts';
@@ -9,7 +9,8 @@ import type { Wine, WineColor } from './wine.ts';
 export const regionalTitle = 'Appellations régionales';
 
 /** Une sous-région, ou les appellations qui couvrent toute la région. */
-export type GroupProgress = Pick<AppellationGroup, 'appellations' | 'tastedCount' | 'percent'> & { title: string };
+export type GroupProgress = Pick<AppellationGroup, 'appellations' | 'tastedCount' | 'percent'> & { title: string; slug: string };
+export type AppellationProgress = GroupProgress['appellations'][number];
 
 export interface RegionProgress {
 	name: RegionName;
@@ -36,10 +37,8 @@ export function toPercent(part: number, whole: number) {
 
 const toGroup = (title: string, appellations: GroupProgress['appellations']): GroupProgress => {
 	const tastedCount = appellations.filter(({ wines }) => wines.length).length;
-	return { title, appellations, tastedCount, percent: toPercent(tastedCount, appellations.length) };
+	return { title, slug: regionSlug(title), appellations, tastedCount, percent: toPercent(tastedCount, appellations.length) };
 };
-
-type AppellationProgress = GroupProgress['appellations'][number];
 
 /** Les IGP de la région, puis le Vin de France : chacun vaut une AOC. */
 function otherLabels(region: RegionName, wines: readonly Wine[]): AppellationProgress[] {
@@ -81,6 +80,14 @@ export function computeRegionProgress(name: RegionName, wines: readonly Wine[]):
 	const total = groups.reduce((sum, { appellations }) => sum + appellations.length, 0);
 	return { name, tasted, total, percent: toPercent(tasted, total), wineCount: winesOf(name, wines).length, groups };
 }
+
+export const appellationSlug = (name: string) => regionSlug(name);
+export const findGroup = ({ groups }: RegionProgress, slug: string) => groups.find((group) => group.slug === slug);
+export const findAppellation = ({ appellations }: GroupProgress, slug: string) => appellations.find(({ name }) => appellationSlug(name) === slug);
+
+/** Les sous-régions les plus avancées d'abord ; les appellations régionales ferment la marche. */
+export const sortGroups = (groups: readonly GroupProgress[]) =>
+	groups.toSorted((a, b) => Number(a.title === regionalTitle) - Number(b.title === regionalTitle) || b.percent - a.percent);
 
 /** À quel point j'ai fait le tour du vignoble. Seule une appellation nouvelle fait avancer, jamais une bouteille de plus. */
 export function computeProgress(wines: readonly Wine[]): Progress {

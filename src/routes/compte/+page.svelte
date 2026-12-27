@@ -6,7 +6,6 @@
 	import CompletionMap from '#lib/components/account/CompletionMap.svelte';
 	import GrapeCluster from '#lib/components/account/GrapeCluster.svelte';
 	import Identity from '#lib/components/account/Identity.svelte';
-	import RegionRows, { type MapRequest } from '#lib/components/account/RegionRows.svelte';
 	import TastingRow from '#lib/components/account/TastingRow.svelte';
 	import Steps from '#lib/components/library/Steps.svelte';
 	import { computeBadges } from '#lib/domain/badges.ts';
@@ -25,8 +24,6 @@
 	const progress = $derived(computeProgress(wines));
 	const grapes = $derived(grapeProgress(wines));
 	const grapeColors = ['red', 'white'] as const;
-	/** Rien tant qu'on n'a pas touché la carte. */
-	let request = $state.raw<MapRequest>();
 	let grapeColor = $state(0);
 	const shownGrapes = $derived(grapes[grapeColors[grapeColor]]);
 	const plural = (count: number, word: string) => (count > 1 ? `${word}s` : word);
@@ -60,12 +57,9 @@
 
 		<div class="topic">
 			<h3>Mon vignoble <span>{progress.tasted} sur {progress.total}</span></h3>
-			<div class="map"><CompletionMap regions={progress.regions} onselect={(region) => (request = { region })} /></div>
+			<div class="map"><CompletionMap regions={progress.regions} /></div>
 			<div class="legend"><span>0&nbsp;%</span><i aria-hidden="true"></i><span>100&nbsp;%</span></div>
-			<button aria-expanded={!!request} onclick={() => (request = request ? undefined : {})}>
-				{request ? 'Masquer les régions' : 'Touche la carte pour voir tes régions'}
-			</button>
-			{#if request}<RegionRows regions={progress.regions} {request} />{/if}
+			<a class="all" href="/compte/regions">Voir toutes mes régions</a>
 		</div>
 
 		<div class="topic">
@@ -84,10 +78,19 @@
 </PageMood>
 
 <style>
-	/* Trois parties, trois fonds : le chapeau et les dégustations sur le lin, les succès sur le papier. */
-	.head,
-	.last {
+	/* Trois parties, trois fonds : le chapeau sur le lin, les succès sur le papier, les dégustations dans le noir de la Gazette. */
+	.head {
 		background: var(--color-linen);
+	}
+	.last {
+		--accent: #fff;
+		--rule: rgb(255 255 255 / 0.3);
+		--text-soft: rgb(255 255 255 / 0.86);
+		background: var(--color-ink);
+		color: #fff;
+	}
+	.last :global(:focus-visible) {
+		outline-color: #fff;
 	}
 	.title {
 		display: flex;
@@ -109,6 +112,13 @@
 	 */
 	.part {
 		padding-block: 48px 56px;
+	}
+	/* Le noir rejoint la barre d'onglets, même sous le bandeau de reprise, sans filet clair entre les deux. */
+	.last {
+		--banner: calc(var(--bottom-height) - var(--tab-bar-height));
+		margin-bottom: calc(-1 * var(--banner));
+		padding-bottom: calc(56px + var(--banner));
+		box-shadow: 0 2px 0 var(--color-ink);
 	}
 	h2 {
 		padding-inline: var(--gutter);
@@ -177,10 +187,11 @@
 		border-radius: 4px;
 		background: linear-gradient(90deg in oklab, #e4dad3, var(--color-wine));
 	}
-	button {
-		display: block;
+	.all {
+		display: grid;
+		place-items: center;
 		min-height: 48px;
-		margin: 8px auto 0;
+		margin-top: 8px;
 		font-weight: 700;
 		color: var(--accent);
 	}
