@@ -13,6 +13,7 @@
 	import MainAction from './MainAction.svelte';
 	import Podium from './Podium.svelte';
 	import Standings from './Standings.svelte';
+	import { link } from '#lib/paths.ts';
 
 	/** Le bilan : le podium, la bouteille préférée, les régions visitées, les vins de la soirée. */
 	let { evening }: { evening: Evening } = $props();
@@ -31,7 +32,7 @@
 		})
 	);
 	async function close() {
-		await goto(isHost ? '/actus' : '/collection');
+		await goto(link(isHost ? '/actus' : '/collection'));
 		eveningState.leave();
 	}
 </script>

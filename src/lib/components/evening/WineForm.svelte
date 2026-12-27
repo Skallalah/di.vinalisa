@@ -8,6 +8,7 @@
 	import BottomSheet from '../BottomSheet.svelte';
 	import ChoiceSheet from '../ChoiceSheet.svelte';
 	import RegionPicker from '../RegionPicker.svelte';
+	import { link } from '#lib/paths.ts';
 
 	/** L'étiquette d'un vin que l'hôte va servir, avec sa photo. */
 	let { onsave }: { onsave: (wine: Wine) => void } = $props();
@@ -81,7 +82,7 @@
 			{/each}
 		</div>
 		<label class="photo">
-			{#if identity.photo}<img src={identity.photo} alt="La bouteille" />{/if}
+			{#if identity.photo}<img src={link(identity.photo)} alt="La bouteille" />{/if}
 			<span>{isReadingPhoto ? 'Préparation de la photo…' : identity.photo ? 'Changer la photo' : 'Ajouter la photo'}</span>
 			<input class="visually-hidden" type="file" accept="image/*" aria-label="Photo de la bouteille" onchange={(event) => pickPhoto(event.currentTarget)} />
 		</label>

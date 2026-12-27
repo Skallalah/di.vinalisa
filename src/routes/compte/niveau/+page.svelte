@@ -5,6 +5,7 @@
 	import { bottleFormats, capacityOf, computeExperience, findFormat, heightOf, type BottleFormat } from '#lib/domain/experience.ts';
 	import { eveningHistory } from '#lib/state/evening-history.svelte.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
+	import { link } from '#lib/paths.ts';
 
 	/** Les huit formats, à l'échelle : ceux que j'ai passés, le mien, ceux qui m'attendent. */
 	const { wines, notes } = $derived(notebookState);
@@ -15,7 +16,7 @@
 		{ title: 'À venir', formats: bottleFormats.slice(reached + 1), state: 'coming' }
 	]);
 	const scale = 84;
-	const bottle = '/bottles/generique.webp';
+	const bottle = link('/bottles/generique.webp');
 </script>
 
 <svelte:head><title>Mon niveau | Di.Vinalisa</title></svelte:head>

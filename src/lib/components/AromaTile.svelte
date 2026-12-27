@@ -8,6 +8,7 @@
 
 <script lang="ts">
 	import { motion } from '#lib/design/tokens.ts';
+	import { link } from '#lib/paths.ts';
 
 	/** Un arôme en image. `id` absent : arôme écrit à la main. Se choisit avec `ontoggle`. */
 	let {
@@ -67,7 +68,7 @@
 {#snippet content()}
 	<span class="picture" bind:this={picture}>
 		{#if id}
-			<img src="/aromas/{id}.png" alt="" width="256" height="256" draggable="false" />
+			<img src={link(`/aromas/${id}.png`)} alt="" width="256" height="256" draggable="false" />
 		{:else}
 			<b class="letter">{label.charAt(0)}</b>
 		{/if}

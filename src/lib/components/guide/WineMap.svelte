@@ -6,6 +6,7 @@
 	import type { Wine } from '#lib/domain/wine.ts';
 	import { landPath, regionShapes } from '#lib/map/france.ts';
 	import BottleStage from '../BottleStage.svelte';
+	import { link } from '#lib/paths.ts';
 
 	/**
 	 * Mes bouteilles, debout là où elles sont nées. Avec une région, la carte part de la France et s'en approche.
@@ -55,7 +56,7 @@
 		<ul aria-label={label}>
 			{#each bottles as { wine, x, y }, index (wine.id)}
 				<li style:left="{x}px" style:top="{y}px" style:width="{size.width}px" style:height="{size.height}px" style:--delay="{(region ? 620 : 120) + index * 90}ms">
-					<a href="/collection/{wine.id}" aria-label={[wine.title, describeWine(wine), wine.appellation && `AOC ${wine.appellation}`].filter(Boolean).join(', ')}>
+					<a href={link(`/collection/${wine.id}`)} aria-label={[wine.title, describeWine(wine), wine.appellation && `AOC ${wine.appellation}`].filter(Boolean).join(', ')}>
 						<div><BottleStage {wine} /></div>
 					</a>
 				</li>

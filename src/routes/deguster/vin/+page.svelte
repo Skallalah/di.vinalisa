@@ -15,6 +15,7 @@
 	import { draftState } from '#lib/state/draft.svelte.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
 	import { rewardState } from '#lib/state/rewards.svelte.ts';
+	import { link } from '#lib/paths.ts';
 
 	const ratings: readonly Scale[] = [1, 2, 3, 4, 5];
 	const fields: { key: keyof WineIdentity; label: string; example: string; mode?: 'numeric' | 'decimal'; half?: boolean }[] = [
@@ -107,7 +108,7 @@
 		}
 		draftState.yieldPhotoRoom();
 		const saveOutcome = rewardState.watch(() => notebookState.save(draft!)) ?? undefined;
-		await goto(`/collection/${draft.id}`, { replaceState: true, state: { saveOutcome } });
+		await goto(link(`/collection/${draft.id}`), { replaceState: true, state: { saveOutcome } });
 		// Rien n'a pu être écrit : le brouillon reste la seule copie durable.
 		if (saveOutcome !== 'memory-only') draftState.discard();
 		isSaving = false;
@@ -206,7 +207,7 @@
 			></textarea>
 		</label>
 		<div class="photo">
-			{#if draft.identity.photo}<img src={draft.identity.photo} alt="Ta bouteille" />{/if}
+			{#if draft.identity.photo}<img src={link(draft.identity.photo)} alt="Ta bouteille" />{/if}
 			<label class="pick">
 				{draft.identity.photo ? 'Changer la photo' : 'Ajouter une photo'}
 				<input

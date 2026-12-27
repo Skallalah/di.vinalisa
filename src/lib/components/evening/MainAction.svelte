@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { link } from '#lib/paths.ts';
 
 	/** Le geste qui fait avancer la soirée : en bas de l'écran, sous le pouce. */
 	let {
@@ -16,7 +17,7 @@
 <div class={['action', { sticky: isSticky }]}>
 	{#if hint}<p aria-live="polite">{hint}</p>{/if}
 	{#if href}
-		<a class={{ quiet: isQuiet }} {href}>{@render children()}</a>
+		<a class={{ quiet: isQuiet }} href={link(href)}>{@render children()}</a>
 	{:else}
 		<button class={{ quiet: isQuiet }} {onclick} {disabled}>{@render children()}</button>
 	{/if}

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './app.ts';
 import { demoGuests, demoHost, demoName, demoWines } from '../../src/lib/domain/demo-evening.ts';
 import {
 	createEvening, meId, startTasting, submit, type Evening, type EveningRole

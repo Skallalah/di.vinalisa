@@ -19,6 +19,7 @@
 	import WineShop from '#lib/components/library/WineShop.svelte';
 	import { typeset } from '#lib/domain/format.ts';
 	import type { PageProps } from './$types';
+	import { link } from '#lib/paths.ts';
 
 	let { data }: PageProps = $props();
 	const { sheet, section, next } = $derived(data);
@@ -52,7 +53,7 @@
 				{#if sheet.takeaway}<aside>{typeset(sheet.takeaway)}</aside>{/if}
 				<p class="source">Source : {sheet.source}</p>
 			</div>
-			<a class="next" href={next ? `/ressources/${next.slug}` : `/ressources/rubrique/${section.slug}`}>
+			<a class="next" href={link(next ? `/ressources/${next.slug}` : `/ressources/rubrique/${section.slug}`)}>
 				<span>{next ? 'Fiche suivante' : 'Tu as tout lu'}</span>
 				<strong>{next ? next.title : `Revenir à ${section.title}`}</strong>
 				<Icon name="next" />

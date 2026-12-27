@@ -7,6 +7,7 @@
 	import { activities } from '#lib/domain/activity.ts';
 	import { describeGuests, formatDay } from '#lib/domain/format.ts';
 	import { findWine } from '#lib/domain/tasted-wines.ts';
+	import { link } from '#lib/paths.ts';
 
 	const entries = activities.map((activity) => ({
 		activity,
@@ -19,7 +20,7 @@
 <PageMood universe="share">
 <header>
 	<BrandTitle main="Les actus" sub="de mes amis" />
-	<a href="/compte" aria-label="Mon compte"><Icon name="profile" /></a>
+	<a href={link('/compte')} aria-label="Mon compte"><Icon name="profile" /></a>
 	<p>Amis, soirées et lieux fictifs, pour la démonstration</p>
 </header>
 <ol>
@@ -29,9 +30,9 @@
 			data-band={activity.id}
 		>
 			{#if activity.kind === 'place'}
-				<img class="scenery" src={activity.photos[0].path} alt="" decoding="async" />
+				<img class="scenery" src={link(activity.photos[0].path)} alt="" decoding="async" />
 			{/if}
-			<a href="/actus/{activity.id}">
+			<a href={link(`/actus/${activity.id}`)}>
 				<div class="story">
 					<p class="who">
 						<Avatar name={activity.friend} size={26} />
@@ -53,7 +54,7 @@
 					<div class="bottle"><BottleStage {wine} /></div>
 				{:else if activity.kind === 'evening'}
 					<div class="prints">
-						{#each activity.photos as photo (photo.path)}<img src={photo.path} alt="" decoding="async" />{/each}
+						{#each activity.photos as photo (photo.path)}<img src={link(photo.path)} alt="" decoding="async" />{/each}
 					</div>
 				{/if}
 				<time datetime={activity.date}>{formatDay(activity.date)}</time>

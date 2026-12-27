@@ -1,0 +1,29 @@
+import { expect } from '@playwright/test';
+import { test } from './app.ts';
+
+/** GitHub Pages sert le site dans un dossier : un lien ou une image qui l'oublie tombe dans le vide. */
+const pages = [
+	'/actus', '/actus/soiree-loire', '/collection', '/collection/arbois', '/regions', '/regions/loire', '/ressources', '/ressources/quiz',
+	'/ressources/rubrique/apprendre', '/ressources/rubrique/deguster', '/ressources/rubrique/boire', '/ressources/gazette', '/ressources/gazette/3',
+	'/ressources/cepages', '/ressources/cepages/chardonnay', '/compte', '/compte/niveau', '/compte/capsules', '/compte/degustations', '/compte/amis',
+	'/compte/amis/hugo-t', '/deguster', '/soiree/organiser', '/soiree/rejoindre'
+];
+
+for (const path of pages) {
+	test(`${path} : chaque lien et chaque image restent dans le site`, async ({ page, baseURL }) => {
+		const folder = new URL(baseURL!).pathname;
+		const lost: string[] = [];
+		page.on('request', (request) => {
+			const { protocol, pathname } = new URL(request.url());
+			if (protocol.startsWith('http') && !pathname.startsWith(folder)) lost.push(pathname);
+		});
+		page.on('response', (response) => {
+			if (response.status() >= 400) lost.push(response.url());
+		});
+		await page.goto(path);
+		await page.waitForLoadState('networkidle');
+		const links = await page.locator('a[href]').evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).pathname));
+		expect(links.length).toBeGreaterThan(0);
+		expect([...lost, ...links.filter((link) => !link.startsWith(folder))]).toEqual([]);
+	});
+}

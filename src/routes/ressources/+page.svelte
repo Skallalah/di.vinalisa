@@ -6,6 +6,7 @@
 	import { typeset } from '#lib/domain/format.ts';
 	import { sections } from '#lib/domain/library.ts';
 	import { findWine } from '#lib/domain/tasted-wines.ts';
+	import { link } from '#lib/paths.ts';
 
 	/** Le sommaire est la légende de l'app : une catégorie de la charte par bandeau, dans sa couleur exacte. */
 	const bands: readonly { slug: string; href: string; title: string; subtitle: string; universe: Universe }[] = [
@@ -25,19 +26,19 @@
 		{#each bands as { slug, href, title, subtitle, universe }, index (slug)}
 			<a
 				class={[slug, { mirrored: index % 2 }]}
-				{href}
+				href={link(href)}
 				data-band={slug}
 				style:color={universes[universe].textColor}
 				style:--ground={universes[universe].palette[0]}
 				style:--title={universes[universe].isDark ? '#fff' : universe === 'quiz' ? 'currentColor' : 'var(--color-wine)'}
 			>
 				<div class="visual" aria-hidden="true">
-					{#if slug === 'apprendre'}<img class="glass" src="/robes/rubis.webp" alt="" />
-					{:else if slug === 'deguster'}<img class="grape" src="/grapes/pinot-noir.webp" alt="" />
+					{#if slug === 'apprendre'}<img class="glass" src={link('/robes/rubis.webp')} alt="" />
+					{:else if slug === 'deguster'}<img class="grape" src={link('/grapes/pinot-noir.webp')} alt="" />
 					{:else if slug === 'boire'}<div class="bottle"><BottleStage {wine} /></div>
 					{:else if slug === 'fun-facts'}<b>{typeset(anecdotes[0].figure)}</b>
 					{:else if slug === 'quiz'}<div class="bottle hidden"><BottleStage wine={mystery} /></div>
-					{:else}<img class="scenery" src="/gazette/degustation-3.jpg" alt="" decoding="async" />{/if}
+					{:else}<img class="scenery" src={link('/gazette/degustation-3.jpg')} alt="" decoding="async" />{/if}
 				</div>
 				<strong>{title}</strong><span>{subtitle}</span>
 			</a>

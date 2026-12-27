@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './app.ts';
 
 test('sans carte graphique, la photo remplace le verre, sans réessayer à chaque écran', async ({ page }) => {
 	await page.addInitScript(() => {

@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { link } from '#lib/paths.ts';
 	/** Rappelle ce qui est en cours, pour y revenir d'un geste. */
 	let { href, label, color }: { href: string; label: string; color: string } = $props();
 </script>
 
-<a {href}>
+<a href={link(href)}>
 	<i style:background={color}></i>
 	<span>{label}</span>
 </a>

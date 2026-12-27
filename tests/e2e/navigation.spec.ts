@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './app.ts';
 
 test('les entrées de navigation sont toujours accessibles', async ({ page }) => {
 	await page.goto('/');

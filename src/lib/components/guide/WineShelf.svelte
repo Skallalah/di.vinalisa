@@ -2,6 +2,7 @@
 	import { describeWine } from '#lib/domain/format.ts';
 	import type { Wine } from '#lib/domain/wine.ts';
 	import BottleStage from '../BottleStage.svelte';
+	import { link } from '#lib/paths.ts';
 
 	/** Mes bouteilles, à faire défiler, chacune menant à sa fiche. */
 	let { wines, label }: { wines: readonly Wine[]; label: string } = $props();
@@ -10,7 +11,7 @@
 <ul aria-label={label}>
 	{#each wines as wine (wine.id)}
 		<li>
-			<a href="/collection/{wine.id}" aria-label="{wine.title}, {describeWine(wine)}">
+			<a href={link(`/collection/${wine.id}`)} aria-label="{wine.title}, {describeWine(wine)}">
 				<div><BottleStage {wine} /></div>
 				<strong>{wine.title}</strong>
 				<span>{describeWine(wine)}</span>

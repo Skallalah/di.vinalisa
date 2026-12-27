@@ -15,6 +15,7 @@
 	import { groupWines, normalizeRegion } from '#lib/domain/collection.ts';
 	import { describeStats, describeWine } from '#lib/domain/format.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
+	import { link } from '#lib/paths.ts';
 
 	const options = [
 		{ id: 'region', label: 'Régions' },
@@ -105,7 +106,7 @@
 		>
 			{#each group.wines as wine, at (wine.id)}
 				<li style:--at={at}>
-					<a href="/collection/{wine.id}" aria-labelledby="wine-{wine.id}">
+					<a href={link(`/collection/${wine.id}`)} aria-labelledby="wine-{wine.id}">
 						<div class="bottle"><BottleStage {wine} /></div>
 						<h3 id="wine-{wine.id}">{wine.title}</h3>
 						<p>{describeWine(wine)}</p>

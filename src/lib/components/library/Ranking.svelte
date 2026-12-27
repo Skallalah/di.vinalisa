@@ -2,9 +2,10 @@
 	import { grapes } from '#lib/domain/grapes.ts';
 	import { grapeRankings } from '#lib/domain/library.ts';
 	import Steps from './Steps.svelte';
+	import { link } from '#lib/paths.ts';
 
 	let index = $state(0);
-	const hrefOf = (name: string) => `/ressources/cepages/${grapes.find((grape) => grape.name === name)!.slug}`;
+	const hrefOf = (name: string) => link(`/ressources/cepages/${grapes.find((grape) => grape.name === name)!.slug}`);
 </script>
 
 <Steps label="Classement" options={grapeRankings.map(({ place }) => place)} value={index} onchange={(next) => (index = next)} />

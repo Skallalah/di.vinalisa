@@ -2,6 +2,7 @@
 	import type { Badge } from '#lib/domain/badges.ts';
 	import { metalNames } from '../MetalPips.svelte';
 	import CapThumb from './CapThumb.svelte';
+	import { link } from '#lib/paths.ts';
 
 	/** Les capsules que j'ai, la plus précieuse d'abord. Chacune ouvre son détail ; celles à venir attendent sur leur page. */
 	let { badges }: { badges: readonly Badge[] } = $props();
@@ -13,7 +14,7 @@
 <ul aria-label="Mes capsules">
 	{#each earned as badge (badge.id)}
 		<li>
-			<a href="/compte/capsules?capsule={badge.id}">
+			<a href={link(`/compte/capsules?capsule=${badge.id}`)}>
 				<CapThumb face={badge} size={74} />
 				<strong>{badge.title}</strong>
 				<span class="state">{metalNames[badge.metal]}</span>

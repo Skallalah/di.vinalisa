@@ -2,13 +2,14 @@
 	import { page } from '$app/state';
 	import BrandTitle from './BrandTitle.svelte';
 	import Icon from './Icon.svelte';
+	import { link, pathIn } from '#lib/paths.ts';
 
 	let { main, sub }: { main: string; sub: string } = $props();
-	const isEvening = $derived(page.url.pathname.startsWith('/soiree'));
+	const isEvening = $derived(pathIn(page.url).startsWith('/soiree'));
 </script>
 
 <BrandTitle {main} {sub} />
-<a href={isEvening ? '/soiree' : '/collection'} aria-label={isEvening ? 'Revenir à la table' : 'Finir plus tard'}><Icon name="close" /></a>
+<a href={link(isEvening ? '/soiree' : '/collection')} aria-label={isEvening ? 'Revenir à la table' : 'Finir plus tard'}><Icon name="close" /></a>
 
 <style>
 	a {

@@ -29,6 +29,12 @@ Ouvre sur le téléphone l'adresse `Network` affichée dans le terminal.
 
 La première fois, installe les navigateurs de test avec `npx playwright install webkit chromium`.
 
+## Publier
+
+Chaque ajout dans `main` lance les vérifications, puis met le site à jour sur https://skallalah.github.io/di.vinalisa/ (`.github/workflows/publier.yml`). Si une vérification échoue, le site en ligne ne change pas.
+
+Le site y est servi dans un dossier : toute adresse écrite dans l'app passe par `link()` (`src/lib/paths.ts`).
+
 ## Où trouver quoi
 
 | Dossier | Contenu |

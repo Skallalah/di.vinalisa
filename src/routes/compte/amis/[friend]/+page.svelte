@@ -8,6 +8,7 @@
 	import { formatDay } from '#lib/domain/format.ts';
 	import { findWine } from '#lib/domain/tasted-wines.ts';
 	import type { PageProps } from './$types';
+	import { link } from '#lib/paths.ts';
 
 	/** Un ami : ce qu'on a goûté tous les deux, et ses dernières actus. */
 	let { data }: PageProps = $props();
@@ -33,7 +34,7 @@
 		<h2>Vous avez goûté tous les deux</h2>
 		<ul class="shelf">
 			{#each friend.wines as wine (wine.id)}
-				<li><a href="/collection/{wine.id}"><i><BottleStage {wine} /></i><span>{wine.title}</span></a></li>
+				<li><a href={link(`/collection/${wine.id}`)}><i><BottleStage {wine} /></i><span>{wine.title}</span></a></li>
 			{/each}
 		</ul>
 	</section>
@@ -42,7 +43,7 @@
 		<ul class="news">
 			{#each friend.activities as activity (activity.id)}
 				<li>
-					<a href="/actus/{activity.id}">
+					<a href={link(`/actus/${activity.id}`)}>
 						<span>{roleIn(activity)}, {formatDay(activity.date)}</span>
 						<strong>{titleOf(activity)}</strong>
 						<Icon name="next" size={22} />

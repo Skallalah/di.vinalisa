@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './app.ts';
 
 test('répondre au quiz ne déplace rien : le verdict et la suite restent à portée', async ({ page }) => {
 	await page.goto('/ressources/quiz');

@@ -1,4 +1,5 @@
-import { expect, test, type Page, type Locator } from '@playwright/test';
+import { expect, type Page, type Locator } from '@playwright/test';
+import { test } from './app.ts';
 
 const fillNote = async (page: Page, ratings: number[]) => {
 	for (const rating of ratings) {
@@ -143,7 +144,7 @@ test('la grappe nomme les cépages goûtés, plus foncés quand on en a bu davan
 	// Chaque nom tient dans son grain.
 	expect(await cluster.evaluateAll((all) => all.filter((berry) => berry.scrollWidth > berry.clientWidth).length)).toBe(0);
 	await page.getByRole('button', { name: 'Encore 44 à découvrir' }).click();
-	await expect(page.getByRole('link', { name: 'Savagnin', exact: true })).toHaveAttribute('href', '/ressources/cepages/savagnin');
+	await expect(page.getByRole('link', { name: 'Savagnin', exact: true })).toHaveAttribute('href', '/di.vinalisa/ressources/cepages/savagnin');
 });
 
 test('mes infos se remplissent et restent après un rechargement', async ({ page }) => {
@@ -165,10 +166,10 @@ test('mes chiffres et mes amis mènent à ce qu’ils comptent', async ({ page }
 	await page.goto('/compte');
 	const infos = page.getByRole('region', { name: 'Mes infos personnelles' });
 	await expect(infos.getByRole('link', { name: /3\s*dégustations/ })).toBeVisible();
-	await expect(infos.getByRole('link', { name: /17\s*bouteilles/ })).toHaveAttribute('href', '/collection');
+	await expect(infos.getByRole('link', { name: /17\s*bouteilles/ })).toHaveAttribute('href', '/di.vinalisa/collection');
 	await infos.getByRole('link', { name: /3\s*dégustations/ }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Mes dégustations' })).toBeVisible();
-	await expect(page.getByRole('link', { name: /Dégustation n° 3/ })).toHaveAttribute('href', '/ressources/gazette/3');
+	await expect(page.getByRole('link', { name: /Dégustation n° 3/ })).toHaveAttribute('href', '/di.vinalisa/ressources/gazette/3');
 	await page.goto('/compte');
 	await infos.getByRole('link', { name: /5\s*amis/ }).click();
 	await page.getByRole('link', { name: /Hugo T\./ }).click();

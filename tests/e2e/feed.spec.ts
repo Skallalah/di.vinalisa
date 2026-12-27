@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './app.ts';
 
 test('le fil montre soirées, bouteilles et lieux en petit', async ({ page }) => {
 	await page.goto('/actus');

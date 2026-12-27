@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './app.ts';
 
 /** « Six catégories, six couleurs » : la même catégorie a partout la même couleur, quel que soit le vin. */
 const paper = 'rgb(248, 247, 245)';

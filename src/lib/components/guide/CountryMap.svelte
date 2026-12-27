@@ -3,6 +3,7 @@
 	import type { RegionName } from '#lib/domain/regions.ts';
 	import { landPath, regionShapes } from '#lib/map/france.ts';
 	import { regionLabels } from '#lib/map/region-labels.ts';
+	import { link } from '#lib/paths.ts';
 
 	/** Toute la France, toujours entière. Toucher une région, ou son nom, ouvre sa page. */
 	let { tasted, onopen }: { tasted: ReadonlySet<string>; onopen: (name: RegionName) => void } = $props();
@@ -32,7 +33,7 @@
 	</svg>
 	{#each regionLabels as { name, x, y, align } (name)}
 		<a
-			href="/regions/{regionSlug(name)}"
+			href={link(`/regions/${regionSlug(name)}`)}
 			class={[align, { tasted: tasted.has(name) }]}
 			style:left="{((x - view.left) / view.width) * 100}%"
 			style:top="{((y - view.top) / view.height) * 100}%"

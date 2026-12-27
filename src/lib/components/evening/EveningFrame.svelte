@@ -6,6 +6,7 @@
 	import BottomSheet from '../BottomSheet.svelte';
 	import Icon from '../Icon.svelte';
 	import LivingGradient from '../LivingGradient.svelte';
+	import { link } from '#lib/paths.ts';
 
 	/** La salle dans le noir : le décor commun aux écrans d'une soirée. */
 	let { title, isBare = false, children }: { title: string; isBare?: boolean; children: Snippet } = $props();
@@ -13,7 +14,7 @@
 	let sheet = $state<BottomSheet>();
 
 	async function leave() {
-		await goto('/actus');
+		await goto(link('/actus'));
 		eveningState.leave();
 	}
 </script>
@@ -25,7 +26,7 @@
 	{#if eveningState.current}
 		<button class="close" aria-label="Quitter l’écran de la soirée" onclick={() => sheet?.open()}><Icon name="close" /></button>
 	{:else}
-		<a class="close" href="/actus" aria-label="Fermer"><Icon name="close" /></a>
+		<a class="close" href={link('/actus')} aria-label="Fermer"><Icon name="close" /></a>
 	{/if}
 	<div class="content">
 		{@render children()}
@@ -36,7 +37,7 @@
 </div>
 <BottomSheet bind:this={sheet} title="Quitter la soirée ?">
 	<div class="leaving">
-		<a href="/actus">Faire une pause, je reviens</a>
+		<a href={link('/actus')}>Faire une pause, je reviens</a>
 		<button onclick={leave}>Quitter définitivement</button>
 	</div>
 </BottomSheet>

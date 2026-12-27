@@ -16,6 +16,7 @@
 	import PalateDiagram from './PalateDiagram.svelte';
 	import WineFacts from './WineFacts.svelte';
 	import WineGlass from './WineGlass.svelte';
+	import { link } from '#lib/paths.ts';
 
 	/** Ma fiche de dégustation : le verre, la bouche, les arômes, puis l'étiquette. */
 	let { note }: { note: TastingNote } = $props();
@@ -45,7 +46,7 @@
 		}
 		// Des changements déjà commencés sur cette fiche se reprennent tels quels.
 		if (other?.id !== note.id) draftState.resume(noteToDraft(note));
-		goto('/deguster/vin');
+		goto(link('/deguster/vin'));
 	}
 </script>
 
@@ -60,7 +61,7 @@
 	{/if}
 	<div class="stage" bind:clientWidth={stage.width} bind:clientHeight={stage.height}>
 		<WineGlass robe={note.robe} mood={universes.taste} {framing} fill={note.rating / 5} pourOnStart />
-		<a class="back" href="/collection" aria-label="Retour à la collection"><Icon name="back" /></a>
+		<a class="back" href={link('/collection')} aria-label="Retour à la collection"><Icon name="back" /></a>
 		<header bind:clientHeight={titleHeight}>
 			<h1 class={{ long: wine.title.length > 12 }}>{wine.title}</h1>
 			<p>{describeWine(wine) || `Goûté le ${formatDay(note.startedAt)}`}</p>
@@ -87,7 +88,7 @@
 	{/if}
 	<section class="label on-paper">
 		{#if note.identity.comment.trim()}<blockquote>{note.identity.comment}</blockquote>{/if}
-		{#if note.identity.photo}<img src={note.identity.photo} alt="Ta bouteille" />{/if}
+		{#if note.identity.photo}<img src={link(note.identity.photo)} alt="Ta bouteille" />{/if}
 		<WineFacts {wine} extra={[['Robe', hue?.label], ['Goûté le', formatDay(note.startedAt)]]} />
 		{#if isReplacing}
 			<p role="alert">Une autre fiche est en cours. Modifier celle-ci l’effacera.</p>

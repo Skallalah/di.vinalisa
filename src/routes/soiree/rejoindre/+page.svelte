@@ -6,6 +6,7 @@
 	import QrScanner from '#lib/components/evening/QrScanner.svelte';
 	import { demoCode, demoGuests, demoHost, demoName, demoWines } from '#lib/domain/demo-evening.ts';
 	import { eveningState } from '#lib/state/evening.svelte.ts';
+	import { link } from '#lib/paths.ts';
 
 	const toCode = (text: string) => text.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
 
@@ -33,7 +34,7 @@
 		eveningState.start({
 			role: 'guest', name: demoName, code: demoCode, host: demoHost, wines: demoWines, expected: demoGuests, startedAt: new Date().toISOString()
 		});
-		await goto('/soiree', { replaceState: true });
+		await goto(link('/soiree'), { replaceState: true });
 	}
 	function useDemo() {
 		code = demoCode;

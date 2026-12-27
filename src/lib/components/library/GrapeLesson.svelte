@@ -6,6 +6,7 @@
 	import NoData from '../NoData.svelte';
 	import WineShelf from '../guide/WineShelf.svelte';
 	import Steps from './Steps.svelte';
+	import { link } from '#lib/paths.ts';
 
 	/** Le portrait d'un cépage. Les titres sont les mêmes pour tous ; ce qui manque est signalé. */
 	let { grape }: { grape: GrapeEntry } = $props();
@@ -43,7 +44,7 @@
 		<div class="climate">
 			<ul class="aromas" style:--rows={rows} aria-label="Arômes, {profile.climates[climate].label.toLowerCase()}">
 				{#each profile.climates[climate].aromas as { label, image }, index (label)}
-					<li style:--delay="{index * 55}ms"><img src={image} alt="" width="200" height="200" />{label}</li>
+					<li style:--delay="{index * 55}ms"><img src={link(image)} alt="" width="200" height="200" />{label}</li>
 				{/each}
 			</ul>
 			{#if profile.climates[climate].style}<p>{profile.climates[climate].style}</p>{/if}
@@ -56,7 +57,7 @@
 {#if growing.length}
 	<ul class="lines" aria-label="Régions">
 		{#each growing as { region, percent } (region)}
-			<li><a href="/regions/{regionSlug(region)}">{region}{#if percent}<b>{percent} %</b>{/if}</a></li>
+			<li><a href={link(`/regions/${regionSlug(region)}`)}>{region}{#if percent}<b>{percent} %</b>{/if}</a></li>
 		{/each}
 	</ul>
 {:else}<NoData />{/if}

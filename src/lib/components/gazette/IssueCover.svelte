@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { GazetteIssue } from '#lib/domain/gazette.ts';
+	import { link } from '#lib/paths.ts';
 
 	/** La couverture d'un carnet, composée comme l'original. Remplit son parent. */
 	let { issue }: { issue: GazetteIssue } = $props();
@@ -8,7 +9,7 @@
 <div class="cover">
 	<h2>Carnet de dégustation</h2>
 	<p>{issue.date}<i></i>N° {issue.number}</p>
-	<img src={issue.photo ?? '/gazette/nature-morte.jpg'} alt="" />
+	<img src={link(issue.photo ?? '/gazette/nature-morte.jpg')} alt="" />
 	<ul>
 		<li>Les régions des vins</li>
 		<li>Les vins dégustés</li>

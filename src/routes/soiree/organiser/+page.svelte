@@ -14,6 +14,7 @@
 	import { describeWine } from '#lib/domain/format.ts';
 	import { eveningPlanState } from '#lib/state/evening-plan.svelte.ts';
 	import { eveningState } from '#lib/state/evening.svelte.ts';
+	import { link } from '#lib/paths.ts';
 
 	const plan = $derived(eveningPlanState.current);
 	const names = new Intl.ListFormat('fr');
@@ -37,7 +38,7 @@
 			wines,
 			expected: demoGuests
 		});
-		await goto('/soiree', { replaceState: true });
+		await goto(link('/soiree'), { replaceState: true });
 		eveningPlanState.clear();
 	}
 </script>

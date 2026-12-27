@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { encode } from 'uqr';
+	import { link } from '#lib/paths.ts';
 
 	/** Le code de la soirée, à lire à voix haute ou à scanner. */
 	let { code }: { code: string } = $props();
 
-	const matrix = $derived(encode(`${location.origin}/soiree/rejoindre?code=${code}`, { border: 0 }).data);
+	const matrix = $derived(encode(`${location.origin}${link('/soiree/rejoindre')}?code=${code}`, { border: 0 }).data);
 	const dots = $derived(
 		matrix.flatMap((row, y) => row.flatMap((isDark, x) => (isDark ? [`M${x} ${y}h1v1h-1z`] : []))).join('')
 	);

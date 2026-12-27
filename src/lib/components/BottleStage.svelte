@@ -3,6 +3,7 @@
 	import { universes, type Universe } from '#lib/design/universes.ts';
 	import { describeWine } from '#lib/domain/format.ts';
 	import type { Wine, WineType } from '#lib/domain/wine.ts';
+	import { link } from '#lib/paths.ts';
 
 	/**
 	 * Un vin, mis en scène à la hauteur de son parent. Sans photo : son nom et sa couleur.
@@ -29,15 +30,15 @@
 			<strong style:--letters={Math.max(wine.title.length, 7)}>{wine.title}</strong>
 		</div>
 	{:else if isSnapshot}
-		<img class="snapshot" src={wine.imagePath} alt="Bouteille {name}" draggable="false" />
+		<img class="snapshot" src={link(wine.imagePath)} alt="Bouteille {name}" draggable="false" />
 	{:else}
 	<img
-		src={wine.imagePath}
+		src={link(wine.imagePath)}
 		alt="Bouteille {name}"
 		draggable="false"
 		decoding="sync"
 	/>
-	<div class="light" style:mask-image="url({wine.imagePath})"></div>
+	<div class="light" style:mask-image="url({link(wine.imagePath)})"></div>
 	{/if}
 </div>
 

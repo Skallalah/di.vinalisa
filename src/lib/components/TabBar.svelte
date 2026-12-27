@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import AddSheet from './AddSheet.svelte';
 	import Icon, { type IconName } from './Icon.svelte';
+	import { link, pathIn } from '#lib/paths.ts';
 
 	const tabs: { label: string; path: string; icon: IconName }[] = [
 		{ label: 'Mes actus', path: '/actus', icon: 'news' },
@@ -13,11 +14,11 @@
 	let sheet: AddSheet;
 
 	const isActive = (path: string) =>
-		page.url.pathname === path || page.url.pathname.startsWith(`${path}/`);
+		pathIn(page.url) === path || pathIn(page.url).startsWith(`${path}/`);
 </script>
 
 {#snippet tab({ label, path, icon }: (typeof tabs)[number])}
-	<a href={path} aria-current={isActive(path) ? 'page' : undefined}>
+	<a href={link(path)} aria-current={isActive(path) ? 'page' : undefined}>
 		<Icon name={icon} />
 		<span>{label}</span>
 	</a>

@@ -8,6 +8,7 @@
 	import { createDraft } from '#lib/domain/tasting-note.ts';
 	import type { WineColor } from '#lib/domain/wine.ts';
 	import { draftState } from '#lib/state/draft.svelte.ts';
+	import { link } from '#lib/paths.ts';
 
 	const choices: { color: WineColor; label: string }[] = [
 		{ color: 'red', label: 'Vin rouge' },
@@ -36,7 +37,7 @@
 		picked = color;
 		draftState.start(color);
 		const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		departure = setTimeout(() => goto('/deguster/robe'), isStill ? 0 : motion.base);
+		departure = setTimeout(() => goto(link('/deguster/robe')), isStill ? 0 : motion.base);
 	}
 	function restart() {
 		draftState.discard();
@@ -52,7 +53,7 @@
 		<WineGlass robe={draft.robe} mood={universes.taste} framing={{ x: 0.5, y: 0.47, width: 290 }} />
 		<header><BrandTitle main="Noter un vin" sub="ta fiche t’attend" /></header>
 		<div class="resume">
-			<a href="/deguster/robe">Reprendre ma fiche</a>
+			<a href={link('/deguster/robe')}>Reprendre ma fiche</a>
 			<button onclick={restart}>Recommencer</button>
 		</div>
 	{:else}

@@ -4,6 +4,7 @@
 	import Avatar from '../Avatar.svelte';
 	import Icon from '../Icon.svelte';
 	import ProfileSheet from './ProfileSheet.svelte';
+	import { link } from '#lib/paths.ts';
 
 	/** Qui je suis, mon niveau, et mes trois chiffres. Chacun mène à ce qu'il compte. */
 	let { level, stats }: { level: ReturnType<typeof findFormat>; stats: readonly { count: number; label: string; href: string }[] } = $props();
@@ -23,14 +24,14 @@
 		</div>
 		<button aria-label="Modifier mes infos" onclick={() => sheet.open()}><Icon name="edit" size={20} /></button>
 	</div>
-	<a class="level" href="/compte/niveau">
+	<a class="level" href={link('/compte/niveau')}>
 		<span class="visually-hidden">Mon niveau : </span><b>{level.current.name}</b>
 		<span class="bar"><i style:width="{level.progress * 100}%"></i></span>
 		<Icon name="next" size={20} />
 	</a>
 	<ul>
 		{#each stats as { count, label, href } (label)}
-			<li><a {href}><strong>{count}</strong><span>{label}</span></a></li>
+			<li><a href={link(href)}><strong>{count}</strong><span>{label}</span></a></li>
 		{/each}
 	</ul>
 </section>

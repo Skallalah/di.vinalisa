@@ -27,6 +27,7 @@
 	import { regionNames } from '#lib/domain/regions.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
 	import type { PageProps, Snapshot } from './$types';
+	import { link } from '#lib/paths.ts';
 
 	let { data }: PageProps = $props();
 
@@ -72,7 +73,7 @@
 	};
 	const hrefOf = (grape: string) => {
 		const entry = entryOf(grape);
-		return entry && `/ressources/cepages/${entry.slug}`;
+		return entry && link(`/ressources/cepages/${entry.slug}`);
 	};
 </script>
 
@@ -153,7 +154,7 @@
 							<WineShelf {wines} label="Mes bouteilles de la région" />
 						{:else}
 							<p class="note">Aucune bouteille d’ici pour l’instant.</p>
-							<a class="action" href="/deguster">Noter un vin</a>
+							<a class="action" href={link('/deguster')}>Noter un vin</a>
 						{/if}
 					{:else}
 						<h2>Mes arômes</h2>
@@ -168,7 +169,7 @@
 							</ul>
 						{:else}
 							<p class="note">Note un vin de cette région : ses arômes se rangeront ici.</p>
-							<a class="action" href="/deguster">Noter un vin</a>
+							<a class="action" href={link('/deguster')}>Noter un vin</a>
 						{/if}
 					{/if}
 					{#if guide.source && tab !== 'bouteilles' && tab !== 'reperes'}<p class="source">Source : {guide.source}</p>{/if}
@@ -176,7 +177,7 @@
 			{/key}
 		</div>
 
-		<a class="next" href="/regions/{regionSlug(next)}"><span>Région suivante</span><strong>{next}</strong><Icon name="next" /></a>
+		<a class="next" href={link(`/regions/${regionSlug(next)}`)}><span>Région suivante</span><strong>{next}</strong><Icon name="next" /></a>
 	</article>
 </PageMood>
 

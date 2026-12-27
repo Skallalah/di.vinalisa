@@ -5,6 +5,7 @@
 	import IssueCover from '#lib/components/gazette/IssueCover.svelte';
 	import { concept, issues } from '#lib/domain/gazette.ts';
 	import { typeset } from '#lib/domain/format.ts';
+	import { link } from '#lib/paths.ts';
 </script>
 
 <svelte:head><title>La Gazette | Di.Vinalisa</title></svelte:head>
@@ -17,7 +18,7 @@
 	<ul class="issues" aria-label="Numéros">
 		{#each issues as issue (issue.number)}
 			<li>
-				<a href="/ressources/gazette/{issue.number}" aria-label="Carnet de dégustation numéro {issue.number}, {issue.date}"><IssueCover {issue} /></a>
+				<a href={link(`/ressources/gazette/${issue.number}`)} aria-label="Carnet de dégustation numéro {issue.number}, {issue.date}"><IssueCover {issue} /></a>
 			</li>
 		{/each}
 	</ul>

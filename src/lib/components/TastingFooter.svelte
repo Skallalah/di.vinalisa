@@ -2,12 +2,13 @@
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import { stepsAt } from '#lib/domain/tasting-steps.ts';
+	import { link, pathIn } from '#lib/paths.ts';
 
 	/** `children` remplace le lien vers l'étape suivante, pour la dernière étape. */
 	let { children }: { children?: Snippet } = $props();
 
-	const steps = $derived(stepsAt(page.url.pathname));
-	const index = $derived(steps.findIndex((step) => step.path === page.url.pathname));
+	const steps = $derived(stepsAt(pathIn(page.url)));
+	const index = $derived(steps.findIndex((step) => step.path === pathIn(page.url)));
 	const next = $derived(steps[index + 1]);
 </script>
 
@@ -15,14 +16,14 @@
 	<nav aria-label="Étapes">
 		{#each steps as step, at (step.path)}
 			<a
-				href={step.path}
+				href={link(step.path)}
 				aria-label="Étape {at + 1}, {step.label}"
 				aria-current={at === index ? 'step' : undefined}
 				class={{ done: at < index }}><i></i></a
 			>
 		{/each}
 	</nav>
-	{#if children}{@render children()}{:else if next}<a class="next" href={next.path}>{next.label}</a>{/if}
+	{#if children}{@render children()}{:else if next}<a class="next" href={link(next.path)}>{next.label}</a>{/if}
 </div>
 
 <style>

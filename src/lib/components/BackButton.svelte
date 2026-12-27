@@ -1,11 +1,12 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
+	import { link } from '#lib/paths.ts';
 
 	/** Le retour, dans une pastille : bordeaux sur le clair, fumée sur le sombre. */
 	let { href, label }: { href: string; label: string } = $props();
 </script>
 
-<a {href} aria-label={label}><Icon name="back" /></a>
+<a href={link(href)} aria-label={label}><Icon name="back" /></a>
 
 <style>
 	a {

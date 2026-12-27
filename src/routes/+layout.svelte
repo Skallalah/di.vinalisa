@@ -14,10 +14,11 @@
 	import { computeRobeAppearance } from '#lib/domain/robe.ts';
 	import { eveningState } from '#lib/state/evening.svelte.ts';
 	import { draftState } from '#lib/state/draft.svelte.ts';
+	import { pathIn } from '#lib/paths.ts';
 
 	let { children }: LayoutProps = $props();
 
-	const isIn = (path: string) => page.url.pathname.startsWith(path);
+	const isIn = (path: string) => pathIn(page.url).startsWith(path);
 	/** Une seule chose à reprendre à la fois : la soirée, où d'autres attendent, passe avant la fiche. */
 	const banner = $derived.by(() => {
 		if (isIn('/soiree') || isIn('/deguster')) return undefined;

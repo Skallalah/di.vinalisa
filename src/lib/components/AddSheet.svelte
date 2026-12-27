@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onNavigate } from '$app/navigation';
+	import { link } from '#lib/paths.ts';
 
 	let dialog: HTMLDialogElement;
 
@@ -17,15 +18,15 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <dialog bind:this={dialog} aria-label="Ajouter" onclick={closeOnBackdrop}>
 	<div class="choices">
-		<a href="/deguster" class="choice primary">
+		<a href={link('/deguster')} class="choice primary">
 			<strong>Noter un vin</strong>
 			<span>Robe, bouche, arômes : ta fiche en quelques gestes.</span>
 		</a>
-		<a href="/soiree/rejoindre" class="choice">
+		<a href={link('/soiree/rejoindre')} class="choice">
 			<strong>Rejoindre une soirée</strong>
 			<span>Un code, des vins à l’aveugle, tes paris contre la table.</span>
 		</a>
-		<a href="/soiree/organiser" class="choice">
+		<a href={link('/soiree/organiser')} class="choice">
 			<strong>Organiser une soirée</strong>
 			<span>Choisis les vins et mène la dégustation.</span>
 		</a>

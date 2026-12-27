@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { berryRows, grapeShade, type GrapeProgress } from '#lib/domain/progress.ts';
+	import { link } from '#lib/paths.ts';
 
 	/** Un grain par cépage goûté, à son nom, d'autant plus mûr qu'on en a bu de bouteilles. */
 	let { progress, color }: { progress: GrapeProgress; color: 'red' | 'white' } = $props();
@@ -21,7 +22,7 @@
 			{#each rows as row, index (index)}
 				{#each row as { slug, name, count }, place (slug)}
 					<li style:grid-row={index + 1} style:grid-column="{widest - row.length + place * 2 + 1} / span 2">
-						<a href="/ressources/cepages/{slug}" aria-label="{name}, {vins(count)}" data-shade={grapeShade(count)} style:--letters={letters(name)}>
+						<a href={link(`/ressources/cepages/${slug}`)} aria-label="{name}, {vins(count)}" data-shade={grapeShade(count)} style:--letters={letters(name)}>
 							{breakable(name)}
 						</a>
 					</li>
@@ -40,7 +41,7 @@
 		</button>
 		{#if isListOpen}
 			<ul class="others" aria-label="Cépages à découvrir">
-				{#each others as { slug, name } (slug)}<li><a href="/ressources/cepages/{slug}">{name}</a></li>{/each}
+				{#each others as { slug, name } (slug)}<li><a href={link(`/ressources/cepages/${slug}`)}>{name}</a></li>{/each}
 			</ul>
 		{/if}
 	{/if}

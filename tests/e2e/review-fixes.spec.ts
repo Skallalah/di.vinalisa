@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './app.ts';
 
 /** Simule un appareil qui n'affiche qu'une image toutes les `interval` millisecondes. */
 async function limitFrames(page: Page, interval: number) {
@@ -20,7 +21,7 @@ async function hideWebGl(page: Page) {
 test('partir ailleurs juste après avoir choisi un vin est respecté', async ({ page }) => {
 	await page.goto('/deguster');
 	await page.getByRole('button', { name: 'Vin rouge' }).click();
-	await page.evaluate(() => document.querySelector<HTMLElement>('nav a[href="/ressources"]')!.click());
+	await page.evaluate(() => document.querySelector<HTMLElement>('nav a[href$="/ressources"]')!.click());
 	await page.waitForTimeout(700);
 	await expect(page).toHaveURL(/\/ressources$/);
 });

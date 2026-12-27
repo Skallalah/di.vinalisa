@@ -7,6 +7,7 @@
 	import PageMood from '#lib/components/PageMood.svelte';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
 	import { describeWine } from '#lib/domain/format.ts';
+	import { link } from '#lib/paths.ts';
 
 	const wine = $derived(notebookState.findWine(page.params.wineId ?? ''));
 	const note = $derived(notebookState.findNote(page.params.wineId ?? ''));
@@ -21,7 +22,7 @@
 	<article>
 		<div class="scene">
 			<div class="stage">
-				<a class="back" href="/collection" aria-label="Retour à la collection"><Icon name="back" /></a>
+				<a class="back" href={link('/collection')} aria-label="Retour à la collection"><Icon name="back" /></a>
 				<header>
 					<h1 style:--letters={wine.title.length}>{wine.title}</h1>
 					<p>{describeWine(wine)}</p>
@@ -33,7 +34,7 @@
 		<section class="on-paper">
 			<h2>Goûté en soirée</h2>
 			<p>Servi à la dégustation Di.Vinalisa n° {wine.session}.</p>
-			<a href="/deguster">Noter un vin</a>
+			<a href={link('/deguster')}>Noter un vin</a>
 		</section>
 	</article>
 	</PageMood>
@@ -41,7 +42,7 @@
 	<div class="missing">
 		<h1>Bouteille introuvable</h1>
 		<p>Ce vin n’est pas dans ta collection.</p>
-		<a href="/collection">Voir ma collection</a>
+		<a href={link('/collection')}>Voir ma collection</a>
 	</div>
 {/if}
 

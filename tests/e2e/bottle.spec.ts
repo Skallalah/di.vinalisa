@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './app.ts';
 
 /** Ouvre la collection sur une région. */
 async function openRegion(page: Page, region: string) {
@@ -54,7 +55,7 @@ test('un vin sans photo est mis en scène sans fausse bouteille', async ({ page 
 		localStorage.setItem('divinalisa.notebook.v1', JSON.stringify([note]));
 	});
 	await page.goto('/regions/loire');
-	const bottle = page.getByRole('list', { name: 'Mes bouteilles sur la carte' }).locator('[href="/collection/n1"]');
+	const bottle = page.getByRole('list', { name: 'Mes bouteilles sur la carte' }).locator('[href$="/collection/n1"]');
 	await expect(bottle.locator('.plate')).toHaveText('Chinon');
 	await expect(bottle.locator('img')).toHaveCount(0);
 	await bottle.click();

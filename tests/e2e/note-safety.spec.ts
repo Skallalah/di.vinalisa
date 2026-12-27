@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './app.ts';
 import { choose } from './choices.ts';
 
 const draft = {
@@ -126,7 +127,7 @@ test('la photo du brouillon ne prend pas la place de celle de la fiche', async (
 test('deux onglets gardent chacun leur fiche', async ({ page, context }) => {
 	await page.goto('/actus');
 	const other = await context.newPage();
-	await other.goto('/actus');
+	await other.goto('./actus');
 	for (const [tab, name] of [[page, 'Chinon'], [other, 'Morgon']] as const) {
 		await tab.getByRole('button', { name: 'Ajouter' }).or(tab.getByRole('navigation').getByRole('button')).first().click();
 		await tab.getByRole('link', { name: /Noter un vin/ }).click();

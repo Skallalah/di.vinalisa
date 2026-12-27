@@ -11,7 +11,9 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter({ fallback: 'index.html' })
+			adapter: adapter({ fallback: 'index.html' }),
+			// GitHub Pages sert le site dans un dossier au nom du dépôt.
+			paths: { base: process.env.BASE_PATH === '/di.vinalisa' ? '/di.vinalisa' : '' }
 		})
 	],
 	test: { include: ['src/**/*.test.ts'] }

@@ -5,6 +5,7 @@
 	import { createQuiz } from '#lib/domain/quiz.ts';
 	import { createId } from '#lib/state/create-id.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
+	import { link } from '#lib/paths.ts';
 
 	const start = () => createQuiz(notebookState.wines.filter(({ imagePath }) => imagePath), createId());
 
@@ -36,7 +37,7 @@
 <PageMood universe="quiz" band="quiz">
 <div class="screen">
 	<header>
-		<a href="/ressources" aria-label="Quitter le quiz"><Icon name="close" /></a>
+		<a href={link('/ressources')} aria-label="Quitter le quiz"><Icon name="close" /></a>
 		{#if question}<span>Question {index + 1} sur {quiz.length}</span>{/if}
 	</header>
 	{#if question}
@@ -71,7 +72,7 @@
 			<h1>{score}<small>sur {quiz.length}</small></h1>
 			<p>{score === quiz.length ? 'Tu connais ta cave par cœur.' : score > quiz.length / 2 ? 'Belle mémoire. Les autres attendent dans ta collection.' : 'Rouvre quelques bouteilles de ta collection, puis reviens.'}</p>
 			<button onclick={replay}>Rejouer</button>
-			<a href="/collection">Voir ma collection</a>
+			<a href={link('/collection')}>Voir ma collection</a>
 		</div>
 	{/if}
 </div>

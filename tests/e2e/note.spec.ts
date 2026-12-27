@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './app.ts';
 import { choose } from './choices.ts';
 
 async function openLastStep(page: Page, color = 'Vin rouge') {

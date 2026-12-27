@@ -3,6 +3,7 @@
 	import PlainHeader from '#lib/components/PlainHeader.svelte';
 	import GrapeLesson from '#lib/components/library/GrapeLesson.svelte';
 	import type { PageProps } from './$types';
+	import { link } from '#lib/paths.ts';
 
 	let { data }: PageProps = $props();
 	const { grape } = $derived(data);
@@ -14,7 +15,7 @@
 	{#key grape.slug}
 		<PlainHeader title={grape.name} lead={grape.profile?.lead ?? `Un raisin ${grape.color === 'red' ? 'noir' : 'blanc'}.`} back="/ressources/cepages" backLabel="Retour aux cépages" />
 		{#if grape.profile}
-			<img src="/grapes/{grape.slug}.webp" alt="Une grappe de {grape.name}" />
+			<img src={link(`/grapes/${grape.slug}.webp`)} alt="Une grappe de {grape.name}" />
 			<p>{grape.profile.rank}</p>
 		{/if}
 		<div class="body"><GrapeLesson {grape} /></div>

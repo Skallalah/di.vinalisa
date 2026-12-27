@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { typeset } from '#lib/domain/format.ts';
 	import Icon from './Icon.svelte';
+	import { link } from '#lib/paths.ts';
 
 	/** Un sommaire : un titre, une phrase, une flèche par ligne. */
 	let { links }: { links: readonly { href: string; title: string; lead: string }[] } = $props();
@@ -8,7 +9,7 @@
 
 <ul>
 	{#each links as { href, title, lead }, index (href)}
-		<li style:--order={index}><a {href}><strong>{title}</strong><span>{typeset(lead)}</span><Icon name="next" size={22} /></a></li>
+		<li style:--order={index}><a href={link(href)}><strong>{title}</strong><span>{typeset(lead)}</span><Icon name="next" size={22} /></a></li>
 	{/each}
 </ul>
 

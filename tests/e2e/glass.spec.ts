@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './app.ts';
 
 async function openRobe(page: Page) {
 	await page.goto('/deguster');
@@ -21,7 +22,7 @@ test('sans WebGL, une photo de la bonne robe prend le relais', async ({ page }) 
 	});
 	const glass = await openRobe(page);
 	await expect(glass).toHaveAttribute('data-renderer', 'image');
-	await expect(glass.locator('img')).toHaveAttribute('src', '/robes/grenat.webp');
+	await expect(glass.locator('img')).toHaveAttribute('src', '/di.vinalisa/robes/grenat.webp');
 	expect(errors).toEqual([]);
 });
 
@@ -42,5 +43,5 @@ test('si le contexte graphique est perdu, la saisie continue', async ({ page }) 
 	});
 	await expect(glass).toHaveAttribute('data-renderer', 'image');
 	await page.getByRole('radio', { name: 'Tuilé' }).check({ force: true });
-	await expect(glass.locator('img')).toHaveAttribute('src', '/robes/tuile.webp');
+	await expect(glass.locator('img')).toHaveAttribute('src', '/di.vinalisa/robes/tuile.webp');
 });

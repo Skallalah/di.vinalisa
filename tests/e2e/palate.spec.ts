@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './app.ts';
 
 async function openPalate(page: Page, name = 'Vin rouge') {
 	await page.goto('/deguster');

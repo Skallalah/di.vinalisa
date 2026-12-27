@@ -13,6 +13,7 @@
 	import { findActivity } from '#lib/domain/activity.ts';
 	import { describeWine, formatDay } from '#lib/domain/format.ts';
 	import { findWine } from '#lib/domain/tasted-wines.ts';
+	import { link } from '#lib/paths.ts';
 
 	const activity = $derived(findActivity(page.params.activityId ?? ''));
 	const wines = $derived(
@@ -38,12 +39,12 @@
 {#if !activity}
 	<div class="missing">
 		<h1>Actu introuvable</h1>
-		<a class="action" href="/actus">Voir les actus</a>
+		<a class="action" href={link('/actus')}>Voir les actus</a>
 	</div>
 {:else}
 	<PageMood universe="share" band={activity.id}>
 	<article>
-		<a class="back" href="/actus" aria-label="Retour aux actus" onclick={goBack}><Icon name="back" /></a>
+		<a class="back" href={link('/actus')} aria-label="Retour aux actus" onclick={goBack}><Icon name="back" /></a>
 
 		{#if activity.kind === 'bottle'}
 			<div class="tasting">
@@ -57,7 +58,7 @@
 					<time datetime={activity.date}>{formatDay(activity.date)}</time>
 				</div>
 			</div>
-			<div class="after"><a class="action" href="/collection/{wines[0].id}">Voir la bouteille</a></div>
+			<div class="after"><a class="action" href={link(`/collection/${wines[0].id}`)}>Voir la bouteille</a></div>
 		{:else}
 			<div class="album">
 				<ul
@@ -67,7 +68,7 @@
 				>
 					{#each activity.photos as photo (photo.path)}
 						<li>
-							<img src={photo.path} alt={photo.description} />
+							<img src={link(photo.path)} alt={photo.description} />
 							{#if photo.credit}<small>Photo : {photo.credit}</small>{/if}
 						</li>
 					{/each}
@@ -104,7 +105,7 @@
 					<ul class="shelf">
 						{#each wines as wine (wine.id)}
 							<li>
-								<a href="/collection/{wine.id}" aria-label="{wine.title}, {describeWine(wine)}">
+								<a href={link(`/collection/${wine.id}`)} aria-label="{wine.title}, {describeWine(wine)}">
 									<div class="standing"><BottleStage {wine} /></div>
 									<strong>{wine.title}</strong>
 								</a>

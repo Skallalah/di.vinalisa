@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { wineShop } from '#lib/domain/gazette.ts';
+	import { link } from '#lib/paths.ts';
 </script>
 
-<img src={wineShop.photo} alt="Les rayons de la cave Julhès Saint-Martin" width="1009" height="442" />
+<img src={link(wineShop.photo)} alt="Les rayons de la cave Julhès Saint-Martin" width="1009" height="442" />
 <h2>L’adresse</h2>
 <p>{wineShop.address}</p>
 <h2>Les horaires</h2>

@@ -4,6 +4,7 @@
 	import type { Mood } from '#lib/design/universes.ts';
 	import { computeRobeAppearance, type Robe, type RobeAppearance } from '#lib/domain/robe.ts';
 	import LivingGradient from './LivingGradient.svelte';
+	import { link } from '#lib/paths.ts';
 
 	/**
 	 * Le verre et le fond qu'on voit à travers. Remplit son parent. Glisser l'incline.
@@ -109,7 +110,7 @@
 		{@render fallback()}
 	{:else}
 		<LivingGradient palette={mood.palette} />
-		<img src="/robes/{robe.hue}.webp" alt="" class={{ lit: mood.isDark }}
+		<img src={link(`/robes/${robe.hue}.webp`)} alt="" class={{ lit: mood.isDark }}
 			style:top="calc({framing.y * 100}% - {framing.width * 0.11}px)"
 			style:width="{framing.width * 1.2}px"
 		/>

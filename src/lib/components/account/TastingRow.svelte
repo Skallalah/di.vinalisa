@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { AttendedTasting } from '#lib/domain/profile.ts';
 	import BottleStage from '../BottleStage.svelte';
+	import { link } from '#lib/paths.ts';
 
 	/** Une dégustation : ses bouteilles posées sur une ligne, son nom, sa date. */
 	let { tasting, height }: { tasting: AttendedTasting; height: number } = $props();
@@ -14,7 +15,7 @@
 	<span class="detail">{tasting.date}, {tasting.detail}</span>
 {/snippet}
 
-{#if tasting.href}<a href={tasting.href}>{@render content()}</a>{:else}<div>{@render content()}</div>{/if}
+{#if tasting.href}<a href={link(tasting.href)}>{@render content()}</a>{:else}<div>{@render content()}</div>{/if}
 
 <style>
 	a,

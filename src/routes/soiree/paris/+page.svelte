@@ -10,6 +10,7 @@
 	import { guessOptions } from '#lib/domain/evening-options.ts';
 	import type { Scale } from '#lib/domain/robe.ts';
 	import { blindNoteState, eveningState } from '#lib/state/evening.svelte.ts';
+	import { link } from '#lib/paths.ts';
 
 	const ratings: readonly Scale[] = [1, 2, 3, 4, 5];
 	const evening = $derived(blindNoteState.current && eveningState.current);
@@ -21,7 +22,7 @@
 	async function placeBets() {
 		if (!evening || rating === null) return;
 		const { guess } = evening;
-		await goto('/soiree', { replaceState: true });
+		await goto(link('/soiree'), { replaceState: true });
 		eveningState.apply((current) => submit(current, meId, { guess, rating }));
 	}
 </script>

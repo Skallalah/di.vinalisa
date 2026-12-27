@@ -5,6 +5,7 @@
 	import PlainHeader from '#lib/components/PlainHeader.svelte';
 	import { formatDay } from '#lib/domain/format.ts';
 	import { friends } from '#lib/domain/friends.ts';
+	import { link } from '#lib/paths.ts';
 </script>
 
 <svelte:head><title>Mes amis | Di.Vinalisa</title></svelte:head>
@@ -14,7 +15,7 @@
 	<ul>
 		{#each friends as { slug, name, activities, wines } (slug)}
 			<li>
-				<a href="/compte/amis/{slug}">
+				<a href={link(`/compte/amis/${slug}`)}>
 					<Avatar {name} size={58} />
 					<span><strong>{name}</strong><span>{wines.length} vins, dernière actu le {formatDay(activities[0].date)}</span></span>
 					<Icon name="next" size={22} />

@@ -6,6 +6,7 @@
 	import { countTasted, regionSlug } from '#lib/domain/region-guide.ts';
 	import { regionNames } from '#lib/domain/regions.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
+	import { link } from '#lib/paths.ts';
 
 	const counts = $derived(countTasted(notebookState.wines));
 	const tasted = $derived(new Set(regionNames.filter((name) => counts.has(name))));
@@ -16,7 +17,7 @@
 <PageMood universe="learn">
 	<div class="screen">
 		<header><BrandTitle main="La carte des régions" sub="françaises" /></header>
-		<div class="map"><CountryMap {tasted} onopen={(name) => goto(`/regions/${regionSlug(name)}`)} /></div>
+		<div class="map"><CountryMap {tasted} onopen={(name) => goto(link(`/regions/${regionSlug(name)}`))} /></div>
 		<p><b>{tasted.size} régions sur {regionNames.length}</b> déjà goûtées</p>
 	</div>
 </PageMood>

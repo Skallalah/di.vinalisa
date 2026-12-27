@@ -2,6 +2,7 @@
 	import { describeWine } from '#lib/domain/format.ts';
 	import type { AppellationGroup } from '#lib/domain/region-guide.ts';
 	import BottleStage from '../BottleStage.svelte';
+	import { link } from '#lib/paths.ts';
 
 	/** Toutes les AOC d'une région. Une AOC goûtée prend toute la ligne, avec ses bouteilles ; les autres attendent en gris. */
 	let { groups }: { groups: readonly AppellationGroup[] } = $props();
@@ -20,7 +21,7 @@
 						<span>{wines.length > 1 ? `${wines.length} bouteilles goûtées` : describeWine(wines[0])}</span>
 					</div>
 					{#each wines.slice(0, 3) as wine (wine.id)}
-						<a href="/collection/{wine.id}" aria-label="{wine.title}, {describeWine(wine)}"><i><BottleStage {wine} /></i></a>
+						<a href={link(`/collection/${wine.id}`)} aria-label="{wine.title}, {describeWine(wine)}"><i><BottleStage {wine} /></i></a>
 					{/each}
 				</li>
 			{:else}

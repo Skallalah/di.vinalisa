@@ -15,6 +15,7 @@
 	import { computeProgress, grapeProgress } from '#lib/domain/progress.ts';
 	import { eveningHistory } from '#lib/state/evening-history.svelte.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
+	import { link } from '#lib/paths.ts';
 
 	const { wines, notes } = $derived(notebookState);
 	const evenings = $derived(eveningHistory.results);
@@ -35,7 +36,7 @@
 	<div class="head">
 		<div class="title">
 			<BrandTitle main="Mon compte" />
-			<a href="/actus" aria-label="Retour aux actus"><Icon name="close" /></a>
+			<a href={link('/actus')} aria-label="Retour aux actus"><Icon name="close" /></a>
 		</div>
 		<Identity
 			level={findFormat(computeExperience(wines, notes, evenings))}
@@ -51,7 +52,7 @@
 		<h2>Mes succès</h2>
 
 		<div class="topic wide">
-			<h3><a href="/compte/capsules">Mes capsules <Icon name="next" size={20} /></a><span>{earned} sur {badges.length}</span></h3>
+			<h3><a href={link('/compte/capsules')}>Mes capsules <Icon name="next" size={20} /></a><span>{earned} sur {badges.length}</span></h3>
 			<CapStrip {badges} />
 		</div>
 
@@ -68,7 +69,7 @@
 	</section>
 
 	<section class="part last">
-		<h2><a href="/compte/degustations">Mes dégustations <Icon name="next" size={26} /></a></h2>
+		<h2><a href={link('/compte/degustations')}>Mes dégustations <Icon name="next" size={26} /></a></h2>
 		<ul class="tastings">
 			{#each tastings.slice(0, 5) as tasting (tasting.id)}<li><TastingRow {tasting} height={104} /></li>{/each}
 		</ul>

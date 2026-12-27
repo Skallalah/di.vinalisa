@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Wine } from '#lib/domain/wine.ts';
+	import { link } from '#lib/paths.ts';
 
 	/** La bouteille cachée : seule sa silhouette se détache, ourlée de lumière. À la hauteur de son parent. */
 	let { wine }: { wine: Wine } = $props();
@@ -10,8 +11,8 @@
 <div class="masked" role="img" aria-label="Bouteille masquée">
 	{#if isCutOut}
 		<!-- La photo, invisible, donne ses proportions à la silhouette. -->
-		<img src={wine.imagePath} alt="" />
-		<i style:mask-image="url({wine.imagePath})"></i>
+		<img src={link(wine.imagePath ?? '')} alt="" />
+		<i style:mask-image="url({link(wine.imagePath ?? '')})"></i>
 	{:else}
 		<i class="plate"></i>
 	{/if}

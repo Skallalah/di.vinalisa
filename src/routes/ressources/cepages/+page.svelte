@@ -8,6 +8,7 @@
 	import PlainHeader from '#lib/components/PlainHeader.svelte';
 	import Steps from '#lib/components/library/Steps.svelte';
 	import { grapes } from '#lib/domain/grapes.ts';
+	import { link } from '#lib/paths.ts';
 
 	const documented = grapes.filter(({ profile }) => profile);
 	let color = $state(lastColor);
@@ -20,13 +21,13 @@
 	<PlainHeader isIndex title="Les cépages" lead="deux portraits, les autres à venir" back="/ressources/rubrique/deguster" backLabel="Retour à Déguster" />
 	<ul class="portraits">
 		{#each documented as { slug, name } (slug)}
-			<li><a href="/ressources/cepages/{slug}"><img src="/grapes/{slug}.webp" alt="" /><strong>{name}</strong></a></li>
+			<li><a href={link(`/ressources/cepages/${slug}`)}><img src={link(`/grapes/${slug}.webp`)} alt="" /><strong>{name}</strong></a></li>
 		{/each}
 	</ul>
 	<div class="others">
 		<Steps label="Couleur du raisin" options={['Raisins noirs', 'Raisins blancs']} value={color} onchange={(next) => (color = lastColor = next)} />
 		<ul aria-label="Les autres cépages">
-			{#each others as { slug, name } (slug)}<li><a href="/ressources/cepages/{slug}">{name}</a></li>{/each}
+			{#each others as { slug, name } (slug)}<li><a href={link(`/ressources/cepages/${slug}`)}>{name}</a></li>{/each}
 		</ul>
 	</div>
 </PageMood>

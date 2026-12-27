@@ -10,6 +10,7 @@
 	import { wineGroups } from '#lib/domain/gazette.ts';
 	import type { Wine } from '#lib/domain/wine.ts';
 	import type { PageProps, Snapshot } from './$types';
+	import { link } from '#lib/paths.ts';
 
 	/** Un carnet se feuillette : une page par idée, un doigt pour tourner. */
 	let { data }: PageProps = $props();
@@ -47,7 +48,7 @@
 <div class="reader">
 	<LivingGradient palette={universes.gazette.palette} />
 	<header class={{ dark: current > 0 }}>
-		<a href="/ressources/gazette" aria-label="Fermer le carnet"><Icon name="close" /></a>
+		<a href={link('/ressources/gazette')} aria-label="Fermer le carnet"><Icon name="close" /></a>
 		<ol aria-label="Pages">
 			{#each pageNames as name, index (index)}
 				<li><button aria-label="Page {index + 1} : {name}" aria-current={index === current ? 'page' : undefined} onclick={() => turnTo(index)}></button></li>
@@ -62,7 +63,7 @@
 		<section class="evening">
 			<h2>Dégustation n° {issue.number}<em>les bouteilles</em></h2>
 			{#if issue.photo}
-				<img src={issue.photo} alt="Les bouteilles de la soirée, côte à côte" />
+				<img src={link(issue.photo)} alt="Les bouteilles de la soirée, côte à côte" />
 			{:else}
 				<div class="lineup">{#each issue.wines as { wine } (wine.id)}<div><BottleStage {wine} /></div>{/each}</div>
 			{/if}
@@ -91,7 +92,7 @@
 						{#each factsOf(wine) as [label, value] (label)}<div><dt>{label}</dt><dd>{value}</dd></div>{/each}
 					</dl>
 					{#if wine.priceEuros}<p class="price">{formatPrice(wine.priceEuros)}</p>{/if}
-					<a href="/collection/{wine.id}">Voir la fiche<span class="visually-hidden"> de {wine.title}</span></a>
+					<a href={link(`/collection/${wine.id}`)}>Voir la fiche<span class="visually-hidden"> de {wine.title}</span></a>
 				</div>
 			</section>
 		{/each}
@@ -99,9 +100,9 @@
 		<section class="try">
 			<h2>À toi de goûter<em>la robe, puis ta fiche</em></h2>
 			<nav aria-label="À toi de goûter">
-				<a href="/ressources/robe-des-blancs">La robe des blancs<Icon name="next" /></a>
-				<a href="/ressources/robe-des-rouges">La robe des rouges<Icon name="next" /></a>
-				<a href="/deguster">Remplir une fiche<Icon name="next" /></a>
+				<a href={link('/ressources/robe-des-blancs')}>La robe des blancs<Icon name="next" /></a>
+				<a href={link('/ressources/robe-des-rouges')}>La robe des rouges<Icon name="next" /></a>
+				<a href={link('/deguster')}>Remplir une fiche<Icon name="next" /></a>
 			</nav>
 			<p><Icon name="medal" size={30} />La médaille marque les vins préférés de la dégustation.</p>
 		</section>
