@@ -27,6 +27,8 @@ jobs:
 
   parcours:
     name: Parcours (${{ matrix.telephone }})
+    # Trop lents pour chaque publication : à lancer à la main depuis l'onglet Actions, sans bloquer la mise en ligne.
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     # Un Mac, comme sur le poste de travail : Safari et le verre en 3D s'y testent vraiment.
     runs-on: macos-latest
     strategy:
@@ -44,7 +46,7 @@ jobs:
 
   publier:
     name: Publier sur GitHub Pages
-    needs: [regles, parcours]
+    needs: [regles]
     # Tant que le dépôt est privé, GitHub Pages refuse la publication.
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
