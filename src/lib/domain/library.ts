@@ -5,7 +5,7 @@ import type { WineColor } from './wine.ts';
 
 /** Le contenu propre à une fiche, en plus de son texte. */
 export type SheetExhibit =
-	| 'grape-traits' | 'map' | 'appellation' | 'winemaking' | 'vineyard' | 'robe' | 'aromas' | 'palate' | 'bottle' | 'corks'
+	| 'grape-traits' | 'appellation' | 'crus' | 'winemaking' | 'vineyard' | 'robe' | 'aromas' | 'palate' | 'bottle' | 'corks'
 	| 'ranking' | 'timeline' | 'anecdotes' | 'useless-facts' | 'recommendations' | 'places';
 
 /** Un pictogramme des infographies Di.Vinalisa, dans `static/drawings`. */
@@ -24,14 +24,27 @@ export interface Sheet {
 	drawing?: DrawingName;
 	/** Le sens du mot, tel que publié, dans le bandeau brun des infographies. */
 	definition?: string;
+	/** Le nom entier, quand le titre l'abrège. */
+	fullTitle?: string;
+	/** La carte des régions remplace le dessin. */
+	hasMap?: boolean;
 	/** Sous le mot défini, comme dans un dictionnaire. */
 	gender?: 'nom masculin' | 'nom féminin';
+	/** Les mots importants sont entre deux paires d'étoiles, comme en gras dans les infographies. */
 	paragraphs: readonly string[];
 	/** La remarque au sourire de la Gazette n° 1. */
 	aside?: string;
 	exhibit?: SheetExhibit;
 }
+/** Une catégorie à toucher, à l'intérieur d'une partie. `photo` : ce que sa bouteille montre. */
+export interface SheetGroup {
+	title: string;
+	photo: 'label' | 'bottle';
+	sheets: readonly Sheet[];
+}
 export interface Part {
+	/** Quand la partie se sépare en catégories. `sheets` les réunit toutes. */
+	groups?: readonly SheetGroup[];
 	/** Absent quand la rubrique n'a qu'une partie. */
 	title?: string;
 	sheets: readonly Sheet[];
@@ -45,6 +58,65 @@ export interface Section {
 	parts: readonly Part[];
 }
 
+/** Ce qu'une étiquette dit d'un vin, avec les textes de la Gazette n° 1 et les infographies « Définition ». */
+const labelSheets: readonly Sheet[] = [
+	{
+		slug: 'cepage', title: 'Cépage', lead: 'La variété de vigne.', drawing: 'grappe', exhibit: 'grape-traits',
+		gender: 'nom masculin',
+		definition: 'Variété de vigne cultivée pour produire du raisin destiné à la vinification.',
+		paragraphs: [
+			'Il est responsable des **caractéristiques principales du raisin**, et donc du vin produit. Chaque cépage a ses spécificités : des saveurs, des arômes et des caractéristiques uniques.',
+			'Le **Chardonnay** donne souvent des vins blancs ronds et beurrés, tandis que le **Cabernet Sauvignon** produit des rouges tanniques et structurés.',
+			'Un même cépage peut être cultivé dans plusieurs régions viticoles, mais son expression variera selon le climat, le sol et les techniques de vinification.'
+		],
+		aside: 'Lorsque quelqu’un vous dit qu’il n’a « pas de Chardonnay mais du Chablis », cela n’a aucun sens : le Chablis est une AOC de Bourgogne, et le Chardonnay est justement le cépage avec lequel on fait du Chablis.'
+	},
+	{
+		slug: 'region-viticole', title: 'Région viticole', lead: 'Le territoire où poussent les vignes.', drawing: 'france', hasMap: true,
+		gender: 'nom féminin',
+		definition: 'Zone géographique où la culture de la vigne est particulièrement développée et réputée.',
+		paragraphs: [
+			'Chaque région a des spécificités liées au **climat** (tempéré, chaud, frais), au **sol** (calcaire, argileux, schisteux…) et aux **cépages** qui y sont cultivés.',
+			'La **Bourgogne** est célèbre pour ses Pinot noir et ses Chardonnay, tandis que la **région bordelaise** se distingue par ses assemblages de Merlot et de Cabernet Sauvignon.',
+			'La région influe fortement sur le style et les qualités du vin, offrant une diversité immense.'
+		]
+	},
+	{
+		slug: 'domaine', title: 'Domaine', lead: 'L’exploitation du producteur.', drawing: 'domaine',
+		gender: 'nom masculin',
+		definition: 'Exploitation viticole : le lieu où le raisin est cultivé, récolté et souvent vinifié.',
+		paragraphs: [
+			'Il s’agit de l’**ensemble des parcelles de vignes** appartenant à un producteur.',
+			'Un domaine peut produire des vins sous **plusieurs appellations** (AOC), selon l’emplacement de ses parcelles et les réglementations en vigueur.',
+			'Un domaine situé en Bourgogne peut par exemple proposer un vin de l’AOC « Chablis » pour ses vignes en zone chablisienne, et un autre sous l’AOC « Bourgogne » pour d’autres parcelles.'
+		]
+	},
+	{
+		slug: 'aoc', title: 'AOC', fullTitle: 'Appellation d’origine contrôlée (AOC)', lead: 'Appellation d’origine contrôlée.', drawing: 'appellation', exhibit: 'appellation',
+		gender: 'nom féminin',
+		definition: 'Désignation par son origine géographique d’un produit élaboré selon des règles définies.',
+		paragraphs: [
+			'Les AOC sont des labels qui garantissent l’**origine géographique** d’un vin et sa conformité à des **règles de production strictes**. Elles assurent sa typicité et sa qualité.',
+			'Pour porter l’AOC « Champagne », un vin doit être produit selon des règles spécifiques, dans la région de Champagne.',
+			'Un domaine peut produire des vins sous plusieurs AOC, si ses parcelles s’étendent sur des zones aux réglementations différentes.'
+		],
+		aside: 'L’AOC, ou AOP, est un label : on le retrouve sur bien d’autres produits, comme le fromage. Il régit simplement leurs règles de production. Mais pour le vin, certaines AOC sont devenues très réputées, comme la Romanée-Conti, le vin le plus cher du monde.'
+	},
+	{
+		slug: 'cru', title: 'Cru', lead: 'Un terroir très précis.', drawing: 'cru', exhibit: 'crus',
+		gender: 'nom masculin',
+		definition: 'Parcelle, ou climat, reconnue pour sa qualité exceptionnelle au sein d’une commune, d’un village ou d’une AOC.',
+		paragraphs: [
+			'Les crus se distinguent par leur capacité à produire des **vins uniques**, grâce à des conditions idéales mêlant sol, climat, exposition et savoir-faire.',
+			'La notion de cru est centrale pour comprendre la **hiérarchie des vins**, notamment dans des régions comme la Bourgogne ou Bordeaux.'
+		]
+	}
+];
+const bottleSheets: readonly Sheet[] = [
+	{ slug: 'bouteille', title: 'La bouteille', lead: 'Ses parties, ses formes et ses tailles.', drawing: 'bouteille-bordelais', exhibit: 'bottle', paragraphs: [] },
+	{ slug: 'bouchon', title: 'Le bouchon', lead: 'Quatre façons de fermer une bouteille.', drawing: 'liege', exhibit: 'corks', paragraphs: [] }
+];
+
 /** La bibliothèque éditoriale, d'après les infographies Di.Vinalisa et la Gazette. */
 export const sections: readonly Section[] = [
 	{
@@ -55,56 +127,11 @@ export const sections: readonly Section[] = [
 		parts: [
 			{
 				title: 'Définir un vin',
-				sheets: [
-					{
-						slug: 'cepage', title: 'Cépage', lead: 'La variété de vigne.', drawing: 'grappe', exhibit: 'grape-traits',
-						gender: 'nom masculin',
-						definition: 'Variété de vigne cultivée pour produire du raisin destiné à la vinification.',
-						paragraphs: [
-							'Il donne au raisin, donc au vin, ses saveurs et ses arômes. Le Chardonnay donne souvent des blancs ronds et beurrés, le Cabernet Sauvignon des rouges tanniques et structurés.',
-							'Un même cépage pousse dans plusieurs régions. Son expression change avec le climat, le sol et la vinification.'
-						],
-						aside: '« Plus de Chardonnay, mais du Chablis » n’a aucun sens : le Chablis est une AOC de Bourgogne, faite avec du Chardonnay.'
-					},
-					{
-						slug: 'region-viticole', title: 'Région viticole', lead: 'Le territoire où poussent les vignes.', drawing: 'france', exhibit: 'map',
-						gender: 'nom féminin',
-						definition: 'Zone géographique où la culture de la vigne est particulièrement développée et réputée.',
-						paragraphs: [
-							'Chacune a son climat, ses sols et ses cépages, qui font le style de ses vins.',
-							'La Bourgogne est célèbre pour ses Pinot noir et ses Chardonnay, le Bordelais pour ses assemblages de Merlot et de Cabernet Sauvignon.'
-						]
-					},
-					{
-						slug: 'domaine', title: 'Domaine', lead: 'L’exploitation du producteur.', drawing: 'domaine',
-						gender: 'nom masculin',
-						definition: 'Exploitation viticole : le lieu où le raisin est cultivé, récolté et souvent vinifié.',
-						paragraphs: [
-							'C’est l’ensemble des parcelles de vignes d’un producteur.',
-							'Selon l’emplacement de ses parcelles, un domaine peut produire des vins sous plusieurs appellations : « Chablis » pour ses vignes en zone chablisienne, « Bourgogne » pour les autres.'
-						]
-					},
-					{
-						slug: 'aoc', title: 'AOC', lead: 'Appellation d’origine contrôlée.', drawing: 'appellation', exhibit: 'appellation',
-						gender: 'nom féminin',
-						definition: 'Désignation par son origine géographique d’un produit élaboré selon des règles définies.',
-						paragraphs: [
-							'Elle garantit l’origine d’un vin et des règles de production strictes. Un « Champagne » suit celles de la région de Champagne.'
-						],
-						aside: 'Ce label existe pour bien d’autres produits, comme le fromage. Pour le vin, certaines AOC sont devenues très réputées, comme la Romanée-Conti.'
-					},
-					{
-						slug: 'cru', title: 'Cru', lead: 'Un terroir très précis.', drawing: 'cru',
-						gender: 'nom masculin',
-						definition: 'Parcelle, ou climat, reconnue pour sa qualité exceptionnelle au sein d’une commune ou d’une AOC.',
-						paragraphs: [
-							'Un Premier Cru vient d’une parcelle de grande qualité, juste en dessous du Grand Cru.',
-							'Le Grand Cru est le sommet de la hiérarchie.'
-						]
-					},
-					{ slug: 'bouteille', title: 'La bouteille', lead: 'Ses parties, ses formes et ses tailles.', drawing: 'bouteille-bordelais', exhibit: 'bottle', paragraphs: [] },
-					{ slug: 'bouchon', title: 'Le bouchon', lead: 'Quatre façons de fermer une bouteille.', drawing: 'liege', exhibit: 'corks', paragraphs: [] }
-				]
+				groups: [
+					{ title: 'Les infos sur l’étiquette', photo: 'label', sheets: labelSheets },
+					{ title: 'Les éléments de la bouteille', photo: 'bottle', sheets: bottleSheets }
+				],
+				sheets: [...labelSheets, ...bottleSheets]
 			},
 			{
 				title: 'Produire un vin',
@@ -190,7 +217,17 @@ export const grapeTraits: readonly { label: string; drawing: DrawingName }[] = [
 	{ label: 'L’adaptation au climat', drawing: 'climat' }
 ];
 
-/** Ce que les règles d'une AOC fixent. */
+/** L'infographie « Le système des AOC ». */
+export const appellationSystem = {
+	year: '1935',
+	text: '**Joseph Capus**, alors ministre de l’Agriculture, crée l’**Institut national de l’origine et de la qualité** (INAO), qui veille à la protection des AOC et à la qualité des produits sous signe officiel, notamment le vin.',
+	duties: [
+		'**Reconnaître les AOC**, lorsque le vignoble bénéficie d’une antériorité historique et à la demande des syndicats de ses producteurs.',
+		'**S’assurer** que les organismes de contrôle indépendants vérifient **le respect du cahier des charges** lié à l’AOC.'
+	]
+} as const;
+
+/** L'infographie « Les critères des AOC ». */
 export const appellationRules = [
 	'Cépages', 'Modes de culture', 'Densité de plantation', 'Taille', 'Rendement maximal', 'Richesse minimale et maximale des raisins'
 ] as const;
@@ -314,8 +351,12 @@ export interface WinemakingStep {
 	title: string;
 	drawings: readonly DrawingName[];
 	text?: string;
-	/** Les étapes longues, en bandeau gris : ce qui s'y passe. */
+	/** Ce que montrent les deux dessins, quand il y en a deux. */
+	vessels?: string;
+	/** Les étapes longues : ce qui s'y passe. */
 	stages?: readonly { name: string; formula?: string }[];
+	/** Deux façons de faire, au choix : le rosé de pressurage direct, ou de saignée. */
+	choices?: readonly { title: string; drawing: DrawingName; text: string; result: string }[];
 }
 const harvest: WinemakingStep = { title: 'Vendange et tri', drawings: ['panier'] };
 const alcoholic = { name: 'Fermentation alcoolique', formula: 'Levures + sucres → éthanol + gaz carbonique' };
@@ -330,42 +371,43 @@ const ending: readonly WinemakingStep[] = [
 	},
 	{ title: 'Mise en bouteille', drawings: ['bouteilles'] }
 ];
-/** `arrow` : la couleur des flèches, celle du vin dans les infographies. */
-export const winemaking: Record<WineStyle, { arrow: string; steps: readonly WinemakingStep[] }> = {
+export const winemaking: Record<WineStyle, { steps: readonly WinemakingStep[] }> = {
 	red: {
-		arrow: '#651B1B',
 		steps: [
 			harvest,
 			{ title: 'Foulage', drawings: ['fouloir'], text: 'Éclatement des baies de raisin pour libérer le jus, tout en gardant les peaux en contact (et parfois les rafles).' },
-			{ title: 'Cuvaison', drawings: ['cuve', 'barrique'], stages: [{ name: 'Macération' }, alcoholic, { name: 'Pigeage ou remontage' }] },
+			{ title: 'Cuvaison', drawings: ['cuve', 'barrique'], vessels: 'En cuve ou en barrique', stages: [{ name: 'Macération' }, alcoholic, { name: 'Pigeage ou remontage' }] },
 			{
-				title: 'Pressurage ou écoulage', drawings: ['barrique', 'pressoir'],
+				title: 'Pressurage ou écoulage', drawings: ['barrique', 'pressoir'], vessels: 'Vin de goutte et vin de presse',
 				text: 'Séparation du vin de goutte (liquide) du marc après fermentation, puis extraction du jus restant contenu dans le marc.'
 			},
 			...ending
 		]
 	},
 	white: {
-		arrow: '#B5A55A',
 		steps: [
 			harvest,
 			{ title: 'Pressurage rapide', drawings: ['pressoir'], text: 'Presse des grappes entières, pour éviter toute coloration du jus par la peau.' },
 			{
 				title: 'Débourbage', drawings: ['thermometre'],
-				text: 'De 12 à 24 heures entre 5 et 10 °C : clarification du moût en éliminant les particules solides (bourbes), pour un vin plus fin et plus stable.'
+				text: 'De 12 à 24 heures entre 5 et 10 °C : clarification du moût en éliminant les particules solides (bourbes), pour un vin plus fin et plus stable.'
 			},
-			{ title: 'Fermentation', drawings: ['cuve', 'barrique'], stages: [alcoholic, { name: 'Pigeage ou remontage' }] },
+			{ title: 'Fermentation', drawings: ['cuve', 'barrique'], vessels: 'En cuve ou en barrique', stages: [alcoholic, { name: 'Pigeage ou remontage' }] },
 			...ending
 		]
 	},
 	rose: {
-		arrow: '#B66A63',
 		steps: [
 			harvest,
 			{ title: 'Foulage', drawings: ['fouloir'], text: 'Éclatement des baies de raisin pour libérer le jus, tout en gardant les peaux en contact.' },
-			{ title: 'Pressurage lent', drawings: ['pressoir'], text: 'Pour permettre la coloration du jus : c’est le rosé de pressurage direct.' },
-			{ title: 'Ou macération et pressurage', drawings: ['barrique'], text: 'Macération pendant quelques heures, puis prélèvement du jus : c’est le rosé de saignée.' },
-			{ title: 'Fermentation', drawings: ['cuve', 'barrique'], stages: [alcoholic, { name: 'Pigeage ou remontage' }] },
+			{
+				title: 'Pressurage lent ou macération', drawings: ['pressoir', 'barrique'],
+				choices: [
+					{ title: 'Pressurage lent', drawing: 'pressoir', text: 'Pour permettre la coloration du jus.', result: 'Rosé de pressurage direct' },
+					{ title: 'Macération et pressurage', drawing: 'barrique', text: 'Macération pendant quelques heures, puis prélèvement du jus.', result: 'Rosé de saignée' }
+				]
+			},
+			{ title: 'Fermentation', drawings: ['cuve', 'barrique'], vessels: 'En cuve ou en barrique', stages: [alcoholic, { name: 'Pigeage ou remontage' }] },
 			...ending
 		]
 	}
@@ -416,11 +458,39 @@ export const corks = [
 	}
 ] as const;
 
-/** Du plus large au plus précis. */
+/** L'infographie « La hiérarchie des AOC », du plus large au plus précis, avec les textes de la Gazette n° 1. */
 export const appellationLevels = [
-	{ name: 'Régionale', text: 'Une large zone, avec une grande diversité de styles.', example: 'Bourgogne, Bordeaux, Crémant de Loire' },
-	{ name: 'Communale', text: 'Une sous-zone ou un village, avec une identité propre.', example: 'Chablis, Pouilly-Fuissé' },
-	{ name: 'Cru', text: 'Des parcelles très précises, reconnues pour leur qualité.', example: 'Premier Cru, puis Grand Cru' }
+	{
+		name: 'AOC régionales',
+		text: 'Elles couvrent de larges zones géographiques, englobant plusieurs sous-régions ou villages. Elles offrent une grande diversité de styles, car elles regroupent des terroirs variés.',
+		example: '« Bourgogne », « Bordeaux », « Crémant de Loire »',
+		trait: 'Ce sont souvent des vins accessibles, qui introduisent aux caractéristiques générales de la région.'
+	},
+	{
+		name: 'AOC « communales » ou « villages »',
+		text: 'Plus spécifiques que les régionales, elles correspondent à des sous-zones géographiques ou à des villages ayant une identité propre.',
+		example: '« Chablis » en Bourgogne, « Pouilly-Fuissé » en Mâconnais',
+		trait: 'Ces vins reflètent davantage un terroir précis, tout en restant variés selon les parcelles et les producteurs.'
+	},
+	{
+		name: 'AOC en crus',
+		text: 'Des parcelles ou climats, des terroirs très précis, identifiés pour leur qualité exceptionnelle.',
+		example: '« Chablis Premier Cru »'
+	}
+] as const;
+
+/** Les deux rangs d'un cru, du premier au plus haut. */
+export const cruLevels = [
+	{
+		rank: 'premier', name: 'Premier cru',
+		text: 'Une parcelle de **grande qualité**, située au sein d’une appellation, mais légèrement en dessous du niveau Grand Cru.',
+		trait: 'Ces terroirs bénéficient de conditions particulièrement favorables pour produire des vins expressifs, fins et équilibrés, souvent très typés selon leur lieu d’origine.'
+	},
+	{
+		rank: 'grand', name: 'Grand cru',
+		text: 'Le **sommet de la hiérarchie** : des parcelles ou climats exceptionnellement réputés, pour des vins d’une qualité et d’un potentiel de garde inégalés.',
+		trait: 'Ces terroirs, souvent très restreints en surface, combinent des conditions idéales de sol, de climat et d’exposition, et donnent des vins qui incarnent le summum de l’élégance et de la complexité.'
+	}
 ] as const;
 
 export const vineyardFigures = [

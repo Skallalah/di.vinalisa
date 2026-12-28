@@ -2,7 +2,7 @@
 	import { bottleParts, bottleShapes, bottleSizes } from '#lib/domain/library.ts';
 	import { link } from '#lib/paths.ts';
 	import Drawing from '../Drawing.svelte';
-	import InfographicCard from './InfographicCard.svelte';
+	import Infographic from './Infographic.svelte';
 	import RegionMiniMap from './RegionMiniMap.svelte';
 
 	/** Les trois infographies « La bouteille » : ses parties, ses formes, ses tailles. */
@@ -11,16 +11,16 @@
 	const heightOf = (liters: number) => Math.cbrt(liters / bottleSizes[bottleSizes.length - 1].liters) * 210;
 </script>
 
-<InfographicCard title="Ses parties">
+<Infographic title="Ses parties">
 	<div class="anatomy">
 		<img src={link('/bottles/anatomie.webp')} alt="Une bouteille de vin à l’étiquette vierge" width="275" height="1100" />
 		<ul>
 			{#each bottleParts as { name, height }, index (name)}<li class={{ right: index % 2 }} style:top="{height * 100}%">{name}</li>{/each}
 		</ul>
 	</div>
-</InfographicCard>
+</Infographic>
 
-<InfographicCard title="Ses formes" sub="par région">
+<Infographic title="Ses formes" sub="par région">
 	<ul class="shapes">
 		{#each bottleShapes as { region, name, drawing } (region)}
 			<li>
@@ -29,16 +29,16 @@
 			</li>
 		{/each}
 	</ul>
-</InfographicCard>
+</Infographic>
 
-<InfographicCard title="Ses tailles" sub="du Piccolo au Nabuchodonosor">
+<Infographic title="Ses tailles" sub="du Piccolo au Nabuchodonosor">
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex : une rangée qui défile se parcourt aussi au clavier. -->
 	<ol tabindex="0" aria-label="Les tailles, de la plus petite à la plus grande">
 		{#each bottleSizes as { name, liters } (name)}
 			<li><b>{amount.format(liters)} L</b><i style:height="{heightOf(liters)}px" style:--shape="url({link('/bottles/anatomie.webp')})"></i><span>{name}</span></li>
 		{/each}
 	</ol>
-</InfographicCard>
+</Infographic>
 
 <style>
 	.anatomy {
@@ -120,8 +120,8 @@
 		display: flex;
 		align-items: flex-end;
 		gap: 18px;
-		margin: 20px -14px 0;
-		padding: 0 22px 4px;
+		margin: 20px calc(-1 * var(--gutter)) 0;
+		padding: 0 var(--gutter) 4px;
 		overflow-x: auto;
 		scrollbar-width: none;
 	}

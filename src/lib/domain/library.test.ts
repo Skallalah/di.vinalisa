@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { aromaDrawings } from '../design/aroma-drawings.ts';
 import { aromaBasics } from './aromas.ts';
-import { findSection, findSheet, grapeProfiles, sections, sheets, sheetsOf, winemaking } from './library.ts';
+import { appellationSystem, cruLevels, findSection, findSheet, grapeProfiles, sections, sheets, sheetsOf, winemaking } from './library.ts';
 
 it('chaque fiche a une adresse unique et un contenu', () => {
 	expect(new Set(sheets.map(({ slug }) => slug)).size).toBe(sheets.length);
@@ -41,4 +41,20 @@ it('chaque arôme de l’app a son dessin', () => {
 		...Object.values(grapeProfiles).flatMap(({ climates }) => climates.flatMap(({ aromas }) => aromas.map(({ id }) => id)))
 	];
 	for (const id of ids) expect(aromaDrawings, id).toHaveProperty(id);
+});
+it('« Définir un vin » se sépare en deux catégories : l’étiquette, puis la bouteille', () => {
+	const [define] = sections[0].parts;
+	expect(define.groups!.map(({ title, sheets }) => [title, sheets.map(({ slug }) => slug)])).toEqual([
+		['Les infos sur l’étiquette', ['cepage', 'region-viticole', 'domaine', 'aoc', 'cru']],
+		['Les éléments de la bouteille', ['bouteille', 'bouchon']]
+	]);
+	expect(define.groups!.flatMap(({ sheets }) => sheets)).toEqual(define.sheets);
+});
+it('chaque texte à mots gras ferme ses étoiles', () => {
+	const texts = [...sheets.flatMap(({ paragraphs }) => paragraphs), appellationSystem.text, ...appellationSystem.duties, ...cruLevels.map(({ text }) => text)];
+	for (const text of texts) expect(text.split('**').length % 2, text).toBe(1);
+});
+it('le rosé se fait de deux façons, au choix', () => {
+	const choices = winemaking.rose.steps.flatMap(({ choices = [] }) => choices.map(({ result }) => result));
+	expect(choices).toEqual(['Rosé de pressurage direct', 'Rosé de saignée']);
 });

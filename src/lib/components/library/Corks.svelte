@@ -3,12 +3,12 @@
 	import { typeset } from '#lib/domain/format.ts';
 	import Drawing from '../Drawing.svelte';
 	import Icon from '../Icon.svelte';
-	import InfographicCard from './InfographicCard.svelte';
+	import Infographic from './Infographic.svelte';
 
 	/** L'infographie « Le bouchon » : quatre bouchons, ce qu'ils font bien, ce qu'ils font moins bien. */
 </script>
 
-<InfographicCard title="Quatre bouchons">
+<Infographic title="Quatre bouchons" sub="pour fermer une bouteille">
 	<ul class="corks">
 		{#each corks as { name, drawing, pros, cons } (name)}
 			<li>
@@ -23,13 +23,13 @@
 			</li>
 		{/each}
 	</ul>
-</InfographicCard>
+</Infographic>
 
 <style>
 	.corks {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		gap: 34px 12px;
+		gap: 44px 22px;
 		margin-top: 26px;
 	}
 	.corks > li {
@@ -48,18 +48,24 @@
 		width: 100%;
 		display: grid;
 		grid-template-columns: 26px 1fr;
-		align-items: center;
-		gap: 6px;
+		align-items: start;
+		gap: 10px;
+		padding-top: 12px;
+		border-top: 1px solid var(--rule);
+	}
+	/* Le pour en bordeaux, le contre en brun : la carte n'a plus besoin de cases grises. */
+	span {
+		color: var(--color-wine);
+	}
+	div:last-child span {
+		color: var(--color-brown);
 	}
 	div ul {
 		display: grid;
 		gap: 5px;
-		align-self: stretch;
-		align-content: center;
-		padding: 9px 10px;
-		background: #cfcbc7;
-		font-size: 14px;
-		font-weight: 600;
+		padding-top: 3px;
+		font-size: 15px;
+		font-weight: 500;
 		line-height: 1.24;
 		hyphens: auto;
 	}

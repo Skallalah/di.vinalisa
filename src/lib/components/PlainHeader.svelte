@@ -49,7 +49,7 @@
 		right: var(--gutter);
 	}
 	header:has(.drawing) .words {
-		padding-top: 62px;
+		padding-top: 86px;
 	}
 	.words {
 		animation: arrive var(--motion-slow) var(--motion-ease-out);

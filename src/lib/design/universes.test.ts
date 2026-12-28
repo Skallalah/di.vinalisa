@@ -15,6 +15,7 @@ const entries = Object.entries(universes) as [Universe, (typeof universes)[Unive
 it('les six catégories de la charte ont leur couleur exacte, la Gazette le noir, le compte le papier, les régions et la liste des actus le beige', () => {
 	expect(Object.fromEntries(entries.map(([id, { palette }]) => [id, palette[0]]))).toEqual({
 		learn: '#F8F7F5',
+		lesson: '#EDE7E0',
 		regions: '#EDE7E0',
 		quiz: '#A6A6A6',
 		taste: '#651B1B',

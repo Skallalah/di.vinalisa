@@ -8,6 +8,7 @@ import { colors } from './tokens.ts';
  * noir pour les ressources.
  *
  * - learn : Apprendre, notions et théorie. Définitions, vignoble.
+ * - lesson : une fiche d'Apprendre. Le beige des infographies, seul fond de la page.
  * - regions : la carte et les pages des régions. Le beige de la charte, sous un bandeau noir.
  * - taste : Déguster, mets et vins. Robes, arômes, cépages, mon palais.
  * - tasting : Noter un vin. Le dégradé du logo, éclairci : sur du bordeaux, on juge mal la couleur d'un vin.
@@ -19,7 +20,7 @@ import { colors } from './tokens.ts';
  * - account : hors des six catégories. Ma page est neutre : du papier, et le bordeaux de la marque en touches.
  * - gazette : l'autre support de la charte. La Gazette, et les soirées qu'elle raconte.
  */
-export type Universe = 'learn' | 'regions' | 'taste' | 'tasting' | 'drink' | 'share' | 'feed' | 'quiz' | 'curiosity' | 'account' | 'gazette';
+export type Universe = 'learn' | 'lesson' | 'regions' | 'taste' | 'tasting' | 'drink' | 'share' | 'feed' | 'quiz' | 'curiosity' | 'account' | 'gazette';
 
 export interface Mood {
 	/** La couleur de la charte, puis quatre nuances d'elle-même : le dégradé vit sans changer de couleur. */
@@ -36,6 +37,7 @@ const onDark = { textColor: '#FFFFFF', accent: '#FFFFFF', onAccent: colors.wine,
 
 export const universes: Record<Universe, Mood> = {
 	learn: { ...onLight, palette: [colors.paper, '#FFFFFF', '#F0EDE8', '#FFFFFF', '#F2EFEB'] },
+	lesson: { ...onLight, palette: [colors.linen, '#F3EEE8', '#E8E0D7', '#EAE3DB', '#F2EDE6'] },
 	regions: { ...onLight, palette: [colors.linen, '#F7F3EE', '#E2D9CF', '#E5DDD4', '#F5F0EA'] },
 	account: { ...onLight, palette: [colors.paper, '#FFFFFF', '#F3F1ED', '#FFFFFF', '#F5F3F0'] },
 	share: { ...onDark, palette: [colors.wine, '#7F2828', '#4B1010', '#742323', '#531414'] },

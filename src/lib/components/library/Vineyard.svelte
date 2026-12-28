@@ -101,8 +101,8 @@
 		margin-top: 4px;
 	}
 	.band {
-		margin: 8px calc(-1 * var(--gutter));
-		padding: 20px var(--gutter) 22px;
-		background: var(--color-linen);
+		margin-block: 8px;
+		padding-block: 20px 22px;
+		border-block: 1px solid var(--rule);
 	}
 </style>

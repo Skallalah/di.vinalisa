@@ -7,23 +7,25 @@
 
 	/**
 	 * Toute la France, toujours entière. Toucher une région, ou son nom, ouvre sa page.
+	 * Sans `onopen`, la carte se regarde seulement : ni lien, ni bouton.
 	 * Avec `isChoice`, la carte sert à choisir : les noms deviennent des boutons, et `tasted` porte la région choisie.
 	 */
 	let {
 		tasted,
 		onopen,
 		isChoice = false
-	}: { tasted: ReadonlySet<string>; onopen: (name: RegionName) => void; isChoice?: boolean } = $props();
+	}: { tasted: ReadonlySet<string>; onopen?: (name: RegionName) => void; isChoice?: boolean } = $props();
 
+	const isStill = $derived(!onopen);
 	const view = { left: 32, top: 0, width: 512, height: 524 };
 	let pressed = $state('');
 </script>
 
 <svelte:element
-	this={isChoice ? 'div' : 'nav'}
+	this={isChoice || isStill ? 'div' : 'nav'}
 	class="map"
-	role={isChoice ? 'group' : undefined}
-	aria-label={isChoice ? 'Région' : 'Carte des régions'}
+	role={isStill ? 'img' : isChoice ? 'group' : undefined}
+	aria-label={isStill ? `Les régions viticoles : ${regionLabels.map(({ name }) => name).join(', ')}` : isChoice ? 'Région' : 'Carte des régions'}
 	style:aspect-ratio="{view.width} / {view.height}"
 >
 	<svg viewBox="{view.left} {view.top} {view.width} {view.height}" aria-hidden="true">
@@ -32,7 +34,7 @@
 			<path class={['region', { tasted: tasted.has(name), pressed: pressed === name }]} d={path} />
 		{/each}
 		<!-- Une bordure invisible agrandit les petites régions sous le doigt. -->
-		{#each regionShapes as { name, path } (name)}
+		{#each onopen ? regionShapes : [] as { name, path } (name)}
 			<path
 				class="touch"
 				role="presentation"
@@ -40,22 +42,22 @@
 				d={path}
 				onpointerdown={() => (pressed = name)}
 				onpointerleave={() => (pressed = '')}
-				onclick={() => onopen(name)}
+				onclick={() => onopen?.(name)}
 			/>
 		{/each}
 	</svg>
 	{#each regionLabels as { name, x, y, align } (name)}
 		<svelte:element
-			this={isChoice ? 'button' : 'a'}
-			{...isChoice ? { type: 'button', 'aria-pressed': tasted.has(name), onclick: () => onopen(name) } : { href: link(`/regions/${regionSlug(name)}`) }}
+			this={isStill ? 'span' : isChoice ? 'button' : 'a'}
+			{...isStill ? {} : isChoice ? { type: 'button', 'aria-pressed': tasted.has(name), onclick: () => onopen?.(name) } : { href: link(`/regions/${regionSlug(name)}`) }}
 			role={undefined}
 			class={['name', align, { tasted: tasted.has(name) }]}
 			style:left="{((x - view.left) / view.width) * 100}%"
 			style:top="{((y - view.top) / view.height) * 100}%"
-			onpointerdown={() => (pressed = name)}
+			onpointerdown={() => (pressed = isStill ? '' : name)}
 			onpointerleave={() => (pressed = '')}
 		>
-			{name}{#if !isChoice && tasted.has(name)}<span class="visually-hidden">, déjà goûtée</span>{/if}
+			{name}{#if !isChoice && !isStill && tasted.has(name)}<span class="visually-hidden">, déjà goûtée</span>{/if}
 		</svelte:element>
 	{/each}
 </svelte:element>
