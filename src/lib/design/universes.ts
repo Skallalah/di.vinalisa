@@ -12,13 +12,14 @@ import { colors } from './tokens.ts';
  * - taste : Déguster, mets et vins. Robes, arômes, cépages, mon palais.
  * - tasting : Noter un vin. Le dégradé du logo, éclairci : sur du bordeaux, on juge mal la couleur d'un vin.
  * - drink : Boire, reco et découvertes. Ma collection, les bouteilles, où acheter.
- * - share : Partager, dégustations et événements. Les actus.
+ * - share : Partager, dégustations et événements. Une actu ouverte.
+ * - feed : la liste des actus. Un bandeau bordeaux, puis des beiges : les bouteilles et les photos y ressortent.
  * - quiz : Quiz, culture et histoire.
  * - curiosity : Fun Facts, anecdotes et infos insolites.
  * - account : hors des six catégories. Ma page est neutre : du papier, et le bordeaux de la marque en touches.
  * - gazette : l'autre support de la charte. La Gazette, et les soirées qu'elle raconte.
  */
-export type Universe = 'learn' | 'regions' | 'taste' | 'tasting' | 'drink' | 'share' | 'quiz' | 'curiosity' | 'account' | 'gazette';
+export type Universe = 'learn' | 'regions' | 'taste' | 'tasting' | 'drink' | 'share' | 'feed' | 'quiz' | 'curiosity' | 'account' | 'gazette';
 
 export interface Mood {
 	/** La couleur de la charte, puis quatre nuances d'elle-même : le dégradé vit sans changer de couleur. */
@@ -38,6 +39,7 @@ export const universes: Record<Universe, Mood> = {
 	regions: { ...onLight, palette: [colors.linen, '#F7F3EE', '#E2D9CF', '#E5DDD4', '#F5F0EA'] },
 	account: { ...onLight, palette: [colors.paper, '#FFFFFF', '#F3F1ED', '#FFFFFF', '#F5F3F0'] },
 	share: { ...onDark, palette: [colors.wine, '#7F2828', '#4B1010', '#742323', '#531414'] },
+	feed: { ...onLight, palette: [colors.linen, '#F7F3EE', '#E2D9CF', '#E5DDD4', '#F5F0EA'] },
 	quiz: { ...onLight, palette: [colors.grey, '#B8B8B8', '#9F9F9F', '#B2B2B2', '#A0A0A0'] },
 	taste: { ...onDark, palette: [colors.wine, '#7F2828', '#4B1010', '#742323', '#531414'] },
 	// Dans l'ordre du logo : la terre cuite, le brun, le gris, puis la terre cuite encore.

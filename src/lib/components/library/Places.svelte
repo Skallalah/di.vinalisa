@@ -3,6 +3,7 @@
 	import { link } from '#lib/paths.ts';
 	import BottomSheet from '../BottomSheet.svelte';
 	import Icon from '../Icon.svelte';
+	import NoData from '../NoData.svelte';
 	import PlaceInfo from './PlaceInfo.svelte';
 	import PlaceMap from './PlaceMap.svelte';
 	import Steps from './Steps.svelte';
@@ -33,7 +34,7 @@
 		{/each}
 	</ul>
 {:else}
-	<p>Pas encore de bar à vin. Les premières adresses arrivent.</p>
+	<NoData />
 {/if}
 
 <BottomSheet bind:this={sheet} title={chosen?.name ?? ''}>{#if chosen}<PlaceInfo place={chosen} />{/if}</BottomSheet>
@@ -62,9 +63,5 @@
 		display: block;
 		font: 400 26px/1.05 var(--font-display);
 		letter-spacing: -0.03em;
-	}
-	p {
-		padding-block: 10px;
-		font: italic 400 21px/1.25 var(--font-accent);
 	}
 </style>

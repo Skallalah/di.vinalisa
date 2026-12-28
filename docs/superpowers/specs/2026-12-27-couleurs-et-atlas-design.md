@@ -51,3 +51,15 @@ Cette partie remplace ce qui la contredit plus haut.
 - **AOC** : un seul niveau de dossiers, les sous-régions puis les AOC régionales. Numéro bordeaux : un vin y a été goûté. Sceau au trait : premier cru ; sceau plein : grand cru (`cru-ranks.ts`).
 - **Cépages** : la même grappe partout (`GrapeBunch.svelte`). Taille : l'importance. Couleur : déjà goûté. Les grains sont rendus par `scripts/grapes/render-berries.mjs`.
 - **Marqueurs** : arômes attendus d'après les cépages, en couleur une fois notés dans un vin du lieu.
+
+## Retours de Lenny sur cette révision
+
+Cette partie remplace ce qui la contredit plus haut.
+
+- **Données** : l'app ne montre que ce que Di.Vinalisa a fourni. Climats, sols, surfaces, parts et arômes repris d'encyclopédies sont retirés. Restent de l'extérieur les contours et les noms d'AOC (INAO), la liste des AOC à premiers crus (`cru-ranks.ts`) et les suggestions de saisie (`terroirs.ts`).
+- **Donnée absente** : le titre et l'icône restent, avec `NoData.svelte` dessous. Le même élément partout, y compris « Pas de bouteille ».
+- **Bandeaux** : actus en bordeaux, ressources et régions en noir, même hauteur (`TitleBand.svelte`). Le reste des actus est beige.
+- **Page d'un lieu** : en haut, les couleurs de vin sans part. Les verres et leurs pourcentages seulement quand les parts ont été fournies.
+- **AOC** (`vineyard-tree.ts`) : AOC régionales, AOC sous-régionales, AOC locales. Un cru se range toujours sous son AOC, derrière un sceau : grand cru, premier cru ou cru. Un grand cru partagé par deux villages figure sous les deux.
+- **Cépages** : deux petites grappes pour choisir la couleur, sans légende.
+- **Bouteilles** : rouges, blancs, effervescents, partout (`ColorShelves.svelte`).

@@ -95,8 +95,10 @@ test('le bandeau de la Gazette est noir, sans photo, avec son logo au milieu', a
 	await expect(band.locator('img')).toHaveCount(0);
 	const [frame, logo] = [(await band.boundingBox())!, (await band.locator('.logo').boundingBox())!];
 	expect(Math.abs(frame.x + frame.width / 2 - (logo.x + logo.width / 2))).toBeLessThan(2);
-	// Au milieu de ce qu'on en voit, sous le bord incliné.
-	expect(Math.abs(frame.y + 8 + (frame.height - 8) / 2 - (logo.y + logo.height / 2))).toBeLessThan(4);
+	// Entier entre le bord incliné et le bouton « + », même sur un petit téléphone.
+	const add = (await page.getByRole('button', { name: 'Ajouter' }).boundingBox())!;
+	expect(logo.y).toBeGreaterThan(frame.y);
+	expect(logo.y + logo.height).toBeLessThanOrEqual(add.y);
 	expect(logo.width).toBeLessThan(frame.width * 0.6);
 	await expect(page.getByRole('main').locator('header')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
 });
@@ -246,7 +248,7 @@ test('un lieu s’ouvre depuis la carte comme depuis la liste', async ({ page })
 	await expect(sheet).toBeVisible();
 	await page.keyboard.press('Escape');
 	await page.getByRole('button', { name: 'Bars à vin' }).click();
-	await expect(page.getByText(/Pas encore de bar à vin/)).toBeVisible();
+	await expect(page.getByText('Pas de donnée à date')).toBeVisible();
 	await expect(map.getByRole('button', { name: 'Julhès Saint-Martin' })).toHaveCount(0);
 });
 

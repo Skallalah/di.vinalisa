@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { cruNames, type CruRank } from '#lib/domain/cru-ranks.ts';
 
-	/** Le sceau d'un cru, comme un cachet de cire : au trait pour un premier cru, plein pour un grand cru. */
+	/** Le sceau d'un cru, comme un cachet de cire : plein pour un grand cru, au trait pour un premier cru, terre cuite pour un cru sans rang. */
 	let { rank, size = 32, isNamed = false }: { rank: CruRank; size?: number; isNamed?: boolean } = $props();
 
 	/** Le bord festonné d'une cire pressée : douze lobes. */
@@ -18,8 +18,10 @@
 		<circle cx="20" cy="20" r="14.6" />
 		{#if rank === 'grand'}
 			<text x="20" y="25.2">GC</text>
-		{:else}
+		{:else if rank === 'premier'}
 			<text x="19.5" y="25.4">1<tspan dy="-4.6" font-size="8.5">er</tspan></text>
+		{:else}
+			<text x="20" y="24.4">Cru</text>
 		{/if}
 	</svg>
 	{#if isNamed}{cruNames[rank]}{/if}
@@ -27,19 +29,20 @@
 
 <style>
 	.seal {
+		--wax: var(--color-wine);
 		flex: none;
 		display: inline-flex;
 		align-items: center;
-		gap: 8px;
+		gap: 7px;
 	}
 	path {
 		fill: #fff;
-		stroke: var(--color-wine);
+		stroke: var(--wax);
 		stroke-width: 1.5;
 	}
 	circle {
 		fill: none;
-		stroke: var(--color-wine);
+		stroke: var(--wax);
 		stroke-width: 0.8;
 	}
 	text {
@@ -47,10 +50,10 @@
 		text-anchor: middle;
 		letter-spacing: -0.03em;
 		font-variant-numeric: lining-nums;
-		fill: var(--color-wine);
+		fill: var(--wax);
 	}
 	.grand path {
-		fill: var(--color-wine);
+		fill: var(--wax);
 	}
 	.grand circle {
 		stroke: rgb(255 255 255 / 0.65);
@@ -58,5 +61,12 @@
 	.grand text {
 		font-size: 13.5px;
 		fill: #fff;
+	}
+	.cru {
+		--wax: var(--color-brown);
+	}
+	.cru text {
+		font-size: 12.5px;
+		fill: #5e4337;
 	}
 </style>

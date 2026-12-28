@@ -4,11 +4,11 @@
 	import BottleStage from '../BottleStage.svelte';
 	import { link } from '#lib/paths.ts';
 
-	/** Mes bouteilles, à faire défiler, chacune menant à sa fiche. `isSmall` : en miniatures, plusieurs rangées tiennent à l'écran. */
-	let { wines, label, isSmall = false }: { wines: readonly Wine[]; label: string; isSmall?: boolean } = $props();
+	/** Une rangée de bouteilles en miniature, à faire défiler, chacune menant à sa fiche. */
+	let { wines, label }: { wines: readonly Wine[]; label: string } = $props();
 </script>
 
-<ul class={{ small: isSmall }} aria-label={label}>
+<ul aria-label={label}>
 	{#each wines as wine (wine.id)}
 		<li>
 			<a href={link(`/collection/${wine.id}`)} aria-label="{wine.title}, {describeWine(wine)}">
@@ -29,7 +29,7 @@
 		scrollbar-width: none;
 	}
 	li {
-		flex: 0 0 38%;
+		flex: 0 0 27%;
 		view-timeline: --bottle-light inline;
 	}
 	a {
@@ -40,27 +40,14 @@
 		text-align: center;
 	}
 	div {
-		height: 250px;
-		margin-bottom: 14px;
-	}
-	strong {
-		font: 400 21px/1.05 var(--font-display);
-	}
-	span {
-		font-size: 13px;
-		line-height: 1.3;
-	}
-	.small li {
-		flex-basis: 27%;
-	}
-	.small div {
 		height: 148px;
 		margin-bottom: 9px;
 	}
-	.small strong {
-		font-size: 16px;
+	strong {
+		font: 400 16px/1.05 var(--font-display);
 	}
-	.small span {
+	span {
 		font-size: 12px;
+		line-height: 1.3;
 	}
 </style>

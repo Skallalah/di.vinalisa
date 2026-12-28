@@ -22,7 +22,7 @@ const pages: [string, string][] = [
 	['/compte/capsules', paper],
 	['/compte/degustations', 'rgb(0, 0, 0)'],
 	['/compte/amis', paper],
-	['/actus', wine],
+	['/actus', linen],
 	['/actus/hugo-bandol', wine],
 	['/actus/camille-cheverny', wine],
 	['/collection', brown],
@@ -68,4 +68,15 @@ test('la production d’une région se lit dans de vrais verres, déjà servis e
 	await page.waitForTimeout(500);
 	expect(await picture()).toEqual(before);
 	expect(new Set(before).size).toBe(3);
+});
+
+test('les actus, les ressources et les régions s’ouvrent sur un bandeau de même hauteur', async ({ page }) => {
+	const heights: number[] = [];
+	for (const [path, color] of [['/actus', wine], ['/ressources', 'rgb(0, 0, 0)'], ['/regions', 'rgb(0, 0, 0)']]) {
+		await page.goto(path);
+		const band = page.locator('main header').first();
+		await expect(band).toHaveCSS('background-color', color);
+		heights.push((await band.boundingBox())!.height);
+	}
+	expect(new Set(heights).size).toBe(1);
 });

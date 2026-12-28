@@ -6,6 +6,7 @@
 	import { approachRegion, showCountry } from '#lib/map/map-view.ts';
 	import { regionLabels, type RegionLabel } from '#lib/map/region-labels.ts';
 	import Icon from '../Icon.svelte';
+	import NoData from '../NoData.svelte';
 
 	/**
 	 * Où pousse un cépage : la carte au trait blanc des fiches cépages. Toucher une région la rapproche à gauche,
@@ -74,9 +75,9 @@
 				{#if chosen.percent}
 					<p class="score">{chosen.percent}&nbsp;%</p>
 					<p>des cépages {chosen.among ? { 'En rouge': 'rouges', 'En blanc': 'blancs' }[chosen.among] : 'de la région'}</p>
-				{:else}<p class="none">Sa part n’est pas publiée</p>{/if}
+				{:else}<NoData />{/if}
 				<h4>Sols</h4>
-				<p>{chosen.soils ?? 'Pas de donnée à date'}</p>
+				{#if chosen.soils}<p>{chosen.soils}</p>{:else}<NoData />{/if}
 			</section>
 		{/key}
 		<button class="back" bind:this={back} onclick={showAll}><Icon name="back" size={18} />Toute la France</button>

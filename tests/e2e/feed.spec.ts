@@ -43,10 +43,11 @@ test('un lieu s’ouvre, une adresse inconnue ramène au fil', async ({ page }) 
 	await expect(page).toHaveURL(/\/actus$/);
 });
 
-test('les actus sont rouges, du titre au dernier article', async ({ page }) => {
+test('le titre des actus est sur un bandeau rouge, les articles sur des beiges', async ({ page }) => {
 	await page.goto('/actus');
 	const header = page.locator('main header');
-	await expect(page.locator('[data-universe="share"]')).toHaveCSS('--ground', '#651B1B');
+	await expect(header).toHaveCSS('background-color', 'rgb(101, 27, 27)');
+	await expect(page.locator('[data-universe="feed"]')).toHaveCSS('--ground', '#EDE7E0');
 	await expect(header.getByRole('heading', { level: 1 })).toHaveCSS('color', 'rgb(255, 255, 255)');
 });
 

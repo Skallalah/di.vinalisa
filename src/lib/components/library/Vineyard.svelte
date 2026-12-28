@@ -41,7 +41,7 @@
 <ShareBars shares={productionLabels} label="Production par catégorie" />
 
 <h2>Ses cépages</h2>
-<GrapeBunch grapes={bunches} sizeMeaning="Plus il est gros, plus il est planté en France" />
+<GrapeBunch grapes={bunches} />
 
 <style>
 	h2 {

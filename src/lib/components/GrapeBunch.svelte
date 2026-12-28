@@ -16,19 +16,19 @@
 <script lang="ts">
 	import { berryRadius, packBunch } from '#lib/domain/grape-bunch.ts';
 	import { link } from '#lib/paths.ts';
-	import Steps from './library/Steps.svelte';
+	import NoData from './NoData.svelte';
 
 	/**
 	 * Les cépages, partout dans l'app : une grappe, un grain par cépage. Gros quand il compte, en couleur quand je l'ai goûté.
-	 * `sizeMeaning` : ce que dit la taille ici.
 	 */
 	let {
 		grapes,
-		color = $bindable('red'),
-		sizeMeaning
-	}: { grapes: Record<WineColor, readonly BunchGrape[]>; color?: WineColor; sizeMeaning?: string } = $props();
+		color = $bindable('red')
+	}: { grapes: Record<WineColor, readonly BunchGrape[]>; color?: WineColor } = $props();
 
-	const colors = ['red', 'white'] as const;
+	const colors = [{ id: 'red', label: 'Raisins noirs' }, { id: 'white', label: 'Raisins blancs' }] as const;
+	/** Une petite grappe pour choisir sa couleur : centre et taille de chaque grain, en pourcentage. */
+	const tiny = [[24, 26], [50, 22], [76, 26], [37, 48], [63, 48], [50, 72]] as const;
 	const uid = $props.id();
 	let width = $state(365);
 	const shown = $derived(grapes[color]);
@@ -46,7 +46,13 @@
 </script>
 
 <div class="grapes">
-	<Steps label="Couleur des raisins" options={['Raisins noirs', 'Raisins blancs']} value={colors.indexOf(color)} onchange={(index) => (color = colors[index])} />
+	<div class="colors" role="group" aria-label="Couleur des raisins">
+		{#each colors as { id, label } (id)}
+			<button aria-pressed={color === id} aria-label={label} onclick={() => (color = id)}>
+				<span aria-hidden="true">{#each tiny as [x, y], index (index)}<img src={link(`/berries/${id}-${(index % 3) + 1}.webp`)} alt="" style:left="{x}%" style:top="{y}%" />{/each}</span>
+			</button>
+		{/each}
+	</div>
 	<div class="room" bind:clientWidth={width}>
 		{#if shown.length}
 			<svg class="stem" viewBox="0 0 80 46" aria-hidden="true"><defs><linearGradient id="{uid}-wood" x1="0" x2="1" y2=".35"><stop stop-color="#b39a6b" /><stop offset=".45" stop-color="#84683f" /><stop offset="1" stop-color="#4a3820" /></linearGradient></defs><path fill="url(#{uid}-wood)" d="M37 46C38 30 34 20 25 9c-1-2 5-6 7-4 8 9 12 22 11 41ZM41 25c7-5 14-6 24-5 2 0 2 3 0 3-9 0-15 2-22 7Z" /></svg>
@@ -68,16 +74,9 @@
 				{/each}
 			</ul>
 		{:else}
-			<p class="none">Pas de raisin {color === 'red' ? 'noir' : 'blanc'} ici</p>
+			<div class="none"><NoData /></div>
 		{/if}
 	</div>
-	{#if shown.length}
-		<p class="legend">
-			<span><img src={link(`/berries/${color}-1.webp`)} alt="" />Goûté</span>
-			<span><img src={link('/berries/pale-1.webp')} alt="" />À découvrir</span>
-			{#if sizeMeaning}<em>{sizeMeaning}</em>{/if}
-		</p>
-	{/if}
 </div>
 
 <style>
@@ -151,33 +150,50 @@
 	.pale {
 		color: #5a4a41;
 	}
-	.legend {
+	.colors {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
 		justify-content: center;
-		gap: 4px 18px;
-		margin-top: 22px;
-		font-size: 13.5px;
-		font-weight: 650;
+		gap: 26px;
 	}
-	.legend span {
-		display: flex;
-		align-items: center;
-		gap: 5px;
+	.colors button {
+		position: relative;
+		width: 72px;
+		height: 76px;
+		transition: scale var(--motion-base) var(--motion-spring);
 	}
-	.legend img {
-		width: 26px;
+	.colors button:active {
+		scale: 0.92;
 	}
-	em {
-		flex-basis: 100%;
-		text-align: center;
-		font: italic 400 16px/1.25 var(--font-accent);
-		color: var(--text-soft);
+	.colors button > span {
+		position: absolute;
+		inset: 0 6px 12px;
+		opacity: 0.5;
+		transition: opacity var(--motion-base);
+	}
+	.colors [aria-pressed='true'] > span {
+		opacity: 1;
+	}
+	.colors img {
+		position: absolute;
+		width: 27px;
+		max-width: none;
+		translate: -50% -50%;
+	}
+	.colors button::after {
+		content: '';
+		position: absolute;
+		inset: auto 14px 2px;
+		height: 3px;
+		background: currentColor;
+		transform: scaleX(0) skewX(-24deg);
+		transition: transform var(--motion-base) var(--motion-ease-out);
+	}
+	.colors [aria-pressed='true']::after {
+		transform: skewX(-24deg);
 	}
 	.none {
+		display: grid;
+		justify-content: center;
 		padding-bottom: 30px;
-		text-align: center;
-		color: var(--text-soft);
 	}
 </style>

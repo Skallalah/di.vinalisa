@@ -16,7 +16,8 @@ async function showGroup(page: Page, name: string) {
 	}
 	await expect(heading).toBeVisible();
 }
-const shelf = (page: Page) => page.getByRole('list', { name: 'Mes bouteilles' });
+/** Les rangées de la collection : rouges, blancs, effervescents. */
+const shelf = (page: Page) => page.getByRole('list', { name: /^Mes bouteilles, / });
 
 test('la carte, le compte et l’étagère suivent la région choisie', async ({ page }) => {
 	await page.goto('/collection');
@@ -26,6 +27,8 @@ test('la carte, le compte et l’étagère suivent la région choisie', async ({
 	await expect(page.locator('[data-map-selection]')).toHaveAttribute('data-map-selection', 'Loire');
 	await expect(page.getByRole('status')).toHaveText('Loire, 3 blancs et 2 effervescents');
 	await expect(shelf(page).getByRole('link')).toHaveCount(5);
+	await expect(page.getByRole('main').getByRole('heading', { name: /^(Rouges|Blancs|Effervescents)$/ })).toHaveText(['Rouges', 'Blancs', 'Effervescents']);
+	await expect(page.getByText('Pas de bouteille')).toHaveCount(1);
 });
 
 test('un glissement du doigt change de région', async ({ page }) => {
@@ -71,7 +74,7 @@ test('toucher une bouteille ouvre sa fiche, et le retour ramène à la collectio
 	await expect(page.getByRole('heading', { level: 1, name: 'Arbois' })).toBeVisible();
 	await expect(page.getByRole('img', { name: /Bouteille Arbois/ })).toBeVisible();
 	await page.goBack();
-	await expect(page.getByRole('list', { name: 'Mes bouteilles' })).toBeVisible();
+	await expect(page.getByRole('list', { name: 'Mes bouteilles, blancs' })).toBeVisible();
 });
 
 test('la transition entre bouteilles ne retarde pas les touches', async ({ page }) => {

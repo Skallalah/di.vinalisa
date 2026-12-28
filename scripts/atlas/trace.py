@@ -7,7 +7,8 @@ Trace les cartes des régions (src/lib/map/atlas/*.json).
 DONNEES contient, hors du dépôt : la délimitation parcellaire des AOC viticoles et les aires géographiques de
 l'INAO (licence ouverte), les cours d'eau Carthage du Sandre, le trait de côte GSHHG, Corine Land Cover et les
 communes. Les contours sont ceux des parcelles, regroupés et arrondis : une carte pour se repérer, pas un acte.
-La Loire reprend les textes de la carte « Trouver la Loire » de Di.Vinalisa.
+La Loire reprend les vins et les cépages de la carte « Trouver la Loire » de Di.Vinalisa. Rien d'autre n'est ajouté :
+une donnée que Di.Vinalisa n'a pas fournie reste absente, et l'app le signale.
 """
 import csv, glob, json, os, pickle, re, sys, unicodedata, warnings
 from collections import Counter, defaultdict
@@ -23,10 +24,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '../../src/lib/map/atlas')
 config = json.load(open(f'{HERE}/regions.json'))
 names = json.load(open(f'{DATA}/names.json'))
-wiki, pages = {}, {}
-for part in (f'{DATA}/wiki0.json', f'{DATA}/x/wiki.json'):
-    if os.path.exists(part):
-        found = json.load(open(part)); wiki.update(found['match']); pages.update(found['pages'])
 to_degrees = Transformer.from_crs(2154, 4326, always_xy=True)
 
 
@@ -134,103 +131,10 @@ def find_shape(name):
     return None, None, None
 
 
-# --- Les faits : couleurs, cépages, climat, sols, surface ----------------------------------------------------------
-def field(text, name):
-    start = text.find('{{Infobox Région viticole'); text = text[max(start, 0):]
-    found = re.search(r'\|\s*' + name + r'\s*=(.*?)(?=\n\s*\|\s*[\w éèîàç-]+\s*=|\|\s*superficie plantée|\n\s*\}\})', text, re.S)
-    if not found: return ''
-    value = re.sub(r'<!--.*?-->|<ref[^>]*/>|<ref.*?</ref>', '', found[1], flags=re.S)
-    value = re.sub(r'\{\{unité\|([^|}]*)(\|[^}]*)?\}\}', lambda m: m[1] + (' ' + m[2][1:] if m[2] else ''), value)
-    value = re.sub(r'\{\{1er\|cru\}\}', 'premier cru', value)
-    while '{{' in value and (shorter := re.sub(r'\{\{[^{}]*\}\}', '', value)) != value: value = shorter
-    value = re.sub(r'\[\[(?:[^|\]]*\|)?([^\]]*)\]\]', r'\1', value)
-    value = re.sub(r'<br ?/?>', ' ', value); value = re.sub(r"<[^>]+>|'{2,}", '', value)
-    return re.sub(r'\s+', ' ', value).replace(' ,', ',').strip(' ,;')
-
-
-STYLES = [('sparkling', r'effervescent|mousseu|pétillant|crémant'), ('sweet', r'moelleu|liquoreu|doux|paille|vendanges tardives'),
-          ('rose', r'rosé'), ('red', r'rouge'), ('white', r'blanc|jaune|\bsecs?\b')]
+# --- Les noms affichés ---------------------------------------------------------------------------------------------
 ORDER = ['red', 'white', 'rose', 'sparkling', 'sweet']
-
-
-def wines_of(text, denom):
-    shares, seen = [], []
-    for piece in re.split(r',(?!\d)|\bet\b|\bou\b', text.replace('\xa0', ' ')):
-        style = next((s for s, pattern in STYLES if re.search(pattern, piece, re.I)), None)
-        percent = re.search(r'(\d+(?:,\d+)?)\s*%', piece)
-        if style: seen.append(style)
-        if percent and style: shares.append((style, float(percent[1].replace(',', '.'))))
-    total = Counter()
-    for style, percent in shares: total[style] += percent
-    if total and 96 <= sum(total.values()) <= 104:
-        shares = {s: max(1, round(total[s])) for s in ORDER if total[s]}
-        top = max(shares, key=shares.get); shares[top] += 100 - sum(shares.values())
-        return [{'style': s, **({'percent': v} if len(shares) > 1 else {})} for s, v in shares.items()]
-    if not seen:
-        for code in cvi.get(denom, ()):
-            m = re.match(r'\d([RSB])\d+\s*([A-Z]?)', code)
-            if m: seen.append('sparkling' if m[2] == 'M' else {'R': 'red', 'S': 'rose', 'B': 'white'}[m[1]])
-    return [{'style': s} for s in ORDER if s in seen]
-
-
-GRAPES = {'cot': 'Malbec', 'chenin': 'Chenin blanc', 'sauvignon': 'Sauvignon blanc', 'melon': 'Melon de Bourgogne', 'carignan n': 'Carignan',
-          'colombard': 'Colombard', 'piquepoul blanc': 'Piquepoul', 'piquepoul': 'Piquepoul', 'syrah n': 'Syrah', 'rolle': 'Vermentino', 'nielluccio': 'Nielluccio',
-          'sciacarello': 'Sciaccarello', 'sciaccarello': 'Sciaccarello', 'muscat blanc a petits grains': 'Muscat à petits grains',
-          'muscat a petits grains': 'Muscat à petits grains', 'muscat a petits grains blanc': 'Muscat à petits grains', 'muscat': 'Muscat',
-          'melon b': 'Melon de Bourgogne', 'len de l el': 'Len de l’el', 'loin de l oeil': 'Len de l’el', 'grenache noir': 'Grenache',
-          'pineau d aunis': 'Pineau d’Aunis', 'meunier': 'Meunier', 'pinot meunier': 'Meunier', 'cabernet sauvignon': 'Cabernet Sauvignon',
-          'manseng gros': 'Gros manseng', 'manseng petit': 'Petit manseng', 'tourbat': 'Tourbat', 'fer': 'Fer servadou', 'menu pineau': 'Menu pineau',
-          'savagnin rose': 'Savagnin rose', 'grolleau noir': 'Grolleau', 'gamay noir': 'Gamay', 'malvoisie': 'Malvoisie', 'pinot poir': 'Pinot noir', 'braucol': 'Fer servadou', 'cinsaut': 'Cinsault', 'de petit manseng': 'Petit manseng',
-          'picpoul': 'Piquepoul', 'courbu blanc': 'Courbu', 'macabeo': 'Macabeu'}
-
-
-def grapes_of(text):
-    found = []
-    for piece in re.split(r',|\bet\b|\bou\b|/|;', re.sub(r'\([^)]*\)', '', text)):
-        name = re.sub(r'\b(etc|N|B|Rs|Rg|G|blancs?:|rouges?:|principalement|surtout)\b\.?', '', piece).split(':')[-1].strip(' .%0123456789')
-        if not name or len(name) > 28 or re.search(r'cépage|vin|rouge$|dont|pour|le rosé', name, re.I): continue
-        name = GRAPES.get(key(name), name[0].upper() + name[1:])
-        if name not in found: found.append(name)
-    return found[:9]
-
-
-def tidy(text):
-    text = re.sub(r'\s*\([^)]*$', '', text).strip(' .')
-    text = re.sub(r'^[Ss]ols? |, etc$|\s*\(altitude[^)]*\)', '', text).replace("'", '’').replace('montagnarde (mont', 'montagnarde (mont')
-    return text[0].upper() + text[1:] if 3 < len(text) < 190 else None
-
-
-def surface_of(text):
-    found = re.search(r'(\d[\d\s\xa0]*(?:,\d+)?)\s*(?:ha\b|hectares?)', text); year = re.search(r'(?:\ben|-) ?(20\d\d)\b', text)
-    if not found: return None
-    value = float(re.sub(r'\s', '', found[1]).replace(',', '.'))
-    return {'hectares': round(value), **({'year': int(year[1])} if year else {})} if value >= 1 else None
-
-
-# Ce que la source dit mal en un mot : les vins doux naturels, les bulles, les vins de liqueur.
-WINES = {**{key(n): ['sweet'] for n in ('Banyuls', 'Banyuls Grand Cru', 'Muscat de Frontignan', 'Rivesaltes', 'Grand Roussillon', 'Muscat de Beaumes-de-Venise', 'Macvin du Jura')},
-         **{key(n): ['sparkling'] for n in ('Clairette de Die', 'Champagne', 'Crémant d’Alsace', 'Crémant de Bordeaux', 'Crémant de Bourgogne', 'Crémant du Jura', 'Crémant de Loire')},
-         'maury': ['red', 'sweet'], key('Côtes de Provence Fréjus'): ['red', 'rose']}
-# Une dénomination complémentaire partage le climat de son AOC.
-INHERIT = {**{key('Corse ' + n): ('Corse', 'climate', 'grapes') for n in ('Calvi', 'Sartène', 'Figari', 'Porto-Vecchio', 'Coteaux du Cap Corse')},
-           key('Côtes de Provence Fréjus'): ('Côtes-de-provence', 'climate'), key('Côtes de Provence La Londe'): ('Côtes-de-provence', 'climate'),
-           key('Banyuls Grand Cru'): ('Banyuls', 'climate', 'soils', 'grapes'), key('Coteaux du Layon 1er Cru Chaume'): ('Coteaux du Layon', 'climate', 'soils'),
-           key('Saumur Puy-Notre-Dame'): ('Saumur', 'climate'), key('Touraine Chenonceaux'): ('Touraine', 'climate'), key('Touraine Oisly'): ('Touraine', 'climate')}
 TITLES = {'cotes de bordeaux': 'Côtes de Bordeaux', 'cotes de provence': 'Côtes de Provence', 'corse': 'Vin de Corse', 'cotes du rhone': 'Côtes du Rhône',
           'cotes du rhone villages': 'Côtes du Rhône Villages', 'savoie': 'Vin de Savoie'}
-
-
-def facts(region, name, denom):
-    title = wiki.get(f'{region}/{key(name)}'); text = pages.get(title, '')
-    result = {'wines': wines_of(field(text, 'vins'), denom), 'grapes': grapes_of(field(text, 'cépages')),
-              'climate': tidy(field(text, 'climat')), 'soils': tidy(field(text, 'sol')), 'surface': surface_of(field(text, 'superficieplantée'))}
-    k = key(name)
-    if k in WINES: result['wines'] = [{'style': style} for style in WINES[k]]
-    if k in INHERIT:
-        parent = facts(region, *INHERIT[k][:1], None)
-        for trait in INHERIT[k][1:]: result[trait] = result[trait] or parent.get(trait)
-    if k == 'marc du jura': result['note'] = 'Une eau-de-vie de marc, pas un vin.'
-    return {k: v for k, v in result.items() if v}
 
 
 # --- Le dessin -----------------------------------------------------------------------------------------------------
@@ -400,29 +304,24 @@ def nearest_area(areas, code, centre):
 
 def trace(region):
     plan = config[region]; entries = names[region]
-    texts = dict(plan.get('texts', {})); areas = []
+    areas = []
     for entry in entries:
         if entry['sub'] and entry['sub'] not in areas: areas.append(entry['sub'])
     for area in plan.get('areas', []):
-        texts[area['name']] = area['text']
         if area['name'] not in areas: areas.append(area['name'])
     order = [a['name'] for a in plan.get('areas', [])]; areas.sort(key=lambda a: order.index(a) if a in order else 99)
 
     known, area_facts = loire_model() if region == 'Loire' else ({}, {})
-    texts.update({name: text for name, (text, _) in area_facts.items()})
     raw = []
     for entry in entries:
         if entry['key'] == 'quarts de chaume grand cru': continue
         geometry, source, denom = find_shape(entry['name'])
         if geometry is None: print(region, '| sans contour :', entry['name'])
         level = 'local' if entry['key'] in ('arbois', 'chateau chalon', 'l etoile', 'seyssel') else 'regional' if not entry['sub'] else 'grand-cru' if entry['key'] in GRANDS else 'area' if entry['key'] in SOUS else 'local'
-        raw.append(dict(name=TITLES.get(entry['key'], entry['name']), area=entry['sub'], level=level, geometry=geometry, source=source, denom=denom, facts=facts(region, entry['name'], denom)))
+        raw.append(dict(name=TITLES.get(entry['key'], entry['name']), area=entry['sub'], level=level, geometry=geometry, source=source, denom=denom, facts={}))
         if told := known.get(entry['key']):
             item = raw[-1]; item['level'] = 'area' if entry['key'] in ('anjou villages', 'coteaux de saumur') else told['level']
-            wines = item['facts'].get('wines', [])
-            # Les couleurs du fichier l'emportent ; on n'y ajoute que des parts qui parlent des mêmes vins.
-            keeps = wines and 'percent' in wines[0] and {w['style'] for w in wines} == {w['style'] for w in told['wines']}
-            item['facts'].update({k: v for k, v in dict(grapes=told['grapes'], note=told['note'], wines=wines if keeps else told['wines']).items() if v})
+            item['facts'].update({k: v for k, v in dict(grapes=told['grapes'], wines=told['wines']).items() if v})
     # Les crus et lieux qui complètent le nom d'une AOC : « Alsace grand cru Brand », « Vin de Savoie Apremont ».
     for area in plan.get('areas', []):
         if 'crus' not in area: continue
@@ -432,9 +331,7 @@ def trace(region):
             if geometry.is_empty: continue
             name = denom[len(area['crus']) + 1:].split(' ou ')[0]
             parent = 'Alsace Grand Cru' if region == 'Alsace' else 'Vin de Savoie'
-            raw.append(dict(name=name, area=area['name'], level='local', within=parent, geometry=geometry, source='parcelles', denom=denom, facts=facts(region, parent, denom)))
-            raw[-1]['facts'] = {k: v for k, v in raw[-1]['facts'].items() if k not in ('surface', 'grapes')}
-            raw[-1]['facts']['wines'] = wines_of('', denom)
+            raw.append(dict(name=name, area=area['name'], level='local', within=parent, geometry=geometry, source='parcelles', denom=denom, facts={}))
     # Les crus d'une AOC de la Loire ou d'ailleurs : « Fiefs Vendéens Brem », « Côtes d'Auvergne Boudes ».
     for cru in plan.get('crus', []):
         parent = next(i for i in raw if key(i['name']) == key(cru['of']))
@@ -442,7 +339,7 @@ def trace(region):
             if not key(denom).startswith(key(cru['prefix']) + ' ') or key(denom) in {key(i['denom'] or '') for i in raw}: continue
             name = denom[len(cru['prefix']) + 1:].split(' ou ')[0].strip().replace("'", '’')
             raw.append(dict(name=name, area=parent['area'], level='cru', within=parent['name'], geometry=parcels(denom), source='parcelles', denom=denom,
-                            facts={'wines': wines_of('', denom) or parent['facts'].get('wines', [])}))
+                            facts={}))
     grounds = {}
     if region == 'Champagne':
         lambert = Transformer.from_crs(4326, 2154, always_xy=True).transform
@@ -485,7 +382,7 @@ def trace(region):
         g = make_valid(g.intersection(shore()))
         g = make_valid(g.difference(taken.buffer(120))); taken = taken.union(g)
         g = unary_union([p for p in polygons(g) if p.area > 4e5] or polygons(g))
-        drawn_areas.append(dict(slug=slug(area), name=area, text=texts.get(area), **({'grapes': area_facts[area][1]} if area in area_facts else {}), box=box_of(place(g)), anchor=anchor_of(place(g)), path=path_of(place(g))))
+        drawn_areas.append(dict(slug=slug(area), name=area, **({'grapes': area_facts[area]} if area in area_facts else {}), box=box_of(place(g)), anchor=anchor_of(place(g)), path=path_of(place(g))))
     drawn = []; vines = {}
     for item in raw:
         size = extent(item['geometry'])
@@ -518,22 +415,42 @@ def trace(region):
 
 
 _loire = None
+GRAPES = {'cot': 'Malbec', 'chenin': 'Chenin blanc', 'sauvignon': 'Sauvignon blanc', 'melon': 'Melon de Bourgogne', 'carignan n': 'Carignan',
+          'colombard': 'Colombard', 'piquepoul blanc': 'Piquepoul', 'piquepoul': 'Piquepoul', 'syrah n': 'Syrah', 'rolle': 'Vermentino', 'nielluccio': 'Nielluccio',
+          'sciacarello': 'Sciaccarello', 'sciaccarello': 'Sciaccarello', 'muscat blanc a petits grains': 'Muscat à petits grains',
+          'muscat a petits grains': 'Muscat à petits grains', 'muscat a petits grains blanc': 'Muscat à petits grains', 'muscat': 'Muscat',
+          'melon b': 'Melon de Bourgogne', 'len de l el': 'Len de l’el', 'loin de l oeil': 'Len de l’el', 'grenache noir': 'Grenache',
+          'pineau d aunis': 'Pineau d’Aunis', 'meunier': 'Meunier', 'pinot meunier': 'Meunier', 'cabernet sauvignon': 'Cabernet Sauvignon',
+          'manseng gros': 'Gros manseng', 'manseng petit': 'Petit manseng', 'tourbat': 'Tourbat', 'fer': 'Fer servadou', 'menu pineau': 'Menu pineau',
+          'savagnin rose': 'Savagnin rose', 'grolleau noir': 'Grolleau', 'gamay noir': 'Gamay', 'malvoisie': 'Malvoisie', 'pinot poir': 'Pinot noir', 'braucol': 'Fer servadou', 'cinsaut': 'Cinsault', 'de petit manseng': 'Petit manseng',
+          'picpoul': 'Piquepoul', 'courbu blanc': 'Courbu', 'macabeo': 'Macabeu'}
+
+
+def grapes_of(text):
+    found = []
+    for piece in re.split(r',|\bet\b|\bou\b|/|;', re.sub(r'\([^)]*\)', '', text)):
+        name = re.sub(r'\b(etc|N|B|Rs|Rg|G|blancs?:|rouges?:|principalement|surtout)\b\.?', '', piece).split(':')[-1].strip(' .%0123456789')
+        if not name or len(name) > 28 or re.search(r'cépage|vin|rouge$|dont|pour|le rosé', name, re.I): continue
+        name = GRAPES.get(key(name), name[0].upper() + name[1:])
+        if name not in found: found.append(name)
+    return found[:9]
+
+
 def loire_model():
-    """« Trouver la Loire » de Di.Vinalisa : ses textes, ses cépages et ses notes. Ses formes, schématiques, laissent la place aux vraies."""
+    """« Trouver la Loire » de Di.Vinalisa : ses vins et ses cépages. Ses formes, schématiques, laissent la place aux vraies."""
     global _loire
     if _loire is None:
         page = open(glob.glob(f'{DATA}/../zips/infos/**/*.html', recursive=True)[0]).read()
         model, _ = json.JSONDecoder().raw_decode(page[page.index('D={"W"') + 2:])
-        typo = lambda t: re.sub(r"(\w)'", r'\1’', t or '')
         style = {'blanc': 'white', 'rouge': 'red', 'rosé': 'rose', 'effervescent': 'sparkling', 'moelleux': 'sweet'}
         rename = {'quarts de chaume grand cru': 'quarts de chaume', 'gros plant du pays nantais': 'gros plant du pays nantais'}
         found = {}
         for a in model['aocs']:
             styles = {style[t] for t in a['types']}
             found[rename.get(key(a['name']), key(a['name']))] = dict(
-                level='local' if a['level'] == 'locale' else 'area', grapes=grapes_of(a['grapes']), note=typo(a['note']), wines=[{'style': s} for s in ORDER if s in styles])
+                level='local' if a['level'] == 'locale' else 'area', grapes=grapes_of(a['grapes']), wines=[{'style': s} for s in ORDER if s in styles])
         area_names = {'nantais': 'Pays nantais', 'anjou': 'Anjou et Saumur', 'touraine': 'Touraine', 'centre': 'Centre-Loire'}
-        _loire = found, {area_names[s['id']]: (typo(s['desc']), grapes_of(s['grapes'])) for s in model['subs']}
+        _loire = found, {area_names[s['id']]: grapes_of(s['grapes']) for s in model['subs']}
     return _loire
 
 
@@ -555,5 +472,9 @@ for region in sys.argv[2:] or list(config):
         if not any(a['level'] == 'local' for a in own):
             for a in own:
                 if a['level'] == 'area': a['level'] = 'local'
+    # Des crus que « Trouver la Loire » cite et que nos parcelles ne dessinent pas : un nom, sans contour.
+    for cru in plan.get('crus', []):
+        extra = cru.get('undrawn', {'names': []})
+        atlas['appellations'] += [dict(slug=slug(name), name=name, area=slug(extra['area']), level='cru', within=cru['of']) for name in extra['names']]
     print(region, write(slug(region), atlas), '+', [write(f'details/{slug(region)}.{area}', content) for area, content in details.items()], len(atlas['areas']), 'sous-régions,', len(atlas['appellations']), 'appellations', atlas['box'], flush=True)
     pickle.dump(cache, open(CACHE, 'wb'))

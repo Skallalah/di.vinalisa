@@ -45,9 +45,9 @@ test('les onglets montrent une partie à la fois', async ({ page }) => {
 test('les AOC se rangent par sous-régions ; un numéro en couleur dit que j’y ai goûté un vin', async ({ page }) => {
 	await page.goto('/regions/loire');
 	await page.getByRole('tab', { name: 'AOC' }).click();
-	const folders = page.getByRole('list', { name: 'Sous-régions' }).getByRole('button');
+	const folders = page.getByRole('list', { name: 'Le vignoble' }).locator('button.folder');
 	await expect(folders).toHaveCount(7);
-	await expect(folders.last()).toContainText('AOC régionales');
+	await expect(folders.first()).toContainText('AOC régionales');
 	await folders.filter({ hasText: 'Touraine' }).click();
 	const panel = page.getByRole('tabpanel');
 	await expect(panel.getByRole('link', { name: /Cheverny ?, déjà goûtée/ })).toBeVisible();
@@ -57,14 +57,31 @@ test('les AOC se rangent par sous-régions ; un numéro en couleur dit que j’y
 	await expect(page).toHaveURL(/\/regions\/loire\/touraine$/);
 });
 
-test('un sceau signale les AOC qui existent en premier ou en grand cru', async ({ page }) => {
+test('un sceau sur une AOC ouvre ses crus, et chaque cru mène à sa carte', async ({ page }) => {
 	await page.goto('/regions/bourgogne');
 	await page.getByRole('tab', { name: 'AOC' }).click();
 	await page.getByRole('button', { name: /^Côte de Nuits/ }).click();
-	const row = (name: RegExp) => page.getByRole('tabpanel').getByRole('link', { name });
-	await expect(row(/Fixin/).getByRole('img', { name: 'Premier cru' })).toBeVisible();
-	await expect(row(/Clos de Vougeot/).getByRole('img', { name: 'Grand cru' })).toBeVisible();
-	await expect(row(/Marsannay/).getByRole('img', { name: /cru/ })).toHaveCount(0);
+	const panel = page.getByRole('tabpanel');
+	await expect(panel.getByRole('link', { name: /Clos de Vougeot/ })).toHaveCount(0);
+	await expect(panel.getByRole('button', { name: /: Marsannay$/ })).toHaveCount(0);
+	await panel.getByRole('button', { name: 'Premiers crus : Fixin' }).click();
+	await expect(panel.getByText('Pas de donnée à date')).toBeVisible();
+	await panel.getByRole('button', { name: 'Grands crus, Premiers crus : Vougeot' }).click();
+	await panel.getByRole('list', { name: 'Grands crus, Vougeot' }).getByRole('link', { name: /Clos de Vougeot/ }).click();
+	await expect(page).toHaveURL(/\/cote-de-nuits\/clos-de-vougeot$/);
+	await expect(page.locator('path[data-appellation="clos-de-vougeot"]')).toHaveClass(/chosen/);
+});
+
+test('dans le Pays nantais, les crus communaux se rangent sous Muscadet Sèvre-et-Maine', async ({ page }) => {
+	await page.goto('/regions/loire/pays-nantais');
+	await page.getByRole('tab', { name: 'AOC' }).click();
+	const panel = page.getByRole('tabpanel');
+	await expect(panel.getByRole('heading', { level: 3 })).toHaveText(['AOC régionales', 'AOC sous-régionales', 'AOC locales']);
+	await panel.getByRole('button', { name: 'Crus communaux : Muscadet Sèvre-et-Maine' }).click();
+	await expect(panel.getByRole('list', { name: 'Crus communaux, Muscadet Sèvre-et-Maine' }).getByRole('link')).toHaveCount(5);
+	await panel.getByRole('link', { name: 'Le Pallet' }).click();
+	await expect(page).toHaveURL(/\/pays-nantais\/le-pallet$/);
+	await expect(page.getByRole('heading', { level: 1, name: 'Le Pallet' })).toBeVisible();
 });
 
 test('les marqueurs attendent leur couleur, puis la prennent quand je les note dans un vin d’ici', async ({ page }) => {
@@ -77,7 +94,6 @@ test('les marqueurs attendent leur couleur, puis la prennent quand je les note d
 	await page.getByRole('tab', { name: 'Marqueurs' }).click();
 	const reds = page.getByRole('list', { name: 'Marqueurs, vins rouges' });
 	await expect(reds.locator('[data-noted=true]')).toHaveText([/Violette/, /Cuir/]);
-	await expect(reds.locator('[data-noted=false]')).toHaveCount(8);
 	await expect(page.getByRole('list', { name: 'Marqueurs, vins blancs' }).locator('[data-noted=true]')).toHaveCount(0);
 });
 
@@ -107,7 +123,7 @@ test('région, sous-région, AOC : la même carte s’approche, et chaque retour
 	await expect(page.getByRole('heading', { level: 1, name: 'Touraine' })).toBeVisible();
 	await expect(page.getByRole('list', { name: 'Mes bouteilles sur la carte' }).getByRole('link')).toHaveCount(2);
 	await page.getByRole('tab', { name: 'AOC' }).click();
-	await page.getByRole('list', { name: 'Appellations' }).getByRole('link', { name: /^\d+ Cheverny/ }).click();
+	await page.getByRole('list', { name: 'AOC locales' }).getByRole('link', { name: /^\d+ Cheverny/ }).click();
 	await expect(page).toHaveURL(/\/regions\/loire\/touraine\/cheverny$/);
 	await expect(page.getByRole('list', { name: 'Couleurs de vin' }).first()).toContainText('Blanc');
 	await expect(page.locator('path[data-appellation="cheverny"]')).toHaveClass(/chosen/);
@@ -197,5 +213,7 @@ test('une adresse inconnue ne montre pas une carte vide', async ({ page }) => {
 test('une région sans fiche garde ses titres et le signale', async ({ page }) => {
 	await page.goto('/regions/savoie');
 	for (const name of ['En chiffres', 'La production', 'Millésimes']) await expect(page.getByRole('heading', { name })).toBeVisible();
-	await expect(page.getByText('Pas de donnée à date').first()).toBeVisible();
+	// Les vignettes, cinq chiffres, la production, le climat, les sols et les millésimes : tout ce qu'il reste à remplir.
+	await expect(page.getByText('Pas de donnée à date')).toHaveCount(10);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });

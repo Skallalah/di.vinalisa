@@ -2,20 +2,20 @@
 	import type { Grouping } from '#lib/domain/collection.ts';
 
 	/** On revient à la collection là où on l'a quittée. */
-	const place = { grouping: 'region' as Grouping, group: '', shelf: 0 };
+	const place = { grouping: 'region' as Grouping, group: '' };
 </script>
 
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import BottleStage from '#lib/components/BottleStage.svelte';
+	import { afterNavigate } from '$app/navigation';
 	import BrandTitle from '#lib/components/BrandTitle.svelte';
+	import ColorShelves from '#lib/components/ColorShelves.svelte';
 	import FranceMap from '#lib/components/FranceMap.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
 	import { groupWines, normalizeRegion } from '#lib/domain/collection.ts';
-	import { describeStats, describeWine } from '#lib/domain/format.ts';
+	import { describeStats } from '#lib/domain/format.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
-	import { link } from '#lib/paths.ts';
 
 	const options = [
 		{ id: 'region', label: 'Régions' },
@@ -35,21 +35,25 @@
 	let hasMoved = $state(false);
 
 	let names: HTMLElement;
-	let shelf = $state<HTMLElement>();
 
 	onMount(() => {
 		names.scrollLeft = index * names.clientWidth;
-		if (shelf) shelf.scrollLeft = place.shelf;
+	});
+
+	/** Au retour d'une fiche, la bouteille quittée est sous les yeux. */
+	afterNavigate(({ from }) => {
+		const id = from?.params?.wineId;
+		if (id) document.querySelector(`main a[href$="/collection/${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
 	});
 
 	function show(next: number) {
 		if (next === index || !groups[next]) return;
 		index = next;
 		hasMoved = true;
-		remember(0);
+		remember();
 	}
-	function remember(shelfPosition: number) {
-		Object.assign(place, { grouping, group: group.name, shelf: shelfPosition });
+	function remember() {
+		Object.assign(place, { grouping, group: group.name });
 	}
 	const trackNames = () => show(Math.round(names.scrollLeft / names.clientWidth));
 	function step(by: number) {
@@ -61,7 +65,7 @@
 		grouping = next;
 		index = 0;
 		hasMoved = true;
-		remember(0);
+		remember();
 		await tick();
 		names.scrollTo({ left: 0, behavior: 'instant' });
 	}
@@ -98,39 +102,16 @@
 	</div>
 	<p class="visually-hidden" role="status">{group.name}, {describeStats(group.stats)}</p>
 	{#key `${grouping} ${group.name}`}
-		<ul
-			bind:this={shelf}
-			class={{ moved: hasMoved, few: group.wines.length < 3 }}
-			aria-label="Mes bouteilles"
-			onscroll={(event) => remember(event.currentTarget.scrollLeft)}
-		>
-			{#each group.wines as wine, at (wine.id)}
-				<li style:--at={at}>
-					<a href={link(`/collection/${wine.id}`)} aria-labelledby="wine-{wine.id}">
-						<div class="bottle"><BottleStage {wine} /></div>
-						<h3 id="wine-{wine.id}">{wine.title}</h3>
-						<p>{describeWine(wine)}</p>
-					</a>
-				</li>
-			{/each}
-		</ul>
+		<div class={['shelves', { moved: hasMoved }]}><ColorShelves wines={group.wines} showsEmpty={grouping === 'region'} /></div>
 	{/key}
 </div>
 </PageMood>
 
 <style>
-	.screen {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		height: calc(100svh - var(--bottom-height));
-		min-height: calc(540px - (var(--bottom-height) - var(--tab-bar-height)));
-		overflow: hidden;
-	}
 	.atlas {
 		position: relative;
-		flex: 1 1 52%;
-		min-height: 0;
+		height: clamp(340px, 52svh, 460px);
+		overflow: hidden;
 	}
 	header {
 		position: relative;
@@ -210,66 +191,17 @@
 		opacity: 0.35;
 		cursor: default;
 	}
-	ul {
-		position: relative;
-		flex: 1 1 48%;
-		min-height: 0;
-		display: flex;
-		gap: 10px;
-		overflow: auto hidden;
-		scroll-snap-type: x proximity;
-		scrollbar-width: none;
-		padding: 14px var(--gutter) 0;
-		scroll-padding-inline: var(--gutter);
+	/* Les mêmes rangées que dans une région. */
+	.shelves {
+		padding: 30px var(--gutter) 40px;
 	}
-	li {
-		flex: 0 0 38%;
-		min-width: 0;
-		scroll-snap-align: start;
-		view-timeline: --bottle-light inline;
+	.moved {
+		animation: settle var(--motion-base) var(--motion-ease-out);
 	}
-	.few {
-		justify-content: center;
-	}
-	.few li {
-		flex-basis: calc(50% - 5px);
-	}
-	a {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		height: 100%;
-		padding-bottom: 34px;
-		text-align: center;
-	}
-	.bottle {
-		flex: 1;
-		min-height: 0;
-		margin-bottom: 14px;
-	}
-	h3,
-	li p {
-		width: 100%;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	h3 {
-		font-size: 21px;
-		line-height: 1.15;
-		letter-spacing: -0.02em;
-	}
-	li p {
-		font-size: 13px;
-		font-weight: 600;
-	}
-	.moved li {
-		animation: stand-up var(--motion-slow) calc(min(var(--at), 4) * 60ms) var(--motion-ease-out) both;
-	}
-	@keyframes stand-up {
+	@keyframes settle {
 		from {
 			opacity: 0;
-			transform: translateY(70px) rotate(4deg);
+			transform: translateY(18px);
 		}
 	}
 	@supports (animation-timeline: view()) {

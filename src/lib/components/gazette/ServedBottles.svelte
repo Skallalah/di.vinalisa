@@ -5,6 +5,7 @@
 	import { link } from '#lib/paths.ts';
 	import BottleStage from '../BottleStage.svelte';
 	import Icon from '../Icon.svelte';
+	import NoData from '../NoData.svelte';
 
 	/** Les bouteilles d'une page du carnet, à faire défiler. `from` : le numéro de service de la première. */
 	let { title, wines, from }: { title: string; wines: readonly ServedWine[]; from: number } = $props();
@@ -16,7 +17,7 @@
 			['AOC', wine.appellation ?? wine.designation],
 			['Domaine', wine.estate],
 			['Vigneron', wine.winemaker]
-		].filter(([, value]) => value);
+		] as const;
 </script>
 
 <section>
@@ -29,7 +30,7 @@
 					<div class="words">
 						<p class="number">{from + index}{#if isFavorite}<span role="img" aria-label="Coup de cœur de la soirée"><Icon name="medal" size={40} /></span>{/if}</p>
 						<h3>{wine.title}</h3>
-						<dl>{#each factsOf(wine) as [label, value] (label)}<div><dt>{label}</dt><dd>{value}</dd></div>{/each}</dl>
+						<dl>{#each factsOf(wine) as [label, value] (label)}<div><dt>{label}</dt><dd>{#if value}{value}{:else}<NoData />{/if}</dd></div>{/each}</dl>
 						{#if wine.priceEuros}<p class="price">{formatPrice(wine.priceEuros).replace(',00', '')}</p>{/if}
 					</div>
 				</a>

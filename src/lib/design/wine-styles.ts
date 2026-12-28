@@ -5,7 +5,7 @@ export const wineStyles: Record<BottleStyle, { name: string; color: string }> = 
 	red: { name: 'Rouge', color: '#651B1B' },
 	white: { name: 'Blanc', color: '#EFE3B4' },
 	rose: { name: 'Rosé', color: '#E48F86' },
-	sparkling: { name: 'Bulles', color: '#FFFFFF' },
+	sparkling: { name: 'Effervescent', color: '#FFFFFF' },
 	sweet: { name: 'Doux', color: '#D9A441' }
 };
 

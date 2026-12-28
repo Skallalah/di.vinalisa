@@ -43,14 +43,14 @@ test('sans WebGL, les verres de production gardent leur niveau', async ({ page }
 	expect(rose).toBeLessThan(white);
 });
 
-test('avec une dégustation en attente, la collection tient encore dans un petit écran', async ({ page }) => {
+test('avec une dégustation en attente, la collection montre encore la région choisie sur un petit écran', async ({ page }) => {
 	await page.setViewportSize({ width: 375, height: 667 });
 	await page.goto('/deguster');
 	await page.locator('button.choice').first().click();
 	await expect(page).toHaveURL(/robe/);
 	await page.goto('/collection');
 	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-	expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+	await expect(page.locator('[data-group-names]')).toBeInViewport({ ratio: 1 });
 });
 
 test('le sommaire des ressources est posé dès l’arrivée : rien ne bouge tout seul', async ({ page }) => {

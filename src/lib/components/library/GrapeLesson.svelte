@@ -6,7 +6,7 @@
 	import AromaIcon from '../AromaIcon.svelte';
 	import Icon from '../Icon.svelte';
 	import NoData from '../NoData.svelte';
-	import WineShelf from '../guide/WineShelf.svelte';
+	import ColorShelves from '../ColorShelves.svelte';
 	import GrapeMap from './GrapeMap.svelte';
 
 	/** La fiche d'un cépage, dans l'ordre des infographies : la carte, les arômes du frais au chaud, le caractère. */
@@ -58,10 +58,8 @@
 		{/each}
 	</dl>
 {:else}<NoData />{/if}
-{#if wines.length}
-	<h2>Tes bouteilles</h2>
-	<WineShelf {wines} label="Mes bouteilles de {grape.name}" />
-{/if}
+<h2>Tes bouteilles</h2>
+{#if wines.length}<div class="bottles"><ColorShelves {wines} /></div>{:else}<NoData text="Pas de bouteille" />{/if}
 
 <style>
 	/* Le bandeau rosé des fiches cépages. */

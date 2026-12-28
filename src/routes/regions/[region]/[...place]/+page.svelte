@@ -12,6 +12,7 @@
 <script lang="ts">
 	import { afterNavigate, goto } from '$app/navigation';
 	import BackButton from '#lib/components/BackButton.svelte';
+	import ColorShelves from '#lib/components/ColorShelves.svelte';
 	import GrapeBunch, { type BunchGrape } from '#lib/components/GrapeBunch.svelte';
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
 	import NoData from '#lib/components/NoData.svelte';
@@ -22,14 +23,13 @@
 	import ProductionGlasses from '#lib/components/guide/ProductionGlasses.svelte';
 	import ShareBars from '#lib/components/guide/ShareBars.svelte';
 	import WineDots from '#lib/components/guide/WineDots.svelte';
-	import WineShelf from '#lib/components/guide/WineShelf.svelte';
 	import {
 		appellationFacts, appellationLists, appellationPath, areaFacts, bottlesIn, placeHref, regionFacts, stepsTo
 	} from '#lib/domain/atlas.ts';
 	import { appellationKey } from '#lib/domain/collection.ts';
 	import { typeset } from '#lib/domain/format.ts';
 	import { markersOf } from '#lib/domain/grape-aromas.ts';
-	import { placeGrapes, type PlaceGrapes } from '#lib/domain/place-grapes.ts';
+	import { placeGrapes, type PlaceGrape } from '#lib/domain/place-grapes.ts';
 	import { winesOf, type StatKind } from '#lib/domain/region-guide.ts';
 	import type { WineColor } from '#lib/domain/wine.ts';
 	import { landPath, regionShapes } from '#lib/map/france.ts';
@@ -42,11 +42,13 @@
 	const { name, guide, atlas, ground, place } = $derived(data);
 	const isRegion = $derived(place.kind === 'region');
 	const root = $derived(placeHref(name, { kind: 'region' }));
-	const steps = $derived(stepsTo(name, place));
+	const steps = $derived(stepsTo(name, atlas, place));
 	const title = $derived(steps.at(-1)!.name);
 	const parent = $derived(steps.at(-2));
+	/** Au-dessus du titre, par où l'on est passé. Un cru ne garde que son AOC : la ligne est courte. */
+	const trail = $derived(steps.slice(steps.length > 3 ? -2 : 0, -1));
 	const facts = $derived(
-		place.kind === 'region' ? regionFacts(atlas, guide) : place.kind === 'area' ? areaFacts(atlas, place.area) : appellationFacts(place.appellation)
+		place.kind === 'region' ? regionFacts(atlas, guide) : place.kind === 'area' ? areaFacts(atlas, place.area, guide) : appellationFacts(place.appellation)
 	);
 
 	const regionWines = $derived(winesOf(name, notebookState.wines));
@@ -62,7 +64,7 @@
 	const notes = $derived(notebookState.notes.filter(({ id }) => placeWines.has(id)));
 
 	const vines = $derived(placeGrapes(name, place, facts, wines));
-	const toBunch = ({ list }: PlaceGrapes): BunchGrape[] => {
+	const toBunch = (list: readonly PlaceGrape[]): BunchGrape[] => {
 		const largest = Math.max(...list.map(({ percent = 0 }) => percent));
 		return list.map(({ slug, name, count, percent }) => ({
 			slug, name, count, detail: percent ? `${percent} %` : undefined, weight: largest ? (percent ?? 0) / largest : undefined
@@ -72,40 +74,26 @@
 	/** La grappe s'ouvre sur la couleur qui domine ici, puis garde celle que j'ai choisie. */
 	let pickedColor = $state<WineColor>();
 	const partOf = (style: string) => facts.wines.find((wine) => wine.style === style)?.percent ?? 0;
-	const isMostlyWhite = $derived(!vines.red.list.length || (vines.white.list.length > 0 && (partOf('white') > partOf('red') || facts.wines[0]?.style === 'white')));
+	const isMostlyWhite = $derived(!vines.red.length || (vines.white.length > 0 && (partOf('white') > partOf('red') || facts.wines[0]?.style === 'white')));
 	const grapeColor = $derived<WineColor>(pickedColor ?? (isMostlyWhite ? 'white' : 'red'));
-	const markers = $derived({ red: markersOf(vines.red.list, 'red', notes, name), white: markersOf(vines.white.list, 'white', notes, name) });
-	const shelves = [
-		{ type: 'red', title: 'Rouges' },
-		{ type: 'white', title: 'Blancs' },
-		{ type: 'sparkling', title: 'Effervescents' }
-	] as const;
-	/** La phrase de la Gazette sur une sous-région, ou sur toute la région. */
-	const noteOf = (area?: string) => {
-		const found = guide.appellations.filter(({ note, area: at }) => note && (area ? at === area : !atlas.areas.some(({ name }) => name === at)));
-		return found.map(({ note }) => note).join(' ') || undefined;
-	};
+	const markers = $derived({ red: markersOf(vines.red, 'red', notes, name), white: markersOf(vines.white, 'white', notes, name) });
 	const traits = $derived([
 		{ icon: 'climate', label: 'Climat', text: facts.climate },
 		{ icon: 'soils', label: 'Sols', text: facts.soils }
 	] as const);
 	const statIcons: Record<StatKind, IconName> = { area: 'area', growers: 'growers', bottles: 'collection', organic: 'organic', export: 'export' };
+	/** Toujours les cinq mêmes chiffres : celui qui manque se voit. */
 	const stats = $derived(
-		isRegion && guide.stats
-			? guide.stats
-			: facts.hectares
-				? [{ kind: 'area' as const, value: facts.hectares.toLocaleString('fr-FR'), label: place.kind === 'appellation' ? 'hectares' : 'hectares, somme des AOC connues' }]
-				: undefined
+		([
+			{ kind: 'area', label: 'hectares' },
+			{ kind: 'growers', label: 'producteurs' },
+			{ kind: 'bottles', label: 'bouteilles par an' },
+			{ kind: 'organic', label: 'en bio' },
+			{ kind: 'export', label: 'à l’export' }
+		] as const).map((stat) => ({ ...stat, value: isRegion ? guide.stats?.find(({ kind }) => kind === stat.kind)?.value : undefined }))
 	);
-	const production = $derived(
-		isRegion
-			? guide.production
-			: facts.wines.length === 1
-				? [{ style: facts.wines[0].style, percent: 100 }]
-				: facts.wines[0]?.percent
-					? facts.wines.map(({ style, percent }) => ({ style, percent: percent! }))
-					: undefined
-	);
+	/** Des verres seulement quand leurs parts nous ont été données, jamais déduites. */
+	const production = $derived(isRegion ? guide.production : undefined);
 
 	/** La taille du nom suit son plus long mot, et sa longueur entière. */
 	const letters = $derived(Math.max(...title.split(/[\s-]/).map((word) => word.length), 6));
@@ -152,7 +140,7 @@
 			<BackButton href={parent?.href ?? '/regions'} label={parent ? `Retour à ${parent.name}` : 'Retour à la carte'} />
 			{#if parent}
 				<nav class="steps" aria-label="Où je suis">
-					{#each steps.slice(0, -1) as { name: step, href } (href)}<a href={link(href)} data-sveltekit-reset="false">{step}</a>{/each}
+					{#each trail as { name: step, href } (href)}<a href={link(href)} data-sveltekit-reset="false">{step}</a>{/each}
 				</nav>
 			{/if}
 			<!-- Un nom court se tient à côté du retour, comme sur une fiche de vin ; un long passe dessous. -->
@@ -170,7 +158,7 @@
 		{/key}
 		</div>
 		<div class="sheet" style:--overlap="{overlap}px">
-		{#if facts.wines.length}<div class="wines"><WineDots wines={facts.wines} isDetailed /></div>{/if}
+		<div class="wines">{#if facts.wines.length}<WineDots wines={facts.wines} isDetailed />{:else}<NoData />{/if}</div>
 
 		<div class="book">
 			<div class={['tabs', { stuck: isStuck }]} role="tablist" aria-label={title} tabindex="-1" bind:this={strip} onkeydown={move}>
@@ -182,15 +170,13 @@
 				<div class="panel" id="volet" role="tabpanel" aria-labelledby="onglet-{tab}">
 					{#if tab === 'terroir'}
 						<h2>En chiffres</h2>
-						{#if stats}
-							<dl class={['stats', { single: stats.length === 1 }]}>
-								{#each stats as { kind: stat, value, label } (stat)}
-									<div><Icon name={statIcons[stat]} size={28} /><dd>{typeset(value)}</dd><dt>{label}</dt></div>
-								{/each}
-							</dl>
-						{:else}<NoData />{/if}
+						<dl class="stats">
+							{#each stats as { kind: stat, value, label } (stat)}
+								<div><Icon name={statIcons[stat]} size={28} />{#if value}<dd>{typeset(value)}</dd>{/if}<dt>{label}</dt>{#if !value}<dd class="missing"><NoData /></dd>{/if}</div>
+							{/each}
+						</dl>
 						<h2>La production</h2>
-						{#if production ?? facts.wines.length}<ProductionGlasses production={production ?? facts.wines} />{#if !production && !facts.wines.some(({ percent }) => percent)}<p class="unknown">Les parts ne sont pas connues</p>{/if}{:else}<NoData />{/if}
+						{#if production}<ProductionGlasses {production} />{:else}<NoData />{/if}
 						<dl class="traits">
 							{#each traits as { icon, label, text } (label)}
 								<div>
@@ -200,7 +186,7 @@
 								</div>
 							{/each}
 						</dl>
-						<section class="vintages">
+						<section class="vintages on-ink">
 							<h2>Millésimes</h2>
 							{#if guide.vintages}
 								<ul aria-label="Millésimes">{#each guide.vintages as year (year)}<li>{year}</li>{/each}</ul>
@@ -208,36 +194,20 @@
 							{:else}<NoData />{/if}
 						</section>
 					{:else if tab === 'cepages'}
-						{#if vines.red.list.length || vines.white.list.length}
-							<GrapeBunch
-								grapes={bunches}
-								bind:color={() => grapeColor, (next) => (pickedColor = next)}
-								sizeMeaning={vines[grapeColor].list.some(({ percent }) => percent)
-									? vines[grapeColor].isShareOfColor
-										? `Plus il est gros, plus il pèse dans les ${grapeColor === 'red' ? 'rouges' : 'blancs'}`
-										: 'Plus il est gros, plus il est planté ici'
-									: undefined}
-							/>
-						{:else}<NoData />{/if}
+						<GrapeBunch grapes={bunches} bind:color={() => grapeColor, (next) => (pickedColor = next)} />
 					{:else if tab === 'aoc'}
 						{#if place.kind === 'appellation'}
 							<h2>{place.area ? place.area.name : 'AOC régionales'}</h2>
 						{:else}
 							<p class="count"><b>{counted.length || listed.length}</b> {counted.length ? 'AOC' : 'crus'}</p>
 						{/if}
-						{#if !isRegion && facts.text}<p class="text">{typeset(facts.text)}</p>{/if}
-						<PlaceList {atlas} {place} {root} {tasted} {noteOf} />
+						<PlaceList {atlas} {place} {root} {tasted} />
 						{#if isRegion && guide.appellationShares}
 							<h2>La part de chacune</h2>
 							<ShareBars shares={guide.appellationShares} label="Part de chaque appellation" />
 						{/if}
 					{:else if tab === 'bouteilles'}
-						{#each shelves.map((shelf) => ({ ...shelf, own: wines.filter(({ type }) => type === shelf.type) })) as { type, title: shelf, own } (type)}
-							<section class="shelf">
-								<h2>{shelf}</h2>
-								{#if own.length}<WineShelf wines={own} label="Mes bouteilles, {shelf.toLowerCase()}" isSmall />{:else}<p>Pas de bouteille</p>{/if}
-							</section>
-						{/each}
+						<div><ColorShelves {wines} showsEmpty /></div>
 					{:else}
 						<MarkerBoard {markers} />
 					{/if}
@@ -343,14 +313,14 @@
 		stroke: var(--color-wine);
 	}
 	/* Ses couleurs de vin, juste sous la carte. */
+	/* Un volet arrive par la droite sans élargir la page. */
+	.book {
+		overflow-x: clip;
+	}
 	.wines {
 		display: grid;
 		justify-content: center;
 		padding: 10px var(--gutter) 20px;
-	}
-	.text {
-		font: italic 400 18px/1.35 var(--font-accent);
-		text-wrap: pretty;
 	}
 	/* Un seul onglet souligné d'un trait oblique, comme dans la dégustation ; aucun aplat. */
 	.tabs {
@@ -444,7 +414,8 @@
 	.stats {
 		display: grid;
 		grid-template-columns: repeat(6, 1fr);
-		gap: 30px 4px;
+		gap: 30px 0;
+		margin-inline: -10px;
 	}
 	.stats div {
 		grid-column: span 2;
@@ -454,9 +425,6 @@
 	}
 	.stats div:nth-child(4) {
 		grid-column: 2 / span 2;
-	}
-	.stats.single div {
-		grid-column: 1 / -1;
 	}
 	.stats :global(svg) {
 		color: var(--accent);
@@ -511,30 +479,17 @@
 		letter-spacing: -0.06em;
 		font-variant-numeric: lining-nums;
 	}
-	.unknown {
-		text-align: center;
-		font: italic 400 16px/1.25 var(--font-accent);
-		color: var(--text-soft);
+	/* Sous une icône, la pastille tient sur deux lignes : trois chiffres restent côte à côte. */
+	.stats .missing {
+		margin-top: 7px;
+		letter-spacing: normal;
+		white-space: normal;
 	}
-	/* Une rangée par couleur de vin, posée sur son filet. */
-	.shelf {
-		display: grid;
-		gap: 16px;
-		min-width: 0;
-		padding-bottom: 22px;
-		border-bottom: 1px solid var(--rule);
-	}
-	.shelf:last-child {
-		border: 0;
-	}
-	.shelf h2 {
-		margin: 0;
-		font-size: 30px;
-	}
-	.shelf p {
-		padding-block: 14px;
-		font: italic 400 19px/1.2 var(--font-accent);
-		color: var(--text-soft);
+	.missing :global(.no-data) {
+		width: 113px;
+		gap: 5px;
+		padding-inline: 10px 7px;
+		font-size: 11.5px;
 	}
 	@keyframes turn {
 		from {

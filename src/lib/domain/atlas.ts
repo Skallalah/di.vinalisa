@@ -1,4 +1,5 @@
 import { appellationKey, normalizeGrape } from './collection.ts';
+import { parentsOf } from './cru-ranks.ts';
 import { regionSlug, type BottleStyle, type RegionGuide } from './region-guide.ts';
 import type { RegionName } from './regions.ts';
 import type { Wine } from './wine.ts';
@@ -20,7 +21,6 @@ interface Outline {
 	path: string;
 }
 export interface Area extends Outline {
-	text?: string;
 	grapes?: readonly string[];
 }
 export interface Appellation extends Partial<Pick<Outline, 'anchor' | 'box' | 'path'>> {
@@ -34,12 +34,11 @@ export interface Appellation extends Partial<Pick<Outline, 'anchor' | 'box' | 'p
 	within?: string;
 	wines?: readonly WineShare[];
 	grapes?: readonly string[];
-	climate?: string;
-	soils?: string;
-	surface?: { hectares: number; year?: number };
-	note?: string;
 }
-/** La carte d'une région, tracée par scripts/atlas/trace.py. */
+/**
+ * La carte d'une région : ses noms et ses contours, tracés par scripts/atlas/trace.py d'après l'INAO.
+ * Les vins et les cépages d'une AOC ne s'y trouvent que si un fichier de Di.Vinalisa les donne : aujourd'hui, la Loire.
+ */
 export interface Atlas {
 	name: string;
 	/** Combien de mètres vaut une unité. */
@@ -94,22 +93,22 @@ export function placeHref(region: RegionName, place: Place) {
 	return place.kind === 'region' ? root : `${root}/${place.kind === 'area' ? place.area.slug : appellationPath(place.appellation)}`;
 }
 
-/** De la région au lieu où l'on est. */
-export function stepsTo(region: RegionName, place: Place): { name: string; href: string }[] {
+/** De la région au lieu où l'on est ; un cru passe par son AOC. */
+export function stepsTo(region: RegionName, atlas: Atlas, place: Place): { name: string; href: string }[] {
 	const steps = [{ name: region as string, href: placeHref(region, { kind: 'region' }) }];
 	if (place.kind !== 'region' && place.area) steps.push({ name: place.area.name, href: placeHref(region, { kind: 'area', area: place.area }) });
+	const parent = place.kind === 'appellation' ? parentsOf(atlas, place.appellation)[0] : undefined;
+	if (parent) steps.push({ name: parent.name, href: placeHref(region, { kind: 'appellation', appellation: parent }) });
 	if (place.kind === 'appellation') steps.push({ name: place.appellation.name, href: placeHref(region, place) });
 	return steps;
 }
 
 /** Les mêmes informations pour une région, une sous-région et une AOC. */
 export interface PlaceFacts {
-	text?: string;
 	wines: readonly WineShare[];
 	grapes: readonly string[];
 	climate?: string;
 	soils?: string;
-	hectares?: number;
 }
 
 const styleOrder: readonly BottleStyle[] = ['red', 'white', 'rose', 'sparkling', 'sweet'];
@@ -122,31 +121,21 @@ function rank(values: Iterable<string>) {
 
 const isOwn = ({ within }: Appellation) => !within;
 
+/** Ce que les AOC d'un lieu disent ensemble : leurs couleurs de vin et leurs cépages, le plus cité d'abord. */
 function gather(appellations: readonly Appellation[]): PlaceFacts {
 	const styles = new Set(appellations.flatMap(({ wines = [] }) => wines.map(({ style }) => style)));
-	const own = appellations.filter(isOwn);
-	const hectares = own.reduce((sum, { surface }) => sum + (surface?.hectares ?? 0), 0);
 	return {
 		wines: styleOrder.filter((style) => styles.has(style)).map((style) => ({ style })),
-		grapes: rank(own.flatMap(({ grapes = [] }) => grapes.map(normalizeGrape))).slice(0, 8),
-		climate: rank(own.flatMap(({ climate }) => climate ?? []))[0],
-		soils: rank(own.flatMap(({ soils }) => soils ?? [])).slice(0, 2).join(' ; ') || undefined,
-		hectares: hectares || undefined
+		grapes: rank(appellations.filter(isOwn).flatMap(({ grapes = [] }) => grapes.map(normalizeGrape))).slice(0, 8)
 	};
 }
 
 export const appellationsOf = (atlas: Atlas, area: Pick<Area, 'slug'>) => atlas.appellations.filter((entry) => entry.area === area.slug);
 
-export function areaFacts(atlas: Atlas, area: Area): PlaceFacts {
-	const own = appellationsOf(atlas, area);
-	// Une zone sans AOC à elle, comme la Montagne de Reims, porte celle de toute la région.
-	const facts = gather(own.some(isOwn) ? own : atlas.appellations.filter(({ level, within }) => level === 'regional' && !within));
-	return {
-		...facts,
-		text: area.text,
-		grapes: area.grapes?.length ? area.grapes.map(normalizeGrape) : facts.grapes,
-		hectares: own.some(isOwn) ? facts.hectares : undefined
-	};
+export function areaFacts(atlas: Atlas, area: Area, guide: RegionGuide): PlaceFacts {
+	const facts = gather(appellationsOf(atlas, area));
+	const listed = area.grapes ?? guide.grapes.find((entry) => entry.area === area.name)?.names;
+	return { ...facts, grapes: listed?.map(normalizeGrape) ?? facts.grapes };
 }
 
 export function regionFacts(atlas: Atlas, guide: RegionGuide): PlaceFacts {
@@ -154,19 +143,12 @@ export function regionFacts(atlas: Atlas, guide: RegionGuide): PlaceFacts {
 	return {
 		...facts,
 		wines: guide.production?.map(({ style, percent }) => ({ style, percent })) ?? facts.wines,
-		climate: guide.climate ?? facts.climate,
-		soils: guide.soils ?? facts.soils
+		climate: guide.climate,
+		soils: guide.soils
 	};
 }
 
-export const appellationFacts = ({ wines = [], grapes = [], climate, soils, surface, note }: Appellation): PlaceFacts => ({
-	text: note,
-	wines,
-	grapes: grapes.map(normalizeGrape),
-	climate,
-	soils,
-	hectares: surface?.hectares
-});
+export const appellationFacts = ({ wines = [], grapes = [] }: Appellation): PlaceFacts => ({ wines, grapes: grapes.map(normalizeGrape) });
 
 export interface AppellationList {
 	title?: string;
@@ -197,7 +179,7 @@ export function appellationLists(atlas: Atlas, area?: Area): AppellationList[] {
 		{ title: areCrus ? (atlas.name === 'Alsace' ? 'Grands crus' : 'Crus') : undefined, isNumbered: true, entries: alongTheRoad(pick('local')) },
 		{ title: 'Grands crus', isNumbered: false, entries: alongTheRoad(pick('grand-cru')) },
 		{ title: 'Crus', isNumbered: false, entries: alongTheRoad(pick('cru')) },
-		{ title: 'AOC de toute la sous-région', isNumbered: false, entries: pick('area') },
+		{ title: 'AOC sous-régionales', isNumbered: false, entries: pick('area') },
 		{ title: 'AOC régionales', isNumbered: false, entries: pick('regional') }
 	].filter(({ entries }) => entries.length);
 }

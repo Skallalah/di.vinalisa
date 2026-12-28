@@ -71,7 +71,7 @@
 
 		<div class="topic">
 			<h3>Mes cépages <span>{shownGrapes.tasted.length} sur {shownGrapes.tasted.length + shownGrapes.others.length}</span></h3>
-			<GrapeBunch grapes={bunches} bind:color={grapeColor} sizeMeaning="Plus il est gros, plus tu en as goûté" />
+			<GrapeBunch grapes={bunches} bind:color={grapeColor} />
 			{#if shownGrapes.tasted.length && shownGrapes.others.length}
 				<button class="more" aria-expanded={isWholeBunch} onclick={() => (isWholeBunch = !isWholeBunch)}>
 					{isWholeBunch ? 'Ne garder que les cépages goûtés' : `Voir les ${shownGrapes.others.length} à découvrir`}

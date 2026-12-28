@@ -4,56 +4,12 @@ import type { RegionName } from './regions.ts';
 import type { TastingNote } from './tasting-note.ts';
 import type { WineColor } from './wine.ts';
 
-/**
- * Les arômes que l'on attend d'un cépage, les plus typiques d'abord.
- * Sources, cépage par cépage, dans docs/aromes.md. Un cépage sans source sûre n'y est pas : il n'annonce rien.
- */
-const typical: Readonly<Record<string, readonly string[]>> = {
-	Merlot: ['mure', 'cerise', 'pruneau', 'confiture'],
-	'Cabernet Sauvignon': ['cassis', 'cedre', 'tabac', 'poivron-vert'],
-	'Cabernet franc': ['framboise', 'cerise', 'violette', 'reglisse'],
-	'Pinot noir': ['cerise', 'framboise', 'fraise', 'violette', 'champignon'],
-	Gamay: ['fraise', 'framboise'],
-	Meunier: ['framboise', 'groseille', 'prune', 'fumee'],
-	Nielluccio: ['fraise', 'violette', 'prune', 'groseille', 'tabac'],
-	Sciaccarello: ['groseille', 'framboise', 'mure', 'poivre', 'cassis'],
-	Grenache: ['cerise', 'poivre', 'figue', 'cacao'],
-	Syrah: ['violette', 'cassis', 'reglisse', 'poivre'],
-	Carignan: ['mure', 'myrtille', 'cerise'],
-	Mourvèdre: ['mure', 'myrtille', 'gibier', 'framboise'],
-	Cinsault: ['fraise', 'framboise', 'rose'],
-	Trousseau: ['poivre'],
-	Malbec: ['mure', 'myrtille', 'cerise', 'amande'],
-	Tannat: ['framboise', 'cannelle', 'tabac'],
-	Négrette: ['violette', 'reglisse', 'fraise'],
-	'Fer servadou': ['cassis', 'framboise'],
-	Duras: ['poivre'],
-	Mondeuse: ['cerise'],
-	Riesling: ['agrumes-confits', 'peche', 'hydrocarbure', 'pierre-a-fusil', 'abricot'],
-	Gewurztraminer: ['rose', 'litchi', 'pamplemousse'],
-	'Pinot gris': ['abricot', 'peche', 'fumee'],
-	Muscat: ['rose'],
-	'Muscat à petits grains': ['rose'],
-	Sémillon: ['miel', 'cire', 'acacia', 'noisette'],
-	'Sauvignon blanc': ['pamplemousse', 'buis', 'genet', 'herbe-coupee', 'passion'],
-	Muscadelle: ['chevrefeuille', 'acacia'],
-	Chardonnay: ['poire', 'peche', 'noisette', 'beurre', 'miel', 'brioche'],
-	Aligoté: ['citron', 'pomme-verte', 'acacia', 'noisette'],
-	Vermentino: ['amande', 'pomme-verte'],
-	Savagnin: ['noix', 'amande', 'noisette'],
-	Jacquère: ['pierre-a-fusil', 'poire', 'pomme-verte', 'peche'],
-	Altesse: ['beurre', 'pain-grille'],
-	Roussanne: ['miel', 'abricot', 'poire', 'acacia', 'coing'],
-	Marsanne: ['noisette'],
-	Viognier: ['abricot', 'peche', 'mangue'],
-	Clairette: ['pomme-verte'],
-	Bourboulenc: ['amande', 'pomme-verte', 'vanille'],
-	'Grenache blanc': ['melon', 'coing'],
-	'Chenin blanc': ['miel', 'coing', 'acacia', 'peche', 'cannelle'],
-	'Melon de Bourgogne': ['pierre-a-fusil'],
-	'Petit manseng': ['peche'],
-	'Gros manseng': ['abricot', 'coing'],
-	'Len de l’el': ['pomme-verte', 'poire']
+/** Un dessin de nos infographies réunit parfois plusieurs arômes : « Framboise, fraise, cerise ». Ici, chacun a le sien. */
+const drawn: Readonly<Record<string, readonly string[]>> = {
+	'Framboise, fraise, cerise': ['framboise', 'fraise', 'cerise'],
+	Cassis: ['cassis'],
+	'Cerise noire, mûre, prune': ['cerise', 'mure', 'prune'],
+	'Champignon, truffe': ['champignon', 'truffe']
 };
 
 const isOf = (color: WineColor) => {
@@ -62,11 +18,10 @@ const isOf = (color: WineColor) => {
 };
 const known: Record<WineColor, (id: string) => boolean> = { red: isOf('red'), white: isOf('white') };
 
-/** Nos infographies d'abord, quand elles décrivent ce cépage dans cette région. */
-export function aromasOfGrape(name: string, color: WineColor, region?: RegionName): string[] {
-	const climate = grapeProfiles[name]?.climates.find(({ regions }) => region && regions.includes(region));
-	const published = climate?.aromas.map(({ id }) => id).filter(known[color]) ?? [];
-	return (published.length > 2 ? published : (typical[name] ?? [])).filter(known[color]);
+/** Les arômes que nos infographies donnent à ce cépage dans cette région. Rien, s'il n'y en a pas : on n'en ajoute aucun. */
+export function aromasOfGrape(name: string, color: WineColor, region: RegionName): string[] {
+	const climate = grapeProfiles[name]?.climates.find(({ regions }) => regions.includes(region));
+	return climate?.aromas.flatMap(({ id, label }) => drawn[label] ?? [id]).filter(known[color]) ?? [];
 }
 
 export interface Marker extends Partial<Pick<Aroma, 'id'>> {
@@ -83,7 +38,7 @@ export function markersOf(
 	grapes: readonly { name: string; percent?: number }[],
 	color: WineColor,
 	notes: readonly Pick<TastingNote, 'color' | 'aromas' | 'customAromas'>[],
-	region?: RegionName
+	region: RegionName
 ): Marker[] {
 	const weights = new Map<string, number>();
 	for (const [rank, { name, percent }] of grapes.entries())
@@ -101,4 +56,3 @@ export function markersOf(
 		...[...new Set(mine.flatMap(({ customAromas }) => customAromas))].map((label) => ({ label, isNoted: true }))
 	];
 }
-export const describedGrapes = Object.keys(typical);

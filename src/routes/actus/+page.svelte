@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Avatar from '#lib/components/Avatar.svelte';
 	import BottleStage from '#lib/components/BottleStage.svelte';
-	import BrandTitle from '#lib/components/BrandTitle.svelte';
+	import TitleBand from '#lib/components/TitleBand.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
 	import { actionOf, activities, peopleAt } from '#lib/domain/activity.ts';
@@ -18,12 +18,11 @@
 
 <svelte:head><title>Mes actus | Di.Vinalisa</title></svelte:head>
 
-<PageMood universe="share">
-<header>
-	<BrandTitle main="Les actus" sub="de mes amis" />
-	<a href={link('/compte')} aria-label="Mon compte"><Icon name="profile" /></a>
-	<p>Amis, soirées et lieux fictifs, pour la démonstration</p>
-</header>
+<PageMood universe="feed">
+<TitleBand main="Les actus" sub="de mes amis" tone="wine">
+	<a class="account" href={link('/compte')} aria-label="Mon compte"><Icon name="profile" /></a>
+	<p class="disclaimer">Amis, soirées et lieux fictifs, pour la démonstration</p>
+</TitleBand>
 <ol>
 	{#each entries as { activity, wine }, index (activity.id)}
 		<li
@@ -69,11 +68,7 @@
 </PageMood>
 
 <style>
-	header {
-		position: relative;
-		padding: calc(26px + env(safe-area-inset-top)) var(--gutter) 40px;
-	}
-	header a {
+	.account {
 		position: absolute;
 		top: calc(24px + env(safe-area-inset-top));
 		right: 16px;
@@ -85,7 +80,7 @@
 		background: #fff;
 		color: var(--color-wine);
 	}
-	header p {
+	.disclaimer {
 		margin-top: 8px;
 		font-size: 13px;
 		font-weight: 600;
@@ -93,7 +88,7 @@
 	/* Des bandeaux inclinés, chacun recouvrant un peu le précédent. */
 	li {
 		--slant: 20px;
-		--band: #7a2626;
+		--band: #f3eee8;
 		background: var(--band);
 		position: relative;
 		margin-top: calc(-1 * var(--slant));
@@ -101,9 +96,9 @@
 		clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
 		view-timeline: --bottle-light block;
 	}
-	/* Deux nuances du même bordeaux : assez pour lire chaque bandeau, sans changer de couleur. */
+	/* Deux nuances du même beige : assez pour lire chaque bandeau, sans changer de couleur. */
 	li.mirrored {
-		--band: #571515;
+		--band: #e3d9ce;
 		clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 100%);
 	}
 	/* Les bandeaux ont une hauteur fixe : si un texte s'y replace au retour, la page ne doit pas glisser pour le suivre. */
@@ -190,13 +185,13 @@
 		rotate: 13deg;
 		transform-origin: 50% 40%;
 	}
-	/* Une lumière derrière la bouteille la détache du bordeaux. */
+	/* Une lumière derrière la bouteille la détache du beige. */
 	.bottle::before {
 		content: '';
 		position: absolute;
 		inset: -12% -150%;
 		z-index: -1;
-		background: radial-gradient(closest-side, rgb(236 178 168 / 0.62), rgb(182 106 99 / 0.26) 52%, transparent);
+		background: radial-gradient(closest-side, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.4) 52%, transparent);
 	}
 	.prints {
 		position: absolute;

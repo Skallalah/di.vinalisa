@@ -8,27 +8,29 @@
 	let { markers }: { markers: Record<WineColor, readonly Marker[]> } = $props();
 
 	const wines = [{ color: 'red', title: 'Vins rouges' }, { color: 'white', title: 'Vins blancs' }] as const;
-	const shown = $derived(wines.filter(({ color }) => markers[color].length));
 </script>
 
-{#each shown as { color, title } (color)}
+{#each wines as { color, title } (color)}
 	<section>
 		<h2>{title}</h2>
-		<ul aria-label="Marqueurs, {title.toLowerCase()}">
-			{#each markers[color] as { id, label, isNoted } (id ?? label)}
-				<li class={{ waiting: !isNoted }} data-noted={isNoted}>
-					<AromaTile {id} {label} isChosen={false} />
-					<span class="visually-hidden">{isNoted ? 'Déjà noté ici' : 'Pas encore noté ici'}</span>
-				</li>
-			{/each}
-		</ul>
+		{#if markers[color].length}
+			<ul aria-label="Marqueurs, {title.toLowerCase()}">
+				{#each markers[color] as { id, label, isNoted } (id ?? label)}
+					<li class={{ waiting: !isNoted }} data-noted={isNoted}>
+						<AromaTile {id} {label} isChosen={false} />
+						<span class="visually-hidden">{isNoted ? 'Déjà noté ici' : 'Pas encore noté ici'}</span>
+					</li>
+				{/each}
+			</ul>
+		{:else}<NoData />{/if}
 	</section>
-{:else}
-	<NoData />
 {/each}
-{#if shown.length}<p>En couleur, ceux que tu as notés dans un vin d’ici.</p>{/if}
 
 <style>
+	section {
+		display: grid;
+		gap: 22px;
+	}
 	section + section {
 		margin-top: 26px;
 	}
@@ -41,7 +43,6 @@
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
 		gap: 26px 6px;
-		margin-top: 24px;
 	}
 	/* Pas encore noté : le dessin attend sa couleur. */
 	.waiting {
@@ -52,10 +53,5 @@
 	}
 	.waiting :global(.picture::before) {
 		opacity: 0;
-	}
-	p {
-		text-align: center;
-		font: italic 400 16px/1.25 var(--font-accent);
-		color: var(--text-soft);
 	}
 </style>

@@ -16,7 +16,7 @@
 	const types: { id: WineType; label: string }[] = [
 		{ id: 'red', label: 'Rouge' },
 		{ id: 'white', label: 'Blanc' },
-		{ id: 'sparkling', label: 'Bulles' }
+		{ id: 'sparkling', label: 'Effervescent' }
 	];
 	let sheet = $state<BottomSheet>();
 	let appellationSheet = $state<ChoiceSheet>();

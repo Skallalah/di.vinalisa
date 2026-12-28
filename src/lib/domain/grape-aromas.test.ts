@@ -1,23 +1,20 @@
 import { expect, it } from 'vitest';
-import { aromasOfGrape, describedGrapes, markersOf } from './grape-aromas.ts';
-import { grapes } from './grapes.ts';
+import { aromasOfGrape, markersOf } from './grape-aromas.ts';
 
-it('chaque arôme attendu peut se noter dans un vin de cette couleur', () => {
-	for (const name of describedGrapes) expect(grapes.map((grape) => grape.name)).toContain(name);
-	for (const { name, color } of grapes.filter((grape) => describedGrapes.includes(grape.name))) expect(aromasOfGrape(name, color).length, name).toBeGreaterThan(0);
-});
-it('nos infographies passent avant les autres sources', () => {
+it('les arômes attendus viennent de nos infographies, et de nulle part ailleurs', () => {
 	expect(aromasOfGrape('Chardonnay', 'white', 'Languedoc-Roussillon')).toEqual(['ananas', 'melon', 'mangue', 'vanille']);
-	expect(aromasOfGrape('Chardonnay', 'white', 'Jura')).toContain('noisette');
+	expect(aromasOfGrape('Pinot noir', 'red', 'Alsace')).toEqual(['framboise', 'fraise', 'cerise', 'rose', 'cassis']);
+	expect(aromasOfGrape('Chardonnay', 'white', 'Jura')).toEqual([]);
+	expect(aromasOfGrape('Merlot', 'red', 'Bordelais')).toEqual([]);
 });
-it('les marqueurs suivent les cépages les plus plantés, et se colorent quand je les ai notés', () => {
+it('un marqueur se colore quand je l’ai noté ; un arôme inattendu s’ajoute', () => {
 	const note = { color: 'red' as const, aromas: ['violette', 'cuir'], customAromas: ['Encre'] };
-	const markers = markersOf([{ name: 'Merlot', percent: 65 }, { name: 'Cabernet franc', percent: 10 }], 'red', [note]);
-	expect(markers[0]).toEqual({ id: 'mure', label: 'Mûre', isNoted: false });
+	const markers = markersOf([{ name: 'Pinot noir', percent: 40 }], 'red', [note], 'Bourgogne');
+	expect(markers[0]).toEqual({ id: 'framboise', label: 'Framboise', isNoted: false });
 	expect(markers.filter(({ isNoted }) => isNoted).map(({ label }) => label)).toEqual(['Violette', 'Cuir', 'Encre']);
 });
-it('une note de blanc ne colore pas les rouges ; un cépage inconnu n’annonce rien', () => {
+it('une note de blanc ne colore pas les rouges ; sans infographie ni note, aucun marqueur', () => {
 	const note = { color: 'white' as const, aromas: ['rose'], customAromas: [] };
-	expect(markersOf([{ name: 'Cinsault' }], 'red', [note]).every(({ isNoted }) => !isNoted)).toBe(true);
-	expect(markersOf([{ name: 'Prunelard' }], 'red', [])).toEqual([]);
+	expect(markersOf([{ name: 'Pinot noir' }], 'red', [note], 'Alsace').every(({ isNoted }) => !isNoted)).toBe(true);
+	expect(markersOf([{ name: 'Merlot' }], 'red', [], 'Bordelais')).toEqual([]);
 });

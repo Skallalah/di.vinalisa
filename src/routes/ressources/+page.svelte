@@ -1,6 +1,6 @@
 <script lang="ts">
 	import BottleStage from '#lib/components/BottleStage.svelte';
-	import BrandTitle from '#lib/components/BrandTitle.svelte';
+	import TitleBand from '#lib/components/TitleBand.svelte';
 	import GazetteLogo from '#lib/components/gazette/GazetteLogo.svelte';
 	import { universes, type Universe } from '#lib/design/universes.ts';
 	import { anecdotes } from '#lib/domain/anecdotes.ts';
@@ -22,7 +22,7 @@
 <svelte:head><title>Ressources | Di.Vinalisa</title></svelte:head>
 
 <div class="screen">
-	<header><BrandTitle main="Les ressources" /></header>
+	<TitleBand main="Les ressources" />
 	<nav aria-label="Rubriques">
 		{#each bands as { slug, href, title, subtitle, universe }, index (slug)}
 			<a
@@ -57,17 +57,6 @@
 		background: var(--color-paper);
 		/* Le bandeau de reprise flotte sur la dernière image ; le texte reste au-dessus. */
 		margin-bottom: calc(-1 * (var(--bottom-height) - var(--tab-bar-height)));
-	}
-	header {
-		--title: #fff;
-		position: relative;
-		padding: calc(34px + env(safe-area-inset-top)) var(--gutter) 38px;
-		/* Le noir de la Gazette ouvre et ferme la page : les six couleurs vivent entre les deux. */
-		background: var(--color-ink);
-	}
-	header :global(.main) {
-		white-space: nowrap;
-		font-size: min(11.1vw, 52px);
 	}
 	nav {
 		flex: 1;
@@ -170,9 +159,10 @@
 		text-align: center;
 	}
 	@media (max-height: 720px) {
-		header {
-			padding-top: calc(20px + env(safe-area-inset-top));
-			padding-bottom: 30px;
+		/* Le bouton « + » dépasse de la barre : le logo se tient au-dessus. */
+		.gazette {
+			padding-top: 6px;
+			padding-bottom: calc(var(--bottom-height) - var(--tab-bar-height) + 18px);
 		}
 		a > strong {
 			font-size: 29px;

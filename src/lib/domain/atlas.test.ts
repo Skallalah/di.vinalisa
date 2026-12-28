@@ -22,19 +22,21 @@ describe('les cartes', () => {
 			}
 		}
 	});
-	it('chaque AOC a des vins et une adresse à elle ; chaque sous-région a un texte', () => {
+	it('chaque AOC a une adresse à elle', () => {
 		for (const name of regionNames) {
-			const { areas, appellations } = atlases[name];
-			for (const area of areas) expect(area.text, area.name).toBeTruthy();
-			for (const entry of appellations) if (entry.name !== 'Marc du Jura') expect(entry.wines?.length, `${name}, ${entry.name}`).toBeGreaterThan(0);
+			const { appellations } = atlases[name];
 			const addresses = appellations.map((entry) => `${entry.area ?? 'aoc'}/${entry.slug}`);
 			expect(new Set(addresses).size, name).toBe(addresses.length);
 		}
 	});
-	it('les parts des vins d’une AOC font cent', () => {
+	it('une AOC ne porte que ce que nos fichiers donnent : des vins et des cépages, en Loire seulement', () => {
+		const allowed = new Set(['slug', 'name', 'area', 'level', 'within', 'anchor', 'box', 'path', 'wines', 'grapes']);
 		for (const name of regionNames)
-			for (const { name: entry, wines = [] } of atlases[name].appellations)
-				if (wines[0]?.percent) expect(wines.reduce((sum, { percent }) => sum + percent!, 0), entry).toBe(100);
+			for (const entry of atlases[name].appellations) {
+				expect(Object.keys(entry).filter((key) => !allowed.has(key)), entry.name).toEqual([]);
+				if (name !== 'Loire') expect([entry.wines, entry.grapes], entry.name).toEqual([undefined, undefined]);
+			}
+		expect(loire.appellations.find(({ slug }) => slug === 'cheverny')).toMatchObject({ wines: [{ style: 'red' }, { style: 'white' }, { style: 'rose' }] });
 	});
 });
 
@@ -50,25 +52,31 @@ describe('se déplacer', () => {
 	it('l’adresse d’un lieu y ramène, et le fil dit par où l’on est passé', () => {
 		const place = findPlace(loire, 'anjou-et-saumur/savennieres')!;
 		expect(placeHref('Loire', place)).toBe('/regions/loire/anjou-et-saumur/savennieres');
-		expect(stepsTo('Loire', place)).toEqual([
+		expect(stepsTo('Loire', loire, place)).toEqual([
 			{ name: 'Loire', href: '/regions/loire' },
 			{ name: 'Anjou et Saumur', href: '/regions/loire/anjou-et-saumur' },
 			{ name: 'Savennières', href: '/regions/loire/anjou-et-saumur/savennieres' }
 		]);
 	});
+	it('un cru passe par son AOC', () => {
+		expect(stepsTo('Loire', loire, findPlace(loire, 'pays-nantais/clisson')!).map(({ name }) => name)).toEqual(['Loire', 'Pays nantais', 'Muscadet Sèvre-et-Maine', 'Clisson']);
+	});
 });
 
 describe('les mêmes informations à chaque niveau', () => {
-	it('une sous-région réunit les vins, les cépages, le climat et la surface de ses AOC', () => {
-		const facts = areaFacts(loire, loire.areas.find(({ slug }) => slug === 'anjou-et-saumur')!);
+	it('une sous-région réunit les vins et les cépages de ses AOC', () => {
+		const facts = areaFacts(loire, loire.areas.find(({ slug }) => slug === 'anjou-et-saumur')!, regionGuides.Loire);
 		expect(facts.wines.map(({ style }) => style)).toEqual(['red', 'white', 'rose', 'sparkling', 'sweet']);
 		expect(facts.grapes[0]).toBe('Chenin blanc');
-		expect(facts.climate).toBe('Océanique dégradé');
-		expect(facts.hectares).toBeGreaterThan(10_000);
+		expect([facts.climate, facts.soils]).toEqual([undefined, undefined]);
 	});
-	it('une région garde sa fiche, et la complète avec ses AOC', () => {
+	it('les cépages publiés pour une sous-région s’y retrouvent', () => {
+		const area = atlases.Rhône.areas.find(({ name }) => name === 'Rhône septentrional')!;
+		expect(areaFacts(atlases.Rhône, area, regionGuides.Rhône).grapes).toEqual(['Syrah', 'Viognier', 'Marsanne', 'Roussanne']);
+	});
+	it('une région ne dit que ce que sa fiche publie', () => {
 		expect(regionFacts(atlases.Alsace, regionGuides.Alsace).climate).toBe(regionGuides.Alsace.climate);
-		expect(regionFacts(atlases.Savoie, regionGuides.Savoie).climate).toMatch(/montagnarde/);
+		expect(regionFacts(atlases.Savoie, regionGuides.Savoie)).toEqual({ wines: [], grapes: [], climate: undefined, soils: undefined });
 	});
 });
 

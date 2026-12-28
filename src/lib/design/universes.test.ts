@@ -12,7 +12,7 @@ const contrast = (a: string, b: string) => {
 };
 const entries = Object.entries(universes) as [Universe, (typeof universes)[Universe]][];
 
-it('les six catégories de la charte ont leur couleur exacte, la Gazette le noir, le compte le papier, les régions le beige', () => {
+it('les six catégories de la charte ont leur couleur exacte, la Gazette le noir, le compte le papier, les régions et la liste des actus le beige', () => {
 	expect(Object.fromEntries(entries.map(([id, { palette }]) => [id, palette[0]]))).toEqual({
 		learn: '#F8F7F5',
 		regions: '#EDE7E0',
@@ -20,6 +20,7 @@ it('les six catégories de la charte ont leur couleur exacte, la Gazette le noir
 		taste: '#651B1B',
 		tasting: '#F5EAE3',
 		share: '#651B1B',
+		feed: '#EDE7E0',
 		drink: '#8B6858',
 		curiosity: '#B66A63',
 		account: '#F8F7F5',

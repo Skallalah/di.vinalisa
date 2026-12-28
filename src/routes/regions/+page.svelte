@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import BrandTitle from '#lib/components/BrandTitle.svelte';
+	import TitleBand from '#lib/components/TitleBand.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
 	import CountryMap from '#lib/components/guide/CountryMap.svelte';
 	import { countTasted, regionSlug } from '#lib/domain/region-guide.ts';
@@ -16,7 +16,7 @@
 
 <PageMood universe="regions">
 	<div class="screen">
-		<header><BrandTitle main="La carte" sub="des régions françaises" /></header>
+		<TitleBand main="La carte" sub="des régions françaises" />
 		<div class="map"><CountryMap {tasted} onopen={(name) => goto(link(`/regions/${regionSlug(name)}`))} /></div>
 	</div>
 </PageMood>
@@ -26,14 +26,6 @@
 		display: flex;
 		flex-direction: column;
 		min-height: calc(100svh - var(--bottom-height));
-	}
-	/* Un bandeau noir au bord oblique, de la hauteur de celui des actus. */
-	header {
-		--title: #fff;
-		height: calc(170px + env(safe-area-inset-top));
-		padding: calc(26px + env(safe-area-inset-top)) var(--gutter) 0;
-		background: var(--color-ink);
-		clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), 0 100%);
 	}
 	.map {
 		flex: 1;

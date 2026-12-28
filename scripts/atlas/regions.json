@@ -3,34 +3,31 @@
 		"rivers": ["Le Rhin", "Rhin", "L'Ill", "La Bruche", "La Fecht", "La Thur"],
 		"cities": ["Strasbourg", "Colmar", "Mulhouse", "Sélestat", "Obernai", "Guebwiller", "Thann", "Barr", "Molsheim", "Marlenheim", "Ribeauvillé", "Riquewihr", "Kaysersberg Vignoble", "Turckheim", "Eguisheim", "Wissembourg"],
 		"areas": [
-			{"name": "Bas-Rhin", "crus": "Alsace grand cru", "departments": ["67"], "text": "La moitié nord du vignoble, au pied des Vosges, de Marlenheim à Orschwiller."},
-			{"name": "Haut-Rhin", "crus": "Alsace grand cru", "departments": ["68"], "text": "La moitié sud, la mieux abritée par les Vosges : la plus sèche, et la plus riche en grands crus."}
+			{"name": "Bas-Rhin", "crus": "Alsace grand cru", "departments": ["67"]},
+			{"name": "Haut-Rhin", "crus": "Alsace grand cru", "departments": ["68"]}
 		]
 	},
 	"Bordelais": {
 		"rivers": ["La Garonne", "La Dordogne", "L'Isle", "La Dronne", "la Gironde", "Le Ciron", "Le Dropt"],
-		"cities": ["Bordeaux", "Libourne", "Blaye", "Langon", "Pauillac", "Lesparre-Médoc", "La Réole", "Arcachon", "Castillon-la-Bataille", "Cadillac-sur-Garonne", "Bourg", "Saint-Ciers-sur-Gironde", "Saint-Estèphe", "Saint-Julien-Beychevelle", "Margaux-Cantenac", "Listrac-Médoc", "Moulis-en-Médoc", "Lussac", "Fronsac", "Pomerol", "Saint-Émilion", "Créon", "Targon", "Sauveterre-de-Guyenne", "Sainte-Foy-la-Grande", "Monségur", "Saint-Macaire", "Barsac", "Sauternes", "Preignac", "Léognan", "Pessac", "Podensac", "Saint-Savin"],
-		"texts": {"Médoc": "La rive gauche de l’estuaire, sur ses croupes de graves : le pays du Cabernet Sauvignon.", "Graves et Sauternais": "Au sud de Bordeaux, le long de la Garonne : des rouges et des blancs secs sur les graves, et les grands liquoreux de Sauternes et Barsac.", "Libournais": "La rive droite de la Dordogne, autour de Saint-Émilion et Pomerol : ici, le Merlot domine.", "Blayais et Bourgeais": "Face au Médoc, sur l’autre rive de l’estuaire : des coteaux et surtout des rouges de Merlot.", "Entre-deux-Mers": "Entre la Garonne et la Dordogne : des blancs secs, et des liquoreux sur la rive droite de la Garonne."}
+		"cities": ["Bordeaux", "Libourne", "Blaye", "Langon", "Pauillac", "Lesparre-Médoc", "La Réole", "Arcachon", "Castillon-la-Bataille", "Cadillac-sur-Garonne", "Bourg", "Saint-Ciers-sur-Gironde", "Saint-Estèphe", "Saint-Julien-Beychevelle", "Margaux-Cantenac", "Listrac-Médoc", "Moulis-en-Médoc", "Lussac", "Fronsac", "Pomerol", "Saint-Émilion", "Créon", "Targon", "Sauveterre-de-Guyenne", "Sainte-Foy-la-Grande", "Monségur", "Saint-Macaire", "Barsac", "Sauternes", "Preignac", "Léognan", "Pessac", "Podensac", "Saint-Savin"]
 	},
 	"Bourgogne": {
 		"rivers": ["La Saône", "L'Yonne", "Le Serein", "La Cure", "La Seille", "La Dheune", "La Grosne", "L'Armançon", "La Seine"],
-		"cities": ["Dijon", "Beaune", "Chablis", "Auxerre", "Mâcon", "Chalon-sur-Saône", "Nuits-Saint-Georges", "Villefranche-sur-Saône", "Tournus", "Belleville-en-Beaujolais", "Gevrey-Chambertin", "Joigny", "Tonnerre", "Vézelay", "Marsannay-la-Côte", "Vosne-Romanée", "Aloxe-Corton", "Pommard", "Volnay", "Meursault", "Puligny-Montrachet", "Santenay", "Chagny", "Couches", "Rully", "Mercurey", "Givry", "Buxy", "Saint-Gengoux-le-National", "Sennecey-le-Grand", "Viré", "Cluny", "Châtillon-sur-Seine", "Villié-Morgon", "Beaujeu", "Fleurie"],
-		"texts": {"Chablis et Auxerrois": "Au nord, dans l’Yonne : le Chardonnay de Chablis sur ses marnes kimméridgiennes, et un îlot de Sauvignon à Saint-Bris.", "Côte de Nuits": "Une étroite bande de coteaux au sud de Dijon : le royaume du Pinot noir, avec la plupart des grands crus rouges.", "Côte de Beaune": "Autour de Beaune : de grands Pinots noirs, et les Chardonnays de Meursault, Puligny et Chassagne.", "Côte chalonnaise": "Le prolongement de la Côte de Beaune : des rouges de Mercurey et Givry, et l’Aligoté de Bouzeron.", "Mâconnais": "Au sud, entre Tournus et Mâcon : le Chardonnay, au pied des roches de Solutré et Vergisson.", "Beaujolais": "Au sud de Mâcon : le Gamay, et ses dix crus sur les terres granitiques du nord."}
+		"cities": ["Dijon", "Beaune", "Chablis", "Auxerre", "Mâcon", "Chalon-sur-Saône", "Nuits-Saint-Georges", "Villefranche-sur-Saône", "Tournus", "Belleville-en-Beaujolais", "Gevrey-Chambertin", "Joigny", "Tonnerre", "Vézelay", "Marsannay-la-Côte", "Vosne-Romanée", "Aloxe-Corton", "Pommard", "Volnay", "Meursault", "Puligny-Montrachet", "Santenay", "Chagny", "Couches", "Rully", "Mercurey", "Givry", "Buxy", "Saint-Gengoux-le-National", "Sennecey-le-Grand", "Viré", "Cluny", "Châtillon-sur-Seine", "Villié-Morgon", "Beaujeu", "Fleurie"]
 	},
 	"Champagne": {
 		"rivers": ["La Marne", "La Seine", "L'Aube", "La Vesle", "L'Aisne", "L'Ource"],
 		"cities": ["Reims", "Épernay", "Troyes", "Châlons-en-Champagne", "Château-Thierry", "Sézanne", "Bar-sur-Seine", "Bar-sur-Aube"],
 		"areas": [
-			{"name": "Montagne de Reims", "seeds": ["Verzy", "Verzenay", "Mailly-Champagne", "Ludes", "Rilly-la-Montagne", "Bouzy", "Ambonnay", "Ville-Dommange", "Merfy", "Trépail", "Jouy-lès-Reims", "Trigny", "Chambrecy"], "text": "Autour de la forêt, entre Reims et Épernay : le domaine du Pinot noir."},
-			{"name": "Vallée de la Marne", "seeds": ["Ay-Champagne", "Hautvillers", "Damery", "Dormans", "Châtillon-sur-Marne", "Château-Thierry", "Charly-sur-Marne", "Venteuil", "Troissy", "Crouttes-sur-Marne"], "text": "Le long de la rivière, jusqu’à Château-Thierry : la terre du Meunier."},
-			{"name": "Côte des Blancs et Sézannais", "seeds": ["Chouilly", "Cramant", "Avize", "Oger", "Le Mesnil-sur-Oger", "Vertus", "Blancs-Coteaux", "Cuis", "Sézanne", "Bethon", "Barbonne-Fayel", "Étoges", "Congy", "Vitry-en-Perthois", "Bassu", "Allemant"], "text": "Au sud d’Épernay, une côte de craie presque entièrement plantée de Chardonnay."},
-			{"name": "Côte des Bars", "departments": ["10", "52"], "text": "Dans l’Aube, plus près de Chablis que de Reims : le Pinot noir sur des marnes kimméridgiennes."}
+			{"name": "Montagne de Reims", "seeds": ["Verzy", "Verzenay", "Mailly-Champagne", "Ludes", "Rilly-la-Montagne", "Bouzy", "Ambonnay", "Ville-Dommange", "Merfy", "Trépail", "Jouy-lès-Reims", "Trigny", "Chambrecy"]},
+			{"name": "Vallée de la Marne", "seeds": ["Ay-Champagne", "Hautvillers", "Damery", "Dormans", "Châtillon-sur-Marne", "Château-Thierry", "Charly-sur-Marne", "Venteuil", "Troissy", "Crouttes-sur-Marne"]},
+			{"name": "Côte des Blancs et Sézannais", "seeds": ["Chouilly", "Cramant", "Avize", "Oger", "Le Mesnil-sur-Oger", "Vertus", "Blancs-Coteaux", "Cuis", "Sézanne", "Bethon", "Barbonne-Fayel", "Étoges", "Congy", "Vitry-en-Perthois", "Bassu", "Allemant"]},
+			{"name": "Côte des Bars", "departments": ["10", "52"]}
 		]
 	},
 	"Corse": {
 		"rivers": ["Le Golo", "Le Tavignano", "Le Prunelli", "La Gravona", "Le Rizzanèse"],
-		"cities": ["Ajaccio", "Bastia", "Calvi", "Corte", "Sartène", "Porto-Vecchio", "Bonifacio", "Aléria", "L’Île-Rousse", "Saint-Florent", "Propriano", "Figari", "Rogliano"],
-		"texts": {"Haute-Corse": "Le nord de l’île : Patrimonio et son Nielluccio sur le calcaire, le Cap Corse et ses muscats, la Balagne.", "Corse-du-Sud": "Le sud granitique : le Sciaccarello d’Ajaccio, puis Sartène, Figari et Porto-Vecchio."}
+		"cities": ["Ajaccio", "Bastia", "Calvi", "Corte", "Sartène", "Porto-Vecchio", "Bonifacio", "Aléria", "L’Île-Rousse", "Saint-Florent", "Propriano", "Figari", "Rogliano"]
 	},
 	"Jura": {
 		"rivers": ["Le Doubs", "La Loue", "L'Ain", "La Seille", "La Cuisance"],
@@ -38,38 +35,33 @@
 	},
 	"Languedoc-Roussillon": {
 		"rivers": ["L'Aude", "L'Hérault", "L'Orb", "L'Agly", "La Têt", "Le Tech", "Le Vidourle", "Le Rhône"],
-		"cities": ["Montpellier", "Nîmes", "Béziers", "Narbonne", "Carcassonne", "Perpignan", "Sète", "Limoux", "Lodève"],
-		"texts": {"Languedoc": "Un grand arc face à la mer, de Nîmes à Carcassonne : des rouges de garrigue, les bulles de Limoux et les muscats du littoral.", "Roussillon": "Entre les Corbières et l’Espagne, au pied du Canigou : des rouges solaires et de grands vins doux naturels."}
+		"cities": ["Montpellier", "Nîmes", "Béziers", "Narbonne", "Carcassonne", "Perpignan", "Sète", "Limoux", "Lodève"]
 	},
 	"Provence": {
 		"rivers": ["Le Rhône", "La Durance", "L'Argens", "Le Verdon", "Le Var", "L'Arc"],
-		"cities": ["Marseille", "Aix-en-Provence", "Toulon", "Nice", "Fréjus", "Brignoles", "Arles", "Manosque", "Saint-Tropez"],
-		"texts": {"Bouches-du-Rhône": "Des Alpilles à la Sainte-Victoire et aux calanques de Cassis.", "Var": "Le cœur du rosé, avec Bandol et son Mourvèdre face à la mer.", "Alpes-Maritimes": "Un seul cru, Bellet, sur les collines de Nice.", "Alpes-de-Haute-Provence": "Pierrevert, en altitude, au-dessus de la Durance."}
+		"cities": ["Marseille", "Aix-en-Provence", "Toulon", "Nice", "Fréjus", "Brignoles", "Arles", "Manosque", "Saint-Tropez"]
 	},
 	"Rhône": {
 		"rivers": ["Le Rhône", "L'Isère", "La Drôme", "L'Ardèche", "L'Aigue", "L'Ouvèze", "La Durance", "Le Gard", "La Cèze"],
-		"cities": ["Vienne", "Valence", "Tain-l'Hermitage", "Montélimar", "Orange", "Avignon", "Nîmes", "Die", "Carpentras", "Apt", "Tain-l’Hermitage", "Crest", "Vallon-Pont-d’Arc", "Bollène", "Vinsobres", "Rasteau", "Cairanne", "Gigondas", "Vacqueyras", "Châteauneuf-du-Pape", "Tavel", "Cavaillon", "Uzès", "Arles", "Condrieu", "Privas", "Bellegarde"],
-		"texts": {"Rhône septentrional": "De Vienne à Valence, des coteaux abrupts : la Syrah en rouge, le Viognier, la Marsanne et la Roussanne en blanc.", "Diois": "Dans la vallée de la Drôme, au pied du Vercors : les bulles de Muscat et de Clairette.", "Rhône méridional": "De Montélimar à Avignon, galets et mistral : des assemblages menés par le Grenache."}
+		"cities": ["Vienne", "Valence", "Tain-l'Hermitage", "Montélimar", "Orange", "Avignon", "Nîmes", "Die", "Carpentras", "Apt", "Tain-l’Hermitage", "Crest", "Vallon-Pont-d’Arc", "Bollène", "Vinsobres", "Rasteau", "Cairanne", "Gigondas", "Vacqueyras", "Châteauneuf-du-Pape", "Tavel", "Cavaillon", "Uzès", "Arles", "Condrieu", "Privas", "Bellegarde"]
 	},
 	"Savoie": {
 		"rivers": ["Le Rhône", "L'Isère", "L'Ain", "L'Arve", "Le Fier"],
 		"cities": ["Chambéry", "Annecy", "Aix-les-Bains", "Belley", "Thonon-les-Bains", "Seyssel", "Albertville"],
 		"areas": [
-			{"name": "Savoie", "crus": "Vin de Savoie", "text": "Des îlots de vigne entre lacs et montagnes : Jacquère et Altesse en blanc, Mondeuse en rouge."},
-			{"name": "Bugey", "text": "Dans l’Ain, sur les dernières pentes du Jura : des blancs, et les bulles rosées de Cerdon."}
+			{"name": "Savoie", "crus": "Vin de Savoie"},
+			{"name": "Bugey"}
 		]
 	},
 	"Sud-Ouest": {
 		"rivers": ["La Garonne", "La Dordogne", "Le Lot", "Le Tarn", "L'Aveyron", "L'Adour", "Le Gers", "Gave de Pau", "Le Gave de Pau", "La Baïse"],
-		"cities": ["Toulouse", "Bergerac", "Cahors", "Agen", "Albi", "Montauban", "Pau", "Bayonne", "Rodez", "Mont-de-Marsan", "Auch", "Gaillac", "Cordes-sur-Ciel", "Lisle-sur-Tarn", "Rabastens", "Cunac", "Carmaux", "Graulhet"],
-		"texts": {"Bergerac": "Dans le prolongement de Saint-Émilion, sur la Dordogne : les cépages de Bordeaux, et les liquoreux de Monbazillac.", "Vallée de la Garonne": "Entre Bordeaux et Toulouse : Duras, Marmande, Buzet et Brulhois.", "Toulouse et Gaillac": "La Négrette à Fronton ; à Gaillac, un vieux vignoble aux cépages bien à lui.", "Cahors et Aveyron": "Le Malbec de Cahors dans les boucles du Lot, puis les terrasses de l’Aveyron.", "Gascogne et Chalosse": "Le Tannat de Madiran, et les blancs de Pacherenc.", "Béarn et Pays basque": "Au pied des Pyrénées : les Mansengs de Jurançon, et Irouléguy sur ses pentes basques."}
+		"cities": ["Toulouse", "Bergerac", "Cahors", "Agen", "Albi", "Montauban", "Pau", "Bayonne", "Rodez", "Mont-de-Marsan", "Auch", "Gaillac", "Cordes-sur-Ciel", "Lisle-sur-Tarn", "Rabastens", "Cunac", "Carmaux", "Graulhet"]
 	},
 	"Loire": {
 		"rivers": ["La Loire", "La Loire Fleuve", "L'Allier", "Le Cher", "L'Indre", "La Vienne", "La Creuse", "Le Loir", "La Sarthe", "La Mayenne", "La Maine", "La Sèvre Nantaise", "L'Erdre", "Le Layon", "Le Thouet"],
-		"texts": {"Auvergne": "Au plus près des sources, sur les terres volcaniques et granitiques du Massif central : le Gamay d’abord.", "Haut-Poitou": "Un vignoble à part, au sud, autour de Neuville-de-Poitou : Sauvignon blanc et Cabernet franc."},
 		"cities": ["Nantes", "Angers", "Tours", "Orléans", "Bourges", "Saumur", "Blois", "Clermont-Ferrand", "Poitiers", "Nevers", "Moulins", "Roanne", "Gien", "Cholet", "Vendôme", "Ancenis-Saint-Géréon", "Saint-Nazaire", "La Roche-sur-Yon", "Les Sables-d’Olonne", "Pornic", "Vallet", "Clisson", "Chalonnes-sur-Loire", "Savennières", "Brissac Loire Aubance", "Bellevigne-en-Layon", "Chemillé-en-Anjou", "Doué-en-Anjou", "Montreuil-Bellay", "Fontevraud-l’Abbaye", "Thouars", "Mauges-sur-Loire", "Le Puy-Notre-Dame", "Chinon", "Bourgueil", "Langeais", "Azay-le-Rideau", "Vouvray", "Amboise", "Montrichard Val de Cher", "Chaumont-sur-Loire", "Cheverny", "Chambord", "Le Controis-en-Sologne", "Saint-Aignan", "Selles-sur-Cher", "Valençay", "Loches", "Montval-sur-Loir", "Sancerre", "Cosne-Cours-sur-Loire", "Pouilly-sur-Loire", "La Charité-sur-Loire", "Vierzon", "Quincy", "Reuilly", "Menetou-Salon", "Briare", "Châteaumeillant", "Mareuil-sur-Lay-Dissais", "Brem-sur-Mer", "Neuville-de-Poitou", "Saint-Pourçain-sur-Sioule", "Vichy", "Issoire", "Montbrison", "Riom", "Boudes", "Machecoul-Saint-Même", "Legé"],
 		"crus": [
-			{"of": "Muscadet Sèvre-et-Maine", "prefix": "Muscadet Sèvre et Maine"},
+			{"of": "Muscadet Sèvre-et-Maine", "prefix": "Muscadet Sèvre et Maine", "undrawn": {"area": "Pays nantais", "names": ["Goulaine", "Monnières-Saint-Fiacre"]}},
 			{"of": "Fiefs vendéens", "prefix": "Fiefs Vendéens"},
 			{"of": "Coteaux du Layon", "prefix": "Coteaux du Layon"},
 			{"of": "Côtes d’Auvergne", "prefix": "Côtes d'Auvergne"}

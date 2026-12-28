@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { formatGrapes, formatPrice, priceRangeNames } from '#lib/domain/format.ts';
 	import type { Wine } from '#lib/domain/wine.ts';
+	import NoData from './NoData.svelte';
 	import PriceIcon from './PriceIcon.svelte';
 
-	/** L'étiquette du vin : seulement ce que l'on sait. */
+	/** L'étiquette du vin, toujours avec les mêmes lignes : ce qui manque se voit. */
 	let { wine, extra = [] }: { wine: Wine; extra?: [string, string | undefined][] } = $props();
 
 	const facts = $derived(
 		(
 			[
 				['Région', wine.region],
-				['Appellation', wine.appellation],
-				['Mention', wine.designation],
+				[wine.designation && !wine.appellation ? 'Mention' : 'Appellation', wine.appellation ?? wine.designation],
 				[wine.grapes.length > 1 ? 'Cépages' : 'Cépage', formatGrapes(wine.grapes)],
 				['Millésime', wine.vintage?.toString()],
 				['Domaine', wine.estate],
@@ -20,7 +20,7 @@
 				['À vérifier', wine.sourceNote],
 				...extra
 			] as const
-		).filter(([, value]) => value)
+		).filter(([label, value]) => value || label !== 'À vérifier')
 	);
 </script>
 
@@ -28,7 +28,7 @@
 	{#each facts as [label, value], index (label)}
 		<div style:--index={index}>
 			<dt>{label}</dt>
-			<dd>{#if label === 'Prix' && wine.priceRange}<PriceIcon range={wine.priceRange} size={34} />{/if}{value}</dd>
+			<dd>{#if label === 'Prix' && wine.priceRange}<PriceIcon range={wine.priceRange} size={34} />{/if}{#if value}{value}{:else}<NoData />{/if}</dd>
 		</div>
 	{/each}
 </dl>

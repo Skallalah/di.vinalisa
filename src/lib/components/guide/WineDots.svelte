@@ -2,7 +2,7 @@
 	import { wineStyles } from '#lib/design/wine-styles.ts';
 	import type { WineShare } from '#lib/domain/atlas.ts';
 
-	/** Les couleurs de vin d'un lieu, en pastilles. Avec `isDetailed`, une vignette par couleur : son nom et sa part. */
+	/** Les couleurs de vin d'un lieu, en pastilles. Avec `isDetailed`, une vignette par couleur, avec son nom. */
 	let { wines, isDetailed = false }: { wines: readonly WineShare[]; isDetailed?: boolean } = $props();
 
 	const names = $derived(wines.map(({ style }) => wineStyles[style].name).join(', '));
@@ -10,8 +10,8 @@
 
 {#if isDetailed}
 	<ul aria-label="Couleurs de vin">
-		{#each wines as { style, percent } (style)}
-			<li><i style:background={wineStyles[style].color}></i>{wineStyles[style].name}{#if percent}<b>{percent} %</b>{/if}</li>
+		{#each wines as { style } (style)}
+			<li><i style:background={wineStyles[style].color}></i>{wineStyles[style].name}</li>
 		{/each}
 	</ul>
 {:else}
@@ -37,7 +37,7 @@
 	ul {
 		display: grid;
 		grid-auto-flow: column;
-		grid-auto-columns: minmax(68px, 92px);
+		grid-auto-columns: minmax(50px, auto);
 		justify-content: center;
 		text-align: center;
 	}
@@ -46,7 +46,8 @@
 		justify-items: center;
 		align-content: start;
 		gap: 7px;
-		font-size: 14px;
+		padding-inline: clamp(5px, 2.4vw, 16px);
+		font-size: 13.5px;
 		font-weight: 700;
 	}
 	li + li {
@@ -55,10 +56,5 @@
 	li i {
 		width: 26px;
 		height: 26px;
-	}
-	b {
-		font: 400 25px/1 var(--font-display);
-		letter-spacing: -0.03em;
-		font-variant-numeric: lining-nums;
 	}
 </style>

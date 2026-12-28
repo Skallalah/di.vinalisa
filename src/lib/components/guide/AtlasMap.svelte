@@ -5,6 +5,7 @@
 		appellationLists, appellationPath, appellationsOf, bottlesIn, frameBox, groundBox, placeLabels, regionalFolder, spreadLabels, standBottles, toScreen,
 		type Appellation, type Atlas, type AtlasDetails, type Bounds, type Frame, type Ground, type Place, type Point
 	} from '#lib/domain/atlas.ts';
+	import { cruGroups, parentsOf } from '#lib/domain/cru-ranks.ts';
 	import { describeWine } from '#lib/domain/format.ts';
 	import type { RegionName } from '#lib/domain/regions.ts';
 	import type { Wine } from '#lib/domain/wine.ts';
@@ -65,11 +66,13 @@
 
 	const area = $derived(place.kind === 'region' ? undefined : place.area);
 	const chosen = $derived(place.kind === 'appellation' ? place.appellation : undefined);
-	const box = $derived<Bounds>(chosen?.box ?? area?.box ?? atlas.box);
+	/** Un cru que nos cartes ne dessinent pas, comme Goulaine, se montre sur son AOC. */
+	const focus = $derived(chosen && !chosen.box ? parentsOf(atlas, chosen)[0] : chosen);
+	const box = $derived<Bounds>(focus?.box ?? area?.box ?? atlas.box);
 	const country = $derived(groundBox(atlas, ground.box));
 	const mine = $derived(bottlesIn(atlas, place, wines));
 	const target = $derived.by(() => {
-		const margin = chosen?.box ? { top: 86, side: 78, bottom: 36 } : { top: mine.length ? bottle.height : 20, side: 24, bottom: 26 };
+		const margin = focus?.box ? { top: 86, side: 78, bottom: 36 } : { top: mine.length ? bottle.height : 20, side: 24, bottom: 26 };
 		return frameBox(box, view, { ...margin, top: margin.top + cover.top, bottom: margin.bottom + cover.bottom }, (view.width * atlas.unit) / 2600);
 	});
 	const whole = $derived(frameBox(country, view, { top: cover.top, side: 12, bottom: cover.bottom + 12 }));
@@ -93,8 +96,14 @@
 	const bySize = (a: Appellation, b: Appellation) => sizeOf(b) - sizeOf(a);
 	const sizeOf = ({ box: [left, top, right, bottom] = [0, 0, 0, 0] }: Appellation) => (right - left) * (bottom - top);
 	const numbered = $derived(appellationLists(atlas, area).find(({ isNumbered }) => isNumbered)?.entries.filter(({ anchor }) => anchor) ?? []);
-	/** Les crus de l'AOC ouverte, ou ses voisins quand on est déjà sur un cru. */
-	const crus = $derived(chosen ? atlas.appellations.filter(({ level, within, path }) => path && level === 'cru' && within === (chosen.within ?? chosen.name)) : []);
+	/** Les crus de l'AOC ouverte, ou ses voisins quand on est déjà sur un cru. Trop nombreux, leurs noms couvriraient la carte. */
+	const crus = $derived.by(() => {
+		if (!chosen || !area) return [];
+		const crusOf = (entry: Appellation) => cruGroups(atlas, entry).flatMap(({ entries }) => entries);
+		const own = crusOf(chosen);
+		const found = [...new Set(own.length ? own : parentsOf(atlas, chosen).flatMap(crusOf))].filter(({ path }) => path);
+		return found.length > 12 ? [] : found;
+	});
 	/** Les AOC dessinées : celles de la sous-région ouverte ; de près, celles de toute la région. */
 	const outlines = $derived(
 		(area ? appellationsOf(atlas, area) : atlas.appellations.filter((entry) => entry === chosen || (entry.level === 'local' && (!entry.area || isNear))))
