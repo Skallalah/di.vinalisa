@@ -1,12 +1,26 @@
 <script lang="ts">
 	import { productionLabels, vineyardFigures, vineyardGrapes } from '#lib/domain/library.ts';
+	import type { WineColor } from '#lib/domain/wine.ts';
 	import { typeset } from '#lib/domain/format.ts';
+	import { grapeProgress } from '#lib/domain/progress.ts';
+	import { notebookState } from '#lib/state/notebook.svelte.ts';
 	import { landPath, regionShapes } from '#lib/map/france.ts';
+	import GrapeBunch from '../GrapeBunch.svelte';
 	import ProductionGlasses from '../guide/ProductionGlasses.svelte';
 	import ShareBars from '../guide/ShareBars.svelte';
 
 	/** Le vignoble puis la production, sur la même page : les chiffres sur la carte, comme dans l'infographie. */
 	const [onMap, others] = [vineyardFigures.slice(0, 3), vineyardFigures.slice(3)];
+	const progress = $derived(grapeProgress(notebookState.wines));
+	/** Les cépages les plus plantés de France, avec leur part du vignoble. */
+	const bunchOf = (color: WineColor) => {
+		const known = new Map([...progress[color].tasted, ...progress[color].others].map((grape) => [grape.name, grape]));
+		return vineyardGrapes.flatMap(({ name, percent }) => {
+			const grape = known.get(name);
+			return grape ? [{ ...grape, detail: `${percent} %`, weight: percent / vineyardGrapes[0].percent }] : [];
+		});
+	};
+	const bunches = $derived({ red: bunchOf('red'), white: bunchOf('white') });
 </script>
 
 <div class="map">
@@ -27,7 +41,7 @@
 <ShareBars shares={productionLabels} label="Production par catégorie" />
 
 <h2>Ses cépages</h2>
-<ShareBars shares={vineyardGrapes} label="Cépages du vignoble français" colorOf={(name) => (name === 'Autres' ? 'var(--color-grey)' : 'var(--accent)')} />
+<GrapeBunch grapes={bunches} sizeMeaning="Plus il est gros, plus il est planté en France" />
 
 <style>
 	h2 {

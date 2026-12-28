@@ -324,7 +324,7 @@
 		vector-effect: non-scaling-stroke;
 	}
 	.france {
-		fill: #fcf0ec;
+		fill: #fcfaf6;
 		stroke: rgb(101 27 27 / 0.5);
 		stroke-width: 1.1;
 	}
@@ -339,12 +339,12 @@
 	}
 	.river {
 		fill: none;
-		stroke: #dfb9b3;
+		stroke: #cfc3b7;
 		stroke-width: 1.2;
 		stroke-linejoin: round;
 	}
 	.river.main {
-		stroke: #d9aaa3;
+		stroke: #c4b5a7;
 		stroke-width: 2.8;
 	}
 	.area,
@@ -434,7 +434,7 @@
 		padding-left: 8px;
 		white-space: nowrap;
 		color: #4b2622;
-		text-shadow: 0 0 2px #fff4f0, 0 0 2px #fff4f0, 0 0 3px #fff4f0, 0 0 4px #fff4f0, 0 0 5px #fff4f0;
+		text-shadow: 0 0 2px #fcfaf6, 0 0 2px #fcfaf6, 0 0 3px #fcfaf6, 0 0 4px #fcfaf6, 0 0 5px #fcfaf6;
 		pointer-events: none;
 		animation: appear var(--motion-slow) 520ms backwards;
 	}

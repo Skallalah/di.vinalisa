@@ -4,11 +4,11 @@
 	import BottleStage from '../BottleStage.svelte';
 	import { link } from '#lib/paths.ts';
 
-	/** Mes bouteilles, à faire défiler, chacune menant à sa fiche. */
-	let { wines, label }: { wines: readonly Wine[]; label: string } = $props();
+	/** Mes bouteilles, à faire défiler, chacune menant à sa fiche. `isSmall` : en miniatures, plusieurs rangées tiennent à l'écran. */
+	let { wines, label, isSmall = false }: { wines: readonly Wine[]; label: string; isSmall?: boolean } = $props();
 </script>
 
-<ul aria-label={label}>
+<ul class={{ small: isSmall }} aria-label={label}>
 	{#each wines as wine (wine.id)}
 		<li>
 			<a href={link(`/collection/${wine.id}`)} aria-label="{wine.title}, {describeWine(wine)}">
@@ -49,5 +49,18 @@
 	span {
 		font-size: 13px;
 		line-height: 1.3;
+	}
+	.small li {
+		flex-basis: 27%;
+	}
+	.small div {
+		height: 148px;
+		margin-bottom: 9px;
+	}
+	.small strong {
+		font-size: 16px;
+	}
+	.small span {
+		font-size: 12px;
 	}
 </style>

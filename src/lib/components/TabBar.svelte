@@ -3,15 +3,13 @@
 	import AddSheet from './AddSheet.svelte';
 	import Icon, { type IconName } from './Icon.svelte';
 	import { colors } from '#lib/design/tokens.ts';
-	import { logoPalette } from '#lib/design/universes.ts';
-	import LivingGradient from './LivingGradient.svelte';
 	import { link, pathIn } from '#lib/paths.ts';
 
 	/** `color` : celle de la page, que l'onglet ouvert porte aussi. */
 	const tabs: { label: string; path: string; icon: IconName; color: string }[] = [
 		{ label: 'Mes actus', path: '/actus', icon: 'news', color: colors.wine },
 		{ label: 'Ressources', path: '/ressources', icon: 'resources', color: colors.ink },
-		{ label: 'Régions', path: '/regions', icon: 'regions', color: colors.terracotta },
+		{ label: 'Régions', path: '/regions', icon: 'regions', color: colors.linen },
 		{ label: 'Collection', path: '/collection', icon: 'collection', color: colors.brown }
 	];
 
@@ -22,7 +20,7 @@
 </script>
 
 {#snippet tab({ label, path, icon, color }: (typeof tabs)[number])}
-	<a href={link(path)} style:--tab={color} aria-current={isActive(path) ? 'page' : undefined}>
+	<a href={link(path)} class={{ light: color === colors.linen }} style:--tab={color} aria-current={isActive(path) ? 'page' : undefined}>
 		<i><Icon name={icon} /></i>
 		<span>{label}</span>
 	</a>
@@ -32,7 +30,6 @@
 	{@render tab(tabs[0])}
 	{@render tab(tabs[1])}
 	<button class="add" aria-label="Ajouter" onclick={() => sheet.open()}>
-		<span><LivingGradient palette={logoPalette} /></span>
 		<Icon name="plus" size={30} />
 	</button>
 	{@render tab(tabs[2])}
@@ -92,6 +89,11 @@
 	}
 	i :global(svg) {
 		position: relative;
+		transition: color var(--motion-fast);
+	}
+	/* Sur le beige des régions, le dessin passe au noir. */
+	a[aria-current].light i {
+		color: var(--color-ink);
 	}
 	.add {
 		justify-self: center;
@@ -103,23 +105,11 @@
 		margin-top: -30px;
 		border-radius: 50%;
 		color: #fff;
+		background:
+			radial-gradient(70% 70% at 80% 15%, #7f2828, transparent),
+			radial-gradient(60% 60% at 15% 90%, #4b1010, transparent), var(--color-wine);
 		box-shadow: 0 0 0 5px var(--color-ink);
 		transition: transform var(--motion-base) var(--motion-spring);
-	}
-	/* Le logo vit dans le bouton. */
-	.add span {
-		position: absolute;
-		inset: 0;
-		border-radius: 50%;
-		overflow: clip;
-	}
-	.add span :global(i) {
-		width: 96%;
-		animation-duration: 5s;
-	}
-	.add :global(svg) {
-		position: relative;
-		filter: drop-shadow(0 1px 3px rgb(60 10 10 / 0.6));
 	}
 	.add:active {
 		transform: scale(0.9);

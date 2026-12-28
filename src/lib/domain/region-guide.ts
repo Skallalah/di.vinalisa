@@ -1,8 +1,6 @@
-import { findAroma } from './aromas.ts';
 import { appellationKey, normalizeRegion } from './collection.ts';
 import { regionNames, type RegionName } from './regions.ts';
 import { subRegions } from './sub-regions.ts';
-import type { TastingNote } from './tasting-note.ts';
 import { terroirs } from './terroirs.ts';
 import { wineLabel } from './wine-label.ts';
 import type { Wine } from './wine.ts';
@@ -318,20 +316,4 @@ export function countTasted(wines: readonly Wine[]): ReadonlyMap<string, number>
 		counts.set(name, (counts.get(name) ?? 0) + 1);
 	}
 	return counts;
-}
-
-/** Les arômes que j'ai notés dans mes vins d'une région. `id` absent : arôme écrit à la main. */
-export function regionAromas(region: string, notes: readonly TastingNote[]) {
-	const counts = new Map<string, { id?: string; label: string; count: number }>();
-	const add = (key: string, aroma: { id?: string; label: string }) =>
-		counts.set(key, { ...aroma, count: (counts.get(key)?.count ?? 0) + 1 });
-	for (const note of notes) {
-		if (normalizeRegion(note.identity.region) !== region) continue;
-		for (const id of note.aromas) {
-			const aroma = findAroma(id);
-			if (aroma) add(id, { id, label: aroma.label });
-		}
-		for (const label of note.customAromas) add(`custom/${label}`, { label });
-	}
-	return [...counts.values()].sort((a, b) => b.count - a.count);
 }

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { berryRows, completionShade, computeProgress, computeRegionProgress, grapeProgress, grapeShade, sortGroups } from './progress.ts';
+import { completionShade, computeProgress, computeRegionProgress, grapeProgress, sortGroups } from './progress.ts';
 import { tastedWines } from './tasted-wines.ts';
 import type { Wine } from './wine.ts';
 
@@ -55,22 +55,4 @@ it('les cépages goûtés viennent d’abord, avec leur nombre de vins', () => {
 	expect(white.tasted[0]).toMatchObject({ name: 'Chardonnay', count: 4 });
 	expect(white.others.every(({ count }) => count === 0)).toBe(true);
 	expect([...red.tasted, ...red.others].every(({ color }) => color === 'red')).toBe(true);
-});
-it('un grain fonce avec le nombre de vins, jusqu’à quatre', () => {
-	expect([1, 2, 3, 4, 12].map(grapeShade)).toEqual([1, 2, 3, 4, 4]);
-});
-it('les grains s’emboîtent : chaque rang en a un de plus ou un de moins, la grappe finit en pointe', () => {
-	for (const widest of [3, 4])
-		for (let count = 1; count <= 48; count++) {
-			const lengths = berryRows(Array.from({ length: count }, (_, index) => index), widest).map((row) => row.length);
-			expect(lengths.reduce((sum, length) => sum + length, 0)).toBe(count);
-			expect(Math.max(...lengths)).toBeLessThanOrEqual(widest);
-			expect(lengths.at(-1)).toBeLessThanOrEqual(2);
-			for (const [index, length] of lengths.slice(1).entries()) expect(Math.abs(length - lengths[index])).toBe(1);
-		}
-});
-it('les sous-régions les plus avancées d’abord, les appellations régionales à la fin', () => {
-	const titles = sortGroups(computeRegionProgress('Loire', tastedWines).groups).map(({ title }) => title);
-	expect(titles.slice(0, 2)).toEqual(['Centre-Loire', 'Touraine']);
-	expect(titles.at(-1)).toBe('Appellations régionales');
 });

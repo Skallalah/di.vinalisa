@@ -118,25 +118,3 @@ export function grapeProgress(wines: readonly Wine[]): Record<WineColor, GrapePr
 	};
 	return { red: ofColor('red'), white: ofColor('white') };
 }
-
-/** De 1 à 4 : au-delà de quatre vins, un grain est mûr. */
-export const grapeShade = (count: number) => Math.min(4, count);
-
-/** Range les grains en grappe : le moins de rangs possible, chacun décalé d'un demi-grain, une pointe en bas. */
-export function berryRows<T>(berries: readonly T[], widest: number): T[][] {
-	/** Les rangs du bas vers le haut. */
-	const climb = (rows: number[], rest: number, left: number): number[] | undefined => {
-		if (!rest) return rows;
-		if (!left || rest > left * widest) return;
-		const below = rows.at(-1);
-		for (const length of below ? [below + 1, below - 1] : [1, 2]) {
-			if (length < 1 || length > Math.min(widest, rest)) continue;
-			const found = climb([...rows, length], rest - length, left - 1);
-			if (found) return found;
-		}
-	};
-	let lengths: number[] | undefined;
-	for (let rowCount = 1; !lengths; rowCount++) lengths = climb([], berries.length, rowCount);
-	let start = 0;
-	return lengths.toReversed().map((length) => berries.slice(start, (start += length)));
-}

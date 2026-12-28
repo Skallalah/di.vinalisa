@@ -40,3 +40,14 @@ Deux doigts zooment : de près, les noms des AOC, leurs vignes et leurs villages
 - Textes des sous-régions hors Loire : rédigés pour l'app, à relire par Lisa (`scripts/atlas/regions.json`).
 
 Les images de cartes au logo d'un éditeur ne sont pas reprises.
+
+## Révision du 28 décembre 2026
+
+Cette partie remplace ce qui la contredit plus haut.
+
+- **Fonds** : Régions en lin, Mon compte en papier. Le « + » reste bordeaux et ouvre une demi-feuille aux coins arrondis.
+- **Carte de France** : titre dans un bandeau noir de la hauteur de celui des actus, sans compteur.
+- **Page d'un lieu** : la carte, une vignette par couleur de vin, puis Terroir, Cépages, AOC, Bouteilles, Marqueurs. Ni région suivante, ni source, ni nombre d'AOC goûtées.
+- **AOC** : un seul niveau de dossiers, les sous-régions puis les AOC régionales. Numéro bordeaux : un vin y a été goûté. Sceau au trait : premier cru ; sceau plein : grand cru (`cru-ranks.ts`).
+- **Cépages** : la même grappe partout (`GrapeBunch.svelte`). Taille : l'importance. Couleur : déjà goûté. Les grains sont rendus par `scripts/grapes/render-berries.mjs`.
+- **Marqueurs** : arômes attendus d'après les cépages, en couleur une fois notés dans un vin du lieu.

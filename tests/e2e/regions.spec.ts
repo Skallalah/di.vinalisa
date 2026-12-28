@@ -14,7 +14,6 @@ test('la France entière tient à l’écran, avec ses douze régions', async ({
 		expect(box.x + box.width).toBeLessThanOrEqual(width);
 		expect(box.y + box.height).toBeLessThanOrEqual(height);
 	}
-	await expect(page.getByText('8 régions sur 12')).toBeVisible();
 });
 
 test('un seul appui ouvre la région, par son nom ou sur la carte', async ({ page }) => {
@@ -31,21 +30,60 @@ test('un seul appui ouvre la région, par son nom ou sur la carte', async ({ pag
 test('les onglets montrent une partie à la fois', async ({ page }) => {
 	await page.goto('/regions/alsace');
 	await expect(page.getByRole('tabpanel')).toHaveCount(1);
-	await page.getByRole('tab', { name: 'Terroir' }).click();
+	await expect(page.getByRole('tab')).toHaveText(['Terroir', 'Cépages', 'AOC', 'Bouteilles', 'Marqueurs']);
 	await expect(page.getByRole('list', { name: 'Millésimes' }).getByRole('listitem')).toHaveCount(12);
 	await page.getByRole('tab', { name: 'Cépages' }).click();
 	await expect(page.getByRole('list', { name: 'Millésimes' })).toHaveCount(0);
-	const shares = page.getByRole('list', { name: 'Part de chaque cépage' });
-	await expect(shares.getByRole('listitem')).toHaveCount(7);
+	await expect(page.getByRole('link', { name: 'Riesling, 21 %, goûté dans 2 vins' })).toBeVisible();
 	await page.getByRole('tab', { name: 'Cépages' }).press('ArrowRight');
-	await expect(page.getByRole('tab', { name: 'Bouteilles' })).toBeFocused();
-	await expect(page.getByRole('list', { name: 'Mes bouteilles de la région' }).getByRole('link')).toHaveCount(2);
+	await expect(page.getByRole('tab', { name: 'AOC' })).toBeFocused();
+	await page.getByRole('tab', { name: 'Bouteilles' }).click();
+	await expect(page.getByRole('list', { name: 'Mes bouteilles, blancs' }).getByRole('link')).toHaveCount(2);
+	await expect(page.getByText('Pas de bouteille')).toHaveCount(2);
+});
+
+test('les AOC se rangent par sous-régions ; un numéro en couleur dit que j’y ai goûté un vin', async ({ page }) => {
+	await page.goto('/regions/loire');
+	await page.getByRole('tab', { name: 'AOC' }).click();
+	const folders = page.getByRole('list', { name: 'Sous-régions' }).getByRole('button');
+	await expect(folders).toHaveCount(7);
+	await expect(folders.last()).toContainText('AOC régionales');
+	await folders.filter({ hasText: 'Touraine' }).click();
+	const panel = page.getByRole('tabpanel');
+	await expect(panel.getByRole('link', { name: /Cheverny ?, déjà goûtée/ })).toBeVisible();
+	await expect(panel.getByRole('link', { name: /Vouvray/ })).not.toHaveAccessibleName(/goûtée/);
+	await expect(panel.locator('[data-bottle]')).toHaveCount(0);
+	await panel.getByRole('link', { name: 'Voir sur la carte' }).click();
+	await expect(page).toHaveURL(/\/regions\/loire\/touraine$/);
+});
+
+test('un sceau signale les AOC qui existent en premier ou en grand cru', async ({ page }) => {
+	await page.goto('/regions/bourgogne');
+	await page.getByRole('tab', { name: 'AOC' }).click();
+	await page.getByRole('button', { name: /^Côte de Nuits/ }).click();
+	const row = (name: RegExp) => page.getByRole('tabpanel').getByRole('link', { name });
+	await expect(row(/Fixin/).getByRole('img', { name: 'Premier cru' })).toBeVisible();
+	await expect(row(/Clos de Vougeot/).getByRole('img', { name: 'Grand cru' })).toBeVisible();
+	await expect(row(/Marsannay/).getByRole('img', { name: /cru/ })).toHaveCount(0);
+});
+
+test('les marqueurs attendent leur couleur, puis la prennent quand je les note dans un vin d’ici', async ({ page }) => {
+	const note = {
+		id: 'n1', startedAt: '2026-12-20T10:00:00Z', savedAt: '2026-12-20T10:00:00Z', color: 'red', aromas: ['violette', 'cuir'], customAromas: [], rating: 4,
+		robe: { hue: 'grenat', intensity: 3, clarity: 4, viscosity: 3 }, identity: { region: 'Loire', appellation: 'Chinon' }
+	};
+	await page.addInitScript((notes) => localStorage.setItem('divinalisa.notebook.v1', notes), JSON.stringify([note]));
+	await page.goto('/regions/loire');
+	await page.getByRole('tab', { name: 'Marqueurs' }).click();
+	const reds = page.getByRole('list', { name: 'Marqueurs, vins rouges' });
+	await expect(reds.locator('[data-noted=true]')).toHaveText([/Violette/, /Cuir/]);
+	await expect(reds.locator('[data-noted=false]')).toHaveCount(8);
+	await expect(page.getByRole('list', { name: 'Marqueurs, vins blancs' }).locator('[data-noted=true]')).toHaveCount(0);
 });
 
 test('sur la carte, une bouteille mène à sa fiche ; au retour, l’onglet est le même', async ({ page }) => {
 	await page.goto('/regions/loire');
 	await page.getByRole('tab', { name: 'AOC' }).click();
-	await expect(page.getByText('3 déjà goûtées')).toBeVisible();
 	const bottles = page.getByRole('list', { name: 'Mes bouteilles sur la carte' }).getByRole('link');
 	await expect(bottles).toHaveCount(5);
 	const { width } = page.viewportSize()!;
@@ -68,6 +106,7 @@ test('région, sous-région, AOC : la même carte s’approche, et chaque retour
 	await expect(page).toHaveURL(/\/regions\/loire\/touraine$/);
 	await expect(page.getByRole('heading', { level: 1, name: 'Touraine' })).toBeVisible();
 	await expect(page.getByRole('list', { name: 'Mes bouteilles sur la carte' }).getByRole('link')).toHaveCount(2);
+	await page.getByRole('tab', { name: 'AOC' }).click();
 	await page.getByRole('list', { name: 'Appellations' }).getByRole('link', { name: /^\d+ Cheverny/ }).click();
 	await expect(page).toHaveURL(/\/regions\/loire\/touraine\/cheverny$/);
 	await expect(page.getByRole('list', { name: 'Couleurs de vin' }).first()).toContainText('Blanc');
@@ -157,7 +196,6 @@ test('une adresse inconnue ne montre pas une carte vide', async ({ page }) => {
 
 test('une région sans fiche garde ses titres et le signale', async ({ page }) => {
 	await page.goto('/regions/savoie');
-	await page.getByRole('tab', { name: 'Terroir' }).click();
 	for (const name of ['En chiffres', 'La production', 'Millésimes']) await expect(page.getByRole('heading', { name })).toBeVisible();
 	await expect(page.getByText('Pas de donnée à date').first()).toBeVisible();
 });

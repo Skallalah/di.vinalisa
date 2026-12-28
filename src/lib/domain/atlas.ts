@@ -197,8 +197,8 @@ export function appellationLists(atlas: Atlas, area?: Area): AppellationList[] {
 		{ title: areCrus ? (atlas.name === 'Alsace' ? 'Grands crus' : 'Crus') : undefined, isNumbered: true, entries: alongTheRoad(pick('local')) },
 		{ title: 'Grands crus', isNumbered: false, entries: alongTheRoad(pick('grand-cru')) },
 		{ title: 'Crus', isNumbered: false, entries: alongTheRoad(pick('cru')) },
-		{ title: 'Dans toute la sous-région', isNumbered: false, entries: pick('area') },
-		{ title: 'Dans toute la région', isNumbered: false, entries: pick('regional') }
+		{ title: 'AOC de toute la sous-région', isNumbered: false, entries: pick('area') },
+		{ title: 'AOC régionales', isNumbered: false, entries: pick('regional') }
 	].filter(({ entries }) => entries.length);
 }
 

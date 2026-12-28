@@ -5,12 +5,11 @@ import { test } from './app.ts';
 const paper = 'rgb(248, 247, 245)';
 const wine = 'rgb(101, 27, 27)';
 const linen = 'rgb(237, 231, 224)';
-const pink = 'rgb(230, 189, 182)';
 const brown = 'rgb(139, 104, 88)';
 const pages: [string, string][] = [
-	['/regions', pink],
-	['/regions/loire', pink],
-	['/regions/provence', pink],
+	['/regions', linen],
+	['/regions/loire', linen],
+	['/regions/provence', linen],
 	['/ressources/rubrique/apprendre', paper],
 	['/ressources/vinification', paper],
 	['/deguster', 'rgb(245, 234, 227)'],
@@ -18,11 +17,11 @@ const pages: [string, string][] = [
 	['/ressources/cepages/pinot-noir', wine],
 	['/ressources/observer-la-robe', wine],
 	['/ressources/trouver-une-bouteille', brown],
-	['/compte', linen],
-	['/compte/niveau', linen],
-	['/compte/capsules', linen],
+	['/compte', paper],
+	['/compte/niveau', paper],
+	['/compte/capsules', paper],
 	['/compte/degustations', 'rgb(0, 0, 0)'],
-	['/compte/amis', linen],
+	['/compte/amis', paper],
 	['/actus', wine],
 	['/actus/hugo-bandol', wine],
 	['/actus/camille-cheverny', wine],

@@ -1,20 +1,20 @@
 <script lang="ts">
 	import BrandTitle from '#lib/components/BrandTitle.svelte';
+	import GrapeBunch, { type BunchGrape } from '#lib/components/GrapeBunch.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
 	import CapStrip from '#lib/components/account/CapStrip.svelte';
 	import CompletionMap from '#lib/components/account/CompletionMap.svelte';
-	import GrapeCluster from '#lib/components/account/GrapeCluster.svelte';
 	import Identity from '#lib/components/account/Identity.svelte';
 	import TastingRow from '#lib/components/account/TastingRow.svelte';
-	import Steps from '#lib/components/library/Steps.svelte';
 	import { computeBadges } from '#lib/domain/badges.ts';
 	import { computeExperience, findFormat } from '#lib/domain/experience.ts';
 	import { findTastings } from '#lib/domain/profile.ts';
-	import { computeProgress, grapeProgress } from '#lib/domain/progress.ts';
+	import { computeProgress, grapeProgress, type GrapeProgress } from '#lib/domain/progress.ts';
 	import { friendsState } from '#lib/state/friends.svelte.ts';
 	import { eveningHistory } from '#lib/state/evening-history.svelte.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
+	import type { WineColor } from '#lib/domain/wine.ts';
 	import { link } from '#lib/paths.ts';
 
 	const { wines, notes } = $derived(notebookState);
@@ -24,16 +24,24 @@
 	const earned = $derived(badges.filter(({ metal }) => metal).length);
 	const progress = $derived(computeProgress(wines));
 	const grapes = $derived(grapeProgress(wines));
-	const grapeColors = ['red', 'white'] as const;
-	let grapeColor = $state(0);
-	const shownGrapes = $derived(grapes[grapeColors[grapeColor]]);
+	let grapeColor = $state<WineColor>('red');
+	let isWholeBunch = $state(false);
+	const shownGrapes = $derived(grapes[grapeColor]);
+	/** Les cépages goûtés, d'autant plus gros qu'on en a bu de bouteilles. Les autres attendent qu'on les demande. */
+	const toBunch = ({ tasted, others }: GrapeProgress): BunchGrape[] => {
+		const most = Math.max(...tasted.map(({ count }) => count));
+		return (isWholeBunch || !tasted.length ? [...tasted, ...others] : tasted).map(({ slug, name, count }) => ({
+			slug, name, count, weight: count / Math.max(most, 1), detail: count ? `${count} vin${count > 1 ? 's' : ''}` : undefined
+		}));
+	};
+	const bunches = $derived({ red: toBunch(grapes.red), white: toBunch(grapes.white) });
 	const plural = (count: number, word: string) => (count > 1 ? `${word}s` : word);
 </script>
 
 <svelte:head><title>Mon compte | Di.Vinalisa</title></svelte:head>
 
 <PageMood universe="account">
-	<div>
+	<div class="head">
 		<div class="title">
 			<BrandTitle main="Mon compte" />
 			<a href={link('/actus')} aria-label="Retour aux actus"><Icon name="close" /></a>
@@ -63,8 +71,12 @@
 
 		<div class="topic">
 			<h3>Mes cépages <span>{shownGrapes.tasted.length} sur {shownGrapes.tasted.length + shownGrapes.others.length}</span></h3>
-			<Steps label="Couleur des raisins" options={['Raisins noirs', 'Raisins blancs']} value={grapeColor} onchange={(next) => (grapeColor = next)} />
-			{#key grapeColor}<GrapeCluster progress={shownGrapes} color={grapeColors[grapeColor]} />{/key}
+			<GrapeBunch grapes={bunches} bind:color={grapeColor} sizeMeaning="Plus il est gros, plus tu en as goûté" />
+			{#if shownGrapes.tasted.length && shownGrapes.others.length}
+				<button class="more" aria-expanded={isWholeBunch} onclick={() => (isWholeBunch = !isWholeBunch)}>
+					{isWholeBunch ? 'Ne garder que les cépages goûtés' : `Voir les ${shownGrapes.others.length} à découvrir`}
+				</button>
+			{/if}
 		</div>
 	</section>
 
@@ -77,7 +89,10 @@
 </PageMood>
 
 <style>
-	/* Tout sur le beige ; seules les dégustations finissent dans le noir de la Gazette. */
+	/* Trois parties, trois fonds : le chapeau sur le lin, les succès sur le papier, les dégustations dans le noir de la Gazette. */
+	.head {
+		background: var(--color-linen);
+	}
 	.last {
 		--accent: #fff;
 		--rule: rgb(255 255 255 / 0.3);
@@ -154,6 +169,13 @@
 	/* La rangée de capsules file jusqu'au bord de l'écran. */
 	.wide :global(ul) {
 		margin-inline: calc(-1 * var(--gutter));
+	}
+	.more {
+		display: block;
+		min-height: 48px;
+		margin: 6px auto 0;
+		font-weight: 700;
+		color: var(--accent);
 	}
 	.tastings {
 		display: flex;

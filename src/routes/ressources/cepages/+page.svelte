@@ -1,18 +1,24 @@
 <script lang="ts" module>
+	import type { WineColor } from '#lib/domain/wine.ts';
+
 	/** On retrouve la liste comme on l'a laissée. */
-	let lastColor = 0;
+	let lastColor: WineColor = 'red';
 </script>
 
 <script lang="ts">
+	import GrapeBunch from '#lib/components/GrapeBunch.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
 	import PlainHeader from '#lib/components/PlainHeader.svelte';
-	import Steps from '#lib/components/library/Steps.svelte';
 	import { grapes } from '#lib/domain/grapes.ts';
+	import { grapeProgress } from '#lib/domain/progress.ts';
 	import { link } from '#lib/paths.ts';
+	import { notebookState } from '#lib/state/notebook.svelte.ts';
 
 	const documented = grapes.filter(({ profile }) => profile);
 	let color = $state(lastColor);
-	const others = $derived(grapes.filter((grape) => !grape.profile && grape.color === (color ? 'white' : 'red')));
+	const progress = $derived(grapeProgress(notebookState.wines));
+	/** Tous de la même taille : ici, on cherche un cépage, on ne les compare pas. */
+	const bunches = $derived({ red: [...progress.red.tasted, ...progress.red.others], white: [...progress.white.tasted, ...progress.white.others] });
 </script>
 
 <svelte:head><title>Les cépages | Di.Vinalisa</title></svelte:head>
@@ -25,10 +31,8 @@
 		{/each}
 	</ul>
 	<div class="others">
-		<Steps label="Couleur du raisin" options={['Raisins noirs', 'Raisins blancs']} value={color} onchange={(next) => (color = lastColor = next)} />
-		<ul aria-label="Les autres cépages">
-			{#each others as { slug, name } (slug)}<li><a href={link(`/ressources/cepages/${slug}`)}>{name}</a></li>{/each}
-		</ul>
+		<h2>Tous les cépages</h2>
+		<GrapeBunch grapes={bunches} bind:color={() => color, (next) => (color = lastColor = next)} />
 	</div>
 </PageMood>
 
@@ -62,19 +66,9 @@
 	.others {
 		padding: 26px var(--gutter) 40px;
 	}
-	.others ul {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		column-gap: 20px;
-		margin-top: 12px;
-	}
-	.others a {
-		display: flex;
-		align-items: center;
-		height: 100%;
-		min-height: 48px;
-		border-bottom: 1px solid var(--rule);
-		font: 400 18.500px/1.15 var(--font-display);
-		color: var(--text-soft);
+	h2 {
+		margin-bottom: 20px;
+		font-size: 34px;
+		letter-spacing: -0.035em;
 	}
 </style>

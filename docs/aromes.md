@@ -14,3 +14,14 @@ La liste vit dans `src/lib/domain/aromas.ts`. Un vin rouge et un vin blanc n'ont
 3. Lancer `node scripts/measure-aromas.mjs`, qui mesure chaque dessin pour que tous s'affichent à la même taille.
 
 Les quatre familles simples (fruits, fleurs, minéraux, autres) restent celles de la page « Sentir les arômes » et du quiz. Les fiches enregistrées avant gardent leurs arômes.
+
+## Les marqueurs d'une région
+
+L'onglet « Marqueurs » montre les arômes attendus d'après les cépages du lieu (`src/lib/domain/grape-aromas.ts`). Nos infographies passent d'abord ; sinon, les arômes viennent de ces sources :
+
+- [Hachette Vins, guide des cépages](https://www.hachette-vins.com/tout-sur-le-vin/cepages-vins/P/) et [12 cépages rouges à connaître](https://www.hachette-vins.com/guide-vins/actualite-vin/102/vins-rouges-12-cepages-a-connaitre/)
+- [iDealwine, les grands cépages blancs](https://www.idealwine.net/focus-les-grands-cepages-blancs/)
+- [France.fr, les vins du Jura](https://www.france.fr/fr/article/5-minutes-pour-tout-savoir-vins-du-jura/)
+- Wikipédia, la fiche de chaque cépage
+
+Un cépage sans source sûre n'annonce rien. Le choix et l'ordre des arômes sont les nôtres, à relire.

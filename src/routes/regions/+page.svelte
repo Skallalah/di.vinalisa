@@ -16,9 +16,8 @@
 
 <PageMood universe="regions">
 	<div class="screen">
-		<header><BrandTitle main="La carte des régions" sub="françaises" /></header>
+		<header><BrandTitle main="La carte" sub="des régions françaises" /></header>
 		<div class="map"><CountryMap {tasted} onopen={(name) => goto(link(`/regions/${regionSlug(name)}`))} /></div>
-		<p><b>{tasted.size} régions sur {regionNames.length}</b> déjà goûtées</p>
 	</div>
 </PageMood>
 
@@ -28,40 +27,25 @@
 		flex-direction: column;
 		min-height: calc(100svh - var(--bottom-height));
 	}
+	/* Un bandeau noir au bord oblique, de la hauteur de celui des actus. */
 	header {
-		padding: calc(22px + env(safe-area-inset-top)) var(--gutter) 0;
+		--title: #fff;
+		height: calc(170px + env(safe-area-inset-top));
+		padding: calc(26px + env(safe-area-inset-top)) var(--gutter) 0;
+		background: var(--color-ink);
+		clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), 0 100%);
 	}
 	.map {
 		flex: 1;
 		display: grid;
 		align-items: center;
-		padding-block: 8px;
+		padding-block: 8px 24px;
 		animation: approach var(--motion-reveal) var(--motion-ease-out);
 	}
-	p {
-		padding: 0 var(--gutter) 24px;
-		text-align: center;
-		font: italic 400 21px/1.2 var(--font-accent);
-	}
-	b {
-		display: block;
-		font: 400 34px/1.1 var(--font-display);
-		letter-spacing: -0.03em;
-		font-variant-numeric: lining-nums;
-		color: var(--color-wine);
-	}
-	/* Écrans bas : la carte se resserre et le compte tient sur une ligne, hors du bouton central. */
+	/* Écrans bas : la carte se resserre, hors du bouton central. */
 	@media (max-height: 820px) {
 		.map {
 			padding-inline: 24px;
-		}
-		p {
-			padding-bottom: 30px;
-			font-size: 18px;
-		}
-		b {
-			display: inline;
-			font-size: 23px;
 		}
 	}
 	@keyframes approach {

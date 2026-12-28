@@ -1,22 +1,23 @@
 <script lang="ts" module>
 	const tabs = [
-		{ id: 'aoc', label: 'AOC' },
 		{ id: 'terroir', label: 'Terroir' },
 		{ id: 'cepages', label: 'Cépages' },
+		{ id: 'aoc', label: 'AOC' },
 		{ id: 'bouteilles', label: 'Bouteilles' },
-		{ id: 'reperes', label: 'Repères' }
+		{ id: 'marqueurs', label: 'Marqueurs' }
 	] as const;
 	type Tab = (typeof tabs)[number]['id'];
 </script>
 
 <script lang="ts">
 	import { afterNavigate, goto } from '$app/navigation';
-	import AromaTile from '#lib/components/AromaTile.svelte';
 	import BackButton from '#lib/components/BackButton.svelte';
+	import GrapeBunch, { type BunchGrape } from '#lib/components/GrapeBunch.svelte';
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
 	import NoData from '#lib/components/NoData.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
 	import AtlasMap from '#lib/components/guide/AtlasMap.svelte';
+	import MarkerBoard from '#lib/components/guide/MarkerBoard.svelte';
 	import PlaceList from '#lib/components/guide/PlaceList.svelte';
 	import ProductionGlasses from '#lib/components/guide/ProductionGlasses.svelte';
 	import ShareBars from '#lib/components/guide/ShareBars.svelte';
@@ -27,10 +28,10 @@
 	} from '#lib/domain/atlas.ts';
 	import { appellationKey } from '#lib/domain/collection.ts';
 	import { typeset } from '#lib/domain/format.ts';
-	import { grapes } from '#lib/domain/grapes.ts';
-	import { regionAromas, regionSlug, winesOf, type StatKind } from '#lib/domain/region-guide.ts';
-	import { regionNames } from '#lib/domain/regions.ts';
-	import type { Wine } from '#lib/domain/wine.ts';
+	import { markersOf } from '#lib/domain/grape-aromas.ts';
+	import { placeGrapes, type PlaceGrapes } from '#lib/domain/place-grapes.ts';
+	import { winesOf, type StatKind } from '#lib/domain/region-guide.ts';
+	import type { WineColor } from '#lib/domain/wine.ts';
 	import { landPath, regionShapes } from '#lib/map/france.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
 	import type { PageProps, Snapshot } from './$types';
@@ -50,35 +51,43 @@
 
 	const regionWines = $derived(winesOf(name, notebookState.wines));
 	const wines = $derived(bottlesIn(atlas, place, regionWines).map(({ wine }) => wine));
-	/** Mes bouteilles par AOC, à l'adresse de chacune. */
+	/** Les adresses des AOC où j'ai goûté un vin. */
 	const tasted = $derived.by(() => {
 		const addresses = new Map(atlas.appellations.filter(({ within }) => !within).map((entry) => [appellationKey(entry.name), appellationPath(entry)]));
-		const found = new Map<string, Wine[]>();
-		for (const wine of regionWines) {
-			const path = wine.appellation && addresses.get(appellationKey(wine.appellation));
-			if (path) found.set(path, [...(found.get(path) ?? []), wine]);
-		}
-		return found;
+		return new Set(regionWines.flatMap(({ appellation }) => (appellation && addresses.get(appellationKey(appellation))) || []));
 	});
 	const listed = $derived(place.kind === 'region' ? atlas.appellations : place.area ? appellationLists(atlas, place.area).flatMap(({ entries }) => entries) : []);
 	const counted = $derived(listed.filter(({ within }) => !within));
-	const tastedCount = $derived(counted.filter((entry) => tasted.has(appellationPath(entry))).length);
+	const placeWines = $derived(new Set(wines.map(({ id }) => id)));
+	const notes = $derived(notebookState.notes.filter(({ id }) => placeWines.has(id)));
 
-	/** Les AOC voisines, dans l'ordre des numéros de la carte. */
-	const neighbours = $derived.by(() => {
-		if (place.kind !== 'appellation') return;
-		const all = appellationLists(atlas, place.area).flatMap(({ entries }) => entries);
-		const at = all.indexOf(place.appellation);
-		return all.length > 1 ? { previous: all.length > 2 ? all[(at - 1 + all.length) % all.length] : undefined, next: all[(at + 1) % all.length] } : undefined;
-	});
-
-	const placeNames = $derived(new Set(wines.map(({ id }) => id)));
-	const notes = $derived(isRegion ? notebookState.notes : notebookState.notes.filter(({ id }) => placeNames.has(id)));
-	const aromas = $derived(regionAromas(name, notes));
+	const vines = $derived(placeGrapes(name, place, facts, wines));
+	const toBunch = ({ list }: PlaceGrapes): BunchGrape[] => {
+		const largest = Math.max(...list.map(({ percent = 0 }) => percent));
+		return list.map(({ slug, name, count, percent }) => ({
+			slug, name, count, detail: percent ? `${percent} %` : undefined, weight: largest ? (percent ?? 0) / largest : undefined
+		}));
+	};
+	const bunches = $derived({ red: toBunch(vines.red), white: toBunch(vines.white) });
+	/** La grappe s'ouvre sur la couleur qui domine ici, puis garde celle que j'ai choisie. */
+	let pickedColor = $state<WineColor>();
+	const partOf = (style: string) => facts.wines.find((wine) => wine.style === style)?.percent ?? 0;
+	const isMostlyWhite = $derived(!vines.red.list.length || (vines.white.list.length > 0 && (partOf('white') > partOf('red') || facts.wines[0]?.style === 'white')));
+	const grapeColor = $derived<WineColor>(pickedColor ?? (isMostlyWhite ? 'white' : 'red'));
+	const markers = $derived({ red: markersOf(vines.red.list, 'red', notes, name), white: markersOf(vines.white.list, 'white', notes, name) });
+	const shelves = [
+		{ type: 'red', title: 'Rouges' },
+		{ type: 'white', title: 'Blancs' },
+		{ type: 'sparkling', title: 'Effervescents' }
+	] as const;
+	/** La phrase de la Gazette sur une sous-région, ou sur toute la région. */
+	const noteOf = (area?: string) => {
+		const found = guide.appellations.filter(({ note, area: at }) => note && (area ? at === area : !atlas.areas.some(({ name }) => name === at)));
+		return found.map(({ note }) => note).join(' ') || undefined;
+	};
 	const traits = $derived([
 		{ icon: 'climate', label: 'Climat', text: facts.climate },
-		{ icon: 'soils', label: 'Sols', text: facts.soils },
-		{ icon: 'glass', label: 'Signe particulier', text: isRegion ? guide.style : facts.text }
+		{ icon: 'soils', label: 'Sols', text: facts.soils }
 	] as const);
 	const statIcons: Record<StatKind, IconName> = { area: 'area', growers: 'growers', bottles: 'collection', organic: 'organic', export: 'export' };
 	const stats = $derived(
@@ -97,7 +106,6 @@
 					? facts.wines.map(({ style, percent }) => ({ style, percent: percent! }))
 					: undefined
 	);
-	const nextRegion = $derived(regionNames[(regionNames.indexOf(name) + 1) % regionNames.length]);
 
 	/** La taille du nom suit son plus long mot, et sa longueur entière. */
 	const letters = $derived(Math.max(...title.split(/[\s-]/).map((word) => word.length), 6));
@@ -106,7 +114,7 @@
 	const overlap = 34;
 	let headerHeight = $state(120);
 	let isHeld = $state(false);
-	let tab = $state<Tab>('aoc');
+	let tab = $state<Tab>('terroir');
 	let strip: HTMLElement;
 	let isStuck = $state(false);
 	const checkStuck = () => (isStuck = strip.getBoundingClientRect().top <= 0);
@@ -132,32 +140,7 @@
 		window.scrollTo({ top: 0, behavior: isCalm ? 'instant' : 'smooth' });
 	});
 
-	const entryOf = (grape: string) => grapes.find((entry) => entry.name === grape);
-	const colorOf = (grape: string) => {
-		const entry = entryOf(grape);
-		return !entry ? 'var(--color-grey)' : entry.color === 'red' ? 'var(--accent)' : '#cdb350';
-	};
-	const hrefOf = (grape: string) => {
-		const entry = entryOf(grape);
-		return entry && link(`/ressources/cepages/${entry.slug}`);
-	};
-	const kinds = { regional: 'Appellation régionale', area: 'Appellation sous-régionale', local: 'Appellation locale', 'grand-cru': 'Grand cru', cru: 'Cru' };
-	const kind = $derived(
-		place.kind === 'region'
-			? undefined
-			: place.kind === 'area'
-				? 'Sous-région'
-				: place.appellation.within ? `Cru de l’AOC ${place.appellation.within}` : kinds[place.appellation.level]
-	);
 </script>
-
-{#snippet grapeList(names: readonly string[])}
-	<ul class="grapes">
-		{#each names as grape (grape)}
-			<li><svelte:element this={hrefOf(grape) ? 'a' : 'span'} href={hrefOf(grape)}><i style:background={colorOf(grape)}></i>{grape}</svelte:element></li>
-		{/each}
-	</ul>
-{/snippet}
 
 <svelte:window onscroll={checkStuck} />
 <svelte:head><title>{title} | Di.Vinalisa</title></svelte:head>
@@ -183,25 +166,11 @@
 			</a>
 		</header>
 		{#key name}
-			<AtlasMap region={name} {atlas} {ground} {place} wines={regionWines} tasted={new Set(tasted.keys())} {root} cover={{ top: headerHeight, bottom: overlap }} bind:isHeld onopen={(path) => goto(link(`${root}/${path}`), { reset: false })} />
+			<AtlasMap region={name} {atlas} {ground} {place} wines={regionWines} {tasted} {root} cover={{ top: headerHeight, bottom: overlap }} bind:isHeld onopen={(path) => goto(link(`${root}/${path}`), { reset: false })} />
 		{/key}
 		</div>
 		<div class="sheet" style:--overlap="{overlap}px">
-		{#if place.kind !== 'appellation'}<p class="legend"><i class="full"></i>AOC goûtée<i></i>À découvrir{#if isRegion && regionWines.some(({ appellation }) => !appellation)}<span>Sans point : AOC non précisée</span>{/if}</p>{/if}
-
-		<section class="card" aria-label="En bref">
-			{#if kind}<p class="kind">{kind}</p>{/if}
-			{#if facts.text}<p class="text">{typeset(facts.text)}</p>{/if}
-			{#if facts.wines.length}<WineDots wines={facts.wines} isDetailed />{/if}
-			{#if facts.grapes.length}<p class="blend">{facts.grapes.slice(0, 5).join(', ')}</p>{/if}
-		</section>
-
-		{#if neighbours}
-			<nav class="turn" aria-label="Appellations voisines">
-				{#if neighbours.previous}<a href={link(`${root}/${appellationPath(neighbours.previous)}`)} data-sveltekit-reset="false" aria-label="Précédente, {neighbours.previous.name}"><Icon name="back" size={18} /><span>{neighbours.previous.name}</span></a>{/if}
-				<a href={link(`${root}/${appellationPath(neighbours.next)}`)} data-sveltekit-reset="false" aria-label="Suivante, {neighbours.next.name}"><span>{neighbours.next.name}</span><Icon name="next" size={18} /></a>
-			</nav>
-		{/if}
+		{#if facts.wines.length}<div class="wines"><WineDots wines={facts.wines} isDetailed /></div>{/if}
 
 		<div class="book">
 			<div class={['tabs', { stuck: isStuck }]} role="tablist" aria-label={title} tabindex="-1" bind:this={strip} onkeydown={move}>
@@ -211,30 +180,7 @@
 			</div>
 			{#key `${name}/${title}/${tab}`}
 				<div class="panel" id="volet" role="tabpanel" aria-labelledby="onglet-{tab}">
-					{#if tab === 'aoc'}
-						{#if place.kind === 'appellation'}
-							<h2>{place.area ? place.area.name : 'Toute la région'}</h2>
-						{:else}
-							<p class="count"><b>{counted.length || listed.length}</b> {counted.length ? 'AOC' : 'crus'}<span>{tastedCount ? `${tastedCount} déjà ${tastedCount > 1 ? 'goûtées' : 'goûtée'}` : 'Aucune goûtée pour l’instant'}</span></p>
-						{/if}
-						<PlaceList {atlas} {place} {root} {tasted} />
-						{#if isRegion}
-							{#each guide.appellations.flatMap(({ note }) => note ?? []) as note (note)}<p class="note">{note}</p>{/each}
-							{#if guide.appellationShares}
-								<h2>La part de chacune</h2>
-								<ShareBars shares={guide.appellationShares} label="Part de chaque appellation" />
-							{/if}
-						{/if}
-					{:else if tab === 'terroir'}
-						<dl class="traits">
-							{#each traits as { icon, label, text } (label)}
-								<div>
-									<Icon name={icon} size={34} />
-									<dt>{label}</dt>
-									<dd>{#if text}{typeset(text)}{:else}<NoData />{/if}</dd>
-								</div>
-							{/each}
-						</dl>
+					{#if tab === 'terroir'}
 						<h2>En chiffres</h2>
 						{#if stats}
 							<dl class={['stats', { single: stats.length === 1 }]}>
@@ -244,9 +190,16 @@
 							</dl>
 						{:else}<NoData />{/if}
 						<h2>La production</h2>
-						{#if production}<ProductionGlasses {production} />
-						{:else if facts.wines.length && !isRegion}<WineDots wines={facts.wines} isDetailed />
-						{:else}<NoData />{/if}
+						{#if production ?? facts.wines.length}<ProductionGlasses production={production ?? facts.wines} />{#if !production && !facts.wines.some(({ percent }) => percent)}<p class="unknown">Les parts ne sont pas connues</p>{/if}{:else}<NoData />{/if}
+						<dl class="traits">
+							{#each traits as { icon, label, text } (label)}
+								<div>
+									<Icon name={icon} size={34} />
+									<dt>{label}</dt>
+									<dd>{#if text}{typeset(text)}{:else}<NoData />{/if}</dd>
+								</div>
+							{/each}
+						</dl>
 						<section class="vintages">
 							<h2>Millésimes</h2>
 							{#if guide.vintages}
@@ -255,55 +208,43 @@
 							{:else}<NoData />{/if}
 						</section>
 					{:else if tab === 'cepages'}
-						{#if isRegion}
-							{#each guide.grapeShares ?? [] as { label, shares } (label ?? '')}
-								<h2>{label ?? 'Les cépages'}</h2>
-								<ShareBars {shares} label="Part de chaque cépage{label ? `, ${label.toLowerCase()}` : ''}" {colorOf} {hrefOf} />
-							{/each}
-							{#each guide.grapes as { area, names, note } (area ?? '')}
-								<h2>{area ?? 'Les cépages'}</h2>
-								{@render grapeList(names)}
-								{#if note}<p class="note">{note}</p>{/if}
-							{/each}
+						{#if vines.red.list.length || vines.white.list.length}
+							<GrapeBunch
+								grapes={bunches}
+								bind:color={() => grapeColor, (next) => (pickedColor = next)}
+								sizeMeaning={vines[grapeColor].list.some(({ percent }) => percent)
+									? vines[grapeColor].isShareOfColor
+										? `Plus il est gros, plus il pèse dans les ${grapeColor === 'red' ? 'rouges' : 'blancs'}`
+										: 'Plus il est gros, plus il est planté ici'
+									: undefined}
+							/>
+						{:else}<NoData />{/if}
+					{:else if tab === 'aoc'}
+						{#if place.kind === 'appellation'}
+							<h2>{place.area ? place.area.name : 'AOC régionales'}</h2>
+						{:else}
+							<p class="count"><b>{counted.length || listed.length}</b> {counted.length ? 'AOC' : 'crus'}</p>
 						{/if}
-						{#if !isRegion || (!guide.grapeShares && !guide.grapes.length)}
-							<h2>Les cépages</h2>
-							{#if facts.grapes.length}{@render grapeList(facts.grapes)}{:else}<NoData />{/if}
+						{#if !isRegion && facts.text}<p class="text">{typeset(facts.text)}</p>{/if}
+						<PlaceList {atlas} {place} {root} {tasted} {noteOf} />
+						{#if isRegion && guide.appellationShares}
+							<h2>La part de chacune</h2>
+							<ShareBars shares={guide.appellationShares} label="Part de chaque appellation" />
 						{/if}
 					{:else if tab === 'bouteilles'}
-						<h2>Mes bouteilles</h2>
-						{#if wines.length}
-							<WineShelf {wines} label="Mes bouteilles de la région" />
-						{:else}
-							<p class="note">Aucune bouteille d’ici pour l’instant.</p>
-							<a class="action" href={link('/deguster')}>Noter un vin</a>
-						{/if}
+						{#each shelves.map((shelf) => ({ ...shelf, own: wines.filter(({ type }) => type === shelf.type) })) as { type, title: shelf, own } (type)}
+							<section class="shelf">
+								<h2>{shelf}</h2>
+								{#if own.length}<WineShelf wines={own} label="Mes bouteilles, {shelf.toLowerCase()}" isSmall />{:else}<p>Pas de bouteille</p>{/if}
+							</section>
+						{/each}
 					{:else}
-						<h2>Mes arômes</h2>
-						{#if aromas.length}
-							<ul class="aromas" aria-label="Mes arômes">
-								{#each aromas.slice(0, 6) as { id, label, count } (label)}
-									<li>
-										<AromaTile {id} {label} isChosen={false} />
-										<span>{count} fois</span>
-									</li>
-								{/each}
-							</ul>
-						{:else}
-							<p class="note">Note un vin d’ici : ses arômes se rangeront dans cette page.</p>
-							<a class="action" href={link('/deguster')}>Noter un vin</a>
-						{/if}
+						<MarkerBoard {markers} />
 					{/if}
 				</div>
 			{/key}
-			<p class="source">
-				{#if isRegion && guide.source}Fiche : {guide.source}.{/if}
-				{#if name === 'Loire'}Textes : « Trouver la Loire », Di.Vinalisa. {/if}Vignes et contours simplifiés d’après l’INAO, novembre 2026. Communes et départements : IGN.
-				Terroirs et surfaces : Wikipédia (CC BY-SA). Cours d’eau : Sandre. Une carte pour se repérer, pas un document officiel.
-			</p>
 		</div>
 
-		<a class="next" href={link(`/regions/${regionSlug(nextRegion)}`)}><span>Région suivante</span><strong>{nextRegion}</strong><Icon name="next" /></a>
 		</div>
 	</article>
 </PageMood>
@@ -393,7 +334,7 @@
 	}
 	.locator path {
 		fill: #fff;
-		stroke: #b98a84;
+		stroke: #a8968a;
 		stroke-width: 7;
 		stroke-linejoin: round;
 	}
@@ -401,68 +342,15 @@
 		fill: var(--color-wine);
 		stroke: var(--color-wine);
 	}
-	/* L'essentiel du lieu, toujours sous la carte, à chaque niveau. */
-	.card {
+	/* Ses couleurs de vin, juste sous la carte. */
+	.wines {
 		display: grid;
-		gap: 14px;
-		padding: 6px var(--gutter) 20px;
-	}
-	.kind {
-		font-weight: 800;
-		font-size: 14px;
-		color: var(--accent);
-		margin-bottom: -8px;
+		justify-content: center;
+		padding: 10px var(--gutter) 20px;
 	}
 	.text {
-		font: 400 21px/1.3 var(--font-display);
-		letter-spacing: -0.01em;
+		font: italic 400 18px/1.35 var(--font-accent);
 		text-wrap: pretty;
-	}
-	.blend {
-		font: italic 400 18px/1.3 var(--font-accent);
-	}
-	.turn {
-		display: flex;
-		justify-content: space-between;
-		gap: 16px;
-		padding: 0 var(--gutter) 12px;
-	}
-	.turn a {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-		min-height: 46px;
-		min-width: 0;
-		font-size: 14px;
-		font-weight: 700;
-	}
-	.turn a:last-child {
-		margin-left: auto;
-		text-align: right;
-	}
-	.legend {
-		position: relative;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: center;
-		padding: 4px 12px 18px;
-		font-size: 12.500px;
-		font-weight: 600;
-		color: var(--text-soft);
-	}
-	.legend i {
-		width: 8px;
-		height: 8px;
-		margin: 0 6px 0 14px;
-		border: 1.2px solid var(--accent);
-		border-radius: 50%;
-	}
-	.legend .full {
-		background: var(--accent);
-	}
-	.legend span {
-		margin-left: 14px;
 	}
 	/* Un seul onglet souligné d'un trait oblique, comme dans la dégustation ; aucun aplat. */
 	.tabs {
@@ -532,6 +420,7 @@
 		margin-top: 0;
 	}
 	.traits {
+		margin-top: 34px;
 		display: grid;
 		gap: 30px;
 	}
@@ -622,69 +511,30 @@
 		letter-spacing: -0.06em;
 		font-variant-numeric: lining-nums;
 	}
-	.count span {
-		display: block;
-		margin-top: 14px;
-		font: italic 400 22px/1.2 var(--font-accent);
-		color: var(--text-soft);
-	}
-	.grapes :is(a, span) {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		min-height: 52px;
-		border-bottom: 1px solid var(--rule);
-		font: 400 23px/1.1 var(--font-display);
-	}
-	.grapes i {
-		width: 13px;
-		height: 13px;
-		border-radius: 50%;
-	}
-	.note {
-		color: var(--text-soft);
-	}
-	.action {
-		justify-self: start;
-		padding: 14px 26px;
-		border-radius: 999px;
-		background: var(--accent);
-		color: var(--on-accent);
-		font-weight: 800;
-	}
-	.aromas {
-		--icon-size: 82px;
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 26px 6px;
+	.unknown {
 		text-align: center;
-	}
-	.aromas span {
-		font-size: 13px;
-	}
-	.source {
-		padding: 0 var(--gutter) 30px;
-		font-size: 13px;
+		font: italic 400 16px/1.25 var(--font-accent);
 		color: var(--text-soft);
 	}
-	.next {
+	/* Une rangée par couleur de vin, posée sur son filet. */
+	.shelf {
 		display: grid;
-		grid-template-columns: 1fr auto;
-		align-items: center;
-		padding: 24px var(--gutter) 30px;
-		border-top: 1px solid var(--rule);
+		gap: 16px;
+		min-width: 0;
+		padding-bottom: 22px;
+		border-bottom: 1px solid var(--rule);
 	}
-	.next span {
-		font: italic 400 17px/1.2 var(--font-accent);
+	.shelf:last-child {
+		border: 0;
+	}
+	.shelf h2 {
+		margin: 0;
+		font-size: 30px;
+	}
+	.shelf p {
+		padding-block: 14px;
+		font: italic 400 19px/1.2 var(--font-accent);
 		color: var(--text-soft);
-	}
-	.next strong {
-		grid-row: 2;
-		font: 400 40px/1.05 var(--font-display);
-		letter-spacing: -0.035em;
-	}
-	.next :global(svg) {
-		grid-area: 1 / 2 / 3 / 3;
 	}
 	@keyframes turn {
 		from {

@@ -1,74 +1,133 @@
 <script lang="ts">
+	import { slide } from 'svelte/transition';
+	import { motion } from '#lib/design/tokens.ts';
 	import { areaColors } from '#lib/design/wine-styles.ts';
-	import { appellationLists, appellationPath, appellationsOf, areaFacts, type Appellation, type Atlas, type Place } from '#lib/domain/atlas.ts';
-	import type { Wine } from '#lib/domain/wine.ts';
+	import { appellationLists, appellationPath, appellationsOf, type AppellationList, type Atlas, type Place } from '#lib/domain/atlas.ts';
+	import { cruRanks } from '#lib/domain/cru-ranks.ts';
+	import { typeset } from '#lib/domain/format.ts';
 	import { link } from '#lib/paths.ts';
-	import BottleStage from '../BottleStage.svelte';
 	import Icon from '../Icon.svelte';
+	import CruSeal from './CruSeal.svelte';
 	import WineDots from './WineDots.svelte';
 
-	/** Ce qu'on peut ouvrir depuis un lieu : ses sous-régions, ou ses AOC avec le numéro qu'elles ont sur la carte. */
-	let { atlas, place, root, tasted }: { atlas: Atlas; place: Place; root: string; tasted: ReadonlyMap<string, readonly Wine[]> } = $props();
+	/**
+	 * Comment le vignoble se construit : ses sous-régions, puis les AOC de toute la région. Une ligne touchée s'ouvre sur ses AOC,
+	 * avec le numéro qu'elles ont sur la carte. Un numéro en couleur : j'y ai goûté un vin.
+	 */
+	let {
+		atlas,
+		place,
+		root,
+		tasted,
+		noteOf = () => undefined
+	}: { atlas: Atlas; place: Place; root: string; tasted: ReadonlySet<string>; noteOf?: (area?: string) => string | undefined } = $props();
 
+	const regional = 'aoc-regionales';
 	const area = $derived(place.kind === 'region' ? undefined : place.area);
 	const chosen = $derived(place.kind === 'appellation' ? place.appellation : undefined);
 	const lists = $derived(appellationLists(atlas, area));
-	const areas = $derived(
-		place.kind === 'region'
-			? atlas.areas.map((entry) => {
-					const own = appellationsOf(atlas, entry);
-					const counted = own.filter(({ within }) => !within);
-					return {
-						...entry,
-						wines: areaFacts(atlas, entry).wines,
-						count: own.length ? `${own.length} ${counted.length ? 'AOC' : atlas.name === 'Alsace' ? 'grands crus' : 'crus'}` : 'AOC Champagne',
-						tasted: counted.filter((item) => tasted.has(appellationPath(item))).length
-					};
-				})
+	const countOf = (all: readonly AppellationList[]) => {
+		const entries = all.flatMap((list) => list.entries);
+		const own = entries.filter(({ within }) => !within).length;
+		return own ? `${own} AOC` : `${entries.length} ${atlas.name === 'Alsace' ? 'grands crus' : 'crus'}`;
+	};
+	const folders = $derived(
+		place.kind === 'region' && atlas.areas.length
+			? [
+					...atlas.areas.map((entry, index) => ({
+						slug: entry.slug,
+						name: entry.name,
+						color: areaColors[index % areaColors.length] as string | undefined,
+						text: entry.text ?? noteOf(entry.name),
+						lists: appellationLists(atlas, entry),
+						// Une zone sans AOC à elle, comme la Montagne de Reims, porte celles de toute la région.
+						count: appellationsOf(atlas, entry).length ? countOf(appellationLists(atlas, entry)) : 'AOC Champagne',
+						href: `${root}/${entry.slug}` as string | undefined
+					})),
+					...(lists.length ? [{ slug: regional, name: 'AOC régionales', color: undefined, text: noteOf(), lists, count: countOf(lists), href: undefined }] : [])
+				]
 			: []
 	);
-	const bottlesOf = (entry: Appellation) => tasted.get(appellationPath(entry)) ?? [];
+	const ranks = $derived((['premier', 'grand'] as const).filter((rank) =>
+		(folders.length ? folders.flatMap((folder) => folder.lists) : lists).some(({ entries }) => entries.some((entry) => cruRanks(entry).includes(rank)))
+	));
+
+	let opened = $state('');
+	const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 </script>
 
-{#if areas.length}
-	<ul aria-label="Sous-régions">
-		{#each areas as { slug, name, wines, count, tasted: done }, index (slug)}
+{#snippet rows({ title, isNumbered, entries }: AppellationList, isTitled = true)}
+	{#if title && isTitled}<h3>{title}</h3>{/if}
+	<ul class="rows" aria-label={title ?? 'Appellations'}>
+		{#each entries.map((entry) => ({ entry, path: appellationPath(entry) })) as { entry, path }, index (path)}
 			<li>
-				<a href={link(`${root}/${slug}`)} data-sveltekit-reset="false">
-					<i class="swatch" style:background={areaColors[index % areaColors.length]}></i>
-					<span class="words"><strong>{name}</strong><small>{count}{#if done}, {done} {done > 1 ? 'goûtées' : 'goûtée'}{/if}</small></span>
-					<WineDots {wines} />
-					<Icon name="next" size={18} />
-				</a>
-			</li>
-		{/each}
-	</ul>
-{/if}
-{#each lists as { title, isNumbered, entries } (title ?? '')}
-	{#if title}<h3>{title}</h3>{/if}
-	<ul aria-label={title ?? 'Appellations'}>
-		{#each entries.map((entry) => ({ entry, bottles: bottlesOf(entry) })) as { entry, bottles }, index (entry.slug)}
-			<li>
-				<a class={{ current: entry === chosen }} aria-current={entry === chosen ? 'true' : undefined} href={link(`${root}/${appellationPath(entry)}`)} data-sveltekit-reset="false">
-					{#if isNumbered}<i class={['number', { tasted: bottles.length }]}>{index + 1}</i>{:else}<i class={['ring', { tasted: bottles.length }]}></i>{/if}
-					<span class="words"><strong>{entry.name}</strong>{#if bottles.length}<small>{bottles.length > 1 ? `${bottles.length} bouteilles goûtées` : 'Goûtée'}</small>{/if}</span>
-					{#if bottles.length}<span class="bottle" aria-hidden="true"><span><BottleStage wine={bottles[0]} /></span></span>{/if}
+				<a class={{ current: entry === chosen }} aria-current={entry === chosen ? 'true' : undefined} href={link(`${root}/${path}`)} data-sveltekit-reset="false">
+					<i class={[isNumbered ? 'number' : 'ring', { tasted: tasted.has(path) }]}>{isNumbered ? index + 1 : ''}</i>
+					<strong>{entry.name}{#if tasted.has(path)}<span class="visually-hidden">, déjà goûtée</span>{/if}</strong>
+					{#each cruRanks(entry) as rank (rank)}<CruSeal {rank} />{/each}
 					<WineDots wines={entry.wines ?? []} />
 				</a>
 			</li>
 		{/each}
 	</ul>
-{/each}
+{/snippet}
+
+{#if ranks.length}<p class="legend">{#each ranks as rank (rank)}<CruSeal {rank} size={30} isNamed />{/each}</p>{/if}
+{#if folders.length}
+	<ul class="folders" aria-label="Sous-régions">
+		{#each folders as { slug, name, color, text, lists: inside, count, href } (slug)}
+			<li>
+				<button aria-expanded={opened === slug} aria-controls="dossier-{slug}" onclick={() => (opened = opened === slug ? '' : slug)}>
+					<i class={['swatch', { all: !color }]} style:background={color}></i>
+					<span class="words"><strong>{name}</strong><small>{count}</small></span>
+					<Icon name="down" size={20} />
+				</button>
+				{#if opened === slug}
+					<div id="dossier-{slug}" transition:slide={{ duration: isCalm() ? 0 : motion.base }}>
+						{#if text}<p class="text">{typeset(text)}</p>{/if}
+						{#each inside as list (list.title ?? '')}{@render rows(list, inside.length > 1)}{/each}
+						{#if href}<a class="see" href={link(href)} data-sveltekit-reset="false">Voir sur la carte <Icon name="next" size={18} /></a>{/if}
+					</div>
+				{/if}
+			</li>
+		{/each}
+	</ul>
+{:else}
+	{#each lists as list (list.title ?? '')}{@render rows(list)}{/each}
+{/if}
 
 <style>
-	a {
+	.legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 22px;
+		font-size: 14.5px;
+		font-weight: 700;
+	}
+	button,
+	.rows a {
 		display: flex;
 		align-items: center;
 		gap: 13px;
-		min-height: 58px;
-		padding-block: 8px;
+		width: 100%;
 		border-bottom: 1px solid var(--rule);
+		text-align: left;
 	}
+	button {
+		min-height: 74px;
+	}
+	button :global(svg) {
+		transition: rotate var(--motion-base) var(--motion-ease-out);
+	}
+	[aria-expanded='true'] :global(svg) {
+		rotate: 180deg;
+	}
+	.rows a {
+		gap: 11px;
+		min-height: 56px;
+		padding-block: 8px;
+	}
+	button:active,
 	a:active {
 		background: var(--veil);
 	}
@@ -76,22 +135,48 @@
 		flex: 1;
 		min-width: 0;
 		display: grid;
-		gap: 2px;
+		gap: 3px;
 	}
-	strong {
-		font: 400 22px/1.08 var(--font-display);
+	button strong {
+		font: 400 27px/1.05 var(--font-display);
+		letter-spacing: -0.025em;
+	}
+	.rows strong {
+		flex: 1;
+		min-width: 0;
+		font: 400 21px/1.08 var(--font-display);
 		letter-spacing: -0.015em;
 	}
 	small {
-		font-size: 13px;
-		font-weight: 600;
+		font-size: 14px;
+		font-weight: 650;
 		color: var(--text-soft);
 	}
 	.swatch {
 		flex: none;
-		width: 26px;
-		height: 34px;
-		clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+		width: 30px;
+		height: 42px;
+		clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+	}
+	/* Toute la région : toutes ses couleurs. */
+	.all {
+		background: linear-gradient(107deg, #651b1b 33%, #b66a63 33% 66%, #8b6858 66%);
+	}
+	.folders [id] {
+		padding: 4px 0 22px 20px;
+	}
+	.text {
+		padding-block: 14px 6px;
+		font: italic 400 18px/1.35 var(--font-accent);
+		text-wrap: pretty;
+	}
+	.see {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 48px;
+		font-weight: 800;
+		color: var(--accent);
 	}
 	.number,
 	.ring {
@@ -106,7 +191,10 @@
 		font: 800 12px/1 var(--font-ui);
 	}
 	.ring {
-		border: 1.3px dashed var(--accent);
+		width: 14px;
+		height: 14px;
+		margin-inline: 6px;
+		border: 1.3px solid var(--accent);
 		background: none;
 	}
 	.tasted {
@@ -119,21 +207,9 @@
 		text-decoration: underline 1.5px;
 		text-underline-offset: 5px;
 	}
-	.bottle {
-		position: relative;
-		flex: none;
-		width: 26px;
-		height: 50px;
-	}
-	.bottle > span {
-		position: absolute;
-		inset: 0 auto 0 50%;
-		height: 100%;
-		transform: translateX(-50%);
-	}
 	h3 {
-		margin-top: 12px;
-		font: 800 17px/1.2 var(--font-ui);
+		margin-top: 20px;
+		font: 800 16px/1.2 var(--font-ui);
 		color: var(--accent);
 	}
 </style>

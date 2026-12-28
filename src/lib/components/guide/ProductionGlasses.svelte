@@ -6,9 +6,11 @@
 
 	/**
 	 * Un vrai verre par type de vin, déjà rempli à hauteur de sa part : posé là, sans service ni geste.
+	 * Sans part connue, chaque verre est servi pareil et ne porte que son nom.
 	 * Dessiné sur blanc puis multiplié : la page claire se voit à travers, sans couture.
 	 */
-	let { production }: { production: NonNullable<RegionGuide['production']> } = $props();
+	type Pour = Omit<NonNullable<RegionGuide['production']>[number], 'percent'> & { percent?: number };
+	let { production }: { production: readonly Pour[] } = $props();
 
 	const robeOf = (hue: Robe['hue']): Robe => ({ hue, intensity: 4, clarity: 5, viscosity: 1 });
 	/** Sur blanc, un vin pâle a besoin d'un peu plus de matière que dans la vraie vie. */
@@ -24,7 +26,7 @@
 		sweet: { name: 'Liquoreux', ...wine('ambre') }
 	};
 	/** Sous ce niveau, un vin pâle ne se verrait plus : le chiffre, lui, reste exact. */
-	const level = (percent: number) => Math.max(0.12, percent / 100);
+	const level = (percent = 42) => Math.max(0.12, percent / 100);
 	const outline = 'M10 4h28c1.700 17-3 29-14 29S8.300 21 10 4Z';
 	const uid = $props.id();
 	const white: Mood = flatMood({ ...universes.learn, palette: ['#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF'] });
@@ -55,7 +57,7 @@
 					{/snippet}
 				</WineGlass>
 			</div>
-			<b>{percent} %</b>
+			{#if percent}<b>{percent} %</b>{/if}
 			<span>{label ?? styles[style].name}</span>
 		</li>
 	{/each}
@@ -83,8 +85,11 @@
 		width: 100%;
 		height: 100%;
 	}
-	b {
+	b,
+	.glass + span {
 		margin-top: 10px;
+	}
+	b {
 		font: 400 30px/1 var(--font-display);
 		letter-spacing: -0.03em;
 		font-variant-numeric: lining-nums;

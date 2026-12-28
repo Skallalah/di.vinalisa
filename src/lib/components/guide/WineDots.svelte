@@ -2,7 +2,7 @@
 	import { wineStyles } from '#lib/design/wine-styles.ts';
 	import type { WineShare } from '#lib/domain/atlas.ts';
 
-	/** Les couleurs de vin d'un lieu, en pastilles. Avec `isDetailed`, leur nom et leur part. */
+	/** Les couleurs de vin d'un lieu, en pastilles. Avec `isDetailed`, une vignette par couleur : son nom et sa part. */
 	let { wines, isDetailed = false }: { wines: readonly WineShare[]; isDetailed?: boolean } = $props();
 
 	const names = $derived(wines.map(({ style }) => wineStyles[style].name).join(', '));
@@ -35,23 +35,30 @@
 		margin-left: -4px;
 	}
 	ul {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px 18px;
-		font-size: 15px;
-		font-weight: 700;
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(68px, 92px);
+		justify-content: center;
+		text-align: center;
 	}
 	li {
-		display: flex;
-		align-items: center;
+		display: grid;
+		justify-items: center;
+		align-content: start;
 		gap: 7px;
+		font-size: 14px;
+		font-weight: 700;
+	}
+	li + li {
+		border-left: 1px solid var(--rule);
 	}
 	li i {
-		width: 17px;
-		height: 17px;
+		width: 26px;
+		height: 26px;
 	}
 	b {
-		font: 400 21px/1 var(--font-display);
+		font: 400 25px/1 var(--font-display);
+		letter-spacing: -0.03em;
 		font-variant-numeric: lining-nums;
 	}
 </style>
