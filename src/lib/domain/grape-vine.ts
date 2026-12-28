@@ -6,8 +6,8 @@ export const vineGrapes: ReadonlySet<string> = new Set<string>([
 	'jacquere', 'len-de-l-el', 'macabeu', 'malbec', 'marsanne', 'mauzac', 'melon-de-bourgogne', 'merlot', 'meunier',
 	'molette', 'mondeuse', 'mourvedre', 'muscadelle', 'muscat', 'muscat-a-petits-grains', 'negrette', 'nielluccio', 'persan',
 	'petit-manseng', 'petit-verdot', 'pineau-d-aunis', 'pinot-blanc', 'pinot-gris', 'pinot-noir', 'piquepoul', 'poulsard',
-	'riesling', 'romorantin', 'roussanne', 'sacy', 'sauvignon-blanc', 'savagnin', 'savagnin-rose', 'sciaccarello', 'syrah',
-	'tannat', 'tempranillo', 'trousseau'
+	'riesling', 'romorantin', 'roussanne', 'sacy', 'sauvignon-blanc', 'savagnin', 'savagnin-rose', 'sciaccarello', 'semillon',
+	'sylvaner', 'syrah', 'tannat', 'tempranillo', 'trebbiano-toscano', 'trousseau', 'ugni-blanc', 'viognier'
 ]);
 
 export interface VineBunch {
