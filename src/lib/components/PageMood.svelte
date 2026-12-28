@@ -37,9 +37,9 @@
 		margin-bottom: calc(-1 * (var(--bottom-height) - var(--tab-bar-height)));
 		padding-bottom: calc(var(--bottom-height) - var(--tab-bar-height));
 	}
-	/* Sur le gris du quiz, le titre reste noir : le bordeaux y perd de sa force. */
+	/* Sur le gris du quiz, les titres sont blancs, comme au sommaire. Le petit texte reste noir : le blanc ne s'y lirait pas. */
 	.mood[data-universe='quiz'] {
-		--title: var(--color-ink);
+		--title: #fff;
 		--text-soft: #2b2422;
 	}
 	.dark {
@@ -48,12 +48,13 @@
 		--rule: rgb(255 255 255 / 0.26);
 		--text-soft: rgb(255 255 255 / 0.92);
 	}
-	/* Le brun et la terre cuite sont des tons moyens : seul le blanc plein, ou le noir, y reste lisible en petit. */
-	.mood[data-universe='drink'] {
+	/* Le brun et la terre cuite sont des tons moyens : seul le blanc plein y reste lisible en petit. */
+	.mood:is([data-universe='drink'], [data-universe='curiosity']) {
 		--text-soft: #fff;
 	}
+	/* Le blanc y a un peu moins de contraste : le petit texte grandit. */
 	.mood[data-universe='curiosity'] {
-		--text-soft: var(--color-ink);
+		--lead-size: 20px;
 	}
 	.dark :global(:focus-visible) {
 		outline-color: #fff;

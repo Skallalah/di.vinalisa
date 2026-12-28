@@ -13,36 +13,41 @@ const tile = (page: Page, name: string) => page.getByRole('group').getByRole('bu
 test('seuls les titres apparaissent, toucher une catégorie montre ses arômes', async ({ page }) => {
 	await openAromas(page);
 	const tiles = page.getByRole('main').locator('button[aria-pressed]');
-	await expect(family(page, 'Fruits rouges')).toHaveAttribute('aria-expanded', 'false');
+	await expect(family(page, 'Fruits')).toHaveAttribute('aria-expanded', 'false');
 	await expect(tiles).toHaveCount(0);
-	await family(page, 'Fruits rouges').click();
-	await expect(tiles).toHaveText(['Cerise', 'Framboise', 'Fraise', 'Groseille']);
+	await family(page, 'Fruits').click();
+	await expect(tiles).toHaveCount(14);
+	await expect(tiles.first()).toHaveText('Cerise');
 	await family(page, 'Animal').click();
 	await expect(tiles.first()).toHaveText('Cuir');
-	await expect(family(page, 'Fruits rouges')).toHaveAttribute('aria-expanded', 'false');
+	await expect(family(page, 'Fruits')).toHaveAttribute('aria-expanded', 'false');
 	await family(page, 'Animal').click();
 	await expect(tiles).toHaveCount(0);
 });
 
 test('refermer une catégorie plus haut ne fait pas filer celle qu’on touche', async ({ page }) => {
 	await openAromas(page, 'Vin blanc');
-	await family(page, 'Agrumes').click();
+	await family(page, 'Fruits').click();
 	// Le temps qu'elle finisse de se déplier : sinon tout bouge pendant la mesure.
-	const tiles = page.getByRole('group', { name: 'Agrumes' });
+	const tiles = page.getByRole('group', { name: 'Fruits' });
 	await expect(tile(page, 'Agrumes confits')).toBeVisible();
 	await tiles.evaluate((group) => Promise.all(group.getAnimations({ subtree: true }).map((animation) => animation.finished)));
 	const title = family(page, 'Minéral');
-	await title.evaluate((button) => button.scrollIntoView({ block: 'center', behavior: 'instant' }));
+	await title.evaluate((button) => scrollBy({ top: button.getBoundingClientRect().top - 160, behavior: 'instant' }));
 	const before = (await title.boundingBox())!.y;
 	await title.click();
 	await expect(tile(page, 'Citron')).toHaveCount(0);
-	await expect.poll(async () => Math.abs((await title.boundingBox())!.y - before)).toBeLessThan(3);
+	// Sur un grand écran, la page refermée tient presque entière : revenue à son début, elle ne peut pas suivre plus loin.
+	await expect.poll(async () => (await page.evaluate(() => scrollY)) === 0 || Math.abs((await title.boundingBox())!.y - before) < 3).toBe(true);
+	await expect(title).toBeInViewport({ ratio: 1 });
 });
 
 test('les blancs et les rouges ont leurs propres catégories', async ({ page }) => {
 	await openAromas(page, 'Vin blanc');
-	await expect(family(page, 'Agrumes')).toBeVisible();
-	await expect(family(page, 'Fruits rouges')).toHaveCount(0);
+	await expect(family(page, 'Animal')).toHaveCount(0);
+	await family(page, 'Fruits').click();
+	await expect(tile(page, 'Citron')).toBeVisible();
+	await expect(tile(page, 'Cerise')).toHaveCount(0);
 	await family(page, 'Fleurs').click();
 	await expect(tile(page, 'Acacia')).toBeVisible();
 	await expect(tile(page, 'Pivoine')).toHaveCount(0);
@@ -92,7 +97,7 @@ test('un arôme d’une ancienne fiche reste visible et se retire', async ({ pag
 
 test('tous les dessins ont la même taille', async ({ page }) => {
 	await openAromas(page);
-	for (const name of ['Fruits rouges', 'Herbes et garrigue', 'Boisé']) {
+	for (const name of ['Fruits', 'Végétal', 'Épices et bois']) {
 		await family(page, name).click();
 		await expect(page.getByRole('group', { name }).locator('[data-aroma]').first()).toBeVisible();
 		const sizes = await page.getByRole('group', { name }).locator('[data-aroma]').evaluateAll((icons) =>

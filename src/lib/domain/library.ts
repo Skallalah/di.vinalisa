@@ -20,7 +20,8 @@ export type DrawingName =
 export interface Sheet {
 	slug: string;
 	title: string;
-	lead: string;
+	/** Une phrase sous son titre. Les fiches de Déguster s'en passent. */
+	lead?: string;
 	drawing?: DrawingName;
 	/** Le sens du mot, tel que publié, dans le bandeau brun des infographies. */
 	definition?: string;
@@ -52,7 +53,6 @@ export interface Part {
 export interface Section {
 	slug: string;
 	title: string;
-	subtitle: string;
 	/** Sa catégorie dans la charte, qui décide de la couleur de ses pages. */
 	universe: Universe;
 	parts: readonly Part[];
@@ -122,7 +122,6 @@ export const sections: readonly Section[] = [
 	{
 		slug: 'apprendre',
 		title: 'Apprendre',
-		subtitle: 'notions et théorie',
 		universe: 'learn',
 		parts: [
 			{
@@ -160,15 +159,14 @@ export const sections: readonly Section[] = [
 	{
 		slug: 'deguster',
 		title: 'Déguster',
-		subtitle: 'robe, nez et bouche',
 		universe: 'taste',
 		parts: [
 			{
 				title: 'Apprendre à déguster',
 				sheets: [
-					{ slug: 'observer-la-robe', title: 'Observer la robe', lead: 'Couleur, limpidité et larmes.', exhibit: 'robe', paragraphs: [] },
-					{ slug: 'sentir-les-aromes', title: 'Sentir les arômes', lead: 'Fruits, fleurs, minéraux et les autres.', exhibit: 'aromas', paragraphs: [] },
-					{ slug: 'gouter-le-vin', title: 'Goûter le vin', lead: 'Sa structure, puis sa longueur.', exhibit: 'palate', paragraphs: [] }
+					{ slug: 'observer-la-robe', title: 'Observer la robe', exhibit: 'robe', paragraphs: [] },
+					{ slug: 'gouter-le-vin', title: 'Goûter le vin', exhibit: 'palate', paragraphs: [] },
+					{ slug: 'sentir-les-aromes', title: 'Sentir les arômes', exhibit: 'aromas', paragraphs: [] }
 				]
 			}
 		]
@@ -176,7 +174,6 @@ export const sections: readonly Section[] = [
 	{
 		slug: 'boire',
 		title: 'Boire',
-		subtitle: 'reco et découvertes',
 		universe: 'drink',
 		parts: [
 			{
@@ -190,7 +187,6 @@ export const sections: readonly Section[] = [
 	{
 		slug: 'fun-facts',
 		title: 'Fun Facts',
-		subtitle: 'anecdotes et infos insolites',
 		universe: 'curiosity',
 		parts: [
 			{

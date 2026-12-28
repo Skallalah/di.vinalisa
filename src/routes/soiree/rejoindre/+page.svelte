@@ -129,11 +129,11 @@
 		inset: 0;
 		transform: skewX(-8deg);
 		border-radius: 10px;
-		background: rgb(255 255 255 / 0.13);
+		background: var(--plate);
 		transition: background var(--motion-base) calc(var(--order) * 70ms);
 	}
 	input:focus + .cells .next::before {
-		background: rgb(255 255 255 / 0.3);
+		background: #fff;
 	}
 	input:focus-visible + .cells {
 		outline: 3px solid var(--color-terracotta);
@@ -146,10 +146,10 @@
 		animation: drop 420ms var(--motion-spring);
 	}
 	.open i::before {
-		background: #fff;
+		background: var(--plate-on);
 	}
 	.open b {
-		color: var(--color-wine);
+		color: var(--on-plate);
 		transition: color var(--motion-base) calc(var(--order) * 70ms);
 	}
 	.wrong .cells {
@@ -173,11 +173,12 @@
 		font-weight: 800;
 	}
 	.scan {
-		background: #fff;
-		color: var(--color-wine);
+		background: var(--accent);
+		color: var(--on-accent);
 	}
 	.demo {
-		background: #4a1716;
+		background: var(--quiet);
+		color: var(--on-quiet);
 	}
 	@keyframes drop {
 		from {

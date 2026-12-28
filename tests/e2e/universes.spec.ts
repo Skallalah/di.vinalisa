@@ -34,7 +34,8 @@ const pages: [string, string][] = [
 	['/ressources/anecdotes', 'rgb(182, 106, 99)'],
 	['/ressources/quiz', 'rgb(166, 166, 166)'],
 	['/ressources/gazette', 'rgb(0, 0, 0)'],
-	['/soiree/organiser', 'rgb(0, 0, 0)']
+	['/soiree/rejoindre', 'rgb(245, 234, 227)'],
+	['/soiree/organiser', 'rgb(245, 234, 227)']
 ];
 
 for (const [path, color] of pages) {

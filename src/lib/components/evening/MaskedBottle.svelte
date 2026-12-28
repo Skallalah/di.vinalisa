@@ -23,7 +23,7 @@
 		position: relative;
 		width: fit-content;
 		height: 100%;
-		filter: drop-shadow(0 0 1px rgb(255 196 160 / 0.95)) drop-shadow(0 0 26px rgb(182 106 99 / 0.55));
+		filter: var(--halo, drop-shadow(0 0 1px rgb(255 196 160 / 0.95)) drop-shadow(0 0 26px rgb(182 106 99 / 0.55)));
 	}
 	img {
 		width: auto;

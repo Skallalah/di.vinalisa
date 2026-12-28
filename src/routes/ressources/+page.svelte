@@ -1,22 +1,17 @@
 <script lang="ts">
-	import BottleStage from '#lib/components/BottleStage.svelte';
 	import TitleBand from '#lib/components/TitleBand.svelte';
 	import GazetteLogo from '#lib/components/gazette/GazetteLogo.svelte';
 	import { universes, type Universe } from '#lib/design/universes.ts';
-	import { anecdotes } from '#lib/domain/anecdotes.ts';
-	import { typeset } from '#lib/domain/format.ts';
 	import { sections } from '#lib/domain/library.ts';
-	import { findWine } from '#lib/domain/tasted-wines.ts';
 	import { link } from '#lib/paths.ts';
 
 	/** Le sommaire est la légende de l'app : une catégorie de la charte par bandeau, dans sa couleur exacte. */
-	const bands: readonly { slug: string; href: string; title: string; subtitle: string; universe: Universe }[] = [
-		...sections.map(({ slug, title, subtitle, universe }) => ({ slug, title, subtitle, universe, href: `/ressources/rubrique/${slug}` })),
-		{ slug: 'quiz', title: 'Quiz', subtitle: 'choisis tes thèmes', universe: 'quiz', href: '/ressources/quiz' },
-		{ slug: 'gazette', title: 'La Gazette', subtitle: 'carnets et numéros', universe: 'gazette', href: '/ressources/gazette' }
+	const bands: readonly { slug: string; href: string; title: string; universe: Universe }[] = [
+		...sections.map(({ slug, title, universe }) => ({ slug, title, universe, href: `/ressources/rubrique/${slug}` })),
+		{ slug: 'quiz', title: 'Quiz', universe: 'quiz', href: '/ressources/quiz' },
+		{ slug: 'gazette', title: 'La Gazette', universe: 'gazette', href: '/ressources/gazette' }
 	];
-	const wine = findWine('creisses')!;
-	const mystery = findWine('arbois')!;
+	const inWine: readonly Universe[] = ['learn'];
 </script>
 
 <svelte:head><title>Ressources | Di.Vinalisa</title></svelte:head>
@@ -24,24 +19,15 @@
 <div class="screen">
 	<TitleBand main="Les ressources" />
 	<nav aria-label="Rubriques">
-		{#each bands as { slug, href, title, subtitle, universe }, index (slug)}
+		{#each bands as { slug, href, title, universe }, index (slug)}
 			<a
 				class={[slug, { mirrored: index % 2 }]}
 				href={link(href)}
 				data-band={slug}
-				style:color={universes[universe].textColor}
 				style:--ground={universes[universe].palette[0]}
-				style:--title={universes[universe].isDark ? '#fff' : universe === 'quiz' ? 'currentColor' : 'var(--color-wine)'}
+				style:color={inWine.includes(universe) ? 'var(--color-wine)' : '#fff'}
 			>
-				<div class="visual" aria-hidden="true">
-					{#if slug === 'apprendre'}<img class="glass" src={link('/robes/rubis.webp')} alt="" />
-					{:else if slug === 'deguster'}<img class="grape" src={link('/grapes/pinot-noir.webp')} alt="" />
-					{:else if slug === 'boire'}<div class="bottle"><BottleStage {wine} /></div>
-					{:else if slug === 'fun-facts'}<b>{typeset(anecdotes[0].date)}</b>
-					{:else if slug === 'quiz'}<div class="bottle hidden"><BottleStage wine={mystery} /></div>{/if}
-				</div>
-				{#if slug === 'gazette'}<GazetteLogo />
-				{:else}<strong>{title}</strong><span>{subtitle}</span>{/if}
+				{#if slug === 'gazette'}<GazetteLogo />{:else}<strong>{title}</strong>{/if}
 			</a>
 		{/each}
 	</nav>
@@ -63,8 +49,10 @@
 		display: flex;
 		flex-direction: column;
 	}
-	/* Tout est posé dès l'arrivée ; seul le bandeau touché répond. */
-	/* Des bandeaux inclinés, chacun recouvrant un peu le précédent, comme dans les actus. */
+	/*
+	 * Tout est posé dès l'arrivée ; seul le bandeau touché répond.
+	 * Des bandeaux inclinés, chacun recouvrant un peu le précédent. Le titre se tient du côté le plus haut : à droite, puis à gauche.
+	 */
 	a {
 		--slant: 16px;
 		position: relative;
@@ -72,7 +60,8 @@
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
-		padding: calc(var(--slant) - 4px) var(--gutter) 0;
+		align-items: flex-end;
+		padding-inline: var(--gutter);
 		margin-top: calc(-1 * var(--slant));
 		overflow: clip;
 		background: var(--ground);
@@ -80,6 +69,7 @@
 		transition: scale var(--motion-base) var(--motion-ease-out);
 	}
 	.mirrored {
+		align-items: flex-start;
 		clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 100%);
 	}
 	a:active {
@@ -89,63 +79,9 @@
 		outline-color: currentColor;
 		outline-offset: -8px;
 	}
-	a > strong,
-	a > span {
-		position: relative;
-		z-index: 1;
-	}
-	a > strong {
-		font: 400 clamp(32px, 10vw, 44px) / 0.95 var(--font-display);
+	strong {
+		font: 400 clamp(36px, 11.500vw, 50px) / 1 var(--font-display);
 		letter-spacing: -0.04em;
-		color: var(--title);
-	}
-	a > span {
-		margin-top: 4px;
-		font: italic 400 17px/1.15 var(--font-accent);
-	}
-	.visual {
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-	}
-	.visual > * {
-		position: absolute;
-	}
-	/* L'objet déborde du bandeau : on n'en voit que le caractère. */
-	.bottle {
-		top: 14px;
-		right: 66px;
-		height: 270px;
-		rotate: 16deg;
-	}
-	/* La bouteille mystère du quiz : sa silhouette, rien de plus. */
-	.hidden {
-		filter: brightness(0);
-		rotate: -12deg;
-	}
-	.glass {
-		top: 6px;
-		right: 22px;
-		width: 158px;
-		max-width: none;
-		rotate: -90deg;
-		mix-blend-mode: multiply;
-	}
-	.grape {
-		top: 6px;
-		right: 14px;
-		height: 165%;
-		rotate: 8deg;
-		filter: drop-shadow(0 14px 16px rgb(0 0 0 / 0.45));
-	}
-	.visual b {
-		top: 50%;
-		right: 12px;
-		translate: 0 -46%;
-		font: 400 80px/0.8 var(--font-display);
-		letter-spacing: -0.06em;
-		font-variant-numeric: lining-nums;
-		color: rgb(255 255 255 / 0.38);
 	}
 	/* Le noir et le logo suffisent : c'est l'autre support, pas une rubrique de plus. */
 	.gazette {
@@ -161,18 +97,10 @@
 	@media (max-height: 720px) {
 		/* Le bouton « + » dépasse de la barre : le logo se tient au-dessus. */
 		.gazette {
-			padding-top: 6px;
-			padding-bottom: calc(var(--bottom-height) - var(--tab-bar-height) + 18px);
+			padding-bottom: calc(var(--bottom-height) - var(--tab-bar-height) + 12px);
 		}
-		a > strong {
-			font-size: 29px;
-		}
-		a > span {
-			margin-top: 1px;
-			font-size: 15px;
-		}
-		.visual b {
-			font-size: 62px;
+		strong {
+			font-size: 33px;
 		}
 	}
 </style>

@@ -133,20 +133,20 @@ test('une IGP et un Vin de France font avancer leur région', async ({ page }) =
 	await expect(map.getByRole('button', { name: /^Sud-Ouest, .* 1 sur 45$/ })).toBeVisible();
 });
 
-test('la grappe nomme les cépages goûtés, plus gros quand on en a bu davantage', async ({ page }) => {
+test('la vigne porte les cépages goûtés, plus gros quand on en a bu davantage', async ({ page }) => {
 	await page.goto('/compte');
 	await expect(page.getByRole('list', { name: 'Raisins noirs' }).getByRole('link')).toHaveCount(7);
 	await page.getByRole('button', { name: 'Raisins blancs' }).click();
-	const berries = page.getByRole('list', { name: 'Raisins blancs' }).getByRole('link');
-	await expect(berries).toHaveCount(4);
-	const widthOf = async (name: RegExp) => (await page.getByRole('link', { name }).boundingBox())!.width;
-	expect(await widthOf(/^Chardonnay, 4 vins/)).toBeGreaterThan(await widthOf(/^Riesling, 2 vins/));
+	const bunches = page.getByRole('list', { name: 'Raisins blancs' }).getByRole('link');
+	await expect(bunches).toHaveCount(4);
+	const heightOf = async (name: RegExp) => (await page.getByRole('link', { name }).locator('.picture').boundingBox())!.height;
+	expect(await heightOf(/^Chardonnay, 4 vins/)).toBeGreaterThan(await heightOf(/^Riesling, 2 vins/));
 	await page.getByRole('button', { name: /^Voir les \d+ à découvrir/ }).click();
 	const savagnin = page.getByRole('link', { name: 'Savagnin, pas encore goûté' });
 	await expect(savagnin).toHaveAttribute('data-tasted', 'false');
 	await expect(savagnin).toHaveAttribute('href', '/di.vinalisa/ressources/cepages/savagnin');
-	// Chaque nom tient dans son grain.
-	expect(await berries.evaluateAll((all) => all.filter((berry) => berry.querySelector('strong')!.scrollWidth > berry.clientWidth).length)).toBe(0);
+	// Chaque nom tient de son côté du cep.
+	expect(await bunches.evaluateAll((all) => all.filter((bunch) => bunch.querySelector('strong')!.scrollWidth > bunch.clientWidth).length)).toBe(0);
 });
 
 test('mes infos se remplissent et restent après un rechargement', async ({ page }) => {

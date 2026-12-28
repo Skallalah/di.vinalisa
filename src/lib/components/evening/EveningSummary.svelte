@@ -37,7 +37,7 @@
 	}
 </script>
 
-<EveningFrame title="Le bilan">
+<EveningFrame title="Le bilan" isDark>
 	<header><BrandTitle main="Le bilan" sub={evening.name} /></header>
 	<div class="podium"><Podium {standings} /></div>
 	{#if others.length}<div class="others"><Standings standings={others} showGains={false} /></div>{/if}
@@ -174,7 +174,7 @@
 	}
 	em {
 		font: italic 400 24px/1.1 var(--font-accent);
-		color: var(--gold);
+		color: var(--mark);
 	}
 	.kept {
 		margin-top: 26px;

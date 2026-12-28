@@ -17,7 +17,7 @@
 	const parts = $derived.by((): Part[] => {
 		const own: Part[] = section.parts.map(({ title, sheets, groups }) => ({ title, groups, links: linksTo(sheets) }));
 		if (section.slug === 'deguster')
-			return [...own, { title: 'Découvrir les cépages', links: [{ href: '/ressources/cepages', title: 'Les cépages', lead: 'Leurs régions, leurs sols et leurs arômes.', drawing: undefined }] }];
+			return [...own, { title: 'Découvrir les cépages', links: [{ href: '/ressources/cepages', title: 'Les cépages', lead: undefined, drawing: undefined }] }];
 		if (section.slug === 'boire')
 			return [{ title: undefined, links: [{ href: '/collection', title: 'Retour sur les bouteilles goûtées', lead: 'Rangées par région ou par cépage.', drawing: 'bouteilles' as const }, ...own[0].links] }];
 		return own;
@@ -27,7 +27,7 @@
 <svelte:head><title>{section.title} | Di.Vinalisa</title></svelte:head>
 
 <PageMood universe={section.universe} band={section.slug}>
-	<PlainHeader title={section.title} lead={section.subtitle} back="/ressources" backLabel="Retour aux ressources" isIndex />
+	<PlainHeader title={section.title} back="/ressources" backLabel="Retour aux ressources" isIndex />
 	{#each parts as { title, groups, links } (title)}
 		<section>
 			{#if title}<h2>{title}</h2>{/if}

@@ -11,43 +11,17 @@ export interface AromaFamily {
 	aromas: readonly Aroma[];
 }
 
-/** Les quatre familles pour débuter : la fiche « Sentir les arômes », le quiz, et les premières fiches de dégustation. */
-export const aromaBasics: readonly AromaFamily[] = [
-	{
-		label: 'Fruits',
-		aromas: [
-			{ id: 'fruits-rouges', label: 'Fruits rouges' },
-			{ id: 'fruits-noirs', label: 'Fruits noirs' },
-			{ id: 'agrumes', label: 'Agrumes' },
-			{ id: 'fruits-blancs', label: 'Fruits blancs' },
-			{ id: 'fruits-secs', label: 'Fruits secs' }
-		]
-	},
-	{
-		label: 'Fleurs',
-		aromas: [
-			{ id: 'violette', label: 'Violette' },
-			{ id: 'rose', label: 'Rose' },
-			{ id: 'fleurs-blanches', label: 'Fleurs blanches' }
-		]
-	},
-	{
-		label: 'Minéraux',
-		aromas: [
-			{ id: 'pierre-a-fusil', label: 'Pierre à fusil' },
-			{ id: 'silex', label: 'Silex' },
-			{ id: 'salin', label: 'Salin' }
-		]
-	},
-	{
-		label: 'Autres',
-		aromas: [
-			{ id: 'boise', label: 'Boisé' },
-			{ id: 'epices', label: 'Épices' },
-			{ id: 'vanille', label: 'Vanille' },
-			{ id: 'vegetal', label: 'Végétal' }
-		]
-	}
+/** Les mots larges des premières fiches de dégustation. Ils ne se proposent plus, mais se lisent encore. */
+export const earlyAromas: readonly Aroma[] = [
+	{ id: 'fruits-rouges', label: 'Fruits rouges' },
+	{ id: 'fruits-noirs', label: 'Fruits noirs' },
+	{ id: 'agrumes', label: 'Agrumes' },
+	{ id: 'fruits-blancs', label: 'Fruits blancs' },
+	{ id: 'fruits-secs', label: 'Fruits secs' },
+	{ id: 'fleurs-blanches', label: 'Fleurs blanches' },
+	{ id: 'boise', label: 'Boisé' },
+	{ id: 'epices', label: 'Épices' },
+	{ id: 'vegetal', label: 'Végétal' }
 ];
 
 type Row = readonly [id: string, label: string];
@@ -60,26 +34,25 @@ interface Category {
 }
 
 /**
- * Les arômes d'une dégustation, par catégorie et par couleur de vin.
+ * Les arômes d'une dégustation, en sept grandes catégories, puis par couleur de vin.
+ * Dans une catégorie, les arômes proches se suivent : les fruits vont du frais au cuit, le végétal de l'herbe au sous-bois.
  * Le partage entre rouges et blancs suit « Les arômes du vin » (Hachette Vins) ; les minéraux, le cèdre, la mandarine
  * et la fleur d'oranger viennent d'iDealwine, qui ne les attribue pas à une couleur. Voir docs/aromes.md.
  */
 const categories: readonly Category[] = [
-	{ label: 'Fruits rouges', red: [['cerise', 'Cerise'], ['framboise', 'Framboise'], ['fraise', 'Fraise'], ['groseille', 'Groseille']] },
-	{ label: 'Fruits noirs', red: [['cassis', 'Cassis'], ['mure', 'Mûre'], ['myrtille', 'Myrtille']] },
 	{
-		label: 'Agrumes',
-		white: [['citron', 'Citron'], ['orange', 'Orange'], ['pamplemousse', 'Pamplemousse'], ['mandarine', 'Mandarine'], ['agrumes-confits', 'Agrumes confits']]
-	},
-	{ label: 'Fruits blancs', white: [['pomme-verte', 'Pomme'], ['poire', 'Poire'], ['coing', 'Coing']] },
-	{ label: 'Fruits jaunes', white: [['peche', 'Pêche'], ['abricot', 'Abricot'], ['mirabelle', 'Mirabelle'], ['melon', 'Melon']] },
-	{ label: 'Fruits exotiques', white: [['ananas', 'Ananas'], ['mangue', 'Mangue'], ['litchi', 'Litchi'], ['passion', 'Fruit de la passion']] },
-	{ label: 'Autres fruits', red: [['prune', 'Prune'], ['banane', 'Banane']] },
-	{
-		label: 'Fruits secs et cuits',
-		both: [['figue', 'Figue'], ['noix', 'Noix'], ['amande', 'Amande'], ['confiture', 'Confiture']],
-		red: [['pruneau', 'Pruneau']],
-		white: [['noisette', 'Noisette'], ['raisins-secs', 'Raisins secs'], ['datte', 'Datte']]
+		label: 'Fruits',
+		red: [
+			['cerise', 'Cerise'], ['framboise', 'Framboise'], ['fraise', 'Fraise'], ['groseille', 'Groseille'],
+			['cassis', 'Cassis'], ['mure', 'Mûre'], ['myrtille', 'Myrtille'], ['prune', 'Prune'], ['banane', 'Banane'],
+			['figue', 'Figue'], ['noix', 'Noix'], ['amande', 'Amande'], ['confiture', 'Confiture'], ['pruneau', 'Pruneau']
+		],
+		white: [
+			['citron', 'Citron'], ['orange', 'Orange'], ['pamplemousse', 'Pamplemousse'], ['mandarine', 'Mandarine'], ['agrumes-confits', 'Agrumes confits'],
+			['pomme-verte', 'Pomme'], ['poire', 'Poire'], ['coing', 'Coing'], ['peche', 'Pêche'], ['abricot', 'Abricot'], ['mirabelle', 'Mirabelle'], ['melon', 'Melon'],
+			['ananas', 'Ananas'], ['mangue', 'Mangue'], ['litchi', 'Litchi'], ['passion', 'Fruit de la passion'],
+			['noix', 'Noix'], ['amande', 'Amande'], ['noisette', 'Noisette'], ['confiture', 'Confiture'], ['figue', 'Figue'], ['raisins-secs', 'Raisins secs'], ['datte', 'Datte']
+		]
 	},
 	{
 		label: 'Fleurs',
@@ -91,42 +64,33 @@ const categories: readonly Category[] = [
 		]
 	},
 	{
-		label: 'Herbes et garrigue',
-		both: [['thym', 'Thym'], ['romarin', 'Romarin'], ['eucalyptus', 'Eucalyptus']],
-		white: [['menthe', 'Menthe'], ['verveine', 'Verveine'], ['melisse', 'Mélisse'], ['sauge', 'Sauge'], ['anis', 'Anis'], ['coriandre', 'Coriandre']]
-	},
-	{
 		label: 'Végétal',
-		both: [['poivron-vert', 'Poivron vert'], ['foin', 'Foin']],
-		white: [['herbe-coupee', 'Herbe coupée'], ['buis', 'Buis'], ['bourgeon-de-cassis', 'Bourgeon de cassis'], ['the', 'Thé']]
-	},
-	{
-		label: 'Sous-bois',
-		both: [['champignon', 'Champignon']],
-		red: [['truffe', 'Truffe'], ['humus', 'Humus']],
-		white: [['fougere', 'Fougère'], ['lierre', 'Lierre']]
-	},
-	{
-		label: 'Épices',
-		both: [['poivre', 'Poivre'], ['vanille', 'Vanille'], ['cannelle', 'Cannelle'], ['muscade', 'Muscade']],
-		red: [['reglisse', 'Réglisse'], ['girofle', 'Clou de girofle'], ['paprika', 'Paprika']]
-	},
-	{
-		label: 'Boisé',
-		both: [['resine', 'Résine']],
-		red: [['chene', 'Chêne'], ['cedre', 'Cèdre'], ['pin', 'Pin'], ['santal', 'Santal']],
-		white: [['cire', 'Cire d’abeille']]
-	},
-	{
-		label: 'Grillé et fumé',
-		both: [['pain-grille', 'Pain grillé'], ['tabac', 'Tabac'], ['fumee', 'Fumée']],
-		red: [['cafe', 'Café'], ['cacao', 'Cacao'], ['caramel', 'Caramel']]
-	},
-	{
-		label: 'Gourmandises',
+		red: [
+			['thym', 'Thym'], ['romarin', 'Romarin'], ['eucalyptus', 'Eucalyptus'], ['poivron-vert', 'Poivron vert'], ['foin', 'Foin'],
+			['champignon', 'Champignon'], ['truffe', 'Truffe'], ['humus', 'Humus']
+		],
 		white: [
-			['beurre', 'Beurre'], ['brioche', 'Brioche'], ['pain-frais', 'Pain frais'], ['creme', 'Crème'], ['miel', 'Miel'],
-			['praline', 'Praline'], ['pate-d-amande', 'Pâte d’amande']
+			['thym', 'Thym'], ['romarin', 'Romarin'], ['eucalyptus', 'Eucalyptus'], ['menthe', 'Menthe'], ['verveine', 'Verveine'], ['melisse', 'Mélisse'],
+			['sauge', 'Sauge'], ['anis', 'Anis'], ['coriandre', 'Coriandre'], ['the', 'Thé'], ['poivron-vert', 'Poivron vert'], ['foin', 'Foin'], ['herbe-coupee', 'Herbe coupée'],
+			['buis', 'Buis'], ['bourgeon-de-cassis', 'Bourgeon de cassis'], ['champignon', 'Champignon'], ['fougere', 'Fougère'], ['lierre', 'Lierre']
+		]
+	},
+	{
+		label: 'Épices et bois',
+		both: [['poivre', 'Poivre'], ['vanille', 'Vanille'], ['cannelle', 'Cannelle'], ['muscade', 'Muscade']],
+		red: [
+			['reglisse', 'Réglisse'], ['girofle', 'Clou de girofle'], ['paprika', 'Paprika'],
+			['chene', 'Chêne'], ['cedre', 'Cèdre'], ['pin', 'Pin'], ['santal', 'Santal'], ['resine', 'Résine']
+		],
+		white: [['resine', 'Résine']]
+	},
+	{
+		label: 'Grillé et gourmand',
+		both: [['pain-grille', 'Pain grillé'], ['tabac', 'Tabac'], ['fumee', 'Fumée']],
+		red: [['cafe', 'Café'], ['cacao', 'Cacao'], ['caramel', 'Caramel']],
+		white: [
+			['beurre', 'Beurre'], ['brioche', 'Brioche'], ['pain-frais', 'Pain frais'], ['creme', 'Crème'],
+			['praline', 'Praline'], ['pate-d-amande', 'Pâte d’amande'], ['miel', 'Miel'], ['cire', 'Cire d’abeille']
 		]
 	},
 	{
@@ -153,7 +117,7 @@ export const aromaFamiliesOf = (color: WineColor) => families[color];
 
 /** Tous les arômes connus. Ceux des premières fiches y restent, sinon elles les perdraient. */
 export const allAromas: readonly Aroma[] = [
-	...new Map([...aromaBasics, ...families.white, ...families.red].flatMap(({ aromas }) => aromas).map((aroma) => [aroma.id, aroma])).values()
+	...new Map([...earlyAromas, ...[...families.white, ...families.red].flatMap(({ aromas }) => aromas)].map((aroma) => [aroma.id, aroma])).values()
 ];
 const aromasById = new Map(allAromas.map((aroma) => [aroma.id, aroma]));
 

@@ -79,6 +79,9 @@
 		flex: 1;
 		font: italic 400 17px/1.25 var(--font-accent);
 	}
+	li strong {
+		color: var(--title);
+	}
 	strong {
 		display: block;
 		font: 400 30px/1.02 var(--font-display);

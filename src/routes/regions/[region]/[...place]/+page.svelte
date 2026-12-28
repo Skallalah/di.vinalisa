@@ -13,7 +13,7 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import BackButton from '#lib/components/BackButton.svelte';
 	import ColorShelves from '#lib/components/ColorShelves.svelte';
-	import GrapeBunch, { type BunchGrape } from '#lib/components/GrapeBunch.svelte';
+	import GrapeVine, { type VineGrape } from '#lib/components/GrapeVine.svelte';
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
 	import NoData from '#lib/components/NoData.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
@@ -64,14 +64,14 @@
 	const notes = $derived(notebookState.notes.filter(({ id }) => placeWines.has(id)));
 
 	const vines = $derived(placeGrapes(name, place, facts, wines));
-	const toBunch = (list: readonly PlaceGrape[]): BunchGrape[] => {
+	const toVine = (list: readonly PlaceGrape[]): VineGrape[] => {
 		const largest = Math.max(...list.map(({ percent = 0 }) => percent));
 		return list.map(({ slug, name, count, percent }) => ({
 			slug, name, count, detail: percent ? `${percent} %` : undefined, weight: largest ? (percent ?? 0) / largest : undefined
 		}));
 	};
-	const bunches = $derived({ red: toBunch(vines.red), white: toBunch(vines.white) });
-	/** La grappe s'ouvre sur la couleur qui domine ici, puis garde celle que j'ai choisie. */
+	const vineGrapes = $derived({ red: toVine(vines.red), white: toVine(vines.white) });
+	/** La vigne s'ouvre sur la couleur qui domine ici, puis garde celle que j'ai choisie. */
 	let pickedColor = $state<WineColor>();
 	const partOf = (style: string) => facts.wines.find((wine) => wine.style === style)?.percent ?? 0;
 	const isMostlyWhite = $derived(!vines.red.length || (vines.white.length > 0 && (partOf('white') > partOf('red') || facts.wines[0]?.style === 'white')));
@@ -194,7 +194,7 @@
 							{:else}<NoData />{/if}
 						</section>
 					{:else if tab === 'cepages'}
-						<GrapeBunch grapes={bunches} bind:color={() => grapeColor, (next) => (pickedColor = next)} />
+						<GrapeVine grapes={vineGrapes} bind:color={() => grapeColor, (next) => (pickedColor = next)} />
 					{:else if tab === 'aoc'}
 						{#if place.kind === 'appellation'}
 							<h2>{place.area ? place.area.name : 'AOC régionales'}</h2>

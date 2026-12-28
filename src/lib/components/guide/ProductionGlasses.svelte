@@ -1,12 +1,10 @@
 <script lang="ts">
-	import { flatMood, universes, type Mood } from '#lib/design/universes.ts';
 	import type { BottleStyle, RegionGuide } from '#lib/domain/region-guide.ts';
 	import { computeRobeAppearance, type Robe, type RobeAppearance } from '#lib/domain/robe.ts';
 	import WineGlass from '../WineGlass.svelte';
 
 	/**
 	 * Un vrai verre par type de vin, déjà rempli à hauteur de sa part : posé là, sans service ni geste.
-	 * Dessiné sur blanc puis multiplié : la page claire se voit à travers, sans couture.
 	 */
 	let { production }: { production: NonNullable<RegionGuide['production']> } = $props();
 
@@ -27,7 +25,6 @@
 	const level = (percent: number) => Math.max(0.12, percent / 100);
 	const outline = 'M10 4h28c1.700 17-3 29-14 29S8.300 21 10 4Z';
 	const uid = $props.id();
-	const white: Mood = flatMood({ ...universes.learn, palette: ['#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF'] });
 
 	let width = $state(349);
 	/** La paraison : assez grande pour lire le niveau, assez étroite pour que tous les verres tiennent côte à côte. */
@@ -41,7 +38,7 @@
 				<WineGlass
 					robe={styles[style].robe}
 					appearance={styles[style].appearance}
-					mood={white}
+					isSeamless
 					framing={{ x: 0.5, y: 0.34, width: bowl }}
 					fill={level(percent)}
 					isInteractive={false}
@@ -75,9 +72,6 @@
 	}
 	.glass {
 		position: relative;
-		/* Le studio du verre assourdit un peu le blanc : on le ramène au blanc pur, qui s'efface en multipliant. */
-		filter: brightness(1.07);
-		mix-blend-mode: multiply;
 	}
 	svg {
 		width: 100%;

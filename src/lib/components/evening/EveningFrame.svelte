@@ -6,10 +6,14 @@
 	import BottomSheet from '../BottomSheet.svelte';
 	import Icon from '../Icon.svelte';
 	import LivingGradient from '../LivingGradient.svelte';
+	import PageMood from '../PageMood.svelte';
 	import { link } from '#lib/paths.ts';
 
-	/** La salle dans le noir : le décor commun aux écrans d'une soirée. */
-	let { title, isBare = false, children }: { title: string; isBare?: boolean; children: Snippet } = $props();
+	/**
+	 * Le décor commun aux écrans d'une soirée : le dégradé du logo, comme « Noter un vin ».
+	 * `isDark` : la salle s'éteint, pour la révélation et le bilan. `isBare` : sans lumière au plafond.
+	 */
+	let { title, isDark = false, isBare = false, children }: { title: string; isDark?: boolean; isBare?: boolean; children: Snippet } = $props();
 
 	let sheet = $state<BottomSheet>();
 
@@ -21,8 +25,11 @@
 
 <svelte:head><title>{title} | Di.Vinalisa</title></svelte:head>
 
-<div class="room">
-	{#if !isBare}<div class="light"><LivingGradient palette={universes.gazette.palette} /></div>{/if}
+{#if isDark}{@render room()}{:else}<PageMood universe="tasting">{@render room()}</PageMood>{/if}
+
+{#snippet room()}
+<div class={['room', { dark: isDark }]}>
+	{#if isDark && !isBare}<div class="light"><LivingGradient palette={universes.gazette.palette} /></div>{/if}
 	{#if eveningState.current}
 		<button class="close" aria-label="Quitter l’écran de la soirée" onclick={() => sheet?.open()}><Icon name="close" /></button>
 	{:else}
@@ -35,6 +42,7 @@
 		{/if}
 	</div>
 </div>
+{/snippet}
 <BottomSheet bind:this={sheet} title="Quitter la soirée ?">
 	<div class="leaving">
 		<a href={link('/actus')}>Faire une pause, je reviens</a>
@@ -44,22 +52,46 @@
 
 <style>
 	:global(html:has(.room)) {
-		background: #000;
 		/* Au clavier, le champ visé ne se cache pas sous le bouton collé en bas. */
 		scroll-padding-bottom: 220px;
 	}
+	:global(html:has(.room.dark)) {
+		background: #000;
+	}
 	.room {
-		--title: #fff;
-		--color-paper: #000;
-		--color-ink: #fff;
-		--text-soft: #d6d6d6;
-		--gold: #f3cf85;
+		/* Les plaques et le geste secondaire, posés sur la lumière du logo. */
+		--plate: rgb(255 255 255 / 0.62);
+		--plate-on: var(--color-wine);
+		--on-plate: #fff;
+		--quiet: rgb(101 27 27 / 0.14);
+		--on-quiet: var(--color-wine);
+		--off: #d9c3b9;
+		--on-off: #5e4a43;
+		--mark: var(--color-wine);
+		--shade: rgb(101 27 27 / 0.35);
+		--halo: drop-shadow(0 10px 14px rgb(60 20 15 / 0.35));
 		position: relative;
 		display: grid;
 		min-height: calc(100svh - var(--tab-bar-height));
+		overflow: clip;
+	}
+	.dark {
+		--title: #fff;
+		--accent: #fff;
+		--on-accent: var(--color-wine);
+		--solid: #000;
+		--color-paper: #000;
+		--color-ink: #fff;
+		--text-soft: #d6d6d6;
+		--quiet: #4a1716;
+		--on-quiet: #fff;
+		--off: #2a1513;
+		--on-off: #cbb4ab;
+		--mark: #f3cf85;
+		--shade: #000;
+		--halo: initial;
 		background: #000;
 		color: #fff;
-		overflow: clip;
 	}
 	/* La lumière tombe du plafond et s'éteint vers le bas. */
 	.light {
@@ -84,8 +116,10 @@
 		width: 44px;
 		height: 44px;
 		border-radius: 50%;
+		background: var(--veil);
+	}
+	.dark .close {
 		background: rgb(0 0 0 / 0.45);
-		color: #fff;
 	}
 	.warning {
 		padding: 0 var(--gutter) 24px;

@@ -37,6 +37,7 @@ test('les six rubriques tiennent sur un seul écran', async ({ page }) => {
 
 test('toucher une région approche la carte du cépage et donne sa part, ses sols et ses arômes', async ({ page }) => {
 	await page.goto('/ressources/cepages');
+	await page.getByRole('button', { name: 'Raisins blancs' }).click();
 	await page.getByRole('link', { name: 'Chardonnay' }).click();
 	const map = page.getByRole('group', { name: 'Où pousse le Chardonnay' });
 	const shape = map.locator('svg').first();
@@ -63,18 +64,73 @@ test('un cépage sans portrait garde ses titres et l’absence de données', asy
 	await expect(page.getByRole('region', { name: 'Le Riesling, Alsace' })).toContainText('21 %');
 });
 
-test('les fiches de dégustation se lisent d’un trait, sans rien à manipuler', async ({ page }) => {
-	for (const [sheet, texts] of [
-		['observer-la-robe', ['Limpidité', 'Larmes', 'Pourpre', 'Tuilé', 'Argenté', 'Ambré', '8 à 15 ans']],
-		['sentir-les-aromes', ['Fruits', 'Fleurs', 'Minéraux', 'Silex', 'Vanille']],
-		['gouter-le-vin', ['Corps', 'Alcool', 'Acidité', 'secondes']]
-	] as const) {
-		await page.goto(`/ressources/${sheet}`);
-		for (const text of texts) await expect(page.getByRole('main').getByText(text).first(), text).toBeAttached();
-		await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
-		await expect(page.getByRole('main').getByRole('slider')).toHaveCount(0);
-		await expect(page.locator('canvas')).toHaveCount(0);
+test('au sommaire, chaque titre est du côté le plus haut de son bandeau, sans image ni sous-titre', async ({ page }) => {
+	await page.goto('/ressources');
+	const middle = page.viewportSize()!.width / 2;
+	for (const [title, side] of [['Apprendre', 'right'], ['Déguster', 'left'], ['Boire', 'right'], ['Fun Facts', 'left'], ['Quiz', 'right']] as const) {
+		const band = page.getByRole('navigation', { name: 'Rubriques' }).getByRole('link', { name: title, exact: true });
+		await expect(band).toHaveText(title);
+		await expect(band.locator('img')).toHaveCount(0);
+		const box = (await band.locator('strong').boundingBox())!;
+		expect(side === 'right' ? box.x : middle - box.x - box.width, title).toBeGreaterThan(side === 'right' ? middle * 0.8 : -middle * 0.2);
 	}
+	const [header, title] = [(await page.locator('main header').boundingBox())!, (await page.getByRole('heading', { level: 1 }).boundingBox())!];
+	expect(Math.abs(title.y + title.height / 2 - (header.y + header.height / 2))).toBeLessThan(8);
+});
+
+test('les fiches de Déguster partagent le choix rouge ou blanc', async ({ page }) => {
+	await page.goto('/ressources/rubrique/deguster');
+	await expect(page.getByRole('list', { name: 'Apprendre à déguster' }).getByRole('link')).toHaveText(['Observer la robe', 'Goûter le vin', 'Sentir les arômes']);
+	await page.getByRole('link', { name: 'Observer la robe' }).click();
+	await page.getByRole('button', { name: 'Vins blancs' }).click();
+	await page.getByRole('link', { name: 'Retour à Déguster' }).click();
+	await page.getByRole('link', { name: 'Sentir les arômes' }).click();
+	await expect(page.getByRole('button', { name: 'Vins blancs' })).toHaveAttribute('aria-pressed', 'true');
+	await expect(page.getByRole('list', { name: 'Fruits' })).toContainText('Citron');
+	await page.getByRole('button', { name: 'Vins rouges' }).click();
+	await expect(page.getByRole('list', { name: 'Fruits' })).toContainText('Cerise');
+	await expect(page.getByRole('list', { name: 'Animal' })).toContainText('Cuir');
+});
+
+test('la robe se découvre en changeant le verre', async ({ page }) => {
+	await page.goto('/ressources/observer-la-robe');
+	await expect(page.getByRole('heading', { level: 2 })).toHaveText(['La couleur', 'La limpidité', 'Les larmes']);
+	await page.getByRole('group', { name: 'Teinte du vin' }).getByText('Rubis').click();
+	await expect(page.getByRole('heading', { level: 3 })).toHaveText(/Rubis, 8 à 15 ans/);
+	await expect(page.getByText('Beaujolais (Gamay)')).toBeVisible();
+	await page.getByRole('button', { name: 'Vins blancs' }).click();
+	await page.getByRole('group', { name: 'Teinte du vin' }).getByText('Ambré').click();
+	await expect(page.getByText('Vin jaune du Jura')).toBeVisible();
+	const cloudy = page.getByRole('button', { name: /^Trouble/ });
+	await cloudy.click();
+	await expect(cloudy).toHaveAttribute('aria-pressed', 'true');
+	await expect(page.getByRole('group', { name: 'Les larmes' })).toContainText('Riche en alcool ou en sucre');
+});
+
+test('toucher une sensation donne sa définition et ses mots', async ({ page }) => {
+	await page.goto('/ressources/gouter-le-vin');
+	const words = page.getByRole('group', { name: 'Sensations' });
+	await words.getByRole('button', { name: /^Tanins/ }).click();
+	await expect(page.getByText('Ils assèchent la langue')).toBeVisible();
+	const scale = page.getByRole('slider', { name: 'Tanins, de souples à marqués' });
+	await expect(scale).toHaveValue('4');
+	await scale.fill('2');
+	await expect(words.getByRole('button', { name: 'Tanins : 2 sur 5' })).toBeVisible();
+	// Un blanc n'a pas de tanins.
+	await page.getByRole('button', { name: 'Vins blancs' }).click();
+	await expect(words.getByRole('button')).toHaveCount(4);
+	await expect(page.getByRole('slider', { name: 'Corps, de léger à puissant' })).toBeVisible();
+	await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Sa structure', 'Sa longueur']);
+});
+
+test('sur la vigne, seuls les cépages dont la fiche est prête sont en couleur', async ({ page }) => {
+	await page.goto('/ressources/cepages');
+	const reds = page.getByRole('list', { name: 'Raisins noirs' }).getByRole('link');
+	await expect(reds.first()).toHaveAccessibleName('Pinot noir, fiche prête');
+	await expect(reds.and(page.locator('[data-lit="true"]'))).toHaveCount(1);
+	const boxes = await reds.evaluateAll((all) => all.slice(0, 4).map((link) => link.getBoundingClientRect().x));
+	expect(boxes[0]).toBe(boxes[2]);
+	expect(boxes[1]).toBeGreaterThan(boxes[0]);
 });
 
 test('« Définir un vin » se sépare en deux catégories à toucher, et garde la dernière ouverte', async ({ page }) => {

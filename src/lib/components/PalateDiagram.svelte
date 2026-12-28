@@ -7,6 +7,7 @@
 
 	/**
 	 * La goutte entourée du nom de ses sensations. Remplit son parent.
+	 * Avec `onselect` seul, les mots se touchent et la goutte se regarde.
 	 * Réglable avec `onchange` : au doigt sur la goutte, ou au clavier sur chaque mot, qui porte un curseur invisible.
 	 */
 	let {
@@ -82,6 +83,8 @@
 				oninput={(event) => onchange({ [key]: Number(event.currentTarget.value) as Scale })}
 			/>
 		</label>
+	{:else if onselect}
+		<button aria-pressed={key === active} style:transform onclick={() => onselect(key)}>{label}<b class="visually-hidden"> : {palate[key]} sur 5</b></button>
 	{:else}
 		<span style:transform>{label}<b class="visually-hidden"> : {palate[key]} sur 5</b></span>
 	{/if}
@@ -102,6 +105,7 @@
 		translate: -50% -50%;
 	}
 	label,
+	button,
 	span {
 		position: absolute;
 		padding-inline: 5px;
@@ -118,6 +122,27 @@
 	}
 	.active {
 		color: var(--accent);
+	}
+	button {
+		min-height: 44px;
+		transition: color var(--motion-fast);
+	}
+	/* Le filet dit que le mot se touche ; plein, qu'il est choisi. */
+	button::after {
+		content: '';
+		position: absolute;
+		inset: auto 6px 5px;
+		height: 1.5px;
+		background: currentColor;
+		opacity: 0.5;
+		transform: skewX(-24deg);
+	}
+	[aria-pressed='true'] {
+		color: #fff;
+	}
+	[aria-pressed='true']::after {
+		height: 3px;
+		opacity: 1;
 	}
 	label:has(:focus-visible) {
 		outline: 3px solid currentColor;

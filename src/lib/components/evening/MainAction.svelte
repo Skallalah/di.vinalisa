@@ -31,7 +31,7 @@
 		gap: 10px;
 		margin-top: auto;
 		padding: 26px var(--gutter) 36px;
-		background: linear-gradient(transparent, #000 26px);
+		background: linear-gradient(transparent, var(--solid) 26px);
 	}
 	/* Toujours visible : le viser au clavier ne fait pas défiler la page. */
 	.sticky :is(a, button) {
@@ -53,8 +53,8 @@
 		min-height: 58px;
 		padding-inline: 24px;
 		border-radius: 999px;
-		background: #fff;
-		color: var(--color-wine);
+		background: var(--accent);
+		color: var(--on-accent);
 		font-size: 18px;
 		font-weight: 800;
 		transition:
@@ -63,12 +63,12 @@
 			color var(--motion-base);
 	}
 	.quiet {
-		background: #4a1716;
-		color: #fff;
+		background: var(--quiet);
+		color: var(--on-quiet);
 	}
 	button:disabled {
-		background: #2a1513;
-		color: #cbb4ab;
+		background: var(--off);
+		color: var(--on-off);
 		cursor: default;
 	}
 	:is(a, button):not(:disabled):active {

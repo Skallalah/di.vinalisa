@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 	import { createGlassScene, type GlassFraming, type GlassScene } from '#lib/glass/glass-scene.ts';
-	import type { Mood } from '#lib/design/universes.ts';
+	import { flatMood, universes, type Mood } from '#lib/design/universes.ts';
 	import { computeRobeAppearance, type Robe, type RobeAppearance } from '#lib/domain/robe.ts';
 	import LivingGradient from './LivingGradient.svelte';
 	import { link } from '#lib/paths.ts';
@@ -13,7 +13,8 @@
 	let {
 		robe,
 		appearance = computeRobeAppearance(robe),
-		mood,
+		mood: ownMood = universes.tasting,
+		isSeamless = false,
 		framing,
 		fill,
 		pourOnStart = false,
@@ -24,7 +25,9 @@
 		robe: Robe;
 		/** Un vin hors des huit teintes de la charte : rosé, effervescent, liquoreux. */
 		appearance?: RobeAppearance;
-		mood: Mood;
+		mood?: Mood;
+		/** Posé sur une page claire : dessiné sur blanc puis multiplié, son fond se voit à travers, sans couture. */
+		isSeamless?: boolean;
 		framing: GlassFraming;
 		/** De 0 à 1 ; servi normalement si absent. */
 		fill?: number;
@@ -35,6 +38,9 @@
 		/** Faux quand une photo remplace le verre animé. */
 		isLive?: boolean;
 	} = $props();
+
+	const white: Mood = { ...flatMood(universes.tasting), palette: ['#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF'] };
+	const mood = $derived(isSeamless ? white : ownMood);
 
 	export const swirl = () => scene?.swirl();
 
@@ -93,7 +99,7 @@
 </script>
 
 <div
-	class={['glass', { interactive: isInteractive }]}
+	class={['glass', { interactive: isInteractive, seamless: isSeamless }]}
 	style:background={mood.palette[0]}
 	data-renderer={renderer}
 	aria-hidden="true"
@@ -122,6 +128,11 @@
 		position: absolute;
 		inset: 0;
 		overflow: hidden;
+	}
+	/* Le studio du verre assourdit un peu le blanc : on le ramène au blanc pur, qui s'efface en multipliant. */
+	.seamless {
+		filter: brightness(1.07);
+		mix-blend-mode: multiply;
 	}
 	.interactive {
 		touch-action: pan-y;

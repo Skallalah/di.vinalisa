@@ -65,16 +65,20 @@
 		padding: calc(18px + env(safe-area-inset-top)) 66px 0 var(--gutter);
 	}
 	.bottle {
+		--halo: none;
 		position: absolute;
 		top: 40px;
-		right: 62px;
-		height: 250px;
+		right: 70px;
+		height: 210px;
 		rotate: 9deg;
 		transform-origin: 50% 100%;
-		mask-image: linear-gradient(#000 40%, transparent 82%);
+		mask-image: linear-gradient(#000 25%, transparent 56%);
 		pointer-events: none;
 	}
 	.bets {
+		--wheel-rule: rgb(101 27 27 / 0.35);
+		--wheel-ground: var(--accent);
+		--wheel-ink: var(--on-accent);
 		position: relative;
 		display: grid;
 		gap: 24px;
@@ -127,7 +131,7 @@
 			opacity var(--motion-fast);
 	}
 	input:checked + span {
-		color: var(--gold);
+		color: var(--mark);
 		opacity: 1;
 		scale: 1.6;
 	}

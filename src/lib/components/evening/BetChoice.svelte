@@ -56,14 +56,14 @@
 		z-index: -1;
 		transform: skewX(-8deg);
 		border-radius: 8px;
-		background: rgb(255 255 255 / 0.1);
+		background: var(--plate);
 		transition: background var(--motion-base);
 	}
 	button[aria-pressed='true'] {
-		color: var(--color-wine);
+		color: var(--on-plate);
 		scale: 1.04;
 	}
 	button[aria-pressed='true']::before {
-		background: #fff;
+		background: var(--plate-on);
 	}
 </style>

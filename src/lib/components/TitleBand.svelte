@@ -22,6 +22,14 @@
 		color: #fff;
 		clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), 0 100%);
 	}
+	/* Rien d'autre que le titre : il se tient au milieu du noir, son bas oblique compris. */
+	.ink {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		padding-top: env(safe-area-inset-top);
+		padding-bottom: 10px;
+	}
 	.wine {
 		background: var(--color-wine);
 	}

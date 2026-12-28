@@ -1,6 +1,6 @@
 # Les arômes de « Noter un vin »
 
-La liste vit dans `src/lib/domain/aromas.ts`. Un vin rouge et un vin blanc n'ont ni les mêmes catégories ni les mêmes arômes.
+La liste vit dans `src/lib/domain/aromas.ts`. Un vin rouge et un vin blanc n'ont pas les mêmes arômes.
 
 ## Sources
 
@@ -13,7 +13,9 @@ La liste vit dans `src/lib/domain/aromas.ts`. Un vin rouge et un vin blanc n'ont
 2. Le dessiner dans `src/lib/design/tasting-aroma-drawings.ts`.
 3. Lancer `node scripts/measure-aromas.mjs`, qui mesure chaque dessin pour que tous s'affichent à la même taille.
 
-Les quatre familles simples (fruits, fleurs, minéraux, autres) restent celles de la page « Sentir les arômes » et du quiz. Les fiches enregistrées avant gardent leurs arômes.
+## Les catégories
+
+Sept, les mêmes pour « Noter un vin », la fiche « Sentir les arômes » et le quiz : Fruits, Fleurs, Végétal (herbes, plantes, sous-bois), Épices et bois, Grillé et gourmand, Minéral, Animal (rouges seulement). Les arômes proches s'y suivent. Les mots larges des premières fiches (`earlyAromas` : fruits rouges, boisé…) ne se proposent plus, mais les fiches enregistrées les gardent.
 
 ## Les marqueurs d'une région
 

@@ -47,8 +47,7 @@ export const universes: Record<Universe, Mood> = {
 	// Dans l'ordre du logo : la terre cuite, le brun, le gris, puis la terre cuite encore.
 	tasting: { ...onLight, palette: ['#F5EAE3', '#E3B5AC', '#DCC7B8', '#D9D3CF', '#EBCBC2'] },
 	drink: { ...onDark, palette: [colors.brown, '#916E5E', '#755444', '#7E5C4C', '#8F6C5C'] },
-	// Le blanc de la charte n'y est lisible qu'en grand (titres) : le texte courant est noir.
-	curiosity: { ...onDark, textColor: colors.ink, palette: [colors.terracotta, '#BB7069', '#B0645D', '#B3675F', '#BD736C'] },
+	curiosity: { ...onDark, palette: [colors.terracotta, '#BB7069', '#B0645D', '#B3675F', '#BD736C'] },
 	gazette: { ...onDark, palette: [colors.ink, '#1D1D1D', '#0C0C0C', '#161616', '#101010'], onAccent: colors.ink }
 };
 

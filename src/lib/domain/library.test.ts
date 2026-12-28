@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { aromaDrawings } from '../design/aroma-drawings.ts';
-import { aromaBasics } from './aromas.ts';
+import { allAromas } from './aromas.ts';
 import { appellationSystem, cruLevels, findSection, findSheet, grapeProfiles, sections, sheets, sheetsOf, winemaking } from './library.ts';
 
 it('chaque fiche a une adresse unique et un contenu', () => {
@@ -27,7 +27,7 @@ it('Apprendre se lit en trois parties : définir, produire, découvrir le vignob
 		['Produire un vin', ['vinification']],
 		['Découvrir le vignoble français', ['vignoble-francais', 'cepages-les-plus-plantes', 'dates-cles']]
 	]);
-	expect(sheetsOf(taste).map(({ slug }) => slug)).toEqual(['observer-la-robe', 'sentir-les-aromes', 'gouter-le-vin']);
+	expect(sheetsOf(taste).map(({ slug }) => slug)).toEqual(['observer-la-robe', 'gouter-le-vin', 'sentir-les-aromes']);
 	expect(sheetsOf(drink).map(({ slug }) => slug)).toEqual(['trouver-une-bouteille', 'nouveaux-lieux']);
 	expect(sheetsOf(facts).map(({ slug }) => slug)).toEqual(['anecdotes', 'savoirs-inutiles']);
 });
@@ -37,7 +37,7 @@ it('chaque fiche d’Apprendre, de Boire et des Fun Facts porte son dessin, chaq
 });
 it('chaque arôme de l’app a son dessin', () => {
 	const ids = [
-		...aromaBasics.flatMap(({ aromas }) => aromas.map(({ id }) => id)),
+		...allAromas.map(({ id }) => id),
 		...Object.values(grapeProfiles).flatMap(({ climates }) => climates.flatMap(({ aromas }) => aromas.map(({ id }) => id)))
 	];
 	for (const id of ids) expect(aromaDrawings, id).toHaveProperty(id);

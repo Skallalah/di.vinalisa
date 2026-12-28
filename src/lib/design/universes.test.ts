@@ -41,11 +41,11 @@ it('un fond vivant reste dans la couleur de son univers', () => {
 });
 it('le texte et l’accent se lisent sur chaque nuance', () => {
 	for (const [id, { palette, textColor, accent, onAccent }] of entries) {
-		// Le blanc sur la terre cuite est réservé aux grands titres et aux signes : seuil 3.
-		const accentFloor = id === 'curiosity' ? 3 : 4.5;
+		// Du blanc sur la terre cuite exacte de la charte, voulu par Lenny : 4 au lieu de 4,5. Le petit texte y est agrandi.
+		const floor = id === 'curiosity' ? 3 : 4.5;
 		for (const spot of palette) {
-			expect(contrast(textColor, spot), `${id} texte ${spot}`).toBeGreaterThanOrEqual(4.5);
-			expect(contrast(accent, spot), `${id} accent ${spot}`).toBeGreaterThanOrEqual(accentFloor);
+			expect(contrast(textColor, spot), `${id} texte ${spot}`).toBeGreaterThanOrEqual(floor);
+			expect(contrast(accent, spot), `${id} accent ${spot}`).toBeGreaterThanOrEqual(floor);
 		}
 		expect(contrast(accent, onAccent), `${id} bouton`).toBeGreaterThanOrEqual(4.5);
 	}

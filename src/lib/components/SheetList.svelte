@@ -6,7 +6,7 @@
 	import { link } from '#lib/paths.ts';
 
 	/** Un sommaire : un dessin s'il existe, un titre, une phrase. Posé dès l'arrivée, seule la ligne touchée répond. */
-	let { links, label }: { links: readonly { href: string; title: string; lead: string; drawing?: DrawingName }[]; label?: string } = $props();
+	let { links, label }: { links: readonly { href: string; title: string; lead?: string; drawing?: DrawingName }[]; label?: string } = $props();
 </script>
 
 <ul aria-label={label}>
@@ -14,7 +14,7 @@
 		<li>
 			<a href={link(href)}>
 				{#if drawing}<Drawing name={drawing} size={54} />{/if}
-				<span class="words"><strong>{title}</strong><span>{typeset(lead)}</span></span>
+				<span class="words"><strong>{title}</strong>{#if lead}<span>{typeset(lead)}</span>{/if}</span>
 				<Icon name="next" size={22} />
 			</a>
 		</li>
@@ -50,7 +50,7 @@
 	.words span {
 		display: block;
 		margin-top: 3px;
-		font: italic 400 17px/1.25 var(--font-accent);
+		font: italic 400 var(--lead-size, 17px)/1.25 var(--font-accent);
 		color: var(--text-soft);
 	}
 	a > :global(svg) {

@@ -3,7 +3,7 @@
 	import BrandTitle from '#lib/components/BrandTitle.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
 	import WineGlass from '#lib/components/WineGlass.svelte';
-	import { flatMood, universes, type Mood } from '#lib/design/universes.ts';
+	import { universes } from '#lib/design/universes.ts';
 	import { motion } from '#lib/design/tokens.ts';
 	import { createDraft } from '#lib/domain/tasting-note.ts';
 	import type { WineColor } from '#lib/domain/wine.ts';
@@ -15,18 +15,14 @@
 		{ color: 'white', label: 'Vin blanc' }
 	];
 
-	/** Les deux moitiés de l'écran : le rose et le beige du dégradé. */
-	const [beige, rose] = ['#F2E6D9', universes.tasting.palette[4]];
-	const halves: Record<WineColor, Mood> = {
-		red: flatMood({ ...universes.tasting, palette: [rose, rose, rose, rose, rose] }),
-		white: flatMood({ ...universes.tasting, palette: [beige, beige, beige, beige, beige] })
-	};
-
 	// Figé à l'ouverture : créer la fiche ne doit pas faire basculer l'écran sous le doigt.
 	let isResuming = $state(draftState.current !== null);
 	let picked = $state<WineColor>();
 
 	const draft = $derived(draftState.current);
+	let height = $state(780);
+	/** Sur un petit téléphone, les verres remontent : leur pied reste au-dessus de leur nom. */
+	const middle = $derived(Math.min(0.52, (height - 350) / height));
 
 	let departure: ReturnType<typeof setTimeout> | undefined;
 	// Partir ailleurs pendant que le verre grandit annule le passage à la robe.
@@ -58,7 +54,7 @@
 		</div>
 	{:else}
 		<header class={{ leaving: picked }}><BrandTitle main="Noter un vin" sub="lequel goûtes-tu ?" /></header>
-		<div class="choices">
+		<div class="choices" bind:clientHeight={height}>
 			{#each choices as { color, label } (color)}
 				<button
 					class={['choice', { picked: picked === color, dropped: picked && picked !== color }]}
@@ -66,8 +62,8 @@
 				>
 					<WineGlass
 						robe={createDraft(color, '', '').robe}
-						mood={picked === color ? universes.tasting : halves[color]}
-						framing={{ x: 0.5, y: 0.52, width: picked === color ? 250 : 166 }}
+						isSeamless
+						framing={{ x: 0.5, y: middle, width: picked === color ? 250 : 166 }}
 						pourOnStart
 						isInteractive={false}
 					/>

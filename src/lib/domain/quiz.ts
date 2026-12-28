@@ -1,5 +1,5 @@
 import { anecdotes } from './anecdotes.ts';
-import { aromaBasics } from './aromas.ts';
+import { aromaFamiliesOf } from './aromas.ts';
 import { normalizeGrape, normalizeRegion } from './collection.ts';
 import { famousGrapes } from './evening-options.ts';
 import { colorOf } from './evening.ts';
@@ -118,14 +118,13 @@ function askMarkers(): QuizTopic[] {
 			];
 		})
 	);
-	const aromas = aromaBasics.flatMap(({ label: family, aromas }) =>
-		aromas
-			.filter(({ label }) => !label.includes(family))
-			.map(({ id, label }): QuizTopic => ({
-				key: `markers/aroma/${id}`, theme: 'markers', prompt: 'À quelle famille appartient cet arôme ?', subject: label, picture: { kind: 'aroma', aroma: id },
-				answer: family, others: except(aromaBasics.map(({ label }) => label), family), href: '/ressources/sentir-les-aromes'
-			}))
-	);
+	// Les familles des rouges contiennent toutes les autres ; un arôme commun aux deux couleurs ne se demande qu'une fois.
+	const families = aromaFamiliesOf('red').map(({ label }) => label);
+	const familyOf = new Map((['white', 'red'] as const).flatMap((color) => aromaFamiliesOf(color).flatMap(({ label: family, aromas }) => aromas.map((aroma) => [aroma.id, { ...aroma, family }] as const))));
+	const aromas = [...familyOf.values()].map(({ id, label, family }): QuizTopic => ({
+		key: `markers/aroma/${id}`, theme: 'markers', prompt: 'À quelle famille appartient cet arôme ?', subject: label, picture: { kind: 'aroma', aroma: id },
+		answer: family, others: except(families, family), href: '/ressources/sentir-les-aromes'
+	}));
 	return [...robes, ...aromas];
 }
 

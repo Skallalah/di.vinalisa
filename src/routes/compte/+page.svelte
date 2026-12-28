@@ -1,6 +1,6 @@
 <script lang="ts">
 	import BrandTitle from '#lib/components/BrandTitle.svelte';
-	import GrapeBunch, { type BunchGrape } from '#lib/components/GrapeBunch.svelte';
+	import GrapeVine, { type VineGrape } from '#lib/components/GrapeVine.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
 	import CapStrip from '#lib/components/account/CapStrip.svelte';
@@ -25,16 +25,16 @@
 	const progress = $derived(computeProgress(wines));
 	const grapes = $derived(grapeProgress(wines));
 	let grapeColor = $state<WineColor>('red');
-	let isWholeBunch = $state(false);
+	let isWholeVine = $state(false);
 	const shownGrapes = $derived(grapes[grapeColor]);
 	/** Les cépages goûtés, d'autant plus gros qu'on en a bu de bouteilles. Les autres attendent qu'on les demande. */
-	const toBunch = ({ tasted, others }: GrapeProgress): BunchGrape[] => {
+	const toVine = ({ tasted, others }: GrapeProgress): VineGrape[] => {
 		const most = Math.max(...tasted.map(({ count }) => count));
-		return (isWholeBunch || !tasted.length ? [...tasted, ...others] : tasted).map(({ slug, name, count }) => ({
+		return (isWholeVine || !tasted.length ? [...tasted, ...others] : tasted).map(({ slug, name, count }) => ({
 			slug, name, count, weight: count / Math.max(most, 1), detail: count ? `${count} vin${count > 1 ? 's' : ''}` : undefined
 		}));
 	};
-	const bunches = $derived({ red: toBunch(grapes.red), white: toBunch(grapes.white) });
+	const vineGrapes = $derived({ red: toVine(grapes.red), white: toVine(grapes.white) });
 	const plural = (count: number, word: string) => (count > 1 ? `${word}s` : word);
 </script>
 
@@ -71,10 +71,10 @@
 
 		<div class="topic">
 			<h3>Mes cépages <span>{shownGrapes.tasted.length} sur {shownGrapes.tasted.length + shownGrapes.others.length}</span></h3>
-			<GrapeBunch grapes={bunches} bind:color={grapeColor} />
+			<GrapeVine grapes={vineGrapes} bind:color={grapeColor} />
 			{#if shownGrapes.tasted.length && shownGrapes.others.length}
-				<button class="more" aria-expanded={isWholeBunch} onclick={() => (isWholeBunch = !isWholeBunch)}>
-					{isWholeBunch ? 'Ne garder que les cépages goûtés' : `Voir les ${shownGrapes.others.length} à découvrir`}
+				<button class="more" aria-expanded={isWholeVine} onclick={() => (isWholeVine = !isWholeVine)}>
+					{isWholeVine ? 'Ne garder que les cépages goûtés' : `Voir les ${shownGrapes.others.length} à découvrir`}
 				</button>
 			{/if}
 		</div>

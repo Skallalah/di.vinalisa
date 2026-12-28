@@ -42,16 +42,17 @@
 		aspect-ratio: 1;
 		margin-inline: auto;
 	}
+	/* Une nappe claire : les prénoms et la bouteille s'y détachent. */
 	.cloth {
 		position: absolute;
 		inset: 40% 9% 21%;
 		border-radius: 50%;
 		background:
-			radial-gradient(closest-side at 50% 44%, rgb(255 214 170 / 0.5), transparent),
-			radial-gradient(farthest-side at 42% 30%, #8a302c, #3c0e12);
+			radial-gradient(closest-side at 50% 44%, #fff, transparent),
+			radial-gradient(farthest-side at 42% 30%, #fffaf6, #ecd9cf);
 		box-shadow:
-			0 24px 50px -10px #000,
-			inset 0 0 0 1px rgb(255 210 180 / 0.2);
+			0 24px 50px -10px var(--shade),
+			inset 0 0 0 1px rgb(101 27 27 / 0.12);
 	}
 	.centre {
 		position: absolute;
@@ -80,7 +81,7 @@
 		position: absolute;
 		inset: -6px;
 		border-radius: 50%;
-		border: 3px solid #f0c56c;
+		border: 3px solid var(--mark);
 		scale: 1.5;
 		opacity: 0;
 		transition:
