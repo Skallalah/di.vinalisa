@@ -30,6 +30,8 @@
 		/* La couleur pleine du fond, pour ce qui doit s'y fondre : onglets collés, pastilles de frise. */
 		--solid: var(--ground);
 		--title: var(--color-wine);
+		/* L'aplat des dessins. */
+		--solid-ink: var(--color-wine);
 		position: relative;
 		isolation: isolate;
 		min-height: calc(100svh - var(--bottom-height));
@@ -41,6 +43,9 @@
 	.mood[data-universe='quiz'] {
 		--title: #fff;
 		--text-soft: #2b2422;
+	}
+	.mood:is([data-universe='share'], [data-universe='taste'], [data-universe='gazette']) {
+		--solid-ink: var(--color-terracotta);
 	}
 	.dark {
 		--title: #fff;

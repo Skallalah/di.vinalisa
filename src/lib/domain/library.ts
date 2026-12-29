@@ -1,3 +1,4 @@
+import type { DrawingName } from '../design/drawings/index.ts';
 import type { Universe } from '../design/universes.ts';
 import type { RegionName } from './regions.ts';
 import type { RobeHue, Scale } from './robe.ts';
@@ -7,15 +8,6 @@ import type { WineColor } from './wine.ts';
 export type SheetExhibit =
 	| 'grape-traits' | 'appellation' | 'crus' | 'winemaking' | 'vineyard' | 'robe' | 'aromas' | 'palate' | 'bottle' | 'corks'
 	| 'ranking' | 'timeline' | 'anecdotes' | 'useless-facts' | 'recommendations' | 'places';
-
-/** Un pictogramme des infographies Di.Vinalisa, dans `static/drawings`. */
-export type DrawingName =
-	| 'grappe' | 'france' | 'domaine' | 'appellation' | 'cru' | 'chai' | 'autres-produits'
-	| 'panier' | 'fouloir' | 'cuve' | 'barrique' | 'pressoir' | 'futs' | 'filtre' | 'bouteilles' | 'thermometre'
-	| 'liege' | 'synthetique' | 'verre-bouchon' | 'capsule'
-	| 'sens' | 'calendrier' | 'resistance' | 'climat'
-	| 'philippe-le-hardi' | 'henri-iv' | 'dom-perignon' | 'napoleon' | 'alexandre-ii' | 'italie' | 'richesse' | 'rat' | 'sante'
-	| 'bouteille-champagne' | 'bouteille-provence' | 'bouteille-alsace' | 'bouteille-bordelais' | 'bouteille-rhone' | 'bouteille-bourgogne';
 
 export interface Sheet {
 	slug: string;
@@ -27,8 +19,6 @@ export interface Sheet {
 	definition?: string;
 	/** Le nom entier, quand le titre l'abrège. */
 	fullTitle?: string;
-	/** La carte des régions en couleur remplace le dessin, à la même taille. */
-	hasMap?: boolean;
 	/** Sous le mot défini, comme dans un dictionnaire. */
 	gender?: 'nom masculin' | 'nom féminin';
 	/** Les mots importants sont entre deux paires d'étoiles, comme en gras dans les infographies. */
@@ -64,7 +54,7 @@ const labelSheets: readonly Sheet[] = [
 		aside: 'Lorsque quelqu’un vous dit qu’il n’a « pas de Chardonnay mais du Chablis », cela n’a aucun sens : le Chablis est une AOC de Bourgogne, et le Chardonnay est justement le cépage avec lequel on fait du Chablis.'
 	},
 	{
-		slug: 'region-viticole', title: 'Région viticole', lead: 'Le territoire où poussent les vignes.', drawing: 'france', hasMap: true,
+		slug: 'region-viticole', title: 'Région viticole', lead: 'Le territoire où poussent les vignes.', drawing: 'france',
 		gender: 'nom féminin',
 		definition: 'Zone géographique où la culture de la vigne est particulièrement développée et réputée.',
 		paragraphs: [
@@ -105,7 +95,7 @@ const labelSheets: readonly Sheet[] = [
 	}
 ];
 const bottleSheets: readonly Sheet[] = [
-	{ slug: 'bouteille', title: 'La bouteille', lead: 'Ses parties, ses formes et ses tailles.', drawing: 'bouteille-bordelais', exhibit: 'bottle', paragraphs: [] },
+	{ slug: 'bouteille', title: 'La bouteille', lead: 'Ses parties, ses formes et ses tailles.', drawing: 'bouteille', exhibit: 'bottle', paragraphs: [] },
 	{ slug: 'bouchon', title: 'Le bouchon', lead: 'Quatre façons de fermer une bouteille.', drawing: 'liege', exhibit: 'corks', paragraphs: [] }
 ];
 
@@ -179,7 +169,7 @@ export const sections: readonly Section[] = [
 		parts: [
 			{
 				sheets: [
-					{ slug: 'anecdotes', title: 'Anecdotes', lead: 'Des rois, un moine et un tsar.', drawing: 'henri-iv', exhibit: 'anecdotes', paragraphs: [] },
+					{ slug: 'anecdotes', title: 'Anecdotes', lead: 'Des rois, un moine et un tsar.', drawing: 'bicorne', exhibit: 'anecdotes', paragraphs: [] },
 					{ slug: 'savoirs-inutiles', title: 'Savoirs inutiles', lead: 'À placer au bon moment.', drawing: 'italie', exhibit: 'useless-facts', paragraphs: [] }
 				]
 			}

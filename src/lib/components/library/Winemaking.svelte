@@ -7,11 +7,11 @@
 	import { typeset } from '#lib/domain/format.ts';
 	import { winemaking, type WineStyle } from '#lib/domain/library.ts';
 	import { wineStyles } from '#lib/design/wine-styles.ts';
-	import WinemakingCutaway from './WinemakingCutaway.svelte';
+	import CellarStage from './CellarStage.svelte';
 
 	/**
-	 * L'infographie de la vinification, étape par étape. La coupe reste en haut pendant qu'on fait défiler ;
-	 * le texte de l'étape change dessous. Les trois couleurs ont autant d'étapes : en changer garde la sienne,
+	 * L'infographie de la vinification, étape par étape. La cave reste au milieu de l'écran pendant qu'on fait défiler :
+	 * on y marche d'un poste à l'autre, et le texte de l'étape change dessous. Les trois couleurs ont autant d'étapes : en changer garde la sienne,
 	 * et on compare.
 	 */
 	const styles: readonly { id: WineStyle; title: string }[] = [
@@ -25,16 +25,19 @@
 
 	let list: HTMLOListElement;
 	let current = $state(0);
-	/** Le rosé se fait de deux façons : la coupe montre celle qu'on touche. */
+	/** Le rosé se fait de deux façons : la cave montre celle qu'on touche. */
 	let way = $state(0);
-	const step = $derived(steps[current]);
-	const scene = $derived(step.choices?.[way].scene ?? step.scene);
+	const scenes = $derived(steps.map(({ scene, choices }) => choices?.[way].scene ?? scene));
+	/** Où en est le défilement, d'une étape à l'autre. */
+	let progress = $state(0);
 
 	function choose(next: WineStyle) {
 		style = lastStyle = next;
 	}
 	function follow() {
-		current = Math.max(0, [...list.children].findLastIndex((item) => item.getBoundingClientRect().top <= innerHeight * 0.45));
+		const { top, height } = list.children[0].getBoundingClientRect();
+		progress = Math.min(steps.length - 1, Math.max(0, -top / height));
+		current = Math.round(progress);
 	}
 	$effect(follow);
 </script>
@@ -53,14 +56,13 @@
 				</label>
 			{/each}
 		</fieldset>
-		<div class="scene" data-scene={scene}><WinemakingCutaway {scene} {style} /></div>
+		<div class="scene" data-scene={scenes[current]}><CellarStage {style} {scenes} {progress} /></div>
 	</div>
 	<ol aria-label="Étapes" bind:this={list}>
 		{#each steps as { title, text, vessels, stages, choices }, index (index)}
 			<li data-page class={{ current: index === current }}>
-				<p class="rank">Étape {index + 1} sur {steps.length}</p>
-				<h3>{title}</h3>
-				{#if vessels}<p class="vessels">{vessels}</p>{/if}
+				<p class="rank">Étape {index + 1} sur {steps.length}{#if vessels}<span>, {vessels.charAt(0).toLowerCase() + vessels.slice(1)}</span>{/if}</p>
+				<h3 class={{ long: title.length > 24 }}>{title}</h3>
 				{#if text}<p>{typeset(text)}</p>{/if}
 				{#if stages}
 					<ul>{#each stages as { name, formula } (name)}<li><strong>{name}</strong>{#if formula}<span>{formula}</span>{/if}</li>{/each}</ul>
@@ -80,7 +82,7 @@
 <style>
 	section {
 		--screen: max(540px, calc(100svh - var(--bottom-height)));
-		--stage: calc(var(--screen) * 0.6);
+		--stage: calc(var(--screen) * 0.7);
 		position: relative;
 	}
 	.stage {
@@ -149,14 +151,14 @@
 	}
 	.scene {
 		min-height: 0;
-		padding-block: 8px;
+		margin-inline: calc(-1 * var(--gutter));
 	}
 	ol {
 		margin-top: calc(-1 * var(--stage));
 	}
 	ol > li {
 		min-height: var(--screen);
-		padding: calc(var(--stage) + 10px) var(--gutter) 24px;
+		padding: calc(var(--stage) + 6px) var(--gutter) 8px;
 		scroll-snap-align: start;
 		/* Le texte d'une autre étape ne passe pas sous la coupe : il s'efface avant. */
 		opacity: 0;
@@ -171,24 +173,23 @@
 	}
 	h3 {
 		margin-top: 6px;
-		font: 400 clamp(32px, 9.400vw, 40px)/1 var(--font-display);
+		font: 400 clamp(30px, 8.900vw, 37px)/1 var(--font-display);
 		letter-spacing: -0.04em;
 		color: var(--color-wine);
 	}
 	li > p:not(.rank) {
-		margin-top: 10px;
-		font-size: 18px;
-		line-height: 1.38;
+		margin-top: 8px;
+		font-size: 17px;
+		line-height: 1.34;
 		text-wrap: pretty;
 	}
-	li > .vessels {
-		font: italic 400 19px/1.2 var(--font-accent) !important;
-		color: #5e443b;
+	h3.long {
+		font-size: 30px;
 	}
 	ul {
 		display: grid;
-		gap: 9px;
-		margin-top: 12px;
+		gap: 6px;
+		margin-top: 9px;
 	}
 	strong {
 		display: block;
@@ -204,11 +205,11 @@
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: 10px;
-		margin: 14px -6px 0;
+		margin: 10px -6px 0;
 	}
 	button {
-		padding: 13px 14px 15px;
-		font-size: 16px;
+		padding: 10px 13px 12px;
+		font-size: 15px;
 		line-height: 1.3;
 		text-align: left;
 		border-radius: 14px;
@@ -218,11 +219,21 @@
 			color var(--motion-base);
 	}
 	button strong {
-		margin-bottom: 5px;
+		margin-bottom: 3px;
 	}
 	@media (max-height: 720px) {
+		section {
+			--stage: calc(var(--screen) * 0.61);
+		}
 		h3 {
-			font-size: 29px;
+			font-size: 28px;
+		}
+		h3.long {
+			font-size: 23px;
+		}
+		li > p:not(.rank) {
+			margin-top: 6px;
+			font-size: 16px;
 		}
 		.ways {
 			margin-top: 9px;

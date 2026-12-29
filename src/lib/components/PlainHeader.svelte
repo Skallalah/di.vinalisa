@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { typeset } from '#lib/domain/format.ts';
-	import type { DrawingName } from '#lib/domain/library.ts';
+	import type { DrawingName } from '#lib/design/drawings/index.ts';
 	import BackButton from './BackButton.svelte';
 	import BrandTitle from './BrandTitle.svelte';
 	import Drawing from './Drawing.svelte';

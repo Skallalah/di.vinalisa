@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { typeset } from '#lib/domain/format.ts';
 	import type { Sheet } from '#lib/domain/library.ts';
-	import { landPath, regionShapes } from '#lib/map/france.ts';
 	import Drawing from '../Drawing.svelte';
 
 	/** L'infographie « Définition », première page de la fiche. Dessin, mot et encadré brun gardent leur place d'un mot à l'autre. */
@@ -14,9 +13,7 @@
 <header data-page>
 	<span class="kind">Définition</span>
 	<div class="word">
-		{#if sheet.hasMap}
-			<svg class="map" viewBox="32 0 512 526" aria-hidden="true"><path class="land" d={landPath} />{#each regionShapes as { name, path } (name)}<path d={path} />{/each}</svg>
-		{:else if sheet.drawing}
+		{#if sheet.drawing}
 			<Drawing name={sheet.drawing} size={150} />
 		{/if}
 		<div>
@@ -52,28 +49,17 @@
 		grid-row: 1;
 		align-self: center;
 		display: grid;
-		grid-template-columns: 150px 1fr;
-		align-items: end;
-		gap: 18px;
-		padding: 50px var(--gutter) 0;
+		/* Tous les mots commencent à la même place : le dessin, centré entre le bord et eux, ne bouge pas d'une fiche à l'autre. */
+		grid-template-columns: 56% 1fr;
+		justify-items: center;
+		align-items: center;
+		padding: 50px 14px 0 0;
 	}
 	.word > div {
-		text-align: right;
-	}
-	.map {
-		width: 150px;
-		height: 150px;
-		fill: var(--color-wine);
-		fill-rule: evenodd;
-	}
-	.land {
-		fill: #fff;
-		stroke: var(--color-ink);
-		stroke-width: 5;
-		stroke-linejoin: round;
+		justify-self: start;
 	}
 	h1 {
-		font-size: min(44px, (min(100vw, var(--page-width)) - 168px - 2 * var(--gutter)) / (var(--letters) * 0.72));
+		font-size: min(44px, (min(100vw, var(--page-width)) * 0.44 - 22px) / (var(--letters) * 0.7));
 		line-height: 1;
 		letter-spacing: -0.02em;
 		text-transform: uppercase;

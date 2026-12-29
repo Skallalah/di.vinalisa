@@ -15,6 +15,7 @@
 	{:else if picture.kind === 'region'}<RegionMiniMap region={picture.region} />
 	{:else if picture.kind === 'robe'}<img src={link(`/robes/${picture.hue}.webp`)} alt="" />
 	{:else if picture.kind === 'aroma'}<AromaIcon id={picture.aroma} />
+	{:else if picture.kind === 'portrait'}<img src={link(`/portraits/${picture.portrait}.svg`)} alt="" />
 	{:else if picture.kind === 'drawing'}<Drawing name={picture.drawing} size={400} />{/if}
 </div>
 
@@ -24,6 +25,8 @@
 		position: absolute;
 		inset: 0;
 		display: grid;
+		/* Une rangée de hauteur connue : sinon Safari laisse le dessin déborder sur les réponses. */
+		grid-template: 100% / 100%;
 		place-items: center;
 		--land: #e9e6e3;
 	}
@@ -43,6 +46,12 @@
 		height: 100%;
 		object-fit: contain;
 		mix-blend-mode: multiply;
+	}
+	.portrait img {
+		position: static;
+		width: auto;
+		height: min(100%, 190px);
+		mix-blend-mode: normal;
 	}
 	.drawing :global(i) {
 		width: 100%;

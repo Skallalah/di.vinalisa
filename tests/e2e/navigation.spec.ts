@@ -30,7 +30,6 @@ test('le bouton + propose trois choix et se ferme avec Échap', async ({ page })
 
 test('le compte s’ouvre depuis les actus, montre les badges et permet d’en revenir', async ({ page }) => {
 	await page.goto('/actus');
-	await expect(page.getByText('Amis, soirées et lieux fictifs')).toBeVisible();
 	await page.getByRole('link', { name: 'Mon compte' }).click();
 	await expect(page).toHaveURL(/\/compte$/);
 	await expect(page.getByRole('link', { name: /Trois couleurs/ })).toContainText('Or');

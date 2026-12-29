@@ -1,5 +1,5 @@
 import { booklets } from './booklets.ts';
-import type { DrawingName } from './library.ts';
+import type { DrawingName } from '../design/drawings/index.ts';
 import { places } from './places.ts';
 import type { Grape, Wine } from './wine.ts';
 

@@ -1,3 +1,4 @@
+import { drawings } from '../design/drawings/index.ts';
 import { existsSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { aromaDrawings } from '../design/aroma-drawings.ts';
@@ -33,7 +34,7 @@ it('Apprendre se lit en trois parties : définir, produire, découvrir le vignob
 });
 it('chaque fiche d’Apprendre, de Boire et des Fun Facts porte son dessin', () => {
 	const names = [sections[0], sections[2], sections[3]].flatMap(sheetsOf).map(({ drawing }) => drawing);
-	for (const name of names) expect(existsSync(`static/drawings/${name}.webp`), name).toBe(true);
+	for (const name of names) expect(name && drawings[name], name).toBeTruthy();
 });
 it('chaque arôme de l’app a son dessin', () => {
 	const ids = [

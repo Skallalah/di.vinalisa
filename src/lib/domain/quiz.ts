@@ -1,9 +1,10 @@
-import { anecdotes } from './anecdotes.ts';
+import { anecdotes, type PortraitName } from './anecdotes.ts';
 import { aromaFamiliesOf } from './aromas.ts';
 import { normalizeGrape, normalizeRegion } from './collection.ts';
 import { famousGrapes } from './evening-options.ts';
 import { colorOf } from './evening.ts';
-import { bottleSizes, corks, grapeRankings, hueNotes, sheets, vineyardDates, winemaking, type DrawingName, type WinemakingScene } from './library.ts';
+import { bottleSizes, corks, grapeRankings, hueNotes, sheets, vineyardDates, winemaking, type WinemakingScene } from './library.ts';
+import type { DrawingName } from '../design/drawings/index.ts';
 import { regionGuides, regionSlug } from './region-guide.ts';
 import { regionNames, type RegionName } from './regions.ts';
 import { robeHues, type RobeHue } from './robe.ts';
@@ -25,6 +26,7 @@ export type QuizPicture =
 	| { kind: 'robe'; hue: RobeHue }
 	| { kind: 'aroma'; aroma: string }
 	| { kind: 'drawing'; drawing: DrawingName }
+	| { kind: 'portrait'; portrait: PortraitName }
 	| { kind: 'none' };
 
 export interface QuizTopic {
@@ -151,15 +153,15 @@ function askResources(): QuizTopic[] {
 			answer: title, others: except(defined.map(({ title }) => title), title), href: `/ressources/${slug}`
 		})),
 		...bottleSizes.map(({ name, liters }): QuizTopic => ({
-			...about, key: `resources/size/${name}`, prompt: 'Combien contient cette taille ?', subject: name, picture: { kind: 'drawing', drawing: 'bouteille-bordelais' },
+			...about, key: `resources/size/${name}`, prompt: 'Combien contient cette taille ?', subject: name, picture: { kind: 'drawing', drawing: 'bouteille' },
 			answer: litersOf(liters), others: except(bottleSizes.map(({ liters }) => litersOf(liters)), litersOf(liters)), href: '/ressources/bouteille'
 		})),
 		...corks.map(({ name, cons }): QuizTopic => ({
 			...about, key: `resources/cork/${name}`, prompt: 'Quel bouchon a ce défaut ?', subject: cons[0],
 			answer: name, others: except(corks.map(({ name }) => name), name), href: '/ressources/bouchon'
 		})),
-		...anecdotes.map(({ title, date, drawing }): QuizTopic => ({
-			...about, key: `resources/anecdote/${date}`, prompt: 'De quand date cette histoire ?', subject: title, picture: { kind: 'drawing', drawing },
+		...anecdotes.map(({ title, date, portrait }): QuizTopic => ({
+			...about, key: `resources/anecdote/${date}`, prompt: 'De quand date cette histoire ?', subject: title, picture: { kind: 'portrait', portrait },
 			answer: date, others: except(anecdotes.map(({ date }) => date), date), href: '/ressources/anecdotes'
 		})),
 		...vineyardDates.map(({ period, title }): QuizTopic => ({

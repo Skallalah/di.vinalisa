@@ -154,7 +154,7 @@ test('les six définitions gardent leur dessin et leur encadré à la même plac
 	for (const sheet of ['cepage', 'region-viticole', 'domaine', 'aoc', 'cru', 'vinification']) {
 		await page.goto(`/ressources/${sheet}`);
 		const box = (await page.locator('blockquote').boundingBox())!;
-		const picture = (await page.locator('main header :is(i[data-drawing], svg.map)').boundingBox())!;
+		const picture = (await page.locator('main header i[data-drawing]').boundingBox())!;
 		places.push([box.y, box.height, picture.x, picture.width].map(Math.round));
 	}
 	for (const place of places) expect(place).toEqual(places[0]);
@@ -217,10 +217,9 @@ test('la vinification se choisit par la couleur du vin', async ({ page }) => {
 	await page.getByRole('radio', { name: 'Blanc' }).press('ArrowRight');
 	await expect(page.getByRole('radio', { name: 'Rosé' })).toBeChecked();
 	await expect(steps).toContainText('Rosé de saignée');
-	await expect(page.locator('main canvas')).toHaveCount(0);
 });
 
-test('la coupe suit l’étape lue, et changer de couleur garde l’étape', async ({ page }) => {
+test('la cave suit l’étape lue, et changer de couleur garde l’étape', async ({ page }) => {
 	await page.goto('/ressources/vinification');
 	const scene = page.locator('[data-scene]');
 	const steps = page.getByRole('list', { name: 'Étapes' }).locator('[data-page]');
@@ -236,6 +235,30 @@ test('la coupe suit l’étape lue, et changer de couleur garde l’étape', asy
 	await expect(scene).toHaveAttribute('data-scene', 'press');
 	await page.getByRole('button', { name: /^Rosé de saignée/ }).click();
 	await expect(scene).toHaveAttribute('data-scene', 'steep');
+});
+
+test('la cave se dessine à la définition de l’écran et bouge, sauf si on ne le veut pas', async ({ page }) => {
+	const cave = page.locator('[data-scene] canvas');
+	const picture = () => cave.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+	const isMoving = async () => {
+		const before = await picture();
+		await page.waitForTimeout(400);
+		return before !== (await picture());
+	};
+	await page.goto('/ressources/vinification');
+	await expect.poll(() => cave.evaluate((canvas: HTMLCanvasElement) => Math.abs(canvas.width - canvas.clientWidth * Math.min(3, devicePixelRatio)) <= 3)).toBe(true);
+	await expect.poll(isMoving).toBe(true);
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.reload();
+	await expect(cave).toBeVisible();
+	await expect.poll(isMoving).toBe(false);
+});
+
+test('chaque anecdote a son portrait gravé', async ({ page }) => {
+	await page.goto('/ressources/anecdotes');
+	const portraits = page.locator('main article img');
+	await expect(portraits).toHaveCount(5);
+	await expect.poll(() => portraits.evaluateAll((all) => all.every((image) => (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
 });
 
 test('les Fun Facts se lisent une page à la fois', async ({ page }) => {

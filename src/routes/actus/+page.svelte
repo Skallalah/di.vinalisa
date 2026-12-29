@@ -21,7 +21,6 @@
 <PageMood universe="feed">
 <TitleBand main="Les actus" sub="de mes amis" tone="wine">
 	<a class="account" href={link('/compte')} aria-label="Mon compte"><Icon name="profile" /></a>
-	<p class="disclaimer">Amis, soirées et lieux fictifs, pour la démonstration</p>
 </TitleBand>
 <ol>
 	{#each entries as { activity, wine }, index (activity.id)}
@@ -79,11 +78,6 @@
 		border-radius: 50%;
 		background: #fff;
 		color: var(--color-wine);
-	}
-	.disclaimer {
-		margin-top: 8px;
-		font-size: 13px;
-		font-weight: 600;
 	}
 	/* Des bandeaux inclinés, chacun recouvrant un peu le précédent. */
 	li {

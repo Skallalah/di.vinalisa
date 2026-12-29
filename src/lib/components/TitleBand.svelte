@@ -17,13 +17,13 @@
 		position: relative;
 		flex: none;
 		height: calc(170px + env(safe-area-inset-top));
-		padding: calc(26px + env(safe-area-inset-top)) var(--gutter) 0;
+		padding-inline: var(--gutter);
 		background: var(--color-ink);
 		color: #fff;
 		clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), 0 100%);
 	}
-	/* Rien d'autre que le titre : il se tient au milieu du noir, son bas oblique compris. */
-	.ink {
+	/* Le titre se tient au milieu du bandeau, son bas oblique compris. */
+	header {
 		display: flex;
 		flex-direction: column;
 		justify-content: center;

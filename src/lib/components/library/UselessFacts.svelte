@@ -115,8 +115,8 @@
 		background: var(--color-wine);
 	}
 	.drawing :global(i) {
-		width: min(226px, 27svh);
-		height: min(226px, 27svh);
+		width: min(240px, 28svh);
+		height: min(240px, 28svh);
 	}
 	.text {
 		font: 500 20px/1.36 var(--font-ui);

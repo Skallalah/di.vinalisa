@@ -6,7 +6,7 @@ import { emphasize } from './format.ts';
 it('deux catégories, comme les infographies : cinq anecdotes datées, quatre savoirs inutiles', () => {
 	expect(anecdotes.map(({ date }) => date)).toEqual(['1395', '1553', 'Fin 17e', '1801', '1876']);
 	expect(uselessFacts).toHaveLength(4);
-	for (const { drawing } of anecdotes) expect(existsSync(`static/drawings/${drawing}.webp`), drawing).toBe(true);
+	for (const { portrait } of anecdotes) expect(existsSync(`static/portraits/${portrait}.svg`), portrait).toBe(true);
 });
 it('les mots en gras des infographies restent en gras', () => {
 	expect(emphasize('Son **Chambertin**, coupé')).toEqual([
