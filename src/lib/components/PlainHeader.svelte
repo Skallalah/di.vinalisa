@@ -7,7 +7,7 @@
 
 	/**
 	 * L'en-tête des pages à lire : un retour, un titre, une phrase. Rien d'autre.
-	 * Un sommaire porte le titre signature ; une fiche, son nom en grand, et son dessin s'il existe.
+	 * `isIndex` : un sommaire porte le titre signature ; `isInline` : il se tient à côté du retour. une fiche, son nom en grand, et son dessin s'il existe.
 	 */
 	let {
 		title,
@@ -15,13 +15,14 @@
 		back,
 		backLabel,
 		drawing,
-		isIndex = false
-	}: { title: string; lead?: string; drawing?: DrawingName; back: string; backLabel: string; isIndex?: boolean } = $props();
+		isIndex = false,
+		isInline = false
+	}: { title: string; lead?: string; drawing?: DrawingName; back: string; backLabel: string; isIndex?: boolean; isInline?: boolean } = $props();
 
 	const letters = $derived(Math.max(...title.split(/[\s-]/).map((word) => word.length), 6));
 </script>
 
-<header>
+<header class={{ inline: isInline }}>
 	<BackButton href={back} label={backLabel} />
 	{#if drawing}<div class="drawing"><Drawing name={drawing} size={128} /></div>{/if}
 	<div class="words">
@@ -41,6 +42,18 @@
 	}
 	header :global(a) {
 		margin: 0 0 26px -10px;
+	}
+	/* Une rubrique : le retour et le titre sur la même ligne, au milieu du bandeau. */
+	.inline {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		min-height: calc(132px + env(safe-area-inset-top));
+		padding-block: env(safe-area-inset-top) 0;
+	}
+	.inline :global(a) {
+		flex: none;
+		margin: 0 0 0 -10px;
 	}
 	/* À droite du retour, comme sur les infographies « Définition ». */
 	.drawing {

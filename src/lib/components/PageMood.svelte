@@ -71,7 +71,8 @@
 		position: fixed;
 		inset: 0 0 0 50%;
 		z-index: -1;
-		width: min(100%, var(--page-width));
+		/* Un pixel de plus de chaque côté : sur une largeur impaire, le centrage laisserait voir un filet du fond. */
+		width: calc(min(100vw, var(--page-width)) + 2px);
 		translate: -50%;
 		pointer-events: none;
 	}

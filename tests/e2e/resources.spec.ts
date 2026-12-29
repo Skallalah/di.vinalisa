@@ -40,6 +40,26 @@ test('les rubriques courtes remplissent l’écran de grands bandeaux dessinés'
 	}
 });
 
+test('les titres des rubriques se tiennent au milieu de leur bandeau', async ({ page }) => {
+	const middle = ({ y, height }: { y: number; height: number }) => y + height / 2;
+	for (const [slug, title] of [['deguster', 'Déguster'], ['boire', 'Boire'], ['fun-facts', 'Fun Facts']] as const) {
+		await page.goto(`/ressources/rubrique/${slug}`);
+		const bands = page.getByRole('list', { name: title }).getByRole('link');
+		for (const band of await bands.all()) {
+			expect(Math.abs(middle((await band.locator('.words').boundingBox())!) - middle((await band.boundingBox())!)), slug).toBeLessThan(3);
+		}
+		const heading = page.getByRole('heading', { level: 1 });
+		await heading.evaluate((node) => Promise.all(node.parentElement!.getAnimations().map(({ finished }) => finished)));
+		const top = (await bands.first().boundingBox())!.y;
+		expect(Math.abs(middle((await heading.boundingBox())!) - (top + 10) / 2), slug).toBeLessThan(5);
+	}
+	await page.goto('/ressources/quiz');
+	const back = (await page.getByRole('link', { name: 'Retour aux ressources' }).boundingBox())!;
+	const heading = page.getByRole('heading', { level: 1 });
+	await heading.evaluate((node) => Promise.all(node.parentElement!.getAnimations().map(({ finished }) => finished)));
+	expect(Math.abs(middle(back) - middle((await heading.boundingBox())!))).toBeLessThan(3);
+});
+
 test('le mot d’une définition garde la même place et reste grand', async ({ page }) => {
 	const lefts: number[] = [];
 	for (const slug of ['cepage', 'aoc', 'vinification']) {

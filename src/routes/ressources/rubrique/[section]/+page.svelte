@@ -22,7 +22,7 @@
 
 <PageMood universe={section.universe} band={section.slug}>
 	<div class="screen">
-		<PlainHeader title={section.title} back="/ressources" backLabel="Retour aux ressources" isIndex />
+		<PlainHeader title={section.title} back="/ressources" backLabel="Retour aux ressources" isIndex isInline />
 		{#if section.slug === 'apprendre'}
 			{#each section.parts as { title, sheets } (title)}<Fold title={title!}><SheetList links={linksTo(sheets)} label={title} /></Fold>{/each}
 		{:else}<BandMenu {links} label={section.title} />{/if}

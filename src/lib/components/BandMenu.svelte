@@ -28,11 +28,12 @@
 		flex: 1;
 		display: flex;
 		flex-direction: column;
+		/* Le bandeau du titre finit en oblique : remonté d'une demi-pente, son milieu tombe sur le titre. */
+		margin-top: calc(var(--slant) * -0.5);
 	}
 	li {
-		flex: 1 0 auto;
+		flex: 1 1 0;
 		display: grid;
-		min-height: 118px;
 	}
 	li + li {
 		margin-top: calc(-1 * var(--slant));
@@ -42,7 +43,8 @@
 		grid-template-columns: 39% minmax(0, 1fr);
 		align-items: center;
 		gap: 12px;
-		padding: calc(var(--slant) + 2px) var(--gutter) var(--slant);
+		/* Le même creux en haut et en bas : dessin et titre au milieu de ce qu'on voit du bandeau. */
+		padding: calc(var(--slant) + 2px) var(--gutter);
 		background: color-mix(in srgb, var(--ground), #000 var(--shade));
 		clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
 	}
@@ -88,10 +90,6 @@
 		font: italic 400 18px/1.25 var(--font-accent);
 		text-wrap: balance;
 	}
-	/* Le bouton « + » dépasse de la barre : le dernier bandeau se tient au-dessus. */
-	li:last-child a {
-		padding-bottom: 38px;
-	}
 	/* Écran court : les quatre bandeaux tiennent quand même sans défiler. */
 	@media (max-height: 720px) {
 		ul:not(.few) {
@@ -100,14 +98,8 @@
 		ul:not(.few) .art {
 			--side: 74px;
 		}
-		ul:not(.few) li {
-			min-height: 104px;
-		}
 		ul:not(.few) strong {
 			font-size: 30px;
-		}
-		ul:not(.few) li:last-child a {
-			padding-bottom: 28px;
 		}
 	}
 	a:focus-visible {

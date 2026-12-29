@@ -1,3 +1,4 @@
+import { leaf, petals, ray } from '../aroma-shapes.ts';
 import { bunch, circle, ellipse, leafLayers, rows, step, vineLeaf, type Layer, type Sketch } from './pen.ts';
 
 const n = (value: number) => Math.round(value * 10) / 10;
@@ -263,27 +264,43 @@ export const objects = {
 		]
 	},
 	/* Les caractéristiques des cépages */
-	oeil: {
-		box: [0, 0, 150, 116],
+	/* Déguster : le même verre à chaque étape, ce qu'on y voit, ce qu'on y goûte, ce qu'on y sent. */
+	'verre-loupe': {
+		box: [4, 0, 126, 140],
 		layers: [
-			['shape', 'M6 66C32 24 118 24 144 66C118 106 32 106 6 66z'],
-			['solid', circle(75, 64, 27)],
-			['line', circle(75, 64, 27)],
-			['cut', circle(75, 64, 11)],
-			['line', circle(75, 64, 10)],
-			['gleam', 'M57 66L64 48'],
-			['line', 'M16 42C42 14 108 14 134 42M30 28L20 14M52 18L46 3M75 15V0M98 18l6-15M120 28l10-14']
+			...wineGlass(50, 14, 1.65),
+			['cut', circle(80, 58, 31)],
+			['shape', circle(80, 58, 28)],
+			['solid', 'M58.500 52q10-5 21.500 0t21.500 0A22.300 22.300 0 1 1 58.500 52z'],
+			['gleam', 'M70 68L78 54M80 68L84 61'],
+			['fine', 'M62 44C65 38 70 35 76 34'],
+			['shape', 'M99 81L104 76L126 100Q127 107 119 107z']
 		]
 	},
-	bouche: {
-		box: [0, 0, 150, 122],
+	'verre-saveurs': {
+		box: [0, 0, 130, 140],
 		layers: [
-			['solid', 'M4 44C28 26 46 8 62 10C68 11 72 16 75 18C78 16 82 11 88 10C104 8 122 26 146 44C128 88 102 102 75 102S22 88 4 44z'],
-			['line', 'M4 44C28 26 46 8 62 10C68 11 72 16 75 18C78 16 82 11 88 10C104 8 122 26 146 44C128 88 102 102 75 102S22 88 4 44z'],
-			['shape', 'M20 44C44 38 60 38 75 41C90 38 106 38 130 44C114 72 98 82 75 82S36 72 20 44z'],
-			['solid', 'M42 69C50 57 66 55 75 62C84 55 100 57 108 69C98 79 88 82 75 82S52 79 42 69z'],
-			['line', 'M31 43C42 54 60 54 75 53C90 54 108 54 119 43'],
-			['gleam', 'M46 91L40 80M34 28l8-6']
+			...wineGlass(65, 66, 1),
+			['line', 'M56 58C46 48 62 42 54 34M74 58C84 48 68 42 77 34'],
+			['shape', circle(24, 38, 18)],
+			['solid', [0, 72, 144, 216, 288].map((turn) => {
+				const [tip, left, right] = [step(24, 38, turn, 3), step(24, 38, turn - 27, 13.500), step(24, 38, turn + 27, 13.500)];
+				return `M${n(tip.x)} ${n(tip.y)}L${n(left.x)} ${n(left.y)}A13.5 13.5 0 0 1 ${n(right.x)} ${n(right.y)}z`;
+			}).join('')],
+			['shape', 'M106 20L124 29V48L106 57L88 48V29z'],
+			['solid', 'M88 29L106 38V57L88 48z'],
+			['line', 'M88 29L106 38L124 29M106 38V57M88 29V48L106 57'],
+			['solid', 'M66 2C70 10 77 14 75 22C74 28 58 28 57 21C56 15 63 12 66 2z']
+		]
+	},
+	'verre-parfume': {
+		box: [0, 0, 130, 140],
+		layers: [
+			...wineGlass(65, 66, 1),
+			['line', 'M56 58C46 48 62 42 52 30M74 58C84 48 68 42 78 28'],
+			['solid', circle(26, 40, 9)], ['shape', circle(42, 48, 9)], ['line', 'M26 31C28 20 34 12 42 8M42 39C42 26 42 16 42 8'],
+			['shape', petals(102, 38, 5, 20, 10)], ['solid', circle(102, 38, 5)],
+			['solid', leaf(66, 22, 12, 22, 7)], ['gleam', ray(66, 22, 12, 14, 3)]
 		]
 	},
 	sens: {

@@ -29,7 +29,7 @@
 
 <PageMood universe="quiz" band="quiz">
 <div class="screen">
-	<PlainHeader title="Quiz" lead="Choisis tes thèmes" back="/ressources" backLabel="Retour aux ressources" isIndex />
+	<PlainHeader title="Quiz" lead="Choisis tes thèmes" back="/ressources" backLabel="Retour aux ressources" isIndex isInline />
 	<div class="body">
 		<ul aria-label="Thèmes">
 			{#each quizThemes as { id, title, lead, drawing }, index (id)}
