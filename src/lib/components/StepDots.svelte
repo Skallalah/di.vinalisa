@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * Où l'on en est, partout de la même façon : une barre pour ici, des ronds pleins pour ce qui est passé, vides pour la suite.
+	 * Les pastilles. Où l'on en est, partout de la même façon : une barre pour ici, des ronds pleins pour ce qui est passé, vides pour la suite.
 	 * Avec `hrefOf` ou `onselect`, chaque rond mène à son étape ; sinon il se regarde seulement.
 	 */
 	let {
@@ -94,8 +94,10 @@
 	.here i {
 		width: var(--bar);
 	}
-	.here {
-		flex-shrink: 0;
+	/* La barre garde le même écart avec ses voisins que les ronds entre eux. */
+	.dots:not(.large, .vertical, .still) .here {
+		flex: none;
+		width: calc(var(--bar) + 10px);
 	}
 	.vertical .here i {
 		width: var(--dot);

@@ -8,9 +8,10 @@
 	import BudgetIcon from '../BudgetIcon.svelte';
 	import IconTabs from '../IconTabs.svelte';
 	import NoData from '../NoData.svelte';
+	import PlainHeader from '../PlainHeader.svelte';
 	import RecommendationShelf from './RecommendationShelf.svelte';
 
-	/** Quatre budgets, du rat aux trois étincelles : on touche le dessin, on voit les bouteilles. */
+	/** Quatre budgets, du rat aux trois étincelles : on touche le dessin, on voit les bouteilles sur leur bandeau. Tout tient sur un écran. */
 	let sparkles = $state(lastSparkles);
 	const shelf = $derived(recommendationShelves[sparkles]);
 	$effect(() => {
@@ -18,15 +19,17 @@
 	});
 </script>
 
-<section data-page>
-	<h1>Trouver une bouteille</h1>
+<section>
+	<PlainHeader title="Trouver" lead="une bouteille" back="/ressources/rubrique/boire" backLabel="Retour à Boire" isIndex isInline />
 	<IconTabs bind:value={sparkles} label="Budget" options={recommendationShelves.map(({ sparkles, budget }) => ({ id: sparkles, name: budget }))}>
 		{#snippet icon(id)}<BudgetIcon sparkles={id} />{/snippet}
 	</IconTabs>
-	{#key sparkles}
-		{#if shelf.picks.length}<RecommendationShelf label={shelf.budget} picks={shelf.picks} />
-		{:else}<div class="empty"><NoData /></div>{/if}
-	{/key}
+	<div class="stage">
+		{#key sparkles}
+			{#if shelf.picks.length}<RecommendationShelf label={shelf.budget} picks={shelf.picks} />
+			{:else}<div class="empty"><NoData /></div>{/if}
+		{/key}
+	</div>
 </section>
 
 <style>
@@ -34,24 +37,22 @@
 		display: flex;
 		flex-direction: column;
 		min-height: calc(100svh - var(--bottom-height));
-		padding: env(safe-area-inset-top) var(--gutter) 0;
-		scroll-snap-align: start;
 	}
-	/* Sur la ligne du bouton retour, comme le titre d'une rubrique. */
-	h1 {
-		display: grid;
-		align-items: center;
-		height: 74px;
-		padding-left: 50px;
-		font-size: min(34px, (min(100vw, var(--page-width)) - 50px - 2 * var(--gutter)) / 8.7);
-		line-height: 1;
-		letter-spacing: -0.035em;
-		white-space: nowrap;
+	section > :global(header.inline) {
+		min-height: calc(clamp(84px, 13svh, 104px) + env(safe-area-inset-top));
 	}
-	.empty {
+	/* Le bandeau incliné de « Boire », en plus grand : la bouteille y est chez elle. */
+	.stage {
 		flex: 1;
 		display: grid;
+		margin-top: 2px;
+		padding-top: 22px;
+		background: color-mix(in srgb, var(--ground), #000 11%);
+		clip-path: polygon(0 20px, 100% 0, 100% 100%, 0 100%);
+	}
+	.empty {
+		display: grid;
 		place-content: center;
-		padding-bottom: 60px;
+		padding-bottom: 40px;
 	}
 </style>

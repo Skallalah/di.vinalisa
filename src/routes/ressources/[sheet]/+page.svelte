@@ -50,7 +50,7 @@
 	/** L'infographie montre déjà l'objet dessiné. */
 	const framed: readonly SheetExhibit[] = ['bottle', 'corks', 'ranking', 'timeline'];
 	/** Ces fiches se lisent page par page, comme les définitions. */
-	const paged: readonly SheetExhibit[] = ['anecdotes', 'useless-facts', 'recommendations'];
+	const paged: readonly SheetExhibit[] = ['anecdotes', 'useless-facts'];
 	const back = $derived(`/ressources/rubrique/${section.slug}`);
 	const backLabel = $derived(`Retour à ${section.title}`);
 	const Exhibit = $derived(sheet.exhibit && exhibits[sheet.exhibit]);
@@ -73,6 +73,9 @@
 					{/if}
 					{#if Exhibit}<Exhibit />{/if}
 				</Pages>
+			{:else if sheet.exhibit === 'recommendations'}
+				<!-- Un seul écran, qui porte son propre titre. -->
+				<Exhibit />
 			{:else}
 				<PlainHeader title={sheet.title} lead={sheet.lead} drawing={section.slug === 'apprendre' && !framed.includes(sheet.exhibit!) ? sheet.drawing : undefined} {back} {backLabel} />
 				<div class="body">{#if Exhibit}<Exhibit />{/if}</div>
