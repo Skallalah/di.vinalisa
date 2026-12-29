@@ -22,12 +22,34 @@ test('chaque fiche s’ouvre depuis sa rubrique, sans source, ni citation, ni fi
 	expect(errors).toEqual([]);
 });
 
-test('Apprendre se lit en trois parties et mène au PDF des publications', async ({ page, request, baseURL }) => {
+test('Apprendre se lit en trois parties, sans lien vers les publications', async ({ page }) => {
 	await page.goto('/ressources/rubrique/apprendre');
 	await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText(['Définir un vin', 'Produire un vin', 'Découvrir le vignoble français']);
-	const href = await page.getByRole('link', { name: /publications/ }).getAttribute('href');
-	const file = await request.get(new URL(href!, baseURL).href);
-	expect(file.headers()['content-type']).toContain('pdf');
+	await expect(page.getByRole('link', { name: /publications/ })).toHaveCount(0);
+});
+
+test('les rubriques courtes remplissent l’écran de grands bandeaux dessinés', async ({ page }) => {
+	for (const [slug, title, count] of [['deguster', 'Déguster', 4], ['boire', 'Boire', 2], ['fun-facts', 'Fun Facts', 2]] as const) {
+		await page.goto(`/ressources/rubrique/${slug}`);
+		const bands = page.getByRole('list', { name: title }).getByRole('link');
+		await expect(bands).toHaveCount(count);
+		await expect(bands.locator('[data-drawing]')).toHaveCount(count);
+		const last = (await bands.last().boundingBox())!;
+		const bar = (await page.getByRole('navigation', { name: 'Navigation principale' }).boundingBox())!;
+		expect(Math.abs(last.y + last.height - bar.y), slug).toBeLessThan(3);
+	}
+});
+
+test('le mot d’une définition garde la même place et reste grand', async ({ page }) => {
+	const lefts: number[] = [];
+	for (const slug of ['cepage', 'aoc', 'vinification']) {
+		await page.goto(`/ressources/${slug}`);
+		const word = page.getByRole('heading', { level: 1 });
+		lefts.push(Math.round((await word.boundingBox())!.x));
+		expect(await word.evaluate((node) => parseFloat(getComputedStyle(node).fontSize)), slug).toBeGreaterThan(24);
+		expect(await word.evaluate((node) => node.scrollWidth <= node.clientWidth + 1 && node.getBoundingClientRect().right <= innerWidth), slug).toBe(true);
+	}
+	expect(new Set(lefts).size).toBe(1);
 });
 
 test('les six rubriques tiennent sur un seul écran', async ({ page }) => {
@@ -82,7 +104,7 @@ test('au sommaire, chaque titre est du côté le plus haut de son bandeau, sans 
 
 test('les fiches de Déguster partagent le choix rouge ou blanc', async ({ page }) => {
 	await page.goto('/ressources/rubrique/deguster');
-	await expect(page.getByRole('list', { name: 'Apprendre à déguster' }).getByRole('link')).toHaveText(['Observer la robe', 'Goûter le vin', 'Sentir les arômes']);
+	await expect(page.getByRole('list', { name: 'Déguster' }).getByRole('link')).toHaveText(['Observer la robe', 'Goûter le vin', 'Sentir les arômes', 'Les cépages']);
 	await page.getByRole('link', { name: 'Observer la robe' }).click();
 	await page.getByRole('button', { name: 'Vins blancs' }).click();
 	await page.getByRole('link', { name: 'Retour à Déguster' }).click();

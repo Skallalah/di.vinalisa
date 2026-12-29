@@ -14,7 +14,7 @@
 	<span class="kind">Définition</span>
 	<div class="word">
 		{#if sheet.drawing}
-			<Drawing name={sheet.drawing} size={150} />
+			<Drawing name={sheet.drawing} size={144} />
 		{/if}
 		<div>
 			<h1 style:--letters={letters}>{word}</h1>
@@ -50,16 +50,16 @@
 		align-self: center;
 		display: grid;
 		/* Tous les mots commencent à la même place : le dessin, centré entre le bord et eux, ne bouge pas d'une fiche à l'autre. */
-		grid-template-columns: 56% 1fr;
+		grid-template-columns: 47% 1fr;
 		justify-items: center;
 		align-items: center;
-		padding: 50px 14px 0 0;
+		padding: 50px 12px 0 0;
 	}
 	.word > div {
 		justify-self: start;
 	}
 	h1 {
-		font-size: min(44px, (min(100vw, var(--page-width)) * 0.44 - 22px) / (var(--letters) * 0.7));
+		font-size: min(42px, (min(100vw, var(--page-width)) * 0.53 - 18px) / (var(--letters) * 0.62));
 		line-height: 1;
 		letter-spacing: -0.02em;
 		text-transform: uppercase;

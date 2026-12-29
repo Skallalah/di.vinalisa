@@ -11,7 +11,6 @@
 	import ResumeBubble from '#lib/components/ResumeBubble.svelte';
 	import RewardReveal from '#lib/components/RewardReveal.svelte';
 	import TabBar from '#lib/components/TabBar.svelte';
-	import { computeRobeAppearance } from '#lib/domain/robe.ts';
 	import { eveningState } from '#lib/state/evening.svelte.ts';
 	import { lastStepState } from '#lib/state/last-step.svelte.ts';
 	import { draftState } from '#lib/state/draft.svelte.ts';
@@ -25,16 +24,8 @@
 		if (['/soiree', '/deguster', '/bienvenue', '/ressources/quiz/partie'].some(isIn)) return [];
 		const draft = draftState.current;
 		return [
-			...(eveningState.current ? [{ href: lastStepState.resumeAt('/soiree'), label: 'Reprendre la soirée', color: '#B66A63' }] : []),
-			...(draft
-				? [
-						{
-							href: lastStepState.resumeAt('/deguster'),
-							label: `Reprendre ma fiche de vin ${draft.color === 'red' ? 'rouge' : 'blanc'}`,
-							color: computeRobeAppearance(draft.robe).colorHex
-						}
-					]
-				: [])
+			...(eveningState.current ? [{ href: lastStepState.resumeAt('/soiree'), label: 'Reprendre la soirée' }] : []),
+			...(draft ? [{ href: lastStepState.resumeAt('/deguster'), label: `Reprendre ma fiche de vin ${draft.color === 'red' ? 'rouge' : 'blanc'}` }] : [])
 		];
 	});
 

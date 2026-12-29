@@ -12,11 +12,11 @@ import { seededRandom, shuffle } from './seeded-random.ts';
 import type { Wine } from './wine.ts';
 
 export type QuizTheme = 'bottles' | 'regions' | 'markers' | 'resources';
-export const quizThemes: readonly { id: QuizTheme; title: string; lead: string }[] = [
-	{ id: 'bottles', title: 'Mes bouteilles', lead: 'Celles que tu as déjà bues.' },
-	{ id: 'regions', title: 'Les régions', lead: 'La carte, les AOC et les cépages.' },
-	{ id: 'markers', title: 'Les marqueurs', lead: 'Les robes et les arômes.' },
-	{ id: 'resources', title: 'Les ressources', lead: 'Définitions, histoire et vinification.' }
+export const quizThemes: readonly { id: QuizTheme; title: string; lead: string; drawing: DrawingName }[] = [
+	{ id: 'bottles', title: 'Mes bouteilles', lead: 'Celles que tu as déjà bues.', drawing: 'bouteilles' },
+	{ id: 'regions', title: 'Les régions', lead: 'La carte, les AOC et les cépages.', drawing: 'france' },
+	{ id: 'markers', title: 'Les marqueurs', lead: 'Les robes et les arômes.', drawing: 'sens' },
+	{ id: 'resources', title: 'Les ressources', lead: 'Définitions, histoire et vinification.', drawing: 'chai' }
 ];
 
 /** Ce que la question montre. */

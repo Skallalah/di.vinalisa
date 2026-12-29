@@ -52,7 +52,7 @@ Prises dans des banques libres (`static/actus`). Les mentions CC BY et CC BY-SA 
 
 Les icônes d'arômes sont dessinées pour l'app, dans les teintes de la charte (`src/lib/design/aroma-drawings.ts`).
 
-`static/drawings`, `static/robes/couchees` et `static/publications-di-vinalisa.pdf` : infographies Di.Vinalisa, fournies par Lenny.
+`static/robes/couchees` : infographies Di.Vinalisa, fournies par Lenny.
 
 # Gazettes, fiches et lieux
 

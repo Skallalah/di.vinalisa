@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import Drawing from '#lib/components/Drawing.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
 	import PlainHeader from '#lib/components/PlainHeader.svelte';
@@ -27,15 +28,18 @@
 <svelte:head><title>Quiz | Di.Vinalisa</title></svelte:head>
 
 <PageMood universe="quiz" band="quiz">
+<div class="screen">
 	<PlainHeader title="Quiz" lead="Choisis tes thèmes" back="/ressources" backLabel="Retour aux ressources" isIndex />
 	<div class="body">
 		<ul aria-label="Thèmes">
-			{#each quizThemes as { id, title, lead }, index (id)}
+			{#each quizThemes as { id, title, lead, drawing }, index (id)}
 				<li>
 					<button aria-pressed={themes.includes(id)} onclick={() => toggle(id)}>
-						<i>{#if themes.includes(id)}<Icon name="check" size={22} />{/if}</i>
-						<span><strong>{title}</strong>{lead}</span>
-						{#if scores[index].total}<b>{Math.round((scores[index].right / scores[index].total) * 100)}&nbsp;%</b>{/if}
+						<Drawing name={drawing} size={92} />
+						<strong>{title}</strong>
+						<span class="visually-hidden">{lead}</span>
+						{#if themes.includes(id)}<b><Icon name="check" size={22} /></b>
+						{:else if scores[index].total}<b>{Math.round((scores[index].right / scores[index].total) * 100)}&nbsp;%</b>{/if}
 					</button>
 				</li>
 			{/each}
@@ -47,56 +51,87 @@
 		<button class="play" onclick={play}>{themes.length ? 'Lancer le quiz' : 'Tout mélanger'}</button>
 		<a href={link('/ressources/quiz/progression')}>Ma progression<Icon name="next" /></a>
 	</div>
+</div>
 </PageMood>
 
 <style>
+	.screen {
+		display: flex;
+		flex-direction: column;
+		min-height: calc(100svh - var(--bottom-height));
+	}
 	.body {
-		padding: 0 var(--gutter) 32px;
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		padding: 0 var(--gutter) 26px;
+	}
+	/* Quatre tuiles penchées comme le logo : on touche celles qu'on veut jouer. */
+	ul {
+		flex: 1;
+		display: grid;
+		grid-template: 1fr 1fr / 1fr 1fr;
+		gap: 14px;
+		padding-inline: 4px;
+	}
+	li {
+		display: grid;
+		min-height: 146px;
 	}
 	li button {
-		display: flex;
-		align-items: center;
-		gap: 16px;
-		width: 100%;
-		padding-block: 14px 16px;
-		border-top: 1px solid var(--rule);
-		text-align: left;
-	}
-	i {
-		flex: none;
+		position: relative;
+		z-index: 0;
 		display: grid;
-		place-items: center;
-		width: 34px;
-		height: 34px;
-		border: 2px solid #000;
-		border-radius: 50%;
+		place-content: center;
+		justify-items: center;
+		gap: 12px;
+		padding: 12px 6px;
+		transition:
+			color var(--motion-base),
+			scale var(--motion-base) var(--motion-spring);
 	}
-	[aria-pressed='true'] i {
-		background: #000;
+	li button::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		border-radius: 18px;
+		background: rgb(255 255 255 / 0.3);
+		transform: skewX(-5deg);
+		transition: background var(--motion-base);
+	}
+	li button:active {
+		scale: 0.95;
+	}
+	li :global([data-drawing]) {
+		transition: transform var(--motion-base) var(--motion-spring);
+	}
+	li [aria-pressed='true'] {
+		--solid-ink: var(--color-terracotta);
 		color: #fff;
 	}
-	li span {
-		flex: 1;
-		font: italic 400 17px/1.25 var(--font-accent);
+	li [aria-pressed='true']::before {
+		background: var(--color-wine);
 	}
-	li strong {
-		color: var(--title);
+	li [aria-pressed='true'] :global([data-drawing]) {
+		transform: scale(1.1) rotate(-5deg);
 	}
 	strong {
-		display: block;
-		font: 400 30px/1.02 var(--font-display);
-		letter-spacing: -0.03em;
+		font: 400 24px/1 var(--font-display);
+		letter-spacing: -0.025em;
 	}
 	b {
-		font: 400 27px/1 var(--font-display);
+		position: absolute;
+		top: 10px;
+		right: 14px;
+		font: 400 20px/1.1 var(--font-display);
 		font-variant-numeric: lining-nums;
 	}
 	.counts {
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		padding-block: 22px;
-		border-top: 1px solid var(--rule);
+		padding-block: 20px;
 		font-weight: 700;
 	}
 	.counts button {
@@ -128,8 +163,8 @@
 		align-items: center;
 		justify-content: center;
 		gap: 6px;
-		min-height: 54px;
-		margin-top: 8px;
+		min-height: 48px;
+		margin-top: 4px;
 		font-weight: 700;
 	}
 </style>

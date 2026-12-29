@@ -3,7 +3,7 @@
 	import { link } from '#lib/paths.ts';
 
 	/** Ce qui est en cours tient dans un rond, posé sur la page. On le touche, il dit quoi ; on touche le nom, on y retourne. */
-	let { items }: { items: readonly { href: string; label: string; color: string }[] } = $props();
+	let { items }: { items: readonly { href: string; label: string }[] } = $props();
 	const id = $props.id();
 	let isOpen = $state(false);
 	let root: HTMLElement;
@@ -21,8 +21,8 @@
 
 <div class={{ resume: true, open: isOpen }} bind:this={root}>
 	<ul {id}>
-		{#each items as { href, label, color } (href)}
-			<li><a href={link(href)}><i style:background={color}></i>{label}</a></li>
+		{#each items as { href, label } (href)}
+			<li><a href={link(href)}>{label}</a></li>
 		{/each}
 	</ul>
 	<button bind:this={toggle} aria-label="À reprendre" aria-expanded={isOpen} aria-controls={id} onclick={() => (isOpen = !isOpen)}>
@@ -38,18 +38,27 @@
 		z-index: 9;
 		display: flex;
 		align-items: flex-end;
-		gap: 8px;
 		color: #fff;
 		pointer-events: none;
 		animation: arrive var(--motion-slow) var(--motion-ease-out);
 	}
-	button,
-	a {
-		background: var(--color-ink);
+	/* Le bordeaux du « + » : c'est la même histoire, noter un vin. Ouvert, le rond s'étire et le texte se lit à côté des points. */
+	.resume::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: 0 0 0 calc(100% - 48px);
+		border-radius: 24px;
+		background:
+			radial-gradient(70% 70% at 80% 15%, #7f2828, transparent),
+			radial-gradient(60% 60% at 15% 90%, #4b1010, transparent), var(--color-wine);
 		box-shadow:
-			0 0 0 1.5px rgb(255 255 255 / 0.4),
+			0 0 0 1.5px rgb(255 255 255 / 0.5),
 			0 6px 16px rgb(0 0 0 / 0.28);
-		pointer-events: auto;
+		transition: inset var(--motion-base) var(--motion-ease-out);
+	}
+	.open::before {
+		inset: 0;
 	}
 	button {
 		display: grid;
@@ -57,52 +66,34 @@
 		width: 48px;
 		height: 48px;
 		border-radius: 50%;
-		transition: scale var(--motion-base) var(--motion-spring);
-	}
-	button:active {
-		scale: 0.9;
+		pointer-events: auto;
 	}
 	svg {
 		fill: currentColor;
 	}
 	ul {
-		display: grid;
-		justify-items: end;
-		gap: 8px;
 		visibility: hidden;
 		opacity: 0;
-		transform: translateX(30px) scale(0.85);
-		transform-origin: right bottom;
 		transition:
-			opacity var(--motion-base),
-			visibility var(--motion-base),
-			transform var(--motion-base) var(--motion-spring);
+			opacity var(--motion-fast),
+			visibility var(--motion-fast);
 	}
 	.open ul {
 		visibility: visible;
 		opacity: 1;
-		transform: none;
+		transition-duration: var(--motion-base);
 	}
 	a {
 		display: flex;
 		align-items: center;
-		gap: 10px;
 		min-height: 48px;
-		padding: 8px 20px 8px 10px;
-		border-radius: 999px;
-		font-size: 15px;
+		padding-left: 22px;
+		font-size: 16px;
 		font-weight: 700;
 		white-space: nowrap;
 	}
-	i {
-		width: 30px;
-		height: 30px;
-		border-radius: 50%;
-		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
-	}
-	/* Fermé, les noms ne prennent pas le doigt. */
-	.resume:not(.open) a {
-		pointer-events: none;
+	.open a {
+		pointer-events: auto;
 	}
 	@keyframes arrive {
 		from {
