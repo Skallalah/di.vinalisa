@@ -31,8 +31,8 @@ it('Apprendre se lit en trois parties : définir, produire, découvrir le vignob
 	expect(sheetsOf(drink).map(({ slug }) => slug)).toEqual(['trouver-une-bouteille', 'nouveaux-lieux']);
 	expect(sheetsOf(facts).map(({ slug }) => slug)).toEqual(['anecdotes', 'savoirs-inutiles']);
 });
-it('chaque fiche d’Apprendre, de Boire et des Fun Facts porte son dessin, chaque étape de la vinification aussi', () => {
-	const names = [...[sections[0], sections[2], sections[3]].flatMap(sheetsOf).map(({ drawing }) => drawing), ...Object.values(winemaking).flatMap(({ steps }) => steps.flatMap(({ drawings }) => drawings))];
+it('chaque fiche d’Apprendre, de Boire et des Fun Facts porte son dessin', () => {
+	const names = [sections[0], sections[2], sections[3]].flatMap(sheetsOf).map(({ drawing }) => drawing);
 	for (const name of names) expect(existsSync(`static/drawings/${name}.webp`), name).toBe(true);
 });
 it('chaque arôme de l’app a son dessin', () => {
@@ -42,13 +42,13 @@ it('chaque arôme de l’app a son dessin', () => {
 	];
 	for (const id of ids) expect(aromaDrawings, id).toHaveProperty(id);
 });
-it('« Définir un vin » se sépare en deux catégories : l’étiquette, puis la bouteille', () => {
-	const [define] = sections[0].parts;
-	expect(define.groups!.map(({ title, sheets }) => [title, sheets.map(({ slug }) => slug)])).toEqual([
-		['Les infos sur l’étiquette', ['cepage', 'region-viticole', 'domaine', 'aoc', 'cru']],
-		['Les éléments de la bouteille', ['bouteille', 'bouchon']]
-	]);
-	expect(define.groups!.flatMap(({ sheets }) => sheets)).toEqual(define.sheets);
+it('les trois vinifications ont autant d’étapes : on compare les couleurs à la même étape', () => {
+	const scenes = Object.fromEntries(Object.entries(winemaking).map(([style, { steps }]) => [style, steps.map(({ scene }) => scene)]));
+	expect(scenes).toEqual({
+		red: ['harvest', 'crush', 'macerate', 'press', 'age', 'filter', 'bottle'],
+		white: ['harvest', 'press', 'settle', 'ferment', 'age', 'filter', 'bottle'],
+		rose: ['harvest', 'crush', 'press', 'ferment', 'age', 'filter', 'bottle']
+	});
 });
 it('chaque texte à mots gras ferme ses étoiles', () => {
 	const texts = [...sheets.flatMap(({ paragraphs }) => paragraphs), appellationSystem.text, ...appellationSystem.duties, ...cruLevels.map(({ text }) => text)];

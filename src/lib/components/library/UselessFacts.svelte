@@ -3,141 +3,124 @@
 	import { typeset } from '#lib/domain/format.ts';
 	import Drawing from '../Drawing.svelte';
 	import RichText from '../RichText.svelte';
+	import Page from './Page.svelte';
 
-	/** Les infographies « Savoir inutile » : l'image sur le lin, l'explication en dessous. */
-	const colors = ['var(--color-wine)', 'var(--color-grey)', 'var(--color-brown)'];
+	/** Les infographies « Savoir inutile », une par page : ce qu'on voit, puis ce qu'il faut en retenir. */
+	const colors = ['var(--color-wine)', 'var(--color-grey)', 'var(--color-linen)'];
 	const tallest = 48;
 </script>
 
-<ol>
-	{#each uselessFacts as { picture, text } (text)}
-		<li>
-			<div class="picture">
-				{#if picture.kind === 'bars'}
-					<dl>
-						{#each picture.bars as { name, value }, index (name)}
-							<div><dt>{name}</dt><dd style:height="{(value / tallest) * 170}px" style:background={colors[index]} style:color={index === 1 ? '#000' : '#fff'}>{value}</dd></div>
-						{/each}
-					</dl>
-					<p class="unit">{picture.unit}</p>
-				{:else if picture.kind === 'drawing'}
-					<div class="drawing">
-						<Drawing name={picture.drawing} size={150} />
-						<div><h2>{typeset(picture.title)}</h2><b>{picture.word}</b></div>
-					</div>
-				{:else}
-					<div class="shares">
-						{#each picture.rows as { count, percent } (count)}
-							<div><p><b>{count}</b>cépages</p><svg viewBox="0 0 44 10" width="44" aria-hidden="true"><path d="M0 5h42M38 1l5 4-5 4" /></svg><p><b>{percent} %</b>des surfaces plantées</p></div>
-						{/each}
-					</div>
-				{/if}
-			</div>
-			<div class="text"><RichText {text} /></div>
-		</li>
-	{/each}
-</ol>
+{#each uselessFacts as { picture, text }, index (text)}
+	<Page kind="Savoirs inutiles">
+		{#if !index}<h1 class="visually-hidden">Savoirs inutiles</h1>{/if}
+		<div class="picture">
+			{#if picture.kind === 'bars'}
+				<dl>
+					{#each picture.bars as { name, value }, at (name)}
+						<div><dt>{name}</dt><dd style:height="calc(min(250px, 32svh) * {value / tallest})" style:background={colors[at]} style:color={at ? '#000' : '#fff'}>{value}</dd></div>
+					{/each}
+				</dl>
+				<p class="unit">{picture.unit}</p>
+			{:else if picture.kind === 'drawing'}
+				<div class="drawing">
+					<Drawing name={picture.drawing} size={226} />
+					<h2>{typeset(picture.title)}</h2>
+					<b>{picture.word}</b>
+				</div>
+			{:else}
+				<div class="shares">
+					{#each picture.rows as { count, percent } (count)}
+						<div>
+							<p><b>{count}</b> cépages</p>
+							<!-- La barre entière, ce sont toutes les vignes du monde. -->
+							<i aria-hidden="true"><span style:width="{percent}%"></span></i>
+							<p><b>{percent} %</b> des surfaces plantées</p>
+						</div>
+					{/each}
+				</div>
+			{/if}
+		</div>
+		<div class="text"><RichText {text} /></div>
+	</Page>
+{/each}
 
 <style>
-	ol {
-		display: grid;
-		gap: 20px;
-		margin-inline: calc(12px - var(--gutter));
-	}
-	li {
-		color: var(--color-wine);
-	}
-	.picture {
-		padding: 28px 18px 24px;
-		background: var(--color-linen);
-	}
-	/* Le texte sur la terre cuite des originales, un ton plus sombre : le blanc s'y lit. */
-	.text {
-		padding: 20px 22px 24px;
-		background: #94463f;
-		color: #fff;
-		font-size: 17px;
-		line-height: 1.45;
-	}
 	dl {
 		display: flex;
 		align-items: flex-end;
 		justify-content: center;
-		gap: 18px;
-		border-bottom: 1px solid rgb(0 0 0 / 0.2);
+		gap: 16px;
+		border-bottom: 1.500px solid #fff;
 	}
 	dl div {
-		flex: 0 1 82px;
+		flex: 0 1 92px;
 	}
 	dt {
-		margin-bottom: 7px;
-		font: 400 18px/1 var(--font-display);
-		color: var(--color-ink);
+		margin-bottom: 8px;
+		font: 400 25px/1 var(--font-display);
 		text-align: center;
 	}
 	dd {
 		display: grid;
 		place-items: center;
-		border-radius: 6px 6px 0 0;
-		font: 400 30px/1 var(--font-display);
+		font: 400 46px/1 var(--font-display);
+		letter-spacing: -0.04em;
 		font-variant-numeric: lining-nums;
+		transform-origin: bottom;
 	}
 	.unit {
-		margin-top: 9px;
-		font-size: 14px;
-		color: var(--color-ink);
+		margin-top: 12px;
+		font-size: 18px;
+		font-weight: 600;
+		text-align: center;
 	}
 	.drawing {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-	}
-	.drawing > :global(i) {
-		color: var(--color-ink);
-	}
-	.drawing > div {
-		flex: 1;
+		display: grid;
+		justify-items: center;
 		text-align: center;
 	}
 	h2 {
-		font-size: 19px;
-		line-height: 1.12;
+		margin-top: 18px;
+		font-size: 23px;
+		line-height: 1.1;
 		text-transform: uppercase;
-		color: #9c4d46;
 	}
 	b {
-		display: block;
-		font: 400 32px/1 var(--font-display);
-		letter-spacing: -0.03em;
+		font: 400 62px/0.95 var(--font-display);
+		letter-spacing: -0.05em;
 		font-variant-numeric: lining-nums;
 	}
 	.drawing b {
-		margin-top: 12px;
-		text-transform: uppercase;
-		font-size: 28px;
+		margin-top: 10px;
+		font-size: clamp(50px, 14.500vw, 62px);
 	}
 	.shares {
 		display: grid;
-		gap: 20px;
-	}
-	.shares div {
-		display: grid;
-		grid-template-columns: 1fr 44px 1.3fr;
-		align-items: center;
-		text-align: center;
+		gap: 44px;
 	}
 	.shares p {
-		font-size: 14px;
-		font-weight: 600;
-		line-height: 1.25;
-		color: var(--color-ink);
+		font-size: 20px;
+		font-weight: 700;
 	}
-	.shares b {
-		font-size: 44px;
+	i {
+		display: block;
+		height: 20px;
+		margin-block: 12px 16px;
+		background: rgb(255 255 255 / 0.28);
+		transform: skewX(-24deg);
 	}
-	path {
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.2;
+	i span {
+		display: block;
+		height: 100%;
+		background: var(--color-wine);
+	}
+	.drawing :global(i) {
+		width: min(226px, 27svh);
+		height: min(226px, 27svh);
+	}
+	.text {
+		font: 500 20px/1.36 var(--font-ui);
+		text-align: center;
+		text-wrap: pretty;
 	}
 </style>

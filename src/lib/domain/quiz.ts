@@ -3,7 +3,7 @@ import { aromaFamiliesOf } from './aromas.ts';
 import { normalizeGrape, normalizeRegion } from './collection.ts';
 import { famousGrapes } from './evening-options.ts';
 import { colorOf } from './evening.ts';
-import { bottleSizes, corks, grapeRankings, hueNotes, sheets, vineyardDates, winemaking, type DrawingName } from './library.ts';
+import { bottleSizes, corks, grapeRankings, hueNotes, sheets, vineyardDates, winemaking, type DrawingName, type WinemakingScene } from './library.ts';
 import { regionGuides, regionSlug } from './region-guide.ts';
 import { regionNames, type RegionName } from './regions.ts';
 import { robeHues, type RobeHue } from './robe.ts';
@@ -129,6 +129,10 @@ function askMarkers(): QuizTopic[] {
 }
 
 const amount = new Intl.NumberFormat('fr-FR');
+/** Le dessin d'infographie qui accompagne chaque étape de la vinification. */
+const stepDrawings: Record<WinemakingScene, DrawingName> = {
+	harvest: 'panier', crush: 'fouloir', macerate: 'cuve', steep: 'barrique', press: 'pressoir', settle: 'thermometre', ferment: 'cuve', age: 'futs', filter: 'filtre', bottle: 'bouteilles'
+};
 const litersOf = (liters: number) => `${amount.format(liters)} L`;
 
 function askResources(): QuizTopic[] {
@@ -136,8 +140,8 @@ function askResources(): QuizTopic[] {
 	const defined = sheets.filter(({ definition }) => definition);
 	const stepsOf = (style: 'red' | 'white', wine: string) => {
 		const titles = winemaking[style].steps.map(({ title }) => title);
-		return winemaking[style].steps.slice(0, -1).map(({ title, drawings }, index): QuizTopic => ({
-			...about, key: `resources/step/${style}/${title}`, prompt: 'Quelle étape vient juste après ?', subject: `${title}, pour ${wine}`, picture: { kind: 'drawing', drawing: drawings[0] },
+		return winemaking[style].steps.slice(0, -1).map(({ title, scene }, index): QuizTopic => ({
+			...about, key: `resources/step/${style}/${title}`, prompt: 'Quelle étape vient juste après ?', subject: `${title}, pour ${wine}`, picture: { kind: 'drawing', drawing: stepDrawings[scene] },
 			answer: titles[index + 1], others: except(titles, title, titles[index + 1]), href: '/ressources/vinification'
 		}));
 	};

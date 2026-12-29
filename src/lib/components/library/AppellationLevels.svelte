@@ -5,17 +5,19 @@
 	import { link } from '#lib/paths.ts';
 	import Drawing from '../Drawing.svelte';
 	import RichText from '../RichText.svelte';
-	import Infographic from './Infographic.svelte';
+	import Page from './Page.svelte';
 
-	/** Les trois infographies des AOC, dans leur ordre : le système, les critères, la hiérarchie. */
+	/** Les trois infographies des AOC, page par page : le système, les critères, la hiérarchie. Une bouteille touchée donne son rang. */
 	const bottles = [
 		{ photo: 'aoc-regionale', width: 239, height: 861 },
 		{ photo: 'aoc-communale', width: 183, height: 686 },
 		{ photo: 'aoc-cru', width: 121, height: 439 }
 	];
+	let chosen = $state(0);
+	const level = $derived(appellationLevels[chosen]);
 </script>
 
-<Infographic title="Le système" sub="des AOC">
+<Page title="Le système" sub="des AOC">
 	<div class="text">
 		<b class="year">{appellationSystem.year}</b>
 		<RichText text={appellationSystem.text} />
@@ -25,49 +27,52 @@
 		<i><svg viewBox="0 0 14 62" width="14" aria-hidden="true"><path d="M7 0v60M1 53l6 7 6-7" /></svg>nomme</i>
 		<span>Président de l’INAO</span>
 	</p>
-	<ul class="dots text">{#each appellationSystem.duties as duty (duty)}<li><RichText text={duty} /></li>{/each}</ul>
-</Infographic>
+</Page>
 
-<Infographic title="Les critères" sub="des AOC">
+<Page>
+	<h3 class="role">L’INAO</h3>
+	<ul class="dots text duties">{#each appellationSystem.duties as duty (duty)}<li><RichText text={duty} /></li>{/each}</ul>
+</Page>
+
+<Page title="Les critères" sub="des AOC">
 	<div class="text"><RichText text="Les vins d’une AOC doivent respecter des **conditions de production très strictes** concernant :" /></div>
 	<ul class="dots rules">{#each appellationRules as rule (rule)}<li>{rule}</li>{/each}</ul>
 	<div class="others">
 		<h3>Autres produits concernés</h3>
 		<i><Drawing name="autres-produits" size={320} /></i>
 	</div>
-</Infographic>
+</Page>
 
-<Infographic title="La hiérarchie" sub="des AOC">
+<Page title="La hiérarchie" sub="des AOC">
+	<div class="rise">
 	<p class="total">
 		<svg viewBox="20 0 536 530" aria-hidden="true"><path d={landPath} /></svg>
 		<span><b>315</b>vins en AOC</span>
 	</p>
-	<div class="climb" aria-hidden="true">
+	<div class="climb" role="group" aria-label="Hiérarchie des AOC">
 		{#each bottles as { photo, width, height }, index (photo)}
-			<span style:--rise="{index * 44}px"><img src={link(`/bottles/${photo}.webp`)} alt="" {width} {height} /></span>
+			<button style:--rise="{index * 42}px" aria-pressed={chosen === index} aria-label={typeset(appellationLevels[index].name)} onclick={() => (chosen = index)}>
+				<img src={link(`/bottles/${photo}.webp`)} alt="" {width} {height} />
+			</button>
 		{/each}
 	</div>
-	<ol>
-		{#each appellationLevels as level (level.name)}
-			<li>
-				<h3>{typeset(level.name)}</h3>
-				<p>{typeset(level.text)}</p>
-				<p class="example">{typeset(level.example)}</p>
-				{#if 'trait' in level}<p>{typeset(level.trait)}</p>{/if}
-			</li>
-		{/each}
-	</ol>
-</Infographic>
+	</div>
+	<div class="level" aria-live="polite">
+		<h3>{typeset(level.name)}</h3>
+		<p>{typeset(level.text)}</p>
+		<p class="example">{typeset(level.example)}</p>
+		{#if 'trait' in level}<p>{typeset(level.trait)}</p>{/if}
+	</div>
+</Page>
 
 <style>
 	.text {
-		margin-top: 22px;
 		font: 400 20px/1.36 var(--font-display);
 		text-wrap: pretty;
 	}
 	.year {
 		display: block;
-		margin-block: 30px 12px;
+		margin-bottom: 12px;
 		font: 400 76px/0.9 var(--font-display);
 		letter-spacing: -0.05em;
 		font-variant-numeric: lining-nums;
@@ -77,7 +82,6 @@
 		display: grid;
 		justify-items: center;
 		gap: 8px;
-		margin-block: 28px;
 		font: 400 26px/1.1 var(--font-display);
 		letter-spacing: -0.02em;
 		color: var(--color-wine);
@@ -114,7 +118,6 @@
 		background: var(--color-wine);
 	}
 	.rules {
-		margin-top: 18px;
 		font-size: 19px;
 		font-weight: 700;
 		line-height: 1.25;
@@ -124,8 +127,15 @@
 		letter-spacing: -0.03em;
 		color: var(--color-wine);
 	}
+	.role {
+		font-size: 62px;
+		text-align: center;
+	}
+	.duties {
+		gap: 24px;
+		font-size: 23px;
+	}
 	.others {
-		margin-top: 36px;
 		text-align: center;
 	}
 	/* Quatre dessins sur une même ligne : le carré est coupé à leur hauteur. */
@@ -135,11 +145,16 @@
 		height: 96px;
 		overflow: hidden;
 	}
+	.rise {
+		position: relative;
+	}
 	.total {
 		display: grid;
 		place-items: center;
-		width: 190px;
-		margin: 20px auto 0;
+		width: 130px;
+		position: absolute;
+		top: -34px;
+		left: 0;
 	}
 	.total > * {
 		grid-area: 1 / 1;
@@ -153,7 +168,7 @@
 		font-weight: 700;
 	}
 	.total b {
-		font: 400 60px/0.95 var(--font-display);
+		font: 400 46px/0.95 var(--font-display);
 		letter-spacing: -0.045em;
 		font-variant-numeric: lining-nums;
 		color: var(--color-wine);
@@ -164,9 +179,8 @@
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
 		align-items: end;
-		justify-items: center;
-		margin: 6px calc(-1 * var(--gutter)) 34px;
-		padding: 0 10px 30px;
+		margin: 0 calc(-1 * var(--gutter)) 0;
+		padding: 0 22px 14px 10px;
 	}
 	.climb::before {
 		content: '';
@@ -175,25 +189,37 @@
 		background: rgb(139 104 88 / 0.16);
 		clip-path: polygon(0 100%, 0 74%, 76% 25%, 71% 11%, 98% 13%, 90% 60%, 84% 47%, 24% 100%);
 	}
-	.climb span {
+	.climb button {
 		position: relative;
+		display: grid;
+		justify-items: center;
 		padding-bottom: var(--rise);
 	}
 	.climb img {
 		width: auto;
-		height: 270px;
+		height: clamp(140px, 25svh, 240px);
+		opacity: 0.5;
+		transform-origin: bottom;
+		scale: 0.9;
+		transition:
+			opacity var(--motion-base),
+			scale var(--motion-base) var(--motion-spring);
 	}
-	ol {
-		display: grid;
-		gap: 26px;
+	.climb [aria-pressed='true'] img {
+		opacity: 1;
+		scale: 1;
 	}
-	ol p {
-		margin-top: 7px;
-		font-size: 17px;
-		line-height: 1.42;
+	/* Le texte le plus long tient : changer de bouteille ne fait pas bouger la page. */
+	.level {
+		min-height: 214px;
+	}
+	.level p {
+		margin-top: 6px;
+		font-size: 16px;
+		line-height: 1.38;
 		text-wrap: pretty;
 	}
-	.example {
+	.level .example {
 		font: italic 400 19px/1.3 var(--font-accent);
 	}
 </style>

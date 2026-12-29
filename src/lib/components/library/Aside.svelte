@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { typeset } from '#lib/domain/format.ts';
 
-	/** La remarque de la Gazette, avec son sourire : le brun de la charte la détache du beige. */
+	/** La remarque de la Gazette, avec son sourire, sur le gris clair de l'originale. */
 	let { text }: { text: string } = $props();
 </script>
 
@@ -17,12 +17,11 @@
 		align-items: center;
 		gap: 18px;
 		margin-inline: calc(-1 * var(--gutter));
-		padding: 26px var(--gutter);
-		background: var(--color-brown);
-		color: #fff;
+		padding: 22px 34px 22px var(--gutter);
+		background: #dad7d3;
 	}
 	p {
-		font: italic 400 19px/1.34 var(--font-accent);
+		font: 500 17px/1.38 var(--font-ui);
 	}
 	path {
 		fill: none;

@@ -19,6 +19,8 @@
 	import Recommendations from '#lib/components/library/Recommendations.svelte';
 	import Places from '#lib/components/library/Places.svelte';
 	import Aside from '#lib/components/library/Aside.svelte';
+	import Page from '#lib/components/library/Page.svelte';
+	import Pages from '#lib/components/library/Pages.svelte';
 	import RichText from '#lib/components/RichText.svelte';
 	import type { SheetExhibit } from '#lib/domain/library.ts';
 	import type { Component } from 'svelte';
@@ -47,6 +49,8 @@
 	};
 	/** L'infographie montre déjà l'objet dessiné. */
 	const framed: readonly SheetExhibit[] = ['bottle', 'corks', 'ranking', 'timeline'];
+	/** Ces fiches se lisent page par page, comme les définitions. */
+	const paged: readonly SheetExhibit[] = ['anecdotes', 'useless-facts', 'recommendations'];
 	const back = $derived(`/ressources/rubrique/${section.slug}`);
 	const backLabel = $derived(`Retour à ${section.title}`);
 	const Exhibit = $derived(sheet.exhibit && exhibits[sheet.exhibit]);
@@ -58,25 +62,28 @@
 <PageMood universe={section.universe === 'learn' ? 'lesson' : section.universe}>
 	{#key sheet.slug}
 		<article>
-			{#if sheet.definition}
-				<DefinitionHead {sheet} {back} {backLabel} />
+			{#if sheet.definition || paged.includes(sheet.exhibit!)}
+				<Pages {back} {backLabel}>
+					{#if sheet.definition}<DefinitionHead {sheet} />{/if}
+					{#if sheet.paragraphs.length}
+						<Page>
+							<div class="text">{#each sheet.paragraphs as paragraph (paragraph)}<RichText text={paragraph} />{/each}</div>
+							{#if sheet.aside}<Aside text={sheet.aside} />{/if}
+						</Page>
+					{/if}
+					{#if Exhibit}<Exhibit />{/if}
+				</Pages>
 			{:else}
 				<PlainHeader title={sheet.title} lead={sheet.lead} drawing={section.slug === 'apprendre' && !framed.includes(sheet.exhibit!) ? sheet.drawing : undefined} {back} {backLabel} />
+				<div class="body">{#if Exhibit}<Exhibit />{/if}</div>
 			{/if}
-			<div class="body">
-				{#if sheet.paragraphs.length}
-					<div class="text">{#each sheet.paragraphs as paragraph (paragraph)}<RichText text={paragraph} />{/each}</div>
-				{/if}
-				{#if sheet.aside}<Aside text={sheet.aside} />{/if}
-				{#if Exhibit}<Exhibit />{/if}
-			</div>
 		</article>
 	{/key}
 </PageMood>
 
 <style>
 	article {
-		overflow: clip;
+		overflow-x: clip;
 	}
 	.body {
 		display: grid;
@@ -92,5 +99,6 @@
 		font: 400 21px/1.36 var(--font-display);
 		letter-spacing: -0.008em;
 		text-wrap: pretty;
+		padding-top: 44px;
 	}
 </style>

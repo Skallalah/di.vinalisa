@@ -3,59 +3,59 @@
 	import { typeset } from '#lib/domain/format.ts';
 	import Drawing from '../Drawing.svelte';
 	import RichText from '../RichText.svelte';
+	import Page from './Page.svelte';
 
-	/** Les infographies « Anecdotes », l'une sous l'autre : un portrait, un titre, une date, l'histoire. */
+	/** Les infographies « Anecdotes », une par page : un portrait, une date, un titre, l'histoire. En blanc, à même la terre cuite. */
 </script>
 
-<ol>
-	{#each anecdotes as { date, title, drawing, text } (date)}
-		<li>
-			<Drawing name={drawing} size={138} />
-			<div class="head"><h2>{typeset(title)}</h2><b>{typeset(date)}</b></div>
+{#each anecdotes as { date, title, drawing, text }, index (date)}
+	<Page kind="Anecdotes">
+		{#if !index}<h1 class="visually-hidden">Anecdotes</h1>{/if}
+		<article>
+			<Drawing name={drawing} size={214} />
+			<b>{typeset(date)}</b>
+			<h2>{typeset(title)}</h2>
 			<div class="text"><RichText {text} /></div>
-		</li>
-	{/each}
-</ol>
+		</article>
+	</Page>
+{/each}
 
 <style>
-	ol {
+	article {
 		display: grid;
-		gap: 16px;
-		margin-inline: calc(12px - var(--gutter));
-	}
-	li {
-		display: grid;
-		grid-template-columns: 138px 1fr;
-		align-items: center;
-		gap: 22px 14px;
-		padding: 28px 20px 26px;
-		background: var(--color-linen);
-		color: var(--color-wine);
-	}
-	li > :global(i) {
-		color: var(--color-ink);
-	}
-	.head {
+		justify-items: center;
 		text-align: center;
 	}
-	h2 {
-		font-size: 19px;
-		line-height: 1.12;
-		letter-spacing: -0.015em;
-		text-transform: uppercase;
-		color: #9c4d46;
+	article > :global(i) {
+		width: min(214px, 25svh);
+		height: min(214px, 25svh);
 	}
 	b {
-		display: block;
-		margin-top: 10px;
-		font: 400 44px/0.95 var(--font-display);
-		letter-spacing: -0.04em;
+		margin-top: 14px;
+		font: 400 clamp(62px, 18vw, 78px)/0.9 var(--font-display);
+		letter-spacing: -0.05em;
 		font-variant-numeric: lining-nums;
-		white-space: nowrap;
 	}
+	h2 {
+		margin-top: 12px;
+		font-size: 23px;
+		line-height: 1.1;
+		letter-spacing: -0.01em;
+		text-transform: uppercase;
+	}
+	/* Du blanc sur la terre cuite : le texte est assez grand pour s'y lire. */
 	.text {
-		grid-column: 1 / -1;
-		font-size: 17px;
-		line-height: 1.45;
+		margin-top: 20px;
+		font: 500 20px/1.36 var(--font-ui);
+		text-wrap: pretty;
+	}
+	@media (max-height: 720px) {
+		h2 {
+			font-size: 20px;
+		}
+		.text {
+			margin-top: 14px;
+			font-size: 18px;
+		}
 	}
 </style>

@@ -27,7 +27,7 @@ export interface Sheet {
 	definition?: string;
 	/** Le nom entier, quand le titre l'abrège. */
 	fullTitle?: string;
-	/** La carte des régions remplace le dessin. */
+	/** La carte des régions en couleur remplace le dessin, à la même taille. */
 	hasMap?: boolean;
 	/** Sous le mot défini, comme dans un dictionnaire. */
 	gender?: 'nom masculin' | 'nom féminin';
@@ -37,15 +37,7 @@ export interface Sheet {
 	aside?: string;
 	exhibit?: SheetExhibit;
 }
-/** Une catégorie à toucher, à l'intérieur d'une partie. `photo` : ce que sa bouteille montre. */
-export interface SheetGroup {
-	title: string;
-	photo: 'label' | 'bottle';
-	sheets: readonly Sheet[];
-}
 export interface Part {
-	/** Quand la partie se sépare en catégories. `sheets` les réunit toutes. */
-	groups?: readonly SheetGroup[];
 	/** Absent quand la rubrique n'a qu'une partie. */
 	title?: string;
 	sheets: readonly Sheet[];
@@ -126,10 +118,6 @@ export const sections: readonly Section[] = [
 		parts: [
 			{
 				title: 'Définir un vin',
-				groups: [
-					{ title: 'Les infos sur l’étiquette', photo: 'label', sheets: labelSheets },
-					{ title: 'Les éléments de la bouteille', photo: 'bottle', sheets: bottleSheets }
-				],
 				sheets: [...labelSheets, ...bottleSheets]
 			},
 			{
@@ -343,38 +331,40 @@ export const grapeProfiles: Record<string, GrapeProfile> = {
 };
 
 export type WineStyle = 'red' | 'white' | 'rose';
+/** Ce que la coupe montre à une étape de la vinification. */
+export type WinemakingScene = 'harvest' | 'crush' | 'macerate' | 'steep' | 'press' | 'settle' | 'ferment' | 'age' | 'filter' | 'bottle';
 export interface WinemakingStep {
 	title: string;
-	drawings: readonly DrawingName[];
+	scene: WinemakingScene;
 	text?: string;
-	/** Ce que montrent les deux dessins, quand il y en a deux. */
+	/** Dans quoi l'étape se passe, ou ce qu'elle sépare. */
 	vessels?: string;
 	/** Les étapes longues : ce qui s'y passe. */
 	stages?: readonly { name: string; formula?: string }[];
 	/** Deux façons de faire, au choix : le rosé de pressurage direct, ou de saignée. */
-	choices?: readonly { title: string; drawing: DrawingName; text: string; result: string }[];
+	choices?: readonly { title: string; scene: WinemakingScene; text: string; result: string }[];
 }
-const harvest: WinemakingStep = { title: 'Vendange et tri', drawings: ['panier'] };
+const harvest: WinemakingStep = { title: 'Vendange et tri', scene: 'harvest' };
 const alcoholic = { name: 'Fermentation alcoolique', formula: 'Levures + sucres → éthanol + gaz carbonique' };
 const ending: readonly WinemakingStep[] = [
 	{
-		title: 'Élevage', drawings: ['futs'],
+		title: 'Élevage', scene: 'age',
 		stages: [{ name: 'Fermentation malolactique', formula: 'Bactéries lactiques + acide malique → acide lactique + gaz carbonique' }, { name: 'Soutirage' }]
 	},
 	{
-		title: 'Collage et filtration', drawings: ['filtre'],
+		title: 'Collage et filtration', scene: 'filter',
 		text: 'Ajout d’agents naturels pour agglomérer et éliminer les particules instables, puis passage du vin à travers un support pour retirer les dernières particules fines.'
 	},
-	{ title: 'Mise en bouteille', drawings: ['bouteilles'] }
+	{ title: 'Mise en bouteille', scene: 'bottle' }
 ];
 export const winemaking: Record<WineStyle, { steps: readonly WinemakingStep[] }> = {
 	red: {
 		steps: [
 			harvest,
-			{ title: 'Foulage', drawings: ['fouloir'], text: 'Éclatement des baies de raisin pour libérer le jus, tout en gardant les peaux en contact (et parfois les rafles).' },
-			{ title: 'Cuvaison', drawings: ['cuve', 'barrique'], vessels: 'En cuve ou en barrique', stages: [{ name: 'Macération' }, alcoholic, { name: 'Pigeage ou remontage' }] },
+			{ title: 'Foulage', scene: 'crush', text: 'Éclatement des baies de raisin pour libérer le jus, tout en gardant les peaux en contact (et parfois les rafles).' },
+			{ title: 'Cuvaison', scene: 'macerate', vessels: 'En cuve ou en barrique', stages: [{ name: 'Macération' }, alcoholic, { name: 'Pigeage ou remontage' }] },
 			{
-				title: 'Pressurage ou écoulage', drawings: ['barrique', 'pressoir'], vessels: 'Vin de goutte et vin de presse',
+				title: 'Pressurage ou écoulage', scene: 'press', vessels: 'Vin de goutte et vin de presse',
 				text: 'Séparation du vin de goutte (liquide) du marc après fermentation, puis extraction du jus restant contenu dans le marc.'
 			},
 			...ending
@@ -383,27 +373,27 @@ export const winemaking: Record<WineStyle, { steps: readonly WinemakingStep[] }>
 	white: {
 		steps: [
 			harvest,
-			{ title: 'Pressurage rapide', drawings: ['pressoir'], text: 'Presse des grappes entières, pour éviter toute coloration du jus par la peau.' },
+			{ title: 'Pressurage rapide', scene: 'press', text: 'Presse des grappes entières, pour éviter toute coloration du jus par la peau.' },
 			{
-				title: 'Débourbage', drawings: ['thermometre'],
+				title: 'Débourbage', scene: 'settle',
 				text: 'De 12 à 24 heures entre 5 et 10 °C : clarification du moût en éliminant les particules solides (bourbes), pour un vin plus fin et plus stable.'
 			},
-			{ title: 'Fermentation', drawings: ['cuve', 'barrique'], vessels: 'En cuve ou en barrique', stages: [alcoholic, { name: 'Pigeage ou remontage' }] },
+			{ title: 'Fermentation', scene: 'ferment', vessels: 'En cuve ou en barrique', stages: [alcoholic, { name: 'Pigeage ou remontage' }] },
 			...ending
 		]
 	},
 	rose: {
 		steps: [
 			harvest,
-			{ title: 'Foulage', drawings: ['fouloir'], text: 'Éclatement des baies de raisin pour libérer le jus, tout en gardant les peaux en contact.' },
+			{ title: 'Foulage', scene: 'crush', text: 'Éclatement des baies de raisin pour libérer le jus, tout en gardant les peaux en contact.' },
 			{
-				title: 'Pressurage lent ou macération', drawings: ['pressoir', 'barrique'],
+				title: 'Pressurage lent ou macération', scene: 'press',
 				choices: [
-					{ title: 'Pressurage lent', drawing: 'pressoir', text: 'Pour permettre la coloration du jus.', result: 'Rosé de pressurage direct' },
-					{ title: 'Macération et pressurage', drawing: 'barrique', text: 'Macération pendant quelques heures, puis prélèvement du jus.', result: 'Rosé de saignée' }
+					{ title: 'Pressurage lent', scene: 'press', text: 'Pour permettre la coloration du jus.', result: 'Rosé de pressurage direct' },
+					{ title: 'Macération et pressurage', scene: 'steep', text: 'Macération pendant quelques heures, puis prélèvement du jus.', result: 'Rosé de saignée' }
 				]
 			},
-			{ title: 'Fermentation', drawings: ['cuve', 'barrique'], vessels: 'En cuve ou en barrique', stages: [alcoholic, { name: 'Pigeage ou remontage' }] },
+			{ title: 'Fermentation', scene: 'ferment', vessels: 'En cuve ou en barrique', stages: [alcoholic, { name: 'Pigeage ou remontage' }] },
 			...ending
 		]
 	}

@@ -1,22 +1,21 @@
 <script lang="ts">
 	import { grapeTraits } from '#lib/domain/library.ts';
 	import Drawing from '../Drawing.svelte';
-	import Infographic from './Infographic.svelte';
+	import Page from './Page.svelte';
 
 	/** L'infographie « Caractéristiques des cépages », posée sur le beige de la page. */
 </script>
 
-<Infographic title="Caractéristiques" sub="des cépages">
+<Page title="Caractéristiques" sub="des cépages">
 	<p><b>10 000</b> cépages</p>
 	<div class="split"><span>Raisin de table</span><span>Raisin de cuve</span></div>
 	<ul>
 		{#each grapeTraits as { label, drawing } (label)}<li><Drawing name={drawing} size={84} />{label}</li>{/each}
 	</ul>
-</Infographic>
+</Page>
 
 <style>
 	p {
-		margin-top: 22px;
 		text-align: center;
 		font-size: 19px;
 		font-weight: 700;
@@ -32,7 +31,7 @@
 		position: relative;
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		margin-top: 10px;
+		margin-top: -20px;
 		padding-top: 62px;
 		font: 400 23px/1.1 var(--font-display);
 		text-align: center;
@@ -57,8 +56,8 @@
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
-		gap: 34px 0;
-		margin-top: 40px;
+		gap: 26px 0;
+		margin-top: 4px;
 		text-align: center;
 	}
 	li {

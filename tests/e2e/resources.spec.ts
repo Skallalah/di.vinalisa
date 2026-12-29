@@ -4,10 +4,12 @@ import { test } from './app.ts';
 test('chaque fiche s’ouvre depuis sa rubrique, sans source, ni citation, ni fiche suivante', async ({ page }) => {
 	const errors: string[] = [];
 	page.on('pageerror', ({ message }) => errors.push(message));
-	for (const [title, count] of [['Apprendre', 9], ['Déguster', 4], ['Boire', 3], ['Fun Facts', 2]] as const) {
+	for (const [title, count] of [['Apprendre', 11], ['Déguster', 4], ['Boire', 2], ['Fun Facts', 2]] as const) {
 		await page.goto('/ressources');
 		await page.getByRole('navigation', { name: 'Rubriques' }).getByRole('link', { name: title }).click();
 		await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+		const closed = page.getByRole('main').getByRole('button', { expanded: false });
+		while (await closed.count()) await closed.first().click();
 		const links = page.getByRole('main').getByRole('list').getByRole('link');
 		await expect(links).toHaveCount(count);
 		for (const href of await links.evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).pathname))) {
@@ -133,41 +135,76 @@ test('sur la vigne, seuls les cépages dont la fiche est prête sont en couleur'
 	expect(boxes[1]).toBeGreaterThan(boxes[0]);
 });
 
-test('« Définir un vin » se sépare en deux catégories à toucher, et garde la dernière ouverte', async ({ page }) => {
+test('chaque partie d’Apprendre s’ouvre au toucher, et le reste au retour', async ({ page }) => {
 	await page.goto('/ressources/rubrique/apprendre');
-	const label = page.getByRole('tab', { name: 'Les infos sur l’étiquette' });
-	const bottle = page.getByRole('tab', { name: 'Les éléments de la bouteille' });
-	await expect(label).toHaveAttribute('aria-selected', 'true');
-	const links = page.getByRole('tabpanel').getByRole('link');
-	await expect(links).toHaveCount(5);
-	await bottle.click();
-	await expect(links).toHaveCount(2);
+	const define = page.getByRole('button', { name: 'Définir un vin' });
+	await expect(define).toHaveAttribute('aria-expanded', 'false');
+	await expect(page.getByText('Les infos sur l’étiquette')).toHaveCount(0);
+	await define.click();
+	await expect(page.getByRole('list', { name: 'Définir un vin' }).getByRole('link')).toHaveCount(7);
 	await page.getByRole('link', { name: /^Le bouchon/ }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Le bouchon' })).toBeVisible();
 	await page.getByRole('link', { name: 'Retour à Apprendre' }).click();
-	await expect(bottle).toHaveAttribute('aria-selected', 'true');
+	await expect(define).toHaveAttribute('aria-expanded', 'true');
+	await expect(page.getByRole('button', { name: 'Découvrir le vignoble français' })).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('les six définitions gardent leur dessin et leur encadré à la même place', async ({ page }) => {
+	const places = [];
+	for (const sheet of ['cepage', 'region-viticole', 'domaine', 'aoc', 'cru', 'vinification']) {
+		await page.goto(`/ressources/${sheet}`);
+		const box = (await page.locator('blockquote').boundingBox())!;
+		const picture = (await page.locator('main header :is(i[data-drawing], svg.map)').boundingBox())!;
+		places.push([box.y, box.height, picture.x, picture.width].map(Math.round));
+	}
+	for (const place of places) expect(place).toEqual(places[0]);
+});
+
+test('une définition se lit page par page', async ({ page }) => {
+	await page.goto('/ressources/cepage');
+	const marks = page.getByRole('navigation', { name: 'Pages' }).getByRole('button');
+	await expect(marks).toHaveCount(3);
+	await marks.last().click();
+	await expect(marks.last()).toHaveAttribute('aria-current', 'step');
+	await expect(page.getByRole('heading', { name: /Caractéristiques/ })).toBeInViewport();
+	await expect.poll(async () => Math.round((await page.locator('[data-page]').last().boundingBox())!.y)).toBe(0);
+	// L'aimant ne survit pas à la page : ailleurs, on défile librement.
+	await page.getByRole('link', { name: 'Retour à Apprendre' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Apprendre' })).toBeVisible();
+	await expect(page.locator('html')).not.toHaveClass(/paged/);
+});
+
+test('une page plus haute que l’écran se lit jusqu’en bas', async ({ page }) => {
+	await page.setViewportSize({ width: 360, height: 600 });
+	await page.goto('/ressources/cepage');
+	const text = page.locator('[data-page]').nth(1);
+	const height = await text.evaluate((node) => node.getBoundingClientRect().height);
+	expect(height).toBeGreaterThan(600);
+	await text.evaluate((node) => scrollTo({ top: scrollY + node.getBoundingClientRect().bottom - innerHeight + 66, behavior: 'instant' }));
+	await page.waitForTimeout(700);
+	await expect(page.getByText(/justement le cépage/)).toBeInViewport();
 });
 
 test('la fiche AOC reprend les trois infographies, dans l’ordre', async ({ page }) => {
 	await page.goto('/ressources/aoc');
 	const main = page.getByRole('main');
 	await expect(main.getByRole('heading', { level: 2 })).toHaveText([/Le système\s*des AOC/, /Les critères\s*des AOC/, /La hiérarchie\s*des AOC/]);
+	const levels = main.getByRole('group', { name: 'Hiérarchie des AOC' });
+	await levels.getByRole('button', { name: 'AOC en crus' }).click();
+	await expect(main.getByText('« Chablis Premier Cru »')).toBeVisible();
+	await levels.getByRole('button', { name: 'AOC régionales' }).click();
 	for (const text of ['1935', 'Joseph Capus', 'Président de l’INAO', 'cahier des charges', 'Richesse minimale et maximale des raisins', 'Autres produits concernés', 'vins en AOC', 'AOC régionales'])
 		await expect(main.getByText(text).first(), text).toBeAttached();
 });
 
-test('une définition se lit sans quitter les ressources : la carte ne se touche pas', async ({ page }) => {
+test('une définition se lit sans quitter les ressources', async ({ page }) => {
 	for (const sheet of ['cepage', 'region-viticole', 'domaine', 'aoc', 'cru', 'vinification']) {
 		await page.goto(`/ressources/${sheet}`);
 		await expect(page.getByRole('main').getByRole('link')).toHaveCount(1);
 	}
-	await page.goto('/ressources/region-viticole');
-	await expect(page.getByRole('img', { name: /^Les régions viticoles/ })).toBeVisible();
-	await page.getByText('Bourgogne', { exact: true }).first().click();
-	await expect(page).toHaveURL(/region-viticole$/);
 });
 
-test('la vinification se choisit par la couleur du vin, sans verre', async ({ page }) => {
+test('la vinification se choisit par la couleur du vin', async ({ page }) => {
 	await page.goto('/ressources/vinification');
 	const steps = page.getByRole('list', { name: 'Étapes' });
 	await expect(steps.getByRole('heading', { name: 'Foulage' })).toBeAttached();
@@ -183,15 +220,32 @@ test('la vinification se choisit par la couleur du vin, sans verre', async ({ pa
 	await expect(page.locator('main canvas')).toHaveCount(0);
 });
 
-test('le vin descend d’étape en étape avec le défilement', async ({ page }) => {
+test('la coupe suit l’étape lue, et changer de couleur garde l’étape', async ({ page }) => {
 	await page.goto('/ressources/vinification');
-	const reached = page.locator('.reached');
-	const steps = page.getByRole('list', { name: 'Étapes' }).locator('.step');
-	await expect(steps.last()).toBeAttached();
-	const count = await steps.count();
-	expect(await reached.count()).toBeLessThan(count);
-	await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-	await expect(reached).toHaveCount(count);
+	const scene = page.locator('[data-scene]');
+	const steps = page.getByRole('list', { name: 'Étapes' }).locator('[data-page]');
+	await expect(steps).toHaveCount(7);
+	await page.getByRole('button', { name: 'Page 4 sur 8' }).click();
+	await expect(scene).toHaveAttribute('data-scene', 'macerate');
+	await expect(steps.nth(2)).toHaveCSS('opacity', '1');
+	await expect(steps.nth(3)).toHaveCSS('opacity', '0');
+	await page.getByRole('group', { name: 'Couleur du vin' }).getByText('Blanc').click();
+	await expect(scene).toHaveAttribute('data-scene', 'settle');
+	await expect(steps.nth(2)).toContainText('Débourbage');
+	await page.getByRole('group', { name: 'Couleur du vin' }).getByText('Rosé').click();
+	await expect(scene).toHaveAttribute('data-scene', 'press');
+	await page.getByRole('button', { name: /^Rosé de saignée/ }).click();
+	await expect(scene).toHaveAttribute('data-scene', 'steep');
+});
+
+test('les Fun Facts se lisent une page à la fois', async ({ page }) => {
+	for (const [sheet, count] of [['anecdotes', 5], ['savoirs-inutiles', 4]] as const) {
+		await page.goto(`/ressources/${sheet}`);
+		const marks = page.getByRole('navigation', { name: 'Pages' }).getByRole('button');
+		await expect(marks).toHaveCount(count);
+		await marks.nth(1).click();
+		await expect.poll(async () => Math.round((await page.locator('[data-page]').nth(1).boundingBox())!.y)).toBe(0);
+	}
 });
 
 test('le bandeau de la Gazette est noir, sans photo, avec son logo au milieu', async ({ page }) => {
@@ -333,6 +387,10 @@ test('les bouteilles recommandées sont rangées en trois gammes, avec prix et l
 		const cards = page.getByRole('list', { name: shelf }).getByRole('listitem');
 		await expect(cards.first()).toContainText('€');
 	}
+	// Une bouteille à la fois : le bouton mène à la suivante.
+	const first = page.getByRole('list', { name: 'Les bouteilles de rat' }).getByRole('listitem');
+	await page.getByRole('button', { name: /^Bouteille 1 sur/ }).first().click();
+	await expect(first.nth(1)).toBeInViewport({ ratio: 0.9 });
 	await page.getByRole('link', { name: /Rasteau/ }).first().click();
 	await expect(page).toHaveURL(/\/collection\/rasteau/);
 });

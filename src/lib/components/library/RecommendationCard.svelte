@@ -7,7 +7,7 @@
 	import Icon from '../Icon.svelte';
 	import RegionMiniMap from './RegionMiniMap.svelte';
 
-	/** La fiche des stories : le nom sur le brun, les faits, où la trouver, le prix dans sa pastille. */
+	/** Une bouteille recommandée, posée à même le brun de la page : son nom, les faits, où la trouver, son prix. */
 	let { pick, tier }: { pick: Recommendation; tier: PriceTier } = $props();
 	const { wine } = $derived(pick);
 	const region = $derived(regionNames.find((name) => name === wine.region));
@@ -30,16 +30,18 @@
 	<div class="facts">
 		<dl>{#each facts as [label, value] (label)}<div><dt>{label}</dt><dd>{value}</dd></div>{/each}</dl>
 		<div class="where">
-			{#if pick.foundAt}<p><Icon name="shop" size={42} /><span class="visually-hidden">Où la trouver : </span>{pick.foundAt}</p>{/if}
-			{#if region}<RegionMiniMap {region} size={62} />{/if}
+			{#if pick.foundAt}<p><Icon name="shop" size={34} /><span class="visually-hidden">Où la trouver : </span>{pick.foundAt}</p>{/if}
+			{#if region}<RegionMiniMap {region} size={74} />{/if}
 		</div>
 		{#if pick.signature}<p class="signature">{pick.signature}</p>{/if}
 	</div>
-	<div class="mark" aria-hidden="true">
-		{#if tier === 'rat'}<Drawing name="rat" size={112} />
-		{:else}<svg viewBox="0 0 90 90" width="96">{@render sparkle(46, 52, 3)}{#if tier === 'great'}{@render sparkle(76, 22, 1.700)}{@render sparkle(24, 16, 1.200)}{/if}</svg>{/if}
-	</div>
-	<b class="price">{formatPrice(wine.priceEuros!).replace(',00', '')}</b>
+	<p class="price">
+		<b>{formatPrice(wine.priceEuros!).replace(',00', '')}</b>
+		<span class="mark" aria-hidden="true">
+			{#if tier === 'rat'}<Drawing name="rat" size={82} />
+			{:else}<svg viewBox="6 6 84 78" width="66">{@render sparkle(46, 52, 3)}{#if tier === 'great'}{@render sparkle(76, 22, 1.700)}{@render sparkle(24, 16, 1.200)}{/if}</svg>{/if}
+		</span>
+	</p>
 	<img src={link(wine.imagePath!)} alt="Bouteille {wine.title}" loading="lazy" />
 {/snippet}
 
@@ -47,104 +49,86 @@
 
 <style>
 	.card {
+		--region: #fff;
+		--land: rgb(0 0 0 / 0.26);
 		position: relative;
-		display: block;
+		display: grid;
+		grid-template: auto 1fr auto / 55% 1fr;
+		column-gap: 6px;
 		height: 100%;
-		min-height: 508px;
-		background: var(--color-paper);
-		color: var(--color-ink);
-		overflow: hidden;
+		min-height: min(560px, 100svh - 270px);
+		padding-inline: var(--gutter);
 	}
 	header {
-		display: grid;
-		align-content: center;
-		height: 112px;
-		padding: 0 16px 10px;
-		background: #6f4f41;
-		color: #fff;
-		text-align: center;
+		grid-column: 1 / -1;
+		padding-bottom: 18px;
 	}
 	h3 {
-		font-size: min(33px, 268px / (var(--letters) * 0.62));
-		letter-spacing: -0.015em;
-		text-transform: uppercase;
+		font-size: min(46px, (min(100vw, var(--page-width)) - 44px) / (var(--letters) * 0.5));
+		line-height: 1;
+		letter-spacing: -0.04em;
 		white-space: nowrap;
 	}
 	header p {
 		margin-top: 5px;
-		font-weight: 800;
-		text-transform: uppercase;
-	}
-	.facts {
-		width: 59%;
-		padding: 18px 0 0 16px;
+		font-size: 17px;
+		font-weight: 700;
 	}
 	dl {
 		display: grid;
-		gap: 7px;
-		font-size: 15px;
+		gap: 9px;
+		font-size: 16px;
 		line-height: 1.22;
 	}
 	dt {
-		font-size: 13px;
-		font-weight: 800;
-		color: var(--color-wine);
+		font: italic 400 17px/1.15 var(--font-accent);
 	}
 	dd {
-		font-weight: 600;
+		font-weight: 700;
 	}
 	.where {
 		display: flex;
 		align-items: center;
-		gap: 10px;
-		margin-top: 16px;
-		color: var(--color-wine);
+		gap: 16px;
+		margin-top: 18px;
 	}
 	.where p {
 		display: grid;
-		justify-items: center;
-		width: 92px;
-		font-size: 12px;
+		justify-items: start;
+		gap: 4px;
+		max-width: 104px;
+		font-size: 15px;
 		font-weight: 700;
 		line-height: 1.2;
-		text-align: center;
 	}
 	.signature {
-		margin-top: 12px;
-		font: italic 400 22px/1 var(--font-accent);
-	}
-	.mark {
-		position: absolute;
-		left: 62px;
-		bottom: 26px;
-		color: #a6a6a6;
-		fill: currentColor;
+		margin-top: 14px;
+		font: italic 400 24px/1 var(--font-accent);
 	}
 	.price {
-		position: absolute;
-		left: 14px;
-		bottom: 16px;
-		display: grid;
-		place-items: center;
-		width: 78px;
-		height: 78px;
-		border-radius: 50%;
-		background: var(--color-wine);
-		color: #fff;
-		font: 400 23px/1 var(--font-display);
-		letter-spacing: -0.03em;
-		font-variant-numeric: lining-nums;
+		align-self: end;
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		padding-top: 18px;
 	}
-	/* Le goulot mord sur le bandeau, comme sur les stories. */
+	.price b {
+		font: 400 50px/0.9 var(--font-display);
+		letter-spacing: -0.05em;
+		font-variant-numeric: lining-nums;
+		white-space: nowrap;
+	}
+	.mark {
+		fill: currentColor;
+	}
 	img {
-		position: absolute;
-		right: 14px;
-		bottom: 16px;
-		width: auto;
-		height: 402px;
-		max-width: 38%;
+		grid-area: 2 / 2 / 4 / 3;
+		align-self: end;
+		justify-self: center;
+		width: 100%;
+		height: clamp(300px, 100svh - 350px, 470px);
 		object-fit: contain;
 		object-position: bottom;
-		filter: drop-shadow(0 8px 8px rgb(0 0 0 / 0.2));
+		filter: drop-shadow(0 12px 12px rgb(30 12 5 / 0.38));
 	}
 </style>

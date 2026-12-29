@@ -43,7 +43,7 @@
 	const shown = $derived(
 		grapes[color].map((grape) => {
 			const isLit = lit(grape);
-			const size = grape.weight === undefined ? (isLit ? 150 : 92) : Math.round(88 + 82 * Math.sqrt(grape.weight));
+			const size = grape.weight === undefined ? (isLit ? 168 : 124) : Math.round(88 + 82 * Math.sqrt(grape.weight));
 			// Un nom long passe à la ligne : sa place est comptée.
 			const lines = grape.name.length > 17 ? 2 : 1;
 			return { ...grape, isLit, size, height: size + 10 + lines * 21 + (grape.detail ? 20 : 0) + 20 };
@@ -169,8 +169,8 @@
 		height: 82px;
 	}
 	.grey :is(img, i) {
-		filter: grayscale(1) contrast(0.82) brightness(1.12);
-		opacity: 0.78;
+		filter: grayscale(1) contrast(0.9) brightness(1.18);
+		opacity: 0.88;
 	}
 	strong {
 		max-width: 100%;
