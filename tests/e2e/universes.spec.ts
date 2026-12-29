@@ -49,7 +49,7 @@ test('changer de région dans la collection ne change pas la couleur de la page'
 	await page.goto('/collection');
 	const ground = page.locator('main .gradient').first();
 	for (let i = 0; i < 4; i++) {
-		await page.getByRole('button', { name: 'Groupe suivant' }).click();
+		await page.getByRole('navigation', { name: 'Régions' }).getByRole('button').nth(i + 1).click();
 		await page.waitForTimeout(500);
 		await expect(ground).toHaveCSS('background-color', brown);
 	}

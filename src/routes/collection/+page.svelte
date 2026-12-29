@@ -11,8 +11,8 @@
 	import BrandTitle from '#lib/components/BrandTitle.svelte';
 	import ColorShelves from '#lib/components/ColorShelves.svelte';
 	import FranceMap from '#lib/components/FranceMap.svelte';
-	import Icon from '#lib/components/Icon.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
+	import StepDots from '#lib/components/StepDots.svelte';
 	import { groupWines, normalizeRegion } from '#lib/domain/collection.ts';
 	import { describeStats } from '#lib/domain/format.ts';
 	import { notebookState } from '#lib/state/notebook.svelte.ts';
@@ -56,9 +56,9 @@
 		Object.assign(place, { grouping, group: group.name });
 	}
 	const trackNames = () => show(Math.round(names.scrollLeft / names.clientWidth));
-	function step(by: number) {
+	function goTo(next: number) {
 		const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		names.scrollTo({ left: (index + by) * names.clientWidth, behavior: isCalm ? 'instant' : 'smooth' });
+		names.scrollTo({ left: next * names.clientWidth, behavior: isCalm ? 'instant' : 'smooth' });
 	}
 	async function groupBy(next: Grouping) {
 		if (next === grouping) return;
@@ -93,13 +93,10 @@
 				</div>
 			{/each}
 		</div>
-		<div class="arrows">
-			<button aria-label="Groupe précédent" disabled={index === 0} onclick={() => step(-1)}><Icon name="back" /></button>
-			<button aria-label="Groupe suivant" disabled={index === groups.length - 1} onclick={() => step(1)}>
-				<span><Icon name="back" /></span>
-			</button>
-		</div>
 	</div>
+	<nav aria-label={grouping === 'region' ? 'Régions' : 'Cépages'}>
+		<StepDots count={groups.length} current={index} onselect={goTo} nameOf={(at) => groups[at].name} />
+	</nav>
 	<p class="visually-hidden" role="status">{group.name}, {describeStats(group.stats)}</p>
 	{#key `${grouping} ${group.name}`}
 		<div class={['shelves', { moved: hasMoved }]}><ColorShelves wines={group.wines} showsEmpty={grouping === 'region'} /></div>
@@ -151,7 +148,7 @@
 		display: flex;
 		flex-direction: column;
 		justify-content: flex-end;
-		padding: 0 120px 4px var(--gutter);
+		padding: 0 var(--gutter) 4px;
 		scroll-snap-align: center;
 		scroll-snap-stop: always;
 		view-timeline: --name inline;
@@ -171,29 +168,13 @@
 		margin-top: 8px;
 		font-weight: 700;
 	}
-	.arrows {
-		position: absolute;
-		right: 10px;
-		bottom: -4px;
-		display: flex;
-	}
-	.arrows button {
-		display: grid;
-		place-items: center;
-		width: 48px;
-		height: 48px;
-	}
-	.arrows span {
-		display: grid;
-		transform: scaleX(-1);
-	}
-	.arrows :disabled {
-		opacity: 0.35;
-		cursor: default;
+	/* Sous le nom, sur toute la largeur : les régions et les cépages sont nombreux. */
+	nav {
+		padding: 12px calc(var(--gutter) - 6px) 0;
 	}
 	/* Les mêmes rangées que dans une région. */
 	.shelves {
-		padding: 30px var(--gutter) 40px;
+		padding: 22px var(--gutter) 40px;
 	}
 	.moved {
 		animation: settle var(--motion-base) var(--motion-ease-out);

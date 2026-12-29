@@ -2,6 +2,8 @@ import { expect } from '@playwright/test';
 import { test } from './app.ts';
 
 test('chaque fiche s’ouvre depuis sa rubrique, sans source, ni citation, ni fiche suivante', async ({ page }) => {
+	// Une vingtaine de pages à la suite : trois fois le délai habituel.
+	test.slow();
 	const errors: string[] = [];
 	page.on('pageerror', ({ message }) => errors.push(message));
 	for (const [title, count] of [['Apprendre', 11], ['Déguster', 4], ['Boire', 2], ['Fun Facts', 2]] as const) {
@@ -467,11 +469,18 @@ test('les bouteilles recommandées se rangent en quatre onglets, avec leurs fait
 	await expect(page.getByRole('button', { name: 'Moins de 10' })).toHaveAttribute('aria-pressed', 'true');
 	const cards = page.getByRole('list', { name: 'Moins de 10' }).getByRole('listitem');
 	await expect(cards).toHaveCount(5);
-	await expect(cards.first().locator('dt')).toHaveText(['Région', 'Appellation', 'Cépages', 'Millésime', 'Domaine', 'Vigneron', 'Prix']);
-	await expect(cards.first().getByRole('img', { name: 'Rhône sur la carte de France' })).toBeAttached();
+	await expect(cards.first().locator('dt')).toHaveText(['Appellation', 'Cépages', 'Millésime', 'Domaine', 'Vigneron', 'Région', 'Prix']);
+	await expect(page.getByRole('heading', { level: 1, name: 'Trouver une bouteille' })).toBeInViewport({ ratio: 1 });
+	await expect(cards.first().locator('svg[data-region="Rhône"]')).toBeVisible();
 	await expect(page.getByText('Emma')).toHaveCount(0);
-	// Une bouteille à la fois : le bouton mène à la suivante.
-	await page.getByRole('button', { name: /^Bouteille 1 sur 5/ }).click();
+	// Une bouteille à la fois : la barre et les ronds, sous elle, mènent aux autres. Aucune flèche.
+	const dots = page.getByRole('navigation', { name: 'Bouteilles' });
+	await expect(dots.locator('svg')).toHaveCount(0);
+	const bottle = (await cards.first().getByRole('img', { name: /^Bouteille/ }).boundingBox())!;
+	const place = (await dots.boundingBox())!;
+	expect(place.y).toBeGreaterThanOrEqual(bottle.y + bottle.height);
+	expect(place.y + place.height).toBeLessThan((await page.getByRole('navigation', { name: 'Navigation principale' }).boundingBox())!.y);
+	await dots.getByRole('button', { name: 'Bouteille 2 sur 5' }).click();
 	await expect(cards.nth(1).getByRole('heading')).toBeInViewport({ ratio: 0.9 });
 	await page.getByRole('button', { name: 'Plus de 100' }).click();
 	await expect(page.getByText('Pas de donnée à date')).toBeVisible();

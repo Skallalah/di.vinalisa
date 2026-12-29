@@ -19,7 +19,7 @@
 </script>
 
 <section data-page>
-	<h1 class="visually-hidden">Trouver une bouteille</h1>
+	<h1>Trouver une bouteille</h1>
 	<IconTabs bind:value={sparkles} label="Budget" options={recommendationShelves.map(({ sparkles, budget }) => ({ id: sparkles, name: budget }))}>
 		{#snippet icon(id)}<BudgetIcon sparkles={id} />{/snippet}
 	</IconTabs>
@@ -34,8 +34,19 @@
 		display: flex;
 		flex-direction: column;
 		min-height: calc(100svh - var(--bottom-height));
-		padding: calc(66px + env(safe-area-inset-top)) var(--gutter) 0;
+		padding: env(safe-area-inset-top) var(--gutter) 0;
 		scroll-snap-align: start;
+	}
+	/* Sur la ligne du bouton retour, comme le titre d'une rubrique. */
+	h1 {
+		display: grid;
+		align-items: center;
+		height: 74px;
+		padding-left: 50px;
+		font-size: min(34px, (min(100vw, var(--page-width)) - 50px - 2 * var(--gutter)) / 8.7);
+		line-height: 1;
+		letter-spacing: -0.035em;
+		white-space: nowrap;
 	}
 	.empty {
 		flex: 1;

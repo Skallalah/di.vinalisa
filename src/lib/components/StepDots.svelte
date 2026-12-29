@@ -53,11 +53,17 @@
 	.vertical {
 		flex-direction: column;
 	}
+	.vertical .step {
+		flex: none;
+		width: 26px;
+		min-height: 26px;
+	}
 	.step {
 		display: grid;
 		place-items: center;
-		min-width: 24px;
-		min-height: 26px;
+		/* Quand ils sont nombreux, ils se serrent pour tenir sur la ligne. */
+		flex: 0 1 18px;
+		min-height: 30px;
 		padding: 0;
 	}
 	.large .step {
@@ -70,7 +76,7 @@
 		gap: min(6px, 1.2vw);
 	}
 	.still .step {
-		min-width: 0;
+		flex: none;
 		min-height: 0;
 	}
 	i {
@@ -87,6 +93,9 @@
 	}
 	.here i {
 		width: var(--bar);
+	}
+	.here {
+		flex-shrink: 0;
 	}
 	.vertical .here i {
 		width: var(--dot);

@@ -1,42 +1,41 @@
 <script lang="ts">
 	import type { Recommendation } from '#lib/domain/recommendations.ts';
-	import Icon from '../Icon.svelte';
 	import StepDots from '../StepDots.svelte';
 	import RecommendationCard from './RecommendationCard.svelte';
 
-	/** Une rangée de bouteilles : une à la fois, qu'on fait glisser de côté. */
+	/** Une rangée de bouteilles : une à la fois, qu'on fait glisser de côté. Les ronds, sous la bouteille, disent qu'il y en a d'autres. */
 	let { label, picks }: { label: string; picks: readonly Recommendation[] } = $props();
 	let row: HTMLElement;
 	let current = $state(0);
 	const follow = () => (current = Math.round(row.scrollLeft / row.clientWidth));
-	function next() {
+	function show(index: number) {
 		const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		row.scrollTo({ left: ((current + 1) % picks.length) * row.clientWidth, behavior: isStill ? 'instant' : 'smooth' });
+		row.scrollTo({ left: index * row.clientWidth, behavior: isStill ? 'instant' : 'smooth' });
 	}
 </script>
 
 <div class="shelf">
-	<!-- Au-dessus de la bouteille : en bas, le « + » de la barre le couvrirait sur un petit téléphone. -->
-	{#if picks.length > 1}
-		<button onclick={next}>
-			<StepDots count={picks.length} {current} />
-			<span class="visually-hidden">Bouteille {current + 1} sur {picks.length}, voir la suivante</span>
-			<Icon name="next" />
-		</button>
-	{/if}
 	<ul aria-label={label} bind:this={row} onscroll={follow}>
 		{#each picks as pick (pick.wine.id)}<li><RecommendationCard {pick} /></li>{/each}
 	</ul>
+	{#if picks.length > 1}
+		<nav aria-label="Bouteilles">
+			<StepDots count={picks.length} {current} onselect={show} nameOf={(index) => `Bouteille ${index + 1} sur ${picks.length}`} />
+		</nav>
+	{/if}
 </div>
 
 <style>
 	.shelf {
-		display: grid;
+		/* Le nom, puis la bouteille : elle prend la hauteur qui reste, ses ronds tiennent toujours à l'écran. */
+		--name-height: 64px;
+		--bottle-height: clamp(280px, 100svh - var(--bottom-height) - 268px - env(safe-area-inset-top), 540px);
+		--bottle-width: 42%;
+		position: relative;
 		margin-inline: calc(-1 * var(--gutter));
 	}
 	ul {
 		display: flex;
-		margin-top: clamp(0px, 2svh - 10px, 14px);
 		overflow-x: auto;
 		scroll-snap-type: x mandatory;
 		scrollbar-width: none;
@@ -46,12 +45,10 @@
 		scroll-snap-align: start;
 		scroll-snap-stop: always;
 	}
-	button {
-		display: flex;
-		align-items: center;
-		justify-self: center;
-		gap: 12px;
-		min-height: 44px;
-		padding-inline: 12px;
+	nav {
+		position: absolute;
+		top: calc(var(--name-height) + var(--bottle-height) + 6px);
+		left: var(--gutter);
+		width: calc((100% - 2 * var(--gutter)) * 0.42);
 	}
 </style>

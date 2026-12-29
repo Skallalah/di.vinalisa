@@ -8,12 +8,7 @@ async function openRegion(page: Page, region: string) {
 }
 async function showGroup(page: Page, name: string) {
 	const heading = page.locator('[aria-hidden=false]').getByRole('heading', { level: 2, name });
-	const next = page.getByRole('button', { name: 'Groupe suivant' });
-	for (let tries = 0; tries < 14 && !(await heading.count()); tries++) {
-		const before = await page.getByRole('status').innerText();
-		await next.click();
-		await expect(page.getByRole('status')).not.toHaveText(before);
-	}
+	await page.getByRole('main').getByRole('navigation').getByRole('button', { name, exact: true }).click();
 	await expect(heading).toBeVisible();
 }
 /** Les rangées de la collection : rouges, blancs, effervescents. */

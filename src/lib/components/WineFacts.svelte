@@ -1,23 +1,27 @@
 <script lang="ts">
 	import { formatGrapes, formatPrice, priceRangeNames } from '#lib/domain/format.ts';
 	import type { Wine } from '#lib/domain/wine.ts';
+	import { regionNames } from '#lib/domain/regions.ts';
 	import type { Sparkles } from '#lib/domain/recommendations.ts';
 	import BudgetIcon from './BudgetIcon.svelte';
+	import RegionMiniMap from './library/RegionMiniMap.svelte';
 	import NoData from './NoData.svelte';
 	import PriceIcon from './PriceIcon.svelte';
 
 	/** L'étiquette du vin, toujours avec les mêmes lignes : ce qui manque se voit. */
-	let { wine, sparkles, extra = [] }: { wine: Wine; /** Le dessin du budget, à côté du prix. */ sparkles?: Sparkles; extra?: [string, string | undefined][] } = $props();
+	let { wine, sparkles, isMapped = false, extra = [] }: { wine: Wine; /** La région sur le petit plan de la France, juste avant le prix. */ isMapped?: boolean; /** Le dessin du budget, à côté du prix. */ sparkles?: Sparkles; extra?: [string, string | undefined][] } = $props();
 
+	const region = $derived(isMapped ? regionNames.find((name) => name === wine.region) : undefined);
 	const facts = $derived(
 		(
 			[
-				['Région', wine.region],
+				...(isMapped ? [] : [['Région', wine.region] as const]),
 				[wine.designation && !wine.appellation ? 'Mention' : 'Appellation', wine.appellation ?? wine.designation],
 				[wine.grapes.length > 1 ? 'Cépages' : 'Cépage', formatGrapes(wine.grapes)],
 				['Millésime', wine.vintage?.toString()],
 				['Domaine', wine.estate],
 				['Vigneron', wine.winemaker],
+				...(isMapped ? [['Région', wine.region] as const] : []),
 				['Prix', wine.priceEuros === undefined ? wine.priceRange && priceRangeNames[wine.priceRange] : formatPrice(wine.priceEuros)],
 				['À vérifier', wine.sourceNote],
 				...extra
@@ -30,13 +34,14 @@
 	{#each facts as [label, value], index (label)}
 		<div style:--index={index}>
 			<dt>{label}</dt>
-			<dd>{#if label === 'Prix' && sparkles !== undefined}<BudgetIcon {sparkles} size={46} />{:else if label === 'Prix' && wine.priceRange}<PriceIcon range={wine.priceRange} size={34} />{/if}{#if value}{value}{:else}<NoData />{/if}</dd>
+			<dd>{#if label === 'Région' && region}<RegionMiniMap {region} size={80} />{/if}{#if label === 'Prix' && sparkles !== undefined}<BudgetIcon {sparkles} size={46} />{:else if label === 'Prix' && wine.priceRange}<PriceIcon range={wine.priceRange} size={34} />{/if}{#if value}{value}{:else}<NoData />{/if}</dd>
 		</div>
 	{/each}
 </dl>
 
 <style>
 	dl {
+		--land: rgb(255 255 255 / 0.62);
 		display: grid;
 		gap: var(--fact-gap, 14px);
 		width: 100%;
