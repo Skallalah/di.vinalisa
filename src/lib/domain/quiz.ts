@@ -3,7 +3,7 @@ import { aromaFamiliesOf } from './aromas.ts';
 import { normalizeGrape, normalizeRegion } from './collection.ts';
 import { famousGrapes } from './evening-options.ts';
 import { colorOf } from './evening.ts';
-import { bottleSizes, corks, grapeRankings, hueNotes, sheets, vineyardDates, winemaking, type WinemakingScene } from './library.ts';
+import { bottleSizes, corks, grapeRankings, hueNotes, sheets, vineyardDates, stepDrawings, winemaking } from './library.ts';
 import type { DrawingName } from '../design/drawings/index.ts';
 import { regionGuides, regionSlug } from './region-guide.ts';
 import { regionNames, type RegionName } from './regions.ts';
@@ -132,9 +132,6 @@ function askMarkers(): QuizTopic[] {
 
 const amount = new Intl.NumberFormat('fr-FR');
 /** Le dessin d'infographie qui accompagne chaque étape de la vinification. */
-const stepDrawings: Record<WinemakingScene, DrawingName> = {
-	harvest: 'panier', crush: 'fouloir', macerate: 'cuve', steep: 'barrique', press: 'pressoir', settle: 'thermometre', ferment: 'cuve', age: 'futs', filter: 'filtre', bottle: 'bouteilles'
-};
 const litersOf = (liters: number) => `${amount.format(liters)} L`;
 
 function askResources(): QuizTopic[] {

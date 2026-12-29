@@ -288,8 +288,9 @@ class Vat implements Station {
 		});
 		if (scene === 'macerate') {
 			const y = top - 26 + this.plunge * 74;
-			brush.line(`M180 ${y - 150}V${y}`, 5);
-			brush.line(`M180 ${y - 150}V${y}`, 1.6, paperLine);
+			const grip = Math.max(16, y - 120);
+			brush.line(`M180 ${grip}V${y}`, 5);
+			brush.line(`M180 ${grip}V${y}`, 1.6, paperLine);
 			brush.shape(`M128 ${y}H232v8H128z`, '#CDBFB2');
 		}
 		brush.line('M84 98V254q0 16 16 16H260q16 0 16-16V98M76 98h16M268 98h16');
@@ -635,8 +636,8 @@ class Bottling implements Station {
 		const fill = ease(beat / 2.3);
 		const gap = 92;
 		// Le tapis.
-		brush.shape(`M-20 ${floor - 22}H380v14H-20z`, '#CDBFB2');
-		for (let index = -1; index < 14; index++) brush.fine(`M${index * 30 + ((turn * gap + glide * gap) % 30) - 6} ${floor - 9}l5-12`);
+		brush.shape(`M-140 ${floor - 22}H500v14H-140z`, '#CDBFB2');
+		for (let index = -5; index < 17; index++) brush.fine(`M${index * 30 + ((turn * gap + glide * gap) % 30) - 6} ${floor - 9}l5-12`);
 		brush.line(`M40 ${floor - 8}V${floor}M180 ${floor - 8}V${floor}M320 ${floor - 8}V${floor}`);
 		for (let place = -3; place <= 3; place++) {
 			const x = 134 + place * gap + glide * gap;

@@ -1,23 +1,37 @@
-// Grave les cinq portraits en trois tons : bordeaux (ombre), le fond de la page (demi-teinte), blanc (lumière).
-// usage : node scripts/portraits/render.mjs DOSSIER_DES_SOURCES   (voir docs/dessins.md ; demande ImageMagick)
+// Grave les cinq portraits, détourés à côté de ce fichier, en cinq tons de la charte sur un fond clair.
+// usage : node scripts/portraits/render.mjs   (demande ImageMagick ; voir docs/dessins.md)
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { trace } from './engrave.mjs';
 
-const sources = process.argv[2];
 const side = 900;
+/** De la demi-teinte à l'ombre : terre cuite claire, terre cuite, bordeaux, bordeaux presque noir. La lumière est blanche. */
+const inks = ['#E2BDB4', '#B66A63', '#651B1B', '#26080A'];
+/** Les taches plus petites disparaissent. */
+const smallest = [5, 3, 3, 10];
 const portraits = JSON.parse(readFileSync(new URL('./people.json', import.meta.url), 'utf8'));
 const work = mkdtempSync(join(tmpdir(), 'portraits-'));
 
-for (const [name, { src, crop, pre, k, b, lo, hi, eps, min, minDark = min }] of Object.entries(portraits)) {
-	const raw = join(work, `${name}.gray`);
-	execFileSync('magick', [join(sources, src), '-crop', crop, '+repage', '-resize', `${side}x${side}!`, '-colorspace', 'gray', ...pre.split(' '), '-kuwahara', `${k}`, '-blur', `0x${b}`, '-depth', '8', raw]);
-	const gray = readFileSync(raw);
-	// Hors de la médaille : rien.
-	for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) if (Math.hypot(x - side / 2, y - side / 2) > side * 0.487) gray[y * side + x] = Math.round((lo + hi) / 2);
-	const [dark, light] = [trace(gray, side, lo, true, minDark, eps), trace(gray, side, hi, false, min, eps)];
-	writeFileSync(new URL(`../../static/portraits/${name}.svg`, import.meta.url), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><g fill-rule="evenodd"><path fill="#651B1B" d="${dark}"/><path fill="#fff" d="${light}"/></g><circle cx="100" cy="100" r="98.5" fill="none" stroke="#fff" stroke-width="2"/></svg>`);
-	console.log(name, dark.length + light.length);
+for (const [name, { levels, blur, tones }] of Object.entries(portraits)) {
+	const source = fileURLToPath(new URL(`./${name}.webp`, import.meta.url));
+	const read = (...options) => {
+		const raw = join(work, `${name}.gray`);
+		execFileSync('magick', [source, ...options, '-depth', '8', `gray:${raw}`]);
+		return readFileSync(raw);
+	};
+	const figure = read('-alpha', 'extract', '-blur', '0x1.5');
+	const gray = read('-alpha', 'off', '-colorspace', 'gray', ...levels.split(' '), '-kuwahara', '3', '-blur', `0x${blur}`);
+	// Autour du personnage : rien.
+	for (let index = 0; index < gray.length; index++) {
+		const part = Math.min(1, Math.max(0, (figure[index] - 90) / 75));
+		gray[index] = Math.round(gray[index] * part + 255 * (1 - part));
+	}
+	const layers = [['#fff', trace(figure, side, 128, false, 20, 1.4)], ...tones.map((tone, index) => [inks[index], trace(gray, side, tone, true, smallest[index], 1.5)])];
+	writeFileSync(
+		new URL(`../../static/portraits/${name}.svg`, import.meta.url),
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><clipPath id="m"><circle cx="100" cy="100" r="98"/></clipPath><circle cx="100" cy="100" r="98" fill="#E6DBD1"/><g fill-rule="evenodd" clip-path="url(#m)">${layers.map(([ink, d]) => `<path fill="${ink}" d="${d}"/>`).join('')}</g><circle cx="100" cy="100" r="98" fill="none" stroke="#fff" stroke-width="3"/></svg>`
+	);
 }

@@ -224,7 +224,18 @@ test('la cave suit l’étape lue, et changer de couleur garde l’étape', asyn
 	const scene = page.locator('[data-scene]');
 	const steps = page.getByRole('list', { name: 'Étapes' }).locator('[data-page]');
 	await expect(steps).toHaveCount(7);
-	await page.getByRole('button', { name: 'Page 4 sur 8' }).click();
+	const path = page.getByRole('list', { name: 'Parcours de la vinification' }).getByRole('button');
+	await expect(path).toHaveCount(7);
+	await page.getByRole('button', { name: 'Page 2 sur 8' }).click();
+	await path.nth(2).click();
+	await expect(path.nth(2)).toHaveAccessibleName('Étape 3 : Cuvaison');
+	await expect(path.nth(2)).toHaveAttribute('aria-current', 'step');
+	// Le parcours remplace les traits de droite, et l'étape se lit au-dessus de la cave.
+	await expect(page.getByRole('navigation', { name: 'Pages' })).toBeHidden();
+	await expect.poll(async () => {
+		const text = (await steps.nth(2).getByText('Pigeage ou remontage').boundingBox())!;
+		return text.y + text.height <= (await scene.boundingBox())!.y + 24;
+	}).toBe(true);
 	await expect(scene).toHaveAttribute('data-scene', 'macerate');
 	await expect(steps.nth(2)).toHaveCSS('opacity', '1');
 	await expect(steps.nth(3)).toHaveCSS('opacity', '0');

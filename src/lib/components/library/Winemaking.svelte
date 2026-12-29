@@ -5,13 +5,14 @@
 
 <script lang="ts">
 	import { typeset } from '#lib/domain/format.ts';
-	import { winemaking, type WineStyle } from '#lib/domain/library.ts';
+	import { stepDrawings, winemaking, type WineStyle } from '#lib/domain/library.ts';
 	import { wineStyles } from '#lib/design/wine-styles.ts';
+	import Drawing from '../Drawing.svelte';
 	import CellarStage from './CellarStage.svelte';
 
 	/**
-	 * L'infographie de la vinification, étape par étape. La cave reste au milieu de l'écran pendant qu'on fait défiler :
-	 * on y marche d'un poste à l'autre, et le texte de l'étape change dessous. Les trois couleurs ont autant d'étapes : en changer garde la sienne,
+	 * L'infographie de la vinification, étape par étape. En haut, le parcours en miniature ; dessous, l'étape lue ; en bas, la cave,
+	 * où l'on marche d'un poste à l'autre en faisant défiler. Les trois couleurs ont autant d'étapes : en changer garde la sienne,
 	 * et on compare.
 	 */
 	const styles: readonly { id: WineStyle; title: string }[] = [
@@ -40,11 +41,14 @@
 		current = Math.round(progress);
 	}
 	$effect(follow);
+	function goTo(index: number) {
+		list.children[index].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+	}
 </script>
 
 <svelte:window onscroll={follow} />
 
-<section>
+<section data-own-path>
 	<div class="stage">
 		<h2>La vinification <em>{title}</em></h2>
 		<fieldset>
@@ -56,9 +60,18 @@
 				</label>
 			{/each}
 		</fieldset>
+		<ol class="path" aria-label="Parcours de la vinification" style:--steps={steps.length}>
+			{#each steps as { title }, index (index)}
+				<li class={{ done: index < current }}>
+					<button aria-label="Étape {index + 1} : {title}" aria-current={index === current ? 'step' : undefined} onclick={() => goTo(index)}>
+						<Drawing name={stepDrawings[scenes[index]]} size={30} />
+					</button>
+				</li>
+			{/each}
+		</ol>
 		<div class="scene" data-scene={scenes[current]}><CellarStage {style} {scenes} {progress} /></div>
 	</div>
-	<ol aria-label="Étapes" bind:this={list}>
+	<ol class="steps" aria-label="Étapes" bind:this={list}>
 		{#each steps as { title, text, vessels, stages, choices }, index (index)}
 			<li data-page class={{ current: index === current }}>
 				<p class="rank">Étape {index + 1} sur {steps.length}{#if vessels}<span>, {vessels.charAt(0).toLowerCase() + vessels.slice(1)}</span>{/if}</p>
@@ -82,7 +95,9 @@
 <style>
 	section {
 		--screen: max(540px, calc(100svh - var(--bottom-height)));
-		--stage: calc(var(--screen) * 0.7);
+		/* Du haut de l'écran au texte ; puis la place du texte, au-dessus de la cave. */
+		--head: 186px;
+		--text: clamp(166px, var(--screen) * 0.235, 190px);
 		position: relative;
 	}
 	.stage {
@@ -90,9 +105,16 @@
 		top: 0;
 		z-index: 1;
 		display: grid;
-		grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
-		height: var(--stage);
+		grid-template: auto auto auto minmax(0, 1fr) / minmax(0, 1fr);
+		height: var(--screen);
 		padding: calc(16px + env(safe-area-inset-top)) var(--gutter) 0;
+		/* Elle passe devant le texte de l'étape : le doigt doit pouvoir le toucher à travers. */
+		pointer-events: none;
+	}
+	fieldset,
+	.path,
+	.scene {
+		pointer-events: auto;
 	}
 	h2 {
 		padding-left: 52px;
@@ -149,18 +171,97 @@
 	label:has(:focus-visible) {
 		outline: 3px solid var(--color-terracotta);
 	}
+	/* Le chemin : un trait d'une miniature à l'autre, une flèche au milieu. Il se colore à mesure qu'on avance. */
+	.path {
+		display: grid;
+		grid-template-columns: repeat(var(--steps), 1fr);
+		margin: 6px -12px 0;
+	}
+	.path li {
+		position: relative;
+		display: grid;
+		justify-items: center;
+	}
+	.path li + li::before,
+	.path li + li::after {
+		content: '';
+		position: absolute;
+		top: 22px;
+		left: 0;
+		color: rgb(94 68 59 / 0.45);
+		transition: color var(--motion-base);
+	}
+	.path li + li::before {
+		width: 11px;
+		border-top: 2px solid;
+		translate: -50% -1px;
+	}
+	.path li + li::after {
+		width: 6px;
+		height: 6px;
+		border: solid;
+		border-width: 2px 2px 0 0;
+		translate: 0 -50%;
+		rotate: 45deg;
+	}
+	.path :is(.done + li, .done)::before,
+	.path :is(.done + li, .done)::after {
+		color: var(--color-wine);
+	}
+	.path button {
+		position: relative;
+		z-index: 0;
+		display: grid;
+		place-items: center;
+		width: 100%;
+		height: 44px;
+		padding: 0;
+		border-radius: 0;
+		background: none;
+		opacity: 0.5;
+		transition:
+			opacity var(--motion-base),
+			color var(--motion-base);
+	}
+	.path .done button {
+		opacity: 1;
+	}
+	/* L'étape lue : la miniature passe en blanc sur un pavé bordeaux, penché comme le logo. */
+	.path button::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: 0 6px;
+		border-radius: 9px;
+		background: var(--color-wine);
+		transform: skewX(-10deg) scale(0.6);
+		opacity: 0;
+		transition:
+			opacity var(--motion-base),
+			transform var(--motion-base) var(--motion-spring);
+	}
+	.path [aria-current] {
+		--solid-ink: var(--color-terracotta);
+		color: #fff;
+		opacity: 1;
+	}
+	.path [aria-current]::before {
+		transform: skewX(-10deg);
+		opacity: 1;
+	}
 	.scene {
 		min-height: 0;
-		margin-inline: calc(-1 * var(--gutter));
+		margin: var(--text) calc(-1 * var(--gutter)) 0;
 	}
-	ol {
-		margin-top: calc(-1 * var(--stage));
+	.steps {
+		margin-top: calc(-1 * var(--screen));
 	}
-	ol > li {
+	.steps > li {
+		position: relative;
 		min-height: var(--screen);
-		padding: calc(var(--stage) + 6px) var(--gutter) 8px;
+		padding: calc(var(--head) + env(safe-area-inset-top)) var(--gutter) 0;
 		scroll-snap-align: start;
-		/* Le texte d'une autre étape ne passe pas sous la coupe : il s'efface avant. */
+		/* Le texte d'une autre étape ne passe pas sous le parcours : il s'efface avant. */
 		opacity: 0;
 		transition: opacity var(--motion-base);
 	}
@@ -207,7 +308,7 @@
 		gap: 10px;
 		margin: 10px -6px 0;
 	}
-	button {
+	.ways button {
 		padding: 10px 13px 12px;
 		font-size: 15px;
 		line-height: 1.3;
@@ -218,13 +319,10 @@
 			background var(--motion-base),
 			color var(--motion-base);
 	}
-	button strong {
+	.ways strong {
 		margin-bottom: 3px;
 	}
 	@media (max-height: 720px) {
-		section {
-			--stage: calc(var(--screen) * 0.61);
-		}
 		h3 {
 			font-size: 28px;
 		}
@@ -238,19 +336,16 @@
 		.ways {
 			margin-top: 9px;
 		}
-		button {
+		.ways button {
 			padding: 9px 12px 10px;
 			font-size: 15px;
 		}
-		button strong {
+		.ways strong {
 			margin-bottom: 2px;
 			font-size: 16px;
 		}
-		ol > li {
-			padding-top: calc(var(--stage) + 2px);
-		}
 	}
-	[aria-pressed='true'] {
+	.ways [aria-pressed='true'] {
 		background: var(--color-wine);
 		color: #fff;
 	}

@@ -46,10 +46,9 @@ export function createCellar(canvas: HTMLCanvasElement, { reducedMotion }: { red
 	let previous = 0;
 	let late = 0;
 
-	/** La règle des étapes borde l'écran à droite : la cave lui laisse sa place. */
-	const scale = () => Math.min((size.width - 28) / span, size.height / tall);
+	const scale = () => Math.min((size.width - 12) / span, size.height / tall);
 	const top = () => (size.height - tall * scale()) * 0.86;
-	const middle = () => size.width / 2 - 5;
+	const middle = () => size.width / 2;
 	const stride = () => Math.max(span + 60, size.width / scale() + 30);
 	const cameraGoal = () => {
 		const from = clamp(Math.floor(progress), 0, scenes.length - 1);

@@ -323,6 +323,10 @@ export const grapeProfiles: Record<string, GrapeProfile> = {
 export type WineStyle = 'red' | 'white' | 'rose';
 /** Ce que la coupe montre à une étape de la vinification. */
 export type WinemakingScene = 'harvest' | 'crush' | 'macerate' | 'steep' | 'press' | 'settle' | 'ferment' | 'age' | 'filter' | 'bottle';
+/** La miniature de chaque étape, sur le parcours de la vinification comme dans le quiz. */
+export const stepDrawings: Record<WinemakingScene, DrawingName> = {
+	harvest: 'panier', crush: 'fouloir', macerate: 'cuve', steep: 'cuve', press: 'pressoir', settle: 'thermometre', ferment: 'cuve', age: 'futs', filter: 'filtre', bottle: 'bouteilles'
+};
 export interface WinemakingStep {
 	title: string;
 	scene: WinemakingScene;
