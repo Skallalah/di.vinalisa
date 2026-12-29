@@ -13,6 +13,7 @@
 	 * « La robe », d'après les trois infographies. Le verre montre ce que le texte dit : on change sa couleur,
 	 * on le trouble, on le fait tourner pour voir ses larmes.
 	 */
+	const table = '#ede1d8';
 	const [colorCriterion, clarityCriterion, legsCriterion] = robeCriteria;
 
 	const hues = $state<Record<WineColor, RobeHue>>({ red: 'grenat', white: 'jaune-or' });
@@ -44,8 +45,8 @@
 <ColorSwitch bind:color={tasteColor.current} of="wines" />
 
 <Band title={colorCriterion.title} text={typeset(colorCriterion.text)}>
-	<div class="stage">
-		<div class="big"><WineGlass {robe} isSeamless framing={{ x: 0.5, y: 0.5, width: 208 }} /></div>
+	<div class="stage" style:--solid={table}>
+		<div class="big"><WineGlass {robe} ground={table} framing={{ x: 0.5, y: 0.5, width: 208 }} /></div>
 		<HuePicker {color} value={hue.id} onchange={(id) => (hues[color] = id)} />
 		<p class="ends"><span>Vin jeune</span><span>Vieux vin</span></p>
 		<div class="note" aria-live="polite">
@@ -57,15 +58,15 @@
 </Band>
 
 <Band title={clarityCriterion.title} text={typeset(clarityCriterion.text)}>
-	<div class="stage side">
-		<div class="small"><WineGlass robe={{ ...robe, intensity: 3, clarity: clarityCase ? 1 : 5 }} isSeamless framing={{ x: 0.5, y: 0.52, width: 142 }} /></div>
+	<div class="stage side" style:--solid={table}>
+		<div class="small"><WineGlass robe={{ ...robe, intensity: 3, clarity: clarityCase ? 1 : 5 }} ground={table} framing={{ x: 0.5, y: 0.52, width: 142 }} /></div>
 		{@render choices(clarityCriterion, clarityCase, (index) => (clarityCase = index))}
 	</div>
 </Band>
 
 <Band title={legsCriterion.title} text={typeset(legsCriterion.text)}>
-	<div class="stage side">
-		<div class="small" {@attach swirlOnce}><WineGlass bind:this={legsGlass} robe={{ ...robe, viscosity: legsCase ? 2 : 5 }} isSeamless framing={{ x: 0.5, y: 0.52, width: 142 }} /></div>
+	<div class="stage side" style:--solid={table}>
+		<div class="small" {@attach swirlOnce}><WineGlass bind:this={legsGlass} robe={{ ...robe, viscosity: legsCase ? 2 : 5 }} ground={table} framing={{ x: 0.5, y: 0.52, width: 142 }} /></div>
 		{@render choices(legsCriterion, legsCase, showLegs)}
 	</div>
 </Band>
@@ -81,7 +82,6 @@
 <style>
 	/* Une table claire : sur du bordeaux, on jugerait mal la couleur d'un vin. */
 	.stage {
-		--solid: #ede1d8;
 		--rule: rgb(101 27 27 / 0.25);
 		margin-inline: calc(-1 * var(--gutter));
 		padding: 34px var(--gutter) 40px;
@@ -97,7 +97,7 @@
 		height: 316px;
 		margin-inline: calc(-1 * var(--gutter));
 	}
-	/* La jambe du verre s'efface vers les teintes. Un masque isolerait le verre, et son fond blanc se verrait. */
+	/* La jambe du verre s'efface vers les teintes. */
 	:is(.big, .small)::after {
 		content: '';
 		position: absolute;

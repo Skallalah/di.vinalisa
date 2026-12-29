@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { colors } from '#lib/design/tokens.ts';
 	import type { BottleStyle, RegionGuide } from '#lib/domain/region-guide.ts';
 	import { computeRobeAppearance, type Robe, type RobeAppearance } from '#lib/domain/robe.ts';
 	import WineGlass from '../WineGlass.svelte';
@@ -38,7 +39,7 @@
 				<WineGlass
 					robe={styles[style].robe}
 					appearance={styles[style].appearance}
-					isSeamless
+					ground={colors.linen}
 					framing={{ x: 0.5, y: 0.34, width: bowl }}
 					fill={level(percent)}
 					isInteractive={false}

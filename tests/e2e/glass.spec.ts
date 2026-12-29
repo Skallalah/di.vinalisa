@@ -45,3 +45,22 @@ test('si le contexte graphique est perdu, la saisie continue', async ({ page }) 
 	await page.getByRole('radio', { name: 'Tuilé' }).check({ force: true });
 	await expect(glass.locator('img')).toHaveAttribute('src', '/di.vinalisa/robes/tuile.webp');
 });
+
+test('le verre se dessine sur la couleur de sa page, sans compter sur un mélange du navigateur', async ({ page }) => {
+	// Sur certains téléphones, un verre dessiné sur blanc puis multiplié laissait un grand fond blanc.
+	const grounds = (path: string) =>
+		test.step(path, async () => {
+			await page.goto(path);
+			const glasses = page.locator('[data-renderer]');
+			await expect(glasses.first()).toBeAttached();
+			return glasses.evaluateAll((all) =>
+				all.map((glass) => {
+					const { backgroundColor, mixBlendMode } = getComputedStyle(glass);
+					return `${backgroundColor} ${mixBlendMode}`;
+				})
+			);
+		});
+	expect(await grounds('/deguster')).toEqual(['rgb(235, 203, 194) normal', 'rgb(242, 230, 217) normal']);
+	expect(new Set(await grounds('/ressources/observer-la-robe'))).toEqual(new Set(['rgb(237, 225, 216) normal']));
+	expect(new Set(await grounds('/ressources/vignoble-francais'))).toEqual(new Set(['rgb(237, 231, 224) normal']));
+});

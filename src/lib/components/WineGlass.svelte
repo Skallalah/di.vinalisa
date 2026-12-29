@@ -14,7 +14,7 @@
 		robe,
 		appearance = computeRobeAppearance(robe),
 		mood: ownMood = universes.tasting,
-		isSeamless = false,
+		ground,
 		framing,
 		fill,
 		pourOnStart = false,
@@ -26,8 +26,8 @@
 		/** Un vin hors des huit teintes de la charte : rosé, effervescent, liquoreux. */
 		appearance?: RobeAppearance;
 		mood?: Mood;
-		/** Posé sur une page claire : dessiné sur blanc puis multiplié, son fond se voit à travers, sans couture. */
-		isSeamless?: boolean;
+		/** Posé au milieu d'une page claire : la couleur de cette page. Ses bords s'y fondent, sans couture. */
+		ground?: string;
 		framing: GlassFraming;
 		/** De 0 à 1 ; servi normalement si absent. */
 		fill?: number;
@@ -39,8 +39,7 @@
 		isLive?: boolean;
 	} = $props();
 
-	const white: Mood = { ...flatMood(universes.tasting), palette: ['#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#FFFFFF'] };
-	const mood = $derived(isSeamless ? white : ownMood);
+	const mood = $derived(ground ? flatMood({ ...universes.tasting, palette: [ground, ground, ground, ground, ground] }) : ownMood);
 
 	export const swirl = () => scene?.swirl();
 
@@ -99,7 +98,7 @@
 </script>
 
 <div
-	class={['glass', { interactive: isInteractive, seamless: isSeamless }]}
+	class={['glass', { interactive: isInteractive, seamless: ground }]}
 	style:background={mood.palette[0]}
 	data-renderer={renderer}
 	aria-hidden="true"
@@ -129,10 +128,12 @@
 		inset: 0;
 		overflow: hidden;
 	}
-	/* Le studio du verre assourdit un peu le blanc : on le ramène au blanc pur, qui s'efface en multipliant. */
+	/* Pas de mix-blend-mode ici : certains téléphones l'ignorent sur un dessin 3D, et laissent un fond plein. */
 	.seamless {
-		filter: brightness(1.07);
-		mix-blend-mode: multiply;
+		mask:
+			linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent),
+			linear-gradient(transparent, #000 7%, #000 93%, transparent);
+		mask-composite: intersect;
 	}
 	.interactive {
 		touch-action: pan-y;
