@@ -1,5 +1,5 @@
 import { leaf, petals, ray } from '../aroma-shapes.ts';
-import { bunch, circle, ellipse, leafLayers, rows, step, vineLeaf, type Layer, type Sketch } from './pen.ts';
+import { bunch, circle, ellipse, leafLayers, placed, rows, step, vineLeaf, type Layer, type Sketch } from './pen.ts';
 
 const n = (value: number) => Math.round(value * 10) / 10;
 
@@ -54,6 +54,72 @@ const vineyardRows = (y: number, bottom: number, x = 80, half = 74) =>
 
 const cork = (top: number, bottom: number, x: number, rx: number, ry: number) =>
 	`M${x - rx} ${top}a${rx} ${ry} 0 0 1 ${2 * rx} 0V${bottom}a${rx} ${ry} 0 0 1 ${-2 * rx} 0z`;
+
+/** Notre rat, assis, le museau au-dessus de son verre. */
+const rat: Layer[] = [
+	['line', 'M112 128C140 134 156 120 152 104S130 92 134 80'],
+	['shape', 'M58 126C52 108 60 92 66 78C54 74 42 70 32 60C28 56 30 52 35 50C46 44 54 36 66 32C84 26 96 38 100 52C122 64 134 92 124 116C122 124 116 128 108 128H64z'],
+	['shape', circle(82, 26, 15)],
+	['solid', circle(82, 26, 9)],
+	['line', 'M66 32a12 12 0 0 1 8-12'],
+	['solid', `${circle(57, 49, 3.400)}M28 57a5 5 0 1 1 6 4z`],
+	['fine', 'M38 60L16 54M38 62L14 64M40 65L20 74'],
+	['line', 'M108 128c-10 0-16-8-14-18s12-16 20-12M92 128H72q-6 0-6-4'],
+	...wineGlass(36, 82, 0.62),
+	['shape', 'M72 82C62 84 54 90 46 92q-4 3 0 6c12 2 24-2 32-8'],
+	['line', 'M46 92l-3 1M46 98l-3 0']
+];
+/** L'étincelle des budgets, la même que dans les onglets. */
+const spark = (x: number, y: number, scale: number) => placed([['ink', 'M0 -10C.6 -2 2 -.6 10 0C2 .6 .6 2 0 10C-.6 2 -2 .6 -10 0C-2 -.6 -.6 -2 0 -10Z']], x, y, scale);
+
+/** Une bouteille de face : son vin, son étiquette à la grappe, sa capsule. */
+const bottle: Layer[] = [
+	['shape', bottlePath(60, 10, 156, { neck: 8, body: 24, collar: 38, shoulder: 62, soft: 0.6 })],
+	// Le vin, son étiquette, sa capsule.
+	['solid', 'M36.500 80q12-4 23.500 0t23.500 0V150q0 5-5 5H41.500q-5 0-5-5z'],
+	['cut', 'M34 94h52v38H34z'],
+	['line', 'M36 94h48v38H36z'],
+	['solid', 'M50 4h20v5h-2v22H52V9h-2z'],
+	['gleam', 'M56 27L59 13M42 90l3-6'],
+	['line', 'M60 103c0-3 1-5 3-6'],
+	...bunch(60, 107, 3.8, [3, 2, 1], 'solid'),
+	['fine', 'M46 125h28']
+];
+/** Le repère de la carte : un rond et sa pointe en bas, ici en (x, y). Il efface ce qui est derrière lui. */
+const pin = (x: number, y: number, r: number): Layer[] => (['cut', 'shape'] as const).map((kind) => {
+	const [wide, tip] = kind === 'cut' ? [r + 4, y + 5] : [r, y];
+	const top = y - r * 2.45;
+	const middle = top + r;
+	return [kind, `M${n(x)} ${n(tip)}C${n(x - wide * 0.3)} ${n(tip - r * 0.5)} ${n(x - wide)} ${n(middle + r * 0.75)} ${n(x - wide)} ${n(middle)}a${wide} ${wide} 0 0 1 ${2 * wide} 0C${n(x + wide)} ${n(middle + r * 0.75)} ${n(x + wide * 0.3)} ${n(tip - r * 0.5)} ${n(x)} ${n(tip)}z`];
+});
+
+/** Le caviste : un store rayé, des bouteilles en vitrine, une porte. */
+const shop: Layer[] = [
+	['shape', 'M12 40H118V116H12z'],
+	['line', 'M20 56H76V100H20z'],
+	...[33, 48, 63].flatMap((x, at): Layer[] => [[at === 1 ? 'solid' : 'shape', bottlePath(x, 61, 100, { neck: 2.500, body: 6, collar: 10, shoulder: 18, soft: 0.5 })]]),
+	['shape', 'M86 56H108V116H86z'],
+	['line', 'M92 84v8'],
+	['shape', 'M20 8H110L124 38a11.800 9 0 0 1 -23.600 0a11.800 9 0 0 1 -23.600 0a11.800 9 0 0 1 -23.600 0a11.800 9 0 0 1 -23.600 0a11.800 9 0 0 1 -23.600 0z'],
+	['solid', 'M38 8H56L53.200 38a11.800 9 0 0 1 -23.600 0zM74 8H92L100.400 38a11.800 9 0 0 1 -23.600 0z'],
+	['line', 'M20 8H110L124 38H6zM38 8L29.600 38M56 8L53.200 38M74 8L76.800 38M92 8L100.400 38'],
+	['line', 'M2 116H128']
+];
+/** Le bar à vin : une lampe, un comptoir, deux verres et la bouteille. */
+const bar: Layer[] = [
+	['line', 'M65 0V12'],
+	['solid', 'M45 28a20 17 0 0 1 40 0z'],
+	['line', 'M41 28H89'],
+	['fine', 'M52 35L48 43M65 35V43M78 35L82 43'],
+	...wineGlass(32, 42, 0.56),
+	...wineGlass(98, 42, 0.56),
+	['shape', bottlePath(65, 48, 82, { neck: 3, body: 7, collar: 9, shoulder: 16, soft: 0.5 })],
+	['solid', 'M58.500 68H71.500V81H58.500z'],
+	['shape', 'M14 88H116V116H14z'],
+	['fine', rows(5, (at) => `M${n(30 + at * 70)} 96L${n(24 + at * 70)} 108`)],
+	['shape', 'M6 81H124V89H6z'],
+	['line', 'M2 116H128']
+];
 
 export const objects = {
 	/* Définir un vin */
@@ -117,21 +183,7 @@ export const objects = {
 			['fine', 'M47 45L38 68M57 40L52 76M67 38.500L69 77M78 43L84 66']
 		]
 	},
-	bouteille: {
-		box: [20, 0, 80, 160],
-		layers: [
-			['shape', bottlePath(60, 10, 156, { neck: 8, body: 24, collar: 38, shoulder: 62, soft: 0.6 })],
-			// Le vin, son étiquette, sa capsule.
-			['solid', 'M36.500 80q12-4 23.500 0t23.500 0V150q0 5-5 5H41.500q-5 0-5-5z'],
-			['cut', 'M34 94h52v38H34z'],
-			['line', 'M36 94h48v38H36z'],
-			['solid', 'M50 4h20v5h-2v22H52V9h-2z'],
-			['gleam', 'M56 27L59 13M42 90l3-6'],
-			['line', 'M60 103c0-3 1-5 3-6'],
-			...bunch(60, 107, 3.8, [3, 2, 1], 'solid'),
-			['fine', 'M46 125h28']
-		]
-	},
+	bouteille: { box: [20, 0, 80, 160], layers: bottle },
 	liege: {
 		box: [18, 0, 84, 132],
 		layers: [
@@ -427,21 +479,24 @@ export const objects = {
 			['fine', 'M97 52c0-5 1-8 3-11']
 		]
 	},
-	rat: {
-		box: [0, 0, 160, 140],
+	rat: { box: [0, 0, 160, 140], layers: rat },
+	/* Boire */
+	caviste: { box: [0, 2, 130, 118], layers: shop },
+	'bar-a-vin': { box: [0, 0, 130, 118], layers: bar },
+	'rat-bouteille': {
+		box: [0, -4, 162, 164],
 		layers: [
-			// Assis, le museau au-dessus du verre.
-			['line', 'M112 128C140 134 156 120 152 104S130 92 134 80'],
-			['shape', 'M58 126C52 108 60 92 66 78C54 74 42 70 32 60C28 56 30 52 35 50C46 44 54 36 66 32C84 26 96 38 100 52C122 64 134 92 124 116C122 124 116 128 108 128H64z'],
-			['shape', circle(82, 26, 15)],
-			['solid', circle(82, 26, 9)],
-			['line', 'M66 32a12 12 0 0 1 8-12'],
-			['solid', `${circle(57, 49, 3.400)}M28 57a5 5 0 1 1 6 4z`],
-			['fine', 'M38 60L16 54M38 62L14 64M40 65L20 74'],
-			['line', 'M108 128c-10 0-16-8-14-18s12-16 20-12M92 128H72q-6 0-6-4'],
-			...wineGlass(36, 82, 0.62),
-			['shape', 'M72 82C62 84 54 90 46 92q-4 3 0 6c12 2 24-2 32-8'],
-			['line', 'M46 92l-3 1M46 98l-3 0']
+			...placed(bottle, -18, -2, 1),
+			...placed(rat, 65, 72, 0.6),
+			...spark(102, 50, 1.6), ...spark(80, 20, 1), ...spark(128, 22, 1.15)
+		]
+	},
+	lieux: {
+		box: [0, -8, 176, 150],
+		layers: [
+			...placed(shop, 0, 50, 0.68), ...placed(bar, 88, 50, 0.68),
+			['line', 'M0 129H176'],
+			...pin(88, 78, 32), ...placed([['line', 'M64 34C63 24 66 14 74 6']], 60, 8, 0.4), ...placed(bunch(64, 42, 9.6, [3, 4, 3, 2, 1], 'solid'), 62, 2, 0.42)
 		]
 	}
 } satisfies Record<string, Sketch>;

@@ -156,8 +156,8 @@ export const sections: readonly Section[] = [
 		parts: [
 			{
 				sheets: [
-					{ slug: 'trouver-une-bouteille', title: 'Trouver une bouteille', lead: 'Celles que je recommande, selon ton budget.', drawing: 'panier', exhibit: 'recommendations', paragraphs: [] },
-					{ slug: 'nouveaux-lieux', title: 'Découvrir de nouveaux lieux', lead: 'Cavistes et bars à vin, sur la carte.', drawing: 'appellation', exhibit: 'places', paragraphs: [] }
+					{ slug: 'trouver-une-bouteille', title: 'Trouver une bouteille', lead: 'Celles que je recommande, selon ton budget.', drawing: 'rat-bouteille', exhibit: 'recommendations', paragraphs: [] },
+					{ slug: 'nouveaux-lieux', title: 'Découvrir de nouveaux lieux', lead: 'Cavistes et bars à vin, sur la carte.', drawing: 'lieux', exhibit: 'places', paragraphs: [] }
 				]
 			}
 		]

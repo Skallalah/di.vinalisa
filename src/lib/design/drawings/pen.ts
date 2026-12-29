@@ -8,9 +8,10 @@ export { circle, ellipse, step } from '../aroma-shapes.ts';
  * - solid : l'aplat, la matière du vin. Bordeaux sur les pages claires.
  * - shape : un objet opaque, qui cache ce qui est derrière lui, et son contour.
  * - cut, gleam : ce qui s'efface, en surface ou au trait. Le reflet est toujours oblique, comme les traits du logo.
+ * - ink : le trait en plein, pour ce qui brille.
  * Les couches se peignent dans l'ordre.
  */
-export type LayerKind = 'line' | 'fine' | 'solid' | 'shape' | 'cut' | 'gleam';
+export type LayerKind = 'line' | 'fine' | 'ink' | 'solid' | 'shape' | 'cut' | 'gleam';
 export type Layer = readonly [LayerKind, string];
 export interface Sketch {
 	/** Gauche, haut, largeur, hauteur. */
@@ -50,3 +51,26 @@ export function bunch(x: number, y: number, r: number, rows: readonly number[], 
 }
 /** Un rang de lignes parallèles entre deux bords : vignes, douelles, tissage. */
 export const rows = (count: number, draw: (at: number) => string) => Array.from({ length: count }, (_, index) => draw(count > 1 ? index / (count - 1) : 0.5)).join('');
+
+/** Combien de nombres prend chaque commande d'un tracé. */
+const arity: Record<string, number> = { m: 2, l: 2, t: 2, h: 1, v: 1, c: 6, s: 4, q: 4, a: 7, z: 0 };
+/** Un dessin déjà fait, posé ailleurs et à une autre taille : le rat reste le même rat partout. */
+export function placed(layers: readonly Layer[], x: number, y: number, scale: number): Layer[] {
+	return layers.map(([kind, d]) => [
+		kind,
+		d.replace(/([a-z])([^a-z]*)/gi, (_, command: string, rest: string, offset: number) => {
+			const type = command.toLowerCase();
+			// Un « m » en tête de tracé est absolu.
+			const isAbsolute = command !== type || (type === 'm' && offset === 0);
+			const numbers = (rest.match(/-?(?:\d+\.?\d*|\.\d+)/g) ?? []).map(Number);
+			const moved = numbers.map((value, index) => {
+				const at = index % arity[type];
+				if (type === 'a' && at > 1 && at < 5) return value;
+				if (!isAbsolute || (type === 'a' && at < 2)) return round(value * scale);
+				const isVertical = type === 'v' || (type !== 'h' && (type === 'a' ? at === 6 : at % 2 === 1));
+				return round(value * scale + (isVertical ? y : x));
+			});
+			return command + moved.join(' ');
+		})
+	]);
+}

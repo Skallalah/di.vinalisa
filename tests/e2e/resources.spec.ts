@@ -484,6 +484,10 @@ test('un lieu s’ouvre depuis la carte comme depuis la liste', async ({ page })
 	await page.goto('/ressources/julhes-saint-martin');
 	await expect(page).toHaveURL(/\/ressources\/nouveaux-lieux$/);
 	const map = page.getByRole('region', { name: 'Carte des lieux' });
+	// Les types de lieu se choisissent par leur dessin.
+	const kinds = page.getByRole('group', { name: 'Type de lieu' });
+	await expect(kinds.locator('[data-drawing]')).toHaveCount(2);
+	await expect(kinds).toHaveText('');
 	await map.getByRole('button', { name: 'Julhès Saint-Martin' }).click();
 	const sheet = page.getByRole('dialog', { name: 'Julhès Saint-Martin' });
 	await expect(sheet).toContainText('59 rue du Faubourg Saint-Martin');

@@ -14,10 +14,10 @@
 
 	/** Ce que chaque couche montre (blanc) ou cache (noir) de l'encre, puis de l'aplat : remplissage, trait. */
 	const inks: Record<LayerKind, readonly [fill: string, stroke: string]> = {
-		line: ['none', '#fff'], fine: ['none', '#fff'], shape: ['#000', '#fff'], solid: ['#000', 'none'], cut: ['#000', 'none'], gleam: ['none', '#000']
+		line: ['none', '#fff'], fine: ['none', '#fff'], ink: ['#fff', 'none'], shape: ['#000', '#fff'], solid: ['#000', 'none'], cut: ['#000', 'none'], gleam: ['none', '#000']
 	};
 	const solids: Record<LayerKind, readonly [fill: string, stroke: string]> = {
-		line: ['none', '#000'], fine: ['none', '#000'], shape: ['#000', '#000'], solid: ['#fff', 'none'], cut: ['#000', 'none'], gleam: ['none', '#000']
+		line: ['none', '#000'], fine: ['none', '#000'], ink: ['#000', 'none'], shape: ['#000', '#000'], solid: ['#fff', 'none'], cut: ['#000', 'none'], gleam: ['none', '#000']
 	};
 </script>
 

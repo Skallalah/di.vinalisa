@@ -1,9 +1,10 @@
+import type { DrawingName } from '../design/drawings/index.ts';
 import type { Photo } from './booklets.ts';
 
 export type PlaceKind = 'shop' | 'bar';
-export const placeKinds: readonly { id: PlaceKind; label: string }[] = [
-	{ id: 'shop', label: 'Cavistes' },
-	{ id: 'bar', label: 'Bars à vin' }
+export const placeKinds: readonly { id: PlaceKind; name: string; drawing: DrawingName }[] = [
+	{ id: 'shop', name: 'Cavistes', drawing: 'caviste' },
+	{ id: 'bar', name: 'Bars à vin', drawing: 'bar-a-vin' }
 ];
 
 export interface Place {
