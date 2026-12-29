@@ -143,7 +143,7 @@ export const sections: readonly Section[] = [
 				title: 'Apprendre à déguster',
 				sheets: [
 					{ slug: 'observer-la-robe', title: 'Observer la robe', drawing: 'verre-loupe', exhibit: 'robe', paragraphs: [] },
-					{ slug: 'gouter-le-vin', title: 'Goûter le vin', drawing: 'verre-saveurs', exhibit: 'palate', paragraphs: [] },
+					{ slug: 'gouter-le-vin', title: 'Goûter le vin', drawing: 'verre-vague', exhibit: 'palate', paragraphs: [] },
 					{ slug: 'sentir-les-aromes', title: 'Sentir les arômes', drawing: 'verre-parfume', exhibit: 'aromas', paragraphs: [] }
 				]
 			}
