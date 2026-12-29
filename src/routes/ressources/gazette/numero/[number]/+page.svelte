@@ -60,8 +60,9 @@
 	{/if}
 	{#if magazine.hasRatPicks}
 		<div class="rat">
-			<div class="drawing"><Drawing name="rat" size={132} /></div>
-			<RecommendationShelf tier="rat" title="La reco du rat" budget="à moins de 10 €" picks={ratPicks} />
+			<div class="drawing"><Drawing name="rat" size={104} /></div>
+			<header><h2>La reco du rat</h2><p>à moins de 10 €</p></header>
+			<RecommendationShelf label="La reco du rat" picks={ratPicks} />
 		</div>
 	{/if}
 	{#if magazine.outing}
@@ -185,7 +186,7 @@
 	}
 	.drawing {
 		position: absolute;
-		top: 14px;
+		top: 28px;
 		right: var(--gutter);
 	}
 	.outing {
@@ -198,5 +199,17 @@
 	.outing p {
 		margin: 6px 0 20px;
 		font: italic 400 21px/1.2 var(--font-accent);
+	}
+	.rat header {
+		padding-bottom: 12px;
+	}
+	.rat header h2 {
+		font: italic 800 clamp(22px, 6.500vw, 29px)/1 var(--font-ui);
+		letter-spacing: -0.03em;
+		text-transform: uppercase;
+	}
+	.rat header p {
+		margin-top: 3px;
+		font: italic 400 22px/1.1 var(--font-accent);
 	}
 </style>

@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { formatGrapes, formatPrice, priceRangeNames } from '#lib/domain/format.ts';
 	import type { Wine } from '#lib/domain/wine.ts';
+	import type { Sparkles } from '#lib/domain/recommendations.ts';
+	import BudgetIcon from './BudgetIcon.svelte';
 	import NoData from './NoData.svelte';
 	import PriceIcon from './PriceIcon.svelte';
 
 	/** L'étiquette du vin, toujours avec les mêmes lignes : ce qui manque se voit. */
-	let { wine, extra = [] }: { wine: Wine; extra?: [string, string | undefined][] } = $props();
+	let { wine, sparkles, extra = [] }: { wine: Wine; /** Le dessin du budget, à côté du prix. */ sparkles?: Sparkles; extra?: [string, string | undefined][] } = $props();
 
 	const facts = $derived(
 		(
@@ -28,7 +30,7 @@
 	{#each facts as [label, value], index (label)}
 		<div style:--index={index}>
 			<dt>{label}</dt>
-			<dd>{#if label === 'Prix' && wine.priceRange}<PriceIcon range={wine.priceRange} size={34} />{/if}{#if value}{value}{:else}<NoData />{/if}</dd>
+			<dd>{#if label === 'Prix' && sparkles !== undefined}<BudgetIcon {sparkles} size={46} />{:else if label === 'Prix' && wine.priceRange}<PriceIcon range={wine.priceRange} size={34} />{/if}{#if value}{value}{:else}<NoData />{/if}</dd>
 		</div>
 	{/each}
 </dl>
@@ -36,7 +38,7 @@
 <style>
 	dl {
 		display: grid;
-		gap: 14px;
+		gap: var(--fact-gap, 14px);
 		width: 100%;
 	}
 	dt {
@@ -50,7 +52,7 @@
 		gap: 10px;
 	}
 	dd {
-		font: 400 25px/1.08 var(--font-display);
+		font: 400 var(--fact-size, 25px)/1.08 var(--font-display);
 		letter-spacing: -0.015em;
 		text-wrap: balance;
 	}

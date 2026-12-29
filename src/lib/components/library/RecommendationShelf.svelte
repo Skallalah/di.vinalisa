@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { PriceTier, Recommendation } from '#lib/domain/recommendations.ts';
+	import type { Recommendation } from '#lib/domain/recommendations.ts';
 	import Icon from '../Icon.svelte';
 	import RecommendationCard from './RecommendationCard.svelte';
 
-	/** Une gamme de prix sur sa page : une bouteille à la fois, qu'on fait glisser de côté. */
-	let { tier, title, budget, picks }: { tier: PriceTier; title: string; budget: string; picks: readonly Recommendation[] } = $props();
+	/** Une rangée de bouteilles : une à la fois, qu'on fait glisser de côté. */
+	let { label, picks }: { label: string; picks: readonly Recommendation[] } = $props();
 	let row: HTMLElement;
 	let current = $state(0);
 	const follow = () => (current = Math.round(row.scrollLeft / row.clientWidth));
@@ -15,7 +15,6 @@
 </script>
 
 <div class="shelf">
-	<header><h2>{title}</h2><p>{budget}</p></header>
 	<!-- Au-dessus de la bouteille : en bas, le « + » de la barre le couvrirait sur un petit téléphone. -->
 	{#if picks.length > 1}
 		<button onclick={next}>
@@ -24,8 +23,8 @@
 			<Icon name="next" />
 		</button>
 	{/if}
-	<ul aria-label={title} bind:this={row} onscroll={follow}>
-		{#each picks as pick (pick.wine.id)}<li><RecommendationCard {pick} {tier} /></li>{/each}
+	<ul aria-label={label} bind:this={row} onscroll={follow}>
+		{#each picks as pick (pick.wine.id)}<li><RecommendationCard {pick} /></li>{/each}
 	</ul>
 </div>
 
@@ -33,19 +32,6 @@
 	.shelf {
 		display: grid;
 		margin-inline: calc(-1 * var(--gutter));
-	}
-	header {
-		padding: 0 var(--gutter) 0 calc(var(--gutter) + 54px);
-		text-align: right;
-	}
-	h2 {
-		font: italic 800 clamp(22px, 6.500vw, 29px)/1 var(--font-ui);
-		letter-spacing: -0.03em;
-		text-transform: uppercase;
-	}
-	p {
-		margin-top: 3px;
-		font: italic 400 22px/1.1 var(--font-accent);
 	}
 	ul {
 		display: flex;
@@ -62,10 +48,10 @@
 	button {
 		display: flex;
 		align-items: center;
-		justify-self: end;
+		justify-self: center;
 		gap: 12px;
 		min-height: 44px;
-		padding-inline: 12px calc(var(--gutter) - 6px);
+		padding-inline: 12px;
 	}
 	.ticks {
 		display: flex;

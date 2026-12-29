@@ -74,8 +74,8 @@
 	<ol class="steps" aria-label="Étapes" bind:this={list}>
 		{#each steps as { title, text, vessels, stages, choices }, index (index)}
 			<li data-page class={{ current: index === current }}>
-				<p class="rank">Étape {index + 1} sur {steps.length}{#if vessels}<span>, {vessels.charAt(0).toLowerCase() + vessels.slice(1)}</span>{/if}</p>
 				<h3 class={{ long: title.length > 24 }}>{title}</h3>
+				{#if vessels}<p class="vessels">{vessels}</p>{/if}
 				{#if text}<p>{typeset(text)}</p>{/if}
 				{#if stages}
 					<ul>{#each stages as { name, formula } (name)}<li><strong>{name}</strong>{#if formula}<span>{formula}</span>{/if}</li>{/each}</ul>
@@ -98,6 +98,8 @@
 		/* Du haut de l'écran au texte ; puis la place du texte, au-dessus de la cave. */
 		--head: 186px;
 		--text: clamp(166px, var(--screen) * 0.235, 190px);
+		/* Sur un grand écran, ce qui reste d'air se répartit entre le titre, le parcours et le texte. La cave, elle, ne bouge pas. */
+		--air: clamp(0px, (var(--screen) - 620px) * 0.16, 26px);
 		position: relative;
 	}
 	.stage {
@@ -134,7 +136,7 @@
 		display: flex;
 		justify-content: center;
 		gap: 8px;
-		margin-top: 8px;
+		margin-top: calc(8px + var(--air) * 0.4);
 		border: 0;
 	}
 	label {
@@ -175,7 +177,7 @@
 	.path {
 		display: grid;
 		grid-template-columns: repeat(var(--steps), 1fr);
-		margin: 6px -12px 0;
+		margin: calc(10px + var(--air) * 0.6) -12px 0;
 	}
 	.path li {
 		position: relative;
@@ -251,34 +253,42 @@
 	}
 	.scene {
 		min-height: 0;
-		margin: var(--text) calc(-1 * var(--gutter)) 0;
+		margin: calc(var(--text) - 4px - var(--air)) calc(-1 * var(--gutter)) 0;
 	}
 	.steps {
 		margin-top: calc(-1 * var(--screen));
 	}
 	.steps > li {
 		position: relative;
+		display: flex;
+		flex-direction: column;
 		min-height: var(--screen);
-		padding: calc(var(--head) + env(safe-area-inset-top)) var(--gutter) 0;
+		/* Le texte se tient au milieu, entre le parcours et le dessin, qui commence un peu sous le haut de la cave. */
+		padding: calc(var(--head) + var(--air) + env(safe-area-inset-top)) var(--gutter) calc(var(--screen) - var(--head) - var(--text) - var(--air) * 1.9 - env(safe-area-inset-top));
 		scroll-snap-align: start;
 		/* Le texte d'une autre étape ne passe pas sous le parcours : il s'efface avant. */
 		opacity: 0;
 		transition: opacity var(--motion-base);
 	}
+	.steps > li::before,
+	.steps > li::after {
+		content: '';
+		flex: 1;
+	}
 	.current {
 		opacity: 1 !important;
 	}
-	.rank {
+	.vessels {
+		margin-top: 5px;
 		font: italic 400 18px/1 var(--font-accent);
 		color: #5e443b;
 	}
 	h3 {
-		margin-top: 6px;
 		font: 400 clamp(30px, 8.900vw, 37px)/1 var(--font-display);
 		letter-spacing: -0.04em;
 		color: var(--color-wine);
 	}
-	li > p:not(.rank) {
+	li > p:not(.vessels) {
 		margin-top: 8px;
 		font-size: 17px;
 		line-height: 1.34;
@@ -322,14 +332,22 @@
 	.ways strong {
 		margin-bottom: 3px;
 	}
-	@media (max-height: 720px) {
+	@media (max-height: 790px) {
+		.vessels {
+			margin-top: 1px;
+			font-size: 16px;
+		}
+		ul {
+			gap: 3px;
+			margin-top: 5px;
+		}
 		h3 {
 			font-size: 28px;
 		}
 		h3.long {
 			font-size: 23px;
 		}
-		li > p:not(.rank) {
+		li > p:not(.vessels) {
 			margin-top: 6px;
 			font-size: 16px;
 		}

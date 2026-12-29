@@ -1,6 +1,4 @@
 import { booklets } from './booklets.ts';
-import type { DrawingName } from '../design/drawings/index.ts';
-import { places } from './places.ts';
 import type { Grape, Wine } from './wine.ts';
 
 export interface Recommendation {
@@ -12,10 +10,10 @@ export interface Recommendation {
 	/** Vrai si la bouteille a sa page dans la collection. */
 	isTasted: boolean;
 }
-export type PriceTier = 'rat' | 'nice' | 'great';
+/** Le budget d'une bouteille, en étincelles. Zéro : c'est le rat. */
+export type Sparkles = 0 | 1 | 2 | 3;
 
-/** Le rat s'arrête à 10 €, c'est la Gazette n° 2 qui le dit. Le palier de 20 € est un choix de l'app. */
-export const tierOf = (euros: number): PriceTier => (euros < 10 ? 'rat' : euros < 20 ? 'nice' : 'great');
+export const sparklesOf = (euros: number): Sparkles => (euros < 10 ? 0 : euros < 20 ? 1 : euros <= 100 ? 2 : 3);
 
 const blend = (...names: string[]): Grape[] => names.map((name, index) => ({ name, isDominant: index === 0 }));
 
@@ -55,29 +53,25 @@ const cards: readonly Recommendation[] = [
 	}
 ];
 
-/** Les médailles « Mes vins préférés » des carnets, toutes achetées chez Julhès. */
+/** Les médailles « Mes vins préférés » des carnets. */
 const favorites: readonly Recommendation[] = booklets
 	.flatMap(({ wines }) => wines.filter(({ isFavorite }) => isFavorite))
-	.map(({ wine }) => ({ wine, foundAt: places[0].name, isTasted: true }));
+	.map(({ wine }) => ({ wine, isTasted: true }));
 
 const priceOf = ({ wine }: Recommendation) => wine.priceEuros ?? 0;
-const picks = [...cards, ...favorites].sort((a, b) => priceOf(a) - priceOf(b));
+/** Ici, la bouteille parle seule : qui l'a soufflée et où l'acheter restent dans la Gazette. */
+const picks: readonly Recommendation[] = [...cards, ...favorites].map(({ wine, isTasted }) => ({ wine, isTasted })).sort((a, b) => priceOf(a) - priceOf(b));
 
 export interface RecommendationShelf {
-	tier: PriceTier;
-	title: string;
+	sparkles: Sparkles;
 	budget: string;
-	drawing?: DrawingName;
 	picks: readonly Recommendation[];
 }
-const shelves: readonly Omit<RecommendationShelf, 'picks'>[] = [
-	{ tier: 'rat', title: 'Les bouteilles de rat', budget: 'Moins de 10 €', drawing: 'rat' },
-	{ tier: 'nice', title: 'Les bouteilles sympa', budget: 'De 10 à 20 €' },
-	{ tier: 'great', title: 'Les très bonnes bouteilles', budget: '20 € et plus' }
-];
-export const recommendationShelves: readonly RecommendationShelf[] = shelves.map((shelf) => ({
-	...shelf,
-	picks: picks.filter((pick) => tierOf(priceOf(pick)) === shelf.tier)
+const budgets: readonly string[] = ['Moins de 10\u00a0€', 'De 10 à 20\u00a0€', 'De 20 à 100\u00a0€', 'Plus de 100\u00a0€'];
+export const recommendationShelves: readonly RecommendationShelf[] = ([0, 1, 2, 3] as const).map((sparkles) => ({
+	sparkles,
+	budget: budgets[sparkles],
+	picks: picks.filter((pick) => sparklesOf(priceOf(pick)) === sparkles)
 }));
 
 /** « La reco du rat », telle que la Gazette n° 2 l'a publiée. */

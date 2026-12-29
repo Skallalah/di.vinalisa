@@ -1,32 +1,32 @@
 {
 	"philippe-le-hardi": {
-		"levels": "-level 2%,82% -gamma 1.25 -unsharp 0x6+0.8",
-		"blur": 2.4,
+		"levels": "-blur 0x0.5",
+		"blur": 1.5,
 		"tones": [
-			178,
-			128,
-			78,
-			22
+			192,
+			146,
+			96,
+			38
 		]
 	},
 	"henri-iv": {
-		"levels": "-level 4%,80% -gamma 1.3 -unsharp 0x8+0.9",
+		"levels": "-level 4%,84% -clahe 25x25%+128+1.4 -gamma 1.15 -unsharp 0x8+1",
 		"blur": 1.6,
 		"tones": [
-			188,
-			140,
-			92,
-			40
+			204,
+			158,
+			100,
+			38
 		]
 	},
 	"dom-perignon": {
-		"levels": "-gamma 1.75 -level 5%,78% -clahe 30x30%+128+1.5 -unsharp 0x9+0.7",
-		"blur": 2,
+		"levels": "-blur 0x1",
+		"blur": 2.3,
 		"tones": [
-			184,
-			156,
-			122,
-			74
+			192,
+			146,
+			96,
+			38
 		]
 	},
 	"napoleon": {

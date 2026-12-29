@@ -8,13 +8,15 @@
 	/**
 	 * Toute la France, toujours entière. Toucher une région, ou son nom, ouvre sa page.
 	 * Sans `onopen`, la carte se regarde seulement : ni lien, ni bouton.
+	 * Avec `focus`, elle ne montre qu'une région : son nom ressort, les autres s'effacent.
 	 * Avec `isChoice`, la carte sert à choisir : les noms deviennent des boutons, et `tasted` porte la région choisie.
 	 */
 	let {
-		tasted,
+		tasted = new Set(),
+		focus,
 		onopen,
 		isChoice = false
-	}: { tasted: ReadonlySet<string>; onopen?: (name: RegionName) => void; isChoice?: boolean } = $props();
+	}: { tasted?: ReadonlySet<string>; focus?: RegionName; onopen?: (name: RegionName) => void; isChoice?: boolean } = $props();
 
 	const isStill = $derived(!onopen);
 	const view = { left: 32, top: 0, width: 512, height: 524 };
@@ -23,15 +25,15 @@
 
 <svelte:element
 	this={isChoice || isStill ? 'div' : 'nav'}
-	class="map"
+	class={['map', { focused: focus }]}
 	role={isStill ? 'img' : isChoice ? 'group' : undefined}
-	aria-label={isStill ? `Les régions viticoles : ${regionLabels.map(({ name }) => name).join(', ')}` : isChoice ? 'Région' : 'Carte des régions'}
+	aria-label={focus ? `${focus} sur la carte de France` : isStill ? `Les régions viticoles : ${regionLabels.map(({ name }) => name).join(', ')}` : isChoice ? 'Région' : 'Carte des régions'}
 	style:aspect-ratio="{view.width} / {view.height}"
 >
 	<svg viewBox="{view.left} {view.top} {view.width} {view.height}" aria-hidden="true">
 		<path class="land" d={landPath} />
 		{#each regionShapes as { name, path } (name)}
-			<path class={['region', { tasted: tasted.has(name), pressed: pressed === name }]} d={path} />
+			<path class={['region', { tasted: tasted.has(name) || focus === name, pressed: pressed === name }]} d={path} />
 		{/each}
 		<!-- Une bordure invisible agrandit les petites régions sous le doigt. -->
 		{#each onopen ? regionShapes : [] as { name, path } (name)}
@@ -51,7 +53,7 @@
 			this={isStill ? 'span' : isChoice ? 'button' : 'a'}
 			{...isStill ? {} : isChoice ? { type: 'button', 'aria-pressed': tasted.has(name), onclick: () => onopen?.(name) } : { href: link(`/regions/${regionSlug(name)}`) }}
 			role={undefined}
-			class={['name', align, { tasted: tasted.has(name) }]}
+			class={['name', align, { tasted: tasted.has(name) || focus === name }]}
 			style:left="{((x - view.left) / view.width) * 100}%"
 			style:top="{((y - view.top) / view.height) * 100}%"
 			onpointerdown={() => (pressed = isStill ? '' : name)}
@@ -117,6 +119,14 @@
 	.name.tasted {
 		color: #000;
 		font-weight: 650;
+	}
+	.focused .name:not(.tasted) {
+		opacity: 0.6;
+	}
+	.focused .name.tasted {
+		z-index: 1;
+		font-size: 21px;
+		color: var(--color-wine);
 	}
 	.center {
 		transform: translate(-50%, -50%);

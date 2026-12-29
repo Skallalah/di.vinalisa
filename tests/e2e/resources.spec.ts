@@ -234,8 +234,11 @@ test('la cave suit l’étape lue, et changer de couleur garde l’étape', asyn
 	await expect(page.getByRole('navigation', { name: 'Pages' })).toBeHidden();
 	await expect.poll(async () => {
 		const text = (await steps.nth(2).getByText('Pigeage ou remontage').boundingBox())!;
-		return text.y + text.height <= (await scene.boundingBox())!.y + 24;
+		// Le dessin tient dans la largeur : sur un écran haut, il commence plus bas que le haut de la cave.
+		const cave = (await scene.boundingBox())!;
+		return text.y + text.height <= cave.y + Math.max(24, cave.height - cave.width * 0.85);
 	}).toBe(true);
+	await expect(page.getByText(/^Étape \d sur/)).toHaveCount(0);
 	await expect(scene).toHaveAttribute('data-scene', 'macerate');
 	await expect(steps.nth(2)).toHaveCSS('opacity', '1');
 	await expect(steps.nth(3)).toHaveCSS('opacity', '0');
@@ -415,17 +418,23 @@ test('un participant qui a son compte sur ce téléphone mène à son profil', a
 	await expect(guests.getByRole('link')).toHaveAttribute('href', '/di.vinalisa/compte');
 });
 
-test('les bouteilles recommandées sont rangées en trois gammes, avec prix et lieu', async ({ page }) => {
+test('les bouteilles recommandées se rangent en quatre onglets, avec leurs faits et leur région', async ({ page }) => {
 	await page.goto('/ressources/trouver-une-bouteille');
-	for (const shelf of ['Les bouteilles de rat', 'Les bouteilles sympa', 'Les très bonnes bouteilles']) {
-		const cards = page.getByRole('list', { name: shelf }).getByRole('listitem');
-		await expect(cards.first()).toContainText('€');
-	}
+	const tabs = page.getByRole('group', { name: 'Budget' }).getByRole('button');
+	await expect(tabs).toHaveCount(4);
+	await expect(page.getByRole('button', { name: 'Moins de 10' })).toHaveAttribute('aria-pressed', 'true');
+	const cards = page.getByRole('list', { name: 'Moins de 10' }).getByRole('listitem');
+	await expect(cards).toHaveCount(5);
+	await expect(cards.first().locator('dt')).toHaveText(['Région', 'Appellation', 'Cépages', 'Millésime', 'Domaine', 'Vigneron', 'Prix']);
+	await expect(cards.first().getByRole('img', { name: 'Rhône sur la carte de France' })).toBeAttached();
+	await expect(page.getByText('Emma')).toHaveCount(0);
 	// Une bouteille à la fois : le bouton mène à la suivante.
-	const first = page.getByRole('list', { name: 'Les bouteilles de rat' }).getByRole('listitem');
-	await page.getByRole('button', { name: /^Bouteille 1 sur/ }).first().click();
-	await expect(first.nth(1)).toBeInViewport({ ratio: 0.9 });
-	await page.getByRole('link', { name: /Rasteau/ }).first().click();
+	await page.getByRole('button', { name: /^Bouteille 1 sur 5/ }).click();
+	await expect(cards.nth(1).getByRole('heading')).toBeInViewport({ ratio: 0.9 });
+	await page.getByRole('button', { name: 'Plus de 100' }).click();
+	await expect(page.getByText('Pas de donnée à date')).toBeVisible();
+	await page.getByRole('button', { name: 'De 10 à 20' }).click();
+	await page.getByRole('link', { name: /Rasteau/ }).click();
 	await expect(page).toHaveURL(/\/collection\/rasteau/);
 });
 
