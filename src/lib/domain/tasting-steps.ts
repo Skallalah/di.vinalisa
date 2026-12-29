@@ -17,3 +17,9 @@ export const tastingSteps = under('/deguster', { path: 'vin', label: 'Mon avis' 
 export const eveningSteps = under('/soiree', { path: 'paris', label: 'Mes paris' });
 
 export const stepsAt = (pathname: string) => (pathname.startsWith('/soiree') ? eveningSteps : tastingSteps);
+
+/** Où reprendre : la dernière étape ouverte, si c'en est bien une ; sinon le début de la fiche, ou la table de la soirée. */
+export function resumePath(root: '/deguster' | '/soiree', visited: string | null) {
+	if (stepsAt(root).some(({ path }) => path === visited)) return visited!;
+	return root === '/soiree' ? root : tastingSteps[0].path;
+}

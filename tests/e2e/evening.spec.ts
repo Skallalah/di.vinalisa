@@ -84,8 +84,9 @@ test('la molette garde l’année touchée même si son défilement saccade', as
 	await expect(year).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('les ressources restent ouvertes pendant la soirée, le bandeau y ramène', async ({ page }) => {
+test('les ressources restent ouvertes pendant la soirée, le rond y ramène', async ({ page }) => {
 	await resume(page, oneWineEvening(), '/ressources');
+	await page.getByRole('button', { name: 'À reprendre' }).click();
 	await page.getByRole('link', { name: 'Reprendre la soirée' }).click();
 	await expect(page.getByRole('link', { name: 'Déguster à l’aveugle' })).toBeVisible();
 	// Une soirée à la fois.
@@ -103,7 +104,7 @@ test('quitter une soirée demande confirmation', async ({ page }) => {
 	await page.getByRole('button', { name: 'Quitter l’écran de la soirée' }).click();
 	await page.getByRole('button', { name: 'Quitter définitivement' }).click();
 	await expect(page).toHaveURL(/\/actus$/);
-	await expect(page.getByRole('link', { name: 'Reprendre la soirée' })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'À reprendre' })).toHaveCount(0);
 });
 
 test('l’hôte prépare ses vins, les ordonne et accueille', async ({ page }) => {

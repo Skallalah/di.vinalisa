@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import Icon from '#lib/components/Icon.svelte';
 	import PageMood from '#lib/components/PageMood.svelte';
+	import StepDots from '#lib/components/StepDots.svelte';
 	import QuizPicture from '#lib/components/quiz/QuizPicture.svelte';
 	import { typeset } from '#lib/domain/format.ts';
 	import { mistakes, type QuizAnswer } from '#lib/domain/quiz-progress.ts';
@@ -58,7 +59,7 @@
 <div class="screen">
 	<header>
 		<a href={link('/ressources/quiz')} aria-label="Quitter le quiz"><Icon name="close" /></a>
-		{#if question}<span>Question {index + 1} sur {quiz.length}</span>{/if}
+		{#if question}<span class="visually-hidden">Question {index + 1} sur {quiz.length}</span><StepDots count={quiz.length} current={index} />{/if}
 	</header>
 	{#if question}
 		{#key question}

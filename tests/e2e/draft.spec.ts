@@ -5,12 +5,25 @@ test('on consulte une ressource puis on reprend au même endroit', async ({ page
 	await page.goto('/deguster');
 	await page.getByRole('button', { name: 'Vin rouge' }).click();
 	await page.getByRole('radio', { name: 'Tuilé' }).check({ force: true });
-	await expect(page.getByRole('link', { name: /Reprendre/ })).toBeHidden();
+	const bubble = page.getByRole('button', { name: 'À reprendre' });
+	await expect(bubble).toBeHidden();
+	await page.getByRole('link', { name: 'Étape 4, Les arômes' }).click();
+	await expect(page).toHaveURL(/aromes$/);
 	await page.getByRole('link', { name: 'Ressources' }).click();
 	await expect(page).toHaveURL(/\/ressources$/);
 	await page.reload();
-	await page.getByRole('link', { name: /Reprendre/ }).click();
-	await expect(page).toHaveURL(/\/deguster\/robe$/);
+	// Un rond discret ; on le touche, il dit ce qu'il y a à reprendre, et une touche ailleurs le referme.
+	const resume = page.getByRole('link', { name: 'Reprendre ma fiche de vin rouge' });
+	await expect(resume).toBeHidden();
+	await bubble.click();
+	await expect(resume).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(resume).toBeHidden();
+	await bubble.click();
+	await resume.click();
+	await expect(page).toHaveURL(/\/deguster\/aromes$/);
+	await expect(bubble).toBeHidden();
+	await page.getByRole('link', { name: 'Étape 1, La robe' }).click();
 	await expect(page.getByRole('radio', { name: 'Tuilé' })).toBeChecked();
 });
 
@@ -48,9 +61,9 @@ test('on peut recommencer un brouillon', async ({ page }) => {
 });
 
 test.describe('petit téléphone', () => {
-	// Sans animation : pendant son arrivée, le bandeau est encore plus bas que sa place.
+	// Sans animation : pendant son arrivée, le rond est encore plus bas que sa place.
 	test.use({ viewport: { width: 375, height: 667 }, contextOptions: { reducedMotion: 'reduce' } });
-	test('le bandeau de reprise ne cache rien d’utile', async ({ page }) => {
+	test('le rond de reprise ne cache rien d’utile', async ({ page }) => {
 		await page.goto('/deguster');
 		await page.getByRole('button', { name: 'Vin rouge' }).click();
 		await expect(page).toHaveURL(/robe$/);
@@ -59,7 +72,7 @@ test.describe('petit téléphone', () => {
 			['/collection', page.getByRole('main').getByRole('heading', { name: 'Alsace' })]
 		] as const) {
 			await page.goto(path);
-			const banner = page.getByRole('link', { name: /Reprendre/ });
+			const banner = page.getByRole('button', { name: 'À reprendre' });
 			await expect(banner).toBeVisible();
 			await expect(async () => {
 				const top = (await banner.boundingBox())!.y;

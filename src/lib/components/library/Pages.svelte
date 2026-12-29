@@ -1,11 +1,12 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import BackButton from '../BackButton.svelte';
+	import StepDots from '../StepDots.svelte';
 
 	/**
 	 * Des pages à faire défiler, une idée par écran. Le défilement s'aimante sur chacune ; une page plus haute
-	 * que l'écran se lit librement. Les traits de droite disent où l'on est, et y mènent.
-	 * Là où des pages ont leur propre parcours (`data-own-path`), les traits s'effacent.
+	 * que l'écran se lit librement. Les ronds de droite disent où l'on est, et y mènent.
+	 * Là où des pages ont leur propre parcours (`data-own-path`), les ronds s'effacent.
 	 * Chaque page porte `data-page` (voir Page.svelte), et `data-active` quand on la lit.
 	 */
 	let { back, backLabel, children }: { back: string; backLabel: string; children: Snippet } = $props();
@@ -42,9 +43,7 @@
 	{@render children()}
 	{#if count > 1}
 		<nav aria-label="Pages" class={{ hidden: hasOwnPath }}>
-			{#each { length: count }, index (index)}
-				<button aria-label="Page {index + 1} sur {count}" aria-current={index === current ? 'step' : undefined} onclick={() => show(index)}></button>
-			{/each}
+			<StepDots {count} {current} isVertical onselect={show} nameOf={(index) => `Page ${index + 1} sur ${count}`} />
 		</nav>
 	{/if}
 </div>
@@ -64,7 +63,6 @@
 		z-index: 5;
 		top: calc((100svh - var(--bottom-height)) / 2);
 		left: 50%;
-		display: grid;
 		margin-left: calc(min(100vw, var(--page-width)) / 2 - 24px);
 		translate: 0 -50%;
 		transition: opacity var(--motion-base), visibility var(--motion-base);
@@ -72,27 +70,5 @@
 	.hidden {
 		visibility: hidden;
 		opacity: 0;
-	}
-	button {
-		display: grid;
-		place-items: center;
-		width: 24px;
-		height: 26px;
-	}
-	/* Le trait oblique de la marque : celui de la page lue s'allonge. */
-	button::before {
-		content: '';
-		width: 3px;
-		height: 10px;
-		background: currentColor;
-		opacity: 0.38;
-		transform: skewY(-24deg);
-		transition:
-			height var(--motion-base) var(--motion-ease-out),
-			opacity var(--motion-base);
-	}
-	[aria-current]::before {
-		height: 22px;
-		opacity: 1;
 	}
 </style>

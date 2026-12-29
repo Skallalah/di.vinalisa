@@ -6,6 +6,7 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import StepDots from '#lib/components/StepDots.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import BottleStage from '#lib/components/BottleStage.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -76,9 +77,7 @@
 						</li>
 					{/each}
 				</ul>
-				<div class="dots" aria-hidden="true">
-					{#each activity.photos as photo, at (photo.path)}<i class={{ on: at === shownPhoto }}></i>{/each}
-				</div>
+				<div class="dots"><StepDots count={activity.photos.length} current={shownPhoto} /></div>
 				<div class="heading">
 					<p>
 						{@render person(activity.friend)}
@@ -269,19 +268,7 @@
 		position: absolute;
 		left: var(--gutter);
 		bottom: 40px;
-		display: flex;
-		gap: 6px;
-	}
-	.dots i {
-		width: 7px;
-		height: 7px;
-		border-radius: 4px;
-		background: rgb(255 255 255 / 0.5);
-		transition: width var(--motion-base) var(--motion-spring);
-	}
-	.dots .on {
-		width: 24px;
-		background: #fff;
+		color: #fff;
 	}
 	.details {
 		position: relative;

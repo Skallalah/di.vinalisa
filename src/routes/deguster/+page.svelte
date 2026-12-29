@@ -7,6 +7,7 @@
 	import { motion } from '#lib/design/tokens.ts';
 	import { createDraft } from '#lib/domain/tasting-note.ts';
 	import type { WineColor } from '#lib/domain/wine.ts';
+	import { lastStepState } from '#lib/state/last-step.svelte.ts';
 	import { draftState } from '#lib/state/draft.svelte.ts';
 	import { link } from '#lib/paths.ts';
 
@@ -56,7 +57,7 @@
 		<WineGlass robe={draft.robe} mood={universes.tasting} framing={{ x: 0.5, y: 0.47, width: 290 }} />
 		<header><BrandTitle main="Noter un vin" sub="ta fiche t’attend" /></header>
 		<div class="resume">
-			<a href={link('/deguster/robe')}>Reprendre ma fiche</a>
+			<a href={link(lastStepState.resumeAt('/deguster'))}>Reprendre ma fiche</a>
 			<button onclick={restart}>Recommencer</button>
 		</div>
 	{:else}

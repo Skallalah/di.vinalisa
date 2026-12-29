@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Recommendation } from '#lib/domain/recommendations.ts';
 	import Icon from '../Icon.svelte';
+	import StepDots from '../StepDots.svelte';
 	import RecommendationCard from './RecommendationCard.svelte';
 
 	/** Une rangée de bouteilles : une à la fois, qu'on fait glisser de côté. */
@@ -18,7 +19,7 @@
 	<!-- Au-dessus de la bouteille : en bas, le « + » de la barre le couvrirait sur un petit téléphone. -->
 	{#if picks.length > 1}
 		<button onclick={next}>
-			<span class="ticks" aria-hidden="true">{#each picks as { wine }, index (wine.id)}<i class={{ on: index === current }}></i>{/each}</span>
+			<StepDots count={picks.length} {current} />
 			<span class="visually-hidden">Bouteille {current + 1} sur {picks.length}, voir la suivante</span>
 			<Icon name="next" />
 		</button>
@@ -52,23 +53,5 @@
 		gap: 12px;
 		min-height: 44px;
 		padding-inline: 12px;
-	}
-	.ticks {
-		display: flex;
-		gap: 7px;
-	}
-	i {
-		width: 12px;
-		height: 4px;
-		background: currentColor;
-		opacity: 0.42;
-		transform: skewX(-24deg);
-		transition:
-			width var(--motion-base) var(--motion-ease-out),
-			opacity var(--motion-base);
-	}
-	.on {
-		width: 30px;
-		opacity: 1;
 	}
 </style>

@@ -42,7 +42,7 @@ test('un rouge noté de bout en bout devient une fiche complète', async ({ page
 	await expect(main.locator('[data-rating]')).toHaveText('4 sur 5');
 	await page.goto('/compte');
 	await expect(page.getByRole('link', { name: /18\s*bouteilles/ })).toBeVisible();
-	await expect(page.getByRole('link', { name: /Reprendre ma fiche/ })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'À reprendre' })).toHaveCount(0);
 });
 
 test('sans note, l’enregistrement explique ce qui manque et ne perd rien', async ({ page }) => {

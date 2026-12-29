@@ -230,7 +230,7 @@ test('la cave suit l’étape lue, et changer de couleur garde l’étape', asyn
 	await path.nth(2).click();
 	await expect(path.nth(2)).toHaveAccessibleName('Étape 3 : Cuvaison');
 	await expect(path.nth(2)).toHaveAttribute('aria-current', 'step');
-	// Le parcours remplace les traits de droite, et l'étape se lit au-dessus de la cave.
+	// Le parcours remplace les ronds de droite, et l'étape se lit au-dessus de la cave.
 	await expect(page.getByRole('navigation', { name: 'Pages' })).toBeHidden();
 	await expect.poll(async () => {
 		const text = (await steps.nth(2).getByText('Pigeage ou remontage').boundingBox())!;

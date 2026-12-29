@@ -53,7 +53,7 @@ test('terminer ramène à la collection, d’où l’on peut reprendre', async (
 	await openRobe(page);
 	await page.getByRole('link', { name: 'Finir plus tard' }).click();
 	await expect(page).toHaveURL(/\/collection$/);
-	await expect(page.getByRole('link', { name: /Reprendre/ })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'À reprendre' })).toBeVisible();
 });
 
 test.describe('petit téléphone', () => {
